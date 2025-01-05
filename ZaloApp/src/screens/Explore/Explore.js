@@ -1,10 +1,13 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView } from 'react-native';
 import FontAwesome6 from 'react-native-vector-icons/FontAwesome6';
 
 const Explore = () => {
     return (
-        <View style={style.container}>
+        <ScrollView contentContainerStyle={style.container}
+            showsHorizontalScrollIndicator={false}
+            showsVerticalScrollIndicator={false}
+        >
             {/*  #1 */}
             <View style={style.componentStyle}>
                 {/* 1.1 */}
@@ -110,7 +113,7 @@ const Explore = () => {
             </View>
 
 
-        </View>
+        </ScrollView>
     );
 }
 

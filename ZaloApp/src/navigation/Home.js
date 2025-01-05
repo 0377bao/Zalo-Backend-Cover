@@ -13,8 +13,8 @@ const Home = () => {
     return (
         <NavigationContainer>
             <Stack.Navigator>
-                {/* <Stack.Screen name="Explore" component={Explore} /> */}
-                <Stack.Screen name="Profile" component={Profile} />
+                <Stack.Screen name="Explore" component={Explore} />
+                {/* <Stack.Screen name="Profile" component={Profile} /> */}
             </Stack.Navigator>
         </NavigationContainer>
     );
