@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 
-const Profile = () => {
+const Profile = ({navigation}) => {
   return (
     <ScrollView
         contentContainerStyle= {style.container}
@@ -19,7 +19,8 @@ const Profile = () => {
       {/*  #1 */}
       <View style={[style.componentStyle, {flex: 0.1}]}>
         {/* 1.1 */}
-        <TouchableOpacity style={[style.componentStyleItem, {flex: 1}]}>
+        <TouchableOpacity style={[style.componentStyleItem, {flex: 1}]}
+        >
           <View style={[style.iconBtn, {justifyContent: 'center', alignItems: 'center', width: '20%'}]}>
             <Image
               alt="Default Profile"
@@ -40,9 +41,9 @@ const Profile = () => {
             </Text>
           </View>
 
-          <View style={style.option}>
+          <TouchableOpacity style={style.option} onPress={() => navigation.navigate("ChangeAccount")}>
             <FontAwesome6 name="user-plus" size={20} color="#397fef" />
-          </View>
+          </TouchableOpacity>
         </TouchableOpacity>
       </View>
 
