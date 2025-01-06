@@ -1,12 +1,13 @@
 import { StyleSheet, Text, View, Platform, StatusBar } from "react-native";
-import { Contact } from "./src/screens";
+import { Contact, RequestFriend } from "./src/screens";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function App() {
   return (
     <View style={styles.container}>
       <StatusBar style="auto" />
-      <Contact />
+      {/* <Contact /> */}
+      <RequestFriend />
     </View>
   );
 }

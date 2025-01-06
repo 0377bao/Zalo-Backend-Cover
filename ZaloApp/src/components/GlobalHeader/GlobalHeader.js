@@ -1,5 +1,12 @@
 import React from "react";
-import { View, TextInput, StyleSheet, Keyboard, Pressable } from "react-native";
+import {
+  View,
+  TextInput,
+  StyleSheet,
+  Keyboard,
+  Pressable,
+  Platform,
+} from "react-native";
 import Icon from "react-native-vector-icons/FontAwesome5";
 import Icon5 from "react-native-vector-icons/MaterialCommunityIcons";
 import Icon6 from "react-native-vector-icons/Ionicons";
@@ -67,8 +74,8 @@ const GlobalHeader = (props) => {
               width: "100%",
             }}
           >
-            <Icon5 name="book-edit-outline" size={20} />
-            <Icon6 name="notifications-outline" size={20} />
+            <Icon5 name="book-edit-outline" size={20} color={"gray"} />
+            <Icon6 name="notifications-outline" size={20} color={"gray"} />
           </Pressable>
         );
       }
@@ -108,11 +115,13 @@ const GlobalHeader = (props) => {
   };
 
   return (
-    <LinearGradient
-      style={styles.container}
-      colors={["rgb(0,135,253)", "rgb(17,169,245)"]}
-      start={{ x: 0, y: 1 }}
-      end={{ x: 1, y: 0.8 }}
+    <View
+      style={[
+        styles.container,
+        {
+          marginTop: Platform.OS === "ios" ? 35 : 0,
+        },
+      ]}
     >
       <Pressable
         style={{
@@ -154,8 +163,10 @@ const GlobalHeader = (props) => {
           onChangeText={(text) => setInput(text)}
         />
       </View>
-      <View style={{ width: "20%" }}>{renderRightIconByRouteName()}</View>
-    </LinearGradient>
+      <View style={{ width: "20%" }}>
+        {renderRightIconByRouteName({ name: "timeline" })}
+      </View>
+    </View>
   );
 };
 
