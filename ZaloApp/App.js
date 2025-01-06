@@ -1,20 +1,7 @@
-import { StyleSheet, Text, View, Platform, StatusBar } from "react-native";
-import { Contact, RequestFriend } from "./src/screens";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
+import { StyleSheet, Text, View } from "react-native";
+import Home from "./src/navigation/Home";
 
 export default function App() {
-  return (
-    <View style={styles.container}>
-      <StatusBar style="auto" />
-      {/* <Contact /> */}
-      <RequestFriend />
-    </View>
-  );
+  return <Home />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#fff",
-  },
-});
