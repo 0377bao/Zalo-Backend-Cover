@@ -21,7 +21,7 @@ const ChangeAccount = ({ navigation }) => {
 
       {/* 2: User Login Data */}
         {/* 2.1 Component Here */}
-        <View style={[style.componentItem, { flex: 0.15 }]}>
+        <View style={[style.componentItem, { flex: 0.15, paddingHorizontal: 10 }]}>
           <View style={style.itemGroup}>
             <View style={style.avatarIcon}>
               <Image
@@ -48,7 +48,7 @@ const ChangeAccount = ({ navigation }) => {
         
 
       {/* 3: Add Account button */}
-      <TouchableOpacity style={[style.componentItem, { flex: 0.15}]}>
+      <TouchableOpacity style={[style.componentItem, { flex: 0.15, paddingHorizontal: 10}]}>
         <View style={style.itemGroup}>
           <View style={style.avatarIcon}>
                 <View style={{width: "95%", height: "65%", borderRadius: 50, backgroundColor: "#eef2f3", justifyContent: 'center', alignItems: 'center'}}>
