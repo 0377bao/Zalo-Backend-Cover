@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet, FlatList } from "react-native";
 import SuggestItem from "./SuggestItem/SuggestItem";
 
-const Suggest = () => {
+const Suggest = ({ navigation }) => {
   const suggestList = [
     {
       id: 1,
@@ -10,6 +10,7 @@ const Suggest = () => {
       description: null,
       amountOfSuggestFriend: 0,
       icon: "user-group",
+      linkScreen: "RequestFriend",
     },
     {
       id: 2,
@@ -17,6 +18,7 @@ const Suggest = () => {
       description: "Liên hệ có dùng Zalo",
       amountOfSuggestFriend: 0,
       icon: "address-book",
+      linkScreen: "PhoneContact",
     },
     {
       id: 3,
@@ -24,13 +26,33 @@ const Suggest = () => {
       description: "Theo dõi lịch sinh nhật của bạn bè",
       amountOfSuggestFriend: 0,
       icon: "cake-candles",
+      linkScreen: "BirthdayCalendar",
     },
   ];
+
+  const handleTransferScreen = (name) => {
+    switch (name.toLowerCase()) {
+      case "requestfriend": {
+        return navigation.navigate("RequestFriend");
+      }
+      // case "phonecontact": {
+      //   return navigation.navigate("PhoneContact");
+      // }
+      // case "birthdaycalendar": {
+      //   return navigation.navigate("BirthdayCalendar");
+      // }
+    }
+  };
   return (
     <View style={styles.container}>
       <FlatList
         data={suggestList}
-        renderItem={({ item }) => <SuggestItem item={item} />}
+        renderItem={({ item }) => (
+          <SuggestItem
+            item={item}
+            onPress={() => handleTransferScreen(item.linkScreen)}
+          />
+        )}
         keyExtractor={(item) => item.name}
         scrollEnabled={false}
       />

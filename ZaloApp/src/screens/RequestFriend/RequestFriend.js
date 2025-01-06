@@ -10,9 +10,13 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/FontAwesome6";
 import Icon2 from "react-native-vector-icons/AntDesign";
-import { ReceivedFriendItem, RequestFriendItem } from "../../components";
+import {
+  ReceivedFriendItem,
+  RequestFriendItem,
+  StatusBarIOS,
+} from "../../components";
 
-const RequestFriend = () => {
+const RequestFriend = ({ navigation }) => {
   const [activeTab, setActiveTab] = useState({
     received: true,
     requested: false,
@@ -31,21 +35,16 @@ const RequestFriend = () => {
   };
   return (
     <View style={styles.container}>
+      <StatusBarIOS />
       {/** Header */}
-      <View
-        style={[
-          styles.headerStyle,
-          {
-            marginTop: Platform.OS === "ios" ? 35 : 0,
-          },
-        ]}
-      >
+      <View style={styles.headerStyle}>
         <TouchableOpacity
           style={{
             width: "10%",
             alignItems: "center",
             padding: 5,
           }}
+          onPress={() => navigation.goBack()}
         >
           <Icon name="chevron-left" size={20} />
         </TouchableOpacity>

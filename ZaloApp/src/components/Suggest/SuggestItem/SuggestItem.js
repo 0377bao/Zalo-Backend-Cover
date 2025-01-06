@@ -8,9 +8,9 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/FontAwesome6";
 
-const SuggestItem = ({ item }) => {
+const SuggestItem = ({ item, onPress }) => {
   return (
-    <TouchableOpacity style={styles.container}>
+    <TouchableOpacity style={styles.container} onPress={onPress}>
       <View
         style={{
           width: 40,

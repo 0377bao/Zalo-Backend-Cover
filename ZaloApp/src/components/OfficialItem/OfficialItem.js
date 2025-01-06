@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Image, Pressable } from "react-native";
 import Icon from "react-native-vector-icons/FontAwesome6";
 
 const OfficialItem = ({
-  item = { name: "Oanh Nguyen", img: null, tick: false },
+  item = { name: "Thuận Nguyễn", img: null, tick: false },
 }) => {
   return (
     <Pressable

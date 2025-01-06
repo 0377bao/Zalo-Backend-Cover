@@ -6,19 +6,19 @@ import {
   Keyboard,
   Pressable,
   Platform,
+  StatusBar,
 } from "react-native";
 import Icon from "react-native-vector-icons/FontAwesome5";
 import Icon5 from "react-native-vector-icons/MaterialCommunityIcons";
 import Icon6 from "react-native-vector-icons/Ionicons";
 import Icon7 from "react-native-vector-icons/Feather";
 import { useEffect, useState, useRef } from "react";
-import { LinearGradient } from "expo-linear-gradient";
 const GlobalHeader = (props) => {
-  const { route } = props;
+  const { route, navigation } = props;
   const [showIcon, setShowIcon] = useState(false);
   const [input, setInput] = useState("");
   const inputRef = useRef();
-  const renderRightIconByRouteName = (route = { name: "contact" }) => {
+  const renderRightIconByRouteName = (route, navigation) => {
     switch (route.name.toLowerCase()) {
       case "chat": {
         return (
@@ -44,7 +44,7 @@ const GlobalHeader = (props) => {
               flexDirection: "row",
               justifyContent: "flex-end",
             }}
-            onPress={() => alert("hello anh em f8")}
+            onPress={() => navigation.navigate("AddFriend")}
           >
             <Icon name="user-plus" size={20} color={"gray"} />
           </Pressable>
@@ -115,14 +115,7 @@ const GlobalHeader = (props) => {
   };
 
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          marginTop: Platform.OS === "ios" ? 35 : 0,
-        },
-      ]}
-    >
+    <View style={styles.container}>
       <Pressable
         style={{
           width: "8%",
@@ -164,8 +157,9 @@ const GlobalHeader = (props) => {
         />
       </View>
       <View style={{ width: "20%" }}>
-        {renderRightIconByRouteName({ name: "timeline" })}
+        {renderRightIconByRouteName(route, navigation)}
       </View>
+      <StatusBar />
     </View>
   );
 };

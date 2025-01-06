@@ -13,12 +13,11 @@ import {
   GlobalHeader,
   OfficialItem,
   Suggest,
+  StatusBarIOS,
 } from "../../components";
 import { useEffect, useState, useRef } from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
 
-const Contact = () => {
-  const Wrapper = Platform.OS === "ios" ? SafeAreaView : View;
+const Contact = ({ navigation, route }) => {
   const [active, setActive] = useState({
     friend: true,
     group: false,
@@ -92,8 +91,9 @@ const Contact = () => {
   };
 
   return (
-    <Wrapper style={styles.container}>
-      <GlobalHeader />
+    <View style={styles.container}>
+      <StatusBarIOS />
+      <GlobalHeader route={route} navigation={navigation} />
       {/**Navbar */}
       <View style={styles.navbar}>
         {tabs.map((item, index) => (
@@ -125,13 +125,13 @@ const Contact = () => {
       </View>
 
       <ScrollView style={{ backgroundColor: "white" }}>
-        {/** Suggestion */}
         {active.friend == true && (
           <>
             <View
               style={{ height: 5, width: "100%", backgroundColor: "#f3f3f3" }}
             ></View>
-            <Suggest />
+            {/** Suggestion */}
+            <Suggest navigation={navigation} />
             <View
               style={{ height: 5, width: "100%", backgroundColor: "#f3f3f3" }}
             ></View>
@@ -233,6 +233,7 @@ const Contact = () => {
         )}
         {active.group == true && (
           <View>
+            {/** Thay tạm chờ component ChatItem để thay vào */}
             <OfficialItem />
           </View>
         )}
@@ -272,7 +273,7 @@ const Contact = () => {
           </View>
         )}
       </ScrollView>
-    </Wrapper>
+    </View>
   );
 };
 
