@@ -37,13 +37,13 @@ const ChatList = ({ navigation }) => {
                     <View style={style.statusContainer}>
                         {/* Pin Icon and Local Date Time Here */}
                         <View style={style.pinIconAndTimeContainer}>
-                            <View style={{width: '30%', height: '100%', justifyContent: 'center', alignItems: 'center'}}>
+                            <View style={{width: '30%', height: '100%', justifyContent: 'flex-end', alignItems: 'center'}}>
                                 <AntDesign name="pushpino" 
                                 size={20} 
                                 color="#747373"
                                 style={{transform: [{rotate: '90deg'}]}}/>
                             </View>
-                            <View style={{width: '70%', height: '100%', justifyContent: 'center', alignItems: 'center'}}>
+                            <View style={{width: '70%', height: '100%', justifyContent: 'flex-end', alignItems: 'center'}}>
                                 <Text style={{color: '#747373'}}>10 giờ</Text>
                             </View>
                         </View>
@@ -79,13 +79,13 @@ const ChatList = ({ navigation }) => {
                     <View style={style.statusContainer}>
                         {/* Pin Icon and Local Date Time Here */}
                         <View style={style.pinIconAndTimeContainer}>
-                            <View style={{width: '30%', height: '100%', justifyContent: 'center', alignItems: 'center'}}>
+                            <View style={{width: '30%', height: '100%', justifyContent: 'flex-end', alignItems: 'center'}}>
                                 <AntDesign name="pushpino" 
                                 size={20} 
                                 color="#747373"
                                 style={{transform: [{rotate: '90deg'}]}}/>
                             </View>
-                            <View style={{width: '70%', height: '100%', justifyContent: 'center', alignItems: 'center'}}>
+                            <View style={{width: '70%', height: '100%', justifyContent: 'flex-end', alignItems: 'center'}}>
                                 <Text style={{color: '#747373'}}>10 giờ</Text>
                             </View>
                         </View>
@@ -121,13 +121,13 @@ const ChatList = ({ navigation }) => {
                     <View style={style.statusContainer}>
                         {/* Pin Icon and Local Date Time Here */}
                         <View style={style.pinIconAndTimeContainer}>
-                            <View style={{width: '30%', height: '100%', justifyContent: 'center', alignItems: 'center'}}>
+                            <View style={{width: '30%', height: '100%', justifyContent: 'flex-end', alignItems: 'center'}}>
                                 {/* <AntDesign name="pushpino" 
                                 size={20} 
                                 color="#747373"
                                 style={{transform: [{rotate: '90deg'}]}}/> */}
                             </View>
-                            <View style={{width: '70%', height: '100%', justifyContent: 'center', alignItems: 'center'}}>
+                            <View style={{width: '70%', height: '100%', justifyContent: 'flex-end', alignItems: 'center'}}>
                                 <Text style={{color: '#747373'}}>10 giờ</Text>
                             </View>
                         </View>
@@ -181,11 +181,12 @@ const style = StyleSheet.create({
         width: "100%",
     },
     chatListItem: {
-        flex: 0.15,
+        flex: 0.13,
         width: "100%",
         flexDirection: "row",
-        borderBottomWidth: 0.25,
+        borderBottomWidth: 0.5,
         borderColor: "gray",
+
     },
     avatarContainer: {
         width: "25%",
@@ -208,27 +209,26 @@ const style = StyleSheet.create({
         paddingHorizontal: 10
     },
     avt: {
-        width: '80%',
-        height: '75%',
+        width: 60,
+        height: 60,
         borderRadius: 50,
         backgroundColor: 'white',
     },
     pinIconAndTimeContainer: {
         width: "100%",
-        height: "45%",
+        height: "50%",
         flexDirection: "row",
-        justifyContent: "space-evenly",
-        alignItems: "center",
     },
     nouContainer: {
         width: "100%",
-        height: "55%",
+        height: "50%",
         justifyContent: "flex-start",
         alignItems: "flex-end",
+        paddingVertical: 3,
     },
     numberUnreadSymbol: {
-        width: 35,
-        height: 30,
+        width: 30,
+        height: 25,
         backgroundColor: "red",
         borderRadius: 50,
         justifyContent: "center",
