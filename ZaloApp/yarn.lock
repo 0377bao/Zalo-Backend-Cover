@@ -3068,6 +3068,11 @@ expo-keep-awake@~14.0.1:
   resolved "https://registry.npmjs.org/expo-keep-awake/-/expo-keep-awake-14.0.1.tgz"
   integrity sha512-c5mGCAIk2YM+Vsdy90BlEJ4ZX+KG5Au9EkJUIxXWlpnuKmDAJ3N+5nEZ7EUO1ZTheqoSBeAo4jJ8rTWPU+JXdw==
 
+expo-linear-gradient@^12.0.0:
+  version "12.0.0"
+  resolved "https://registry.npmjs.org/expo-linear-gradient/-/expo-linear-gradient-12.0.0.tgz"
+  integrity sha512-4SQy4Q4B7v/bbcMDS//IIAuZarRCbR9z7UQE4bZOtp3sMEStZlvNHma0T/c1dkKOUwUaeerb2cqp5AljwYfjXQ==
+
 expo-modules-autolinking@2.0.4:
   version "2.0.4"
   resolved "https://registry.npmjs.org/expo-modules-autolinking/-/expo-modules-autolinking-2.0.4.tgz"

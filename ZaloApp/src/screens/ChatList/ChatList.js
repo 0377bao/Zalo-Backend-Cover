@@ -93,7 +93,7 @@ const ChatList = ({ navigation }) => {
                         {/* Number of unread messages here */}
                         <View style={style.nouContainer}>
                             <View style={style.numberUnreadSymbol}>
-                                <Text style={{color: 'white'}}>1</Text>
+                                <Text style={{color: 'white', fontSize: 15, fontWeight: 'bold'}}>1</Text>
                             </View>
                         </View>
 
@@ -135,7 +135,7 @@ const ChatList = ({ navigation }) => {
                         {/* Number of unread messages here */}
                         <View style={style.nouContainer}>
                             <View style={style.numberUnreadSymbol}>
-                                <Text style={{color: 'white'}}>1</Text>
+                                <Text style={{color: 'white', fontSize: 15, fontWeight: 'bold'}}>1</Text>
                             </View>
                         </View>
 

@@ -21,18 +21,19 @@ const ChangeAccount = ({ navigation }) => {
 
       {/* 2: User Login Data */}
         {/* 2.1 Component Here */}
-        <View style={[style.componentItem, { flex: 0.15, paddingHorizontal: 10 }]}>
+        <TouchableOpacity style={[style.componentItem, { flex: 0.15, paddingHorizontal: 10 }]}>
           <View style={style.itemGroup}>
             <View style={style.avatarIcon}>
               <Image
-                style={{ width: "95%", height: "65%", borderRadius: 50 }}
+                style={{ width: 60, height: 60, borderRadius: 50 }}
                 source={require("../../../assets/img/Profile/Default profile.jpg")}
               />
+              {/* Checked absolute here */}
             </View>
 
             <View style={style.itemRightGroup}>
               <View style={style.content}>
-                <Text style={{ fontSize: 18, fontWeight: "500" }}>
+                <Text style={{ fontSize: 16, fontWeight: "500" }}>
                   Đồng Mạnh Dũng
                 </Text>
               </View>
@@ -42,7 +43,9 @@ const ChangeAccount = ({ navigation }) => {
               </View>
             </View>
           </View>
-        </View>
+        </TouchableOpacity>
+
+        
         
         
         
@@ -51,7 +54,7 @@ const ChangeAccount = ({ navigation }) => {
       <TouchableOpacity style={[style.componentItem, { flex: 0.15, paddingHorizontal: 10}]}>
         <View style={style.itemGroup}>
           <View style={style.avatarIcon}>
-                <View style={{width: "95%", height: "65%", borderRadius: 50, backgroundColor: "#eef2f3", justifyContent: 'center', alignItems: 'center'}}>
+                <View style={{width: 60, height: 60, borderRadius: 50, backgroundColor: "#eef2f3", justifyContent: 'center', alignItems: 'center'}}>
                     <FontAwesome6Icon name="plus" size={30} color="#4aacf7" />
                 </View>
           </View>
@@ -83,7 +86,7 @@ const style = StyleSheet.create({
     backgroundColor: "#fff",
   },
   componentItem: {
-    flex: 0.1,
+    flex: 0.075,
     justifyContent: "center",
     alignItems: "center",
     width: "100%",
@@ -107,7 +110,7 @@ const style = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    borderBottomColor: "grey",
+    borderBottomColor: "#e9e9e9",
     borderBottomWidth: 0.5,
   },
   content: {
