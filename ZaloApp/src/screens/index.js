@@ -9,6 +9,13 @@ import ChangeAccount from "./Profile/ChangeAccount";
 import AddFriend from "./AddFriend/AddFriend";
 import TimeLine from "./Timeline/TimeLine";
 
-export { ChatList };
-
-export { Contact, RequestFriend, Explore, Profile, ChangeAccount, AddFriend };
+export {
+  Contact,
+  RequestFriend,
+  Explore,
+  Profile,
+  ChangeAccount,
+  AddFriend,
+  TimeLine,
+  ChatList,
+};

@@ -18,6 +18,9 @@ import {
   AddFriend,
 } from "../screens";
 
+// Tab
+import Tab from "./Tab";
+
 LogBox.ignoreAllLogs();
 
 const Stack = createNativeStackNavigator();
@@ -26,12 +29,16 @@ const Home = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="TimeLine"
+        initialRouteName="Tab"
         screenOptions={{
           headerShown: false,
         }}
       >
         <Stack.Screen name="Tab" component={Tab} />
+        <Stack.Screen name="ChatList" component={ChatList} />
+        <Stack.Screen name="Contact" component={Contact} />
+        <Stack.Screen name="Explore" component={Explore} />
+        <Stack.Screen name="Profile" component={Profile} />
         <Stack.Screen name="ChangeAccount" component={ChangeAccount} />
         <Stack.Screen name="RequestFriend" component={RequestFriend} />
         <Stack.Screen name="AddFriend" component={AddFriend} />

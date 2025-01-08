@@ -93,7 +93,7 @@ const Contact = ({ navigation, route }) => {
   return (
     <View style={styles.container}>
       <StatusBarIOS />
-      <GlobalHeader route={route} navigation={navigation} />
+      <GlobalHeader route={{ name: "contact" }} navigation={navigation} />
       {/**Navbar */}
       <View style={styles.navbar}>
         {tabs.map((item, index) => (
