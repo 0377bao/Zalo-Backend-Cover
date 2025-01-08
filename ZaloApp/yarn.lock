@@ -3068,10 +3068,10 @@ expo-keep-awake@~14.0.1:
   resolved "https://registry.npmjs.org/expo-keep-awake/-/expo-keep-awake-14.0.1.tgz"
   integrity sha512-c5mGCAIk2YM+Vsdy90BlEJ4ZX+KG5Au9EkJUIxXWlpnuKmDAJ3N+5nEZ7EUO1ZTheqoSBeAo4jJ8rTWPU+JXdw==
 
-expo-linear-gradient@^14.0.1:
-  version "14.0.1"
-  resolved "https://registry.npmjs.org/expo-linear-gradient/-/expo-linear-gradient-14.0.1.tgz"
-  integrity sha512-apGtUO9AZ52ZWvX9f6K9TamWw8XcUby7jZ0Pcvd5LxUO7pl7tDPx2VlKqpzbhhS4yfCiUwX58wqocwVnE/0ZVg==
+expo-linear-gradient@^12.0.0:
+  version "12.0.0"
+  resolved "https://registry.npmjs.org/expo-linear-gradient/-/expo-linear-gradient-12.0.0.tgz"
+  integrity sha512-4SQy4Q4B7v/bbcMDS//IIAuZarRCbR9z7UQE4bZOtp3sMEStZlvNHma0T/c1dkKOUwUaeerb2cqp5AljwYfjXQ==
 
 expo-modules-autolinking@2.0.4:
   version "2.0.4"
@@ -6212,7 +6212,6 @@ yocto-queue@^0.1.0:
     expo-av "^15.0.1"
     expo-camera "^16.0.10"
     expo-checkbox "^4.0.0"
-    expo-linear-gradient "^14.0.1"
     expo-status-bar "~2.0.0"
     react "18.3.1"
     react-native "0.76.5"

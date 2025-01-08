@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, LogBox } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 // Explore Flow
-import { Explore } from "../screens";
+import { Explore, TimeLine } from "../screens";
 
 // Profile Flow
 import {
@@ -22,7 +22,7 @@ const Home = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="Contact"
+        initialRouteName="TimeLine"
         screenOptions={{
           headerShown: false,
         }}
@@ -33,6 +33,7 @@ const Home = () => {
         <Stack.Screen name="Contact" component={Contact} />
         <Stack.Screen name="RequestFriend" component={RequestFriend} />
         <Stack.Screen name="AddFriend" component={AddFriend} />
+        <Stack.Screen name="TimeLine" component={TimeLine} />
       </Stack.Navigator>
     </NavigationContainer>
   );
