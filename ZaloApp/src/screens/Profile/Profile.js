@@ -239,6 +239,7 @@ const style = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     width: "100%",
+    paddingHorizontal: 10
   },
   iconBtn: {
     width: "15%",

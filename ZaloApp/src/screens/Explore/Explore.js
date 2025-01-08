@@ -23,7 +23,7 @@ const Explore = () => {
           <View style={style.iconBtn}>
             <Image
               alt="Zalo Video Icon"
-              source={require("../../../assets/img/Explore/Zalo_Mini_App_Icon-removebg-preview.png")}
+              source={require("../../../assets/img/Explore/Zalo_Video_Icon-removebg-preview.png")}
               style={{
                 width: "100%",
                 height: "100%",
