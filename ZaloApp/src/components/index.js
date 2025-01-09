@@ -5,6 +5,8 @@ import OfficialItem from "./OfficialItem/OfficialItem";
 import ReceivedFriendItem from "./ReceivedFriendItem/ReceivedFriendItem";
 import StatusBarIOS from "./StatusBarIOS/StatusBarIOS";
 import RequestFriendItem from "./RequestFriendItem/RequestFriendItem";
+import ChatListItem from "./ChatListItem/ChatListItem";
+import OtherItem from "./OtherItem/OtherItem";
 export {
   GlobalHeader,
   Suggest,
@@ -13,4 +15,6 @@ export {
   ReceivedFriendItem,
   RequestFriendItem,
   StatusBarIOS,
+  ChatListItem,
+  OtherItem
 };
