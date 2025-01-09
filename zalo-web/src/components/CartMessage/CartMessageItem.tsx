@@ -22,14 +22,14 @@ function CartMessageItem({
 }: CartMessageItemProps) {
   const [isCountVisible, setIsCountVisible] = useState<boolean>(true);
 
-  const handleCountClick: () => void = () => {
+  const handleClick: () => void = () => {
     setIsCountVisible(false);
   };
 
   return (
     <div
       className={cx("cart-message-item-container")}
-      onClick={handleCountClick}
+      onClick={handleClick}
     >
       <UserAvatar imgUrl={imgUrl} />
       <div className={cx("info")}>

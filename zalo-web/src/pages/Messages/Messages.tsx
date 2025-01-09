@@ -1,3 +1,4 @@
+import { useState } from "react";
 import classNames from "classnames/bind";
 import styles from "./Messages.module.scss";
 import SearchBar from "components/SearchBar/SearchBar";
@@ -12,6 +13,7 @@ import CartMessage from "components/CartMessage/CartMessage";
 const cx = classNames.bind(styles);
 
 function Messages() {
+
   return (
     <div className={cx("messages-container")}>
       <div>

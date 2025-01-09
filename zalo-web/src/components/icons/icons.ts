@@ -4,6 +4,7 @@ import {
   AiOutlineUsergroupAdd,
   AiOutlineUserAdd,
   AiOutlineFontColors,
+  AiOutlineEdit,
 } from "react-icons/ai";
 import { RiContactsBook3Line, RiContactsBook3Fill } from "react-icons/ri";
 import {
@@ -26,12 +27,18 @@ import {
   IoIosSearch,
   IoIosThumbsUp,
 } from "react-icons/io";
-import { HiMiniEllipsisHorizontal } from "react-icons/hi2";
-import { BsCameraVideo, BsLayoutSidebarReverse } from "react-icons/bs";
+import { HiMiniEllipsisHorizontal, HiOutlineUsers } from "react-icons/hi2";
+import {
+  BsCameraVideo,
+  BsLayoutSidebarReverse,
+  BsPinAngle,
+} from "react-icons/bs";
 import { GoSmiley } from "react-icons/go";
-import { LuSticker } from "react-icons/lu";
+import { LuSticker, LuAlarmClock } from "react-icons/lu";
 import { SlPaperClip } from "react-icons/sl";
 import { FaRegAddressCard } from "react-icons/fa6";
+import { TbLayoutSidebarRightFilled } from "react-icons/tb";
+import { FaRegBell } from "react-icons/fa";
 
 export {
   AiFillMessage,
@@ -63,4 +70,10 @@ export {
   FaRegAddressCard,
   AiOutlineFontColors,
   MdOutlineQuickreply,
+  TbLayoutSidebarRightFilled,
+  AiOutlineEdit,
+  FaRegBell,
+  BsPinAngle,
+  LuAlarmClock,
+  HiOutlineUsers,
 };

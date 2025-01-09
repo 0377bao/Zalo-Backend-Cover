@@ -1,9 +1,19 @@
+.wrapper {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+}
+
 .right-message-container {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  width: 100%;
+  width: calc(100% - 350px);
   background-color: white;
+
+  &.isConversationVisible {
+    width: 100%;
+  }
 }
 
 .header {
@@ -128,5 +138,9 @@
     &:hover {
       background-color: var(--background);
     }
+  }
+
+  .icon.active {
+    background-color: #DBEBFF;
   }
 }
