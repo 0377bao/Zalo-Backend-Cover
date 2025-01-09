@@ -4,8 +4,9 @@
 :root {
     --primary: #dd3333;
     --text: #7D7D7D;
-    --text-primary: #333;
-    --background: #f5f5f5;
+    --text-primary: #5a6981;
+    --background: #e5e7eb;
+    --height-header: 64px;
 }
 
 * {
@@ -23,4 +24,9 @@ body {
     font-size: 1.5rem;
     line-height: 1.5;
     text-rendering: optimizeSpeed;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
 }

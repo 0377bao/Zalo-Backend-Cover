@@ -9,7 +9,8 @@
   align-items: center;
   justify-content: space-between;
 
-  .sidebarTop, .sidebarBottom {
+  .sidebarTop,
+  .sidebarBottom {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -33,14 +34,14 @@
     transition: background-color 0.3s;
 
     &:hover {
-      background-color: #004DBF;
+      background-color: #004dbf;
       border: none;
       border-radius: "10px";
     }
   }
 
   .menuItem.active {
-    background-color: #004DBF;
+    background-color: #004dbf;
     border-radius: 10px;
   }
 

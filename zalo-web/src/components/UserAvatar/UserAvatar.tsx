@@ -4,7 +4,11 @@ type UserAvatarProps = {
   borderColor?: string;
 };
 
-function UserAvatar({ imgUrl, size = 50, borderColor = "#C5C7CA" }: UserAvatarProps) {
+function UserAvatar({
+  imgUrl,
+  size = 50,
+  borderColor = "#C5C7CA",
+}: UserAvatarProps) {
   return (
     <div
       style={{
