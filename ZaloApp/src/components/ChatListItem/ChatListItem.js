@@ -1,196 +1,352 @@
-import React from "react";
-import { View, Image, Text, StyleSheet, TouchableOpacity } from "react-native";
+import React, { useState, useRef } from "react";
+import {
+  View,
+  Text,
+  Button,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  TouchableWithoutFeedback,
+  FlatList,
+  LogBox,
+  Modal,
+} from "react-native";
 import AntDesign from "react-native-vector-icons/AntDesign";
+import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
+import SwipeableFlatList from "react-native-swipeable-list";
+import Feather from "react-native-vector-icons/Feather";
+LogBox.ignoreAllLogs();
+
 const ChatListItem = () => {
+  const rowRefs = useRef({});
+
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+
+  const [data, setData] = useState([
+    {
+      key: 1,
+      name: "Cloud của tôi",
+      lastMessage: "[Hình ảnh]",
+      time: "20 phút",
+      unread: 0,
+      pinned: true,
+      image: require("../../../assets/img/ChatList/MyCloud/My_Cloud_Avt-removebg-preview.png"),
+      autoUnread: true,
+    },
+    {
+      key: 2,
+      name: "User 1",
+      lastMessage: "Lorem ipsum dolor sit ...",
+      time: "10 giờ",
+      unread: 1,
+      pinned: true,
+      image: require("../../../assets/img/Profile/Default profile.jpg"),
+      autoUnread: false,
+    },
+    {
+      key: 3,
+      name: "User 2",
+      lastMessage: "Lorem ipsum dolor sit ...",
+      time: "10 giờ",
+      unread: 1,
+      pinned: false,
+      image: require("../../../assets/img/Profile/Default profile.jpg"),
+      autoUnread: false,
+    },
+    {
+      key: 4,
+      name: "User 3",
+      lastMessage: "Lorem ipsum dolor sit ...",
+      time: "10 giờ",
+      unread: 1,
+      pinned: false,
+      image: require("../../../assets/img/Profile/Default profile.jpg"),
+      autoUnread: false,
+    },
+    {
+      key: 5,
+      name: "User 5",
+      lastMessage: "Lorem ipsum dolor sit ...",
+      time: "21/22/23",
+      unread: 1,
+      pinned: false,
+      image: require("../../../assets/img/Profile/Default profile.jpg"),
+      autoUnread: false,
+    },
+  ]);
+
+  const handleMarkAsUnread = (itemKey) => {
+    setData((prevData) =>
+      prevData.map((item) =>
+        item.key === itemKey ? { ...item, unread: 1, autoUnread: true } : item
+      )
+    );
+
+    if (rowRefs.current[itemKey] && rowRefs.current[itemKey].close) {
+      rowRefs.current[itemKey].close();
+    }
+  };
+
+  const renderQuickActions = ({ item }) => {
+    const isSpecialItem = item.key === 1 || item.name === "Cloud của tôi";
+    if (isSpecialItem) {
+      return (
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "flex-end",
+            height: 80,
+          }}
+        >
+          <TouchableOpacity
+            onPress={() => handlePinToggle(item.key)}
+            style={{
+              backgroundColor: "#6939cd",
+              padding: 15,
+              gap: 5,
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            <MaterialCommunityIcons
+              name={item.pinned ? "pin-off" : "pin"}
+              color={"#fff"}
+              size={20}
+            ></MaterialCommunityIcons>
+            <Text style={{ color: "white" }}>
+              {item.pinned ? "Bỏ ghim" : "Ghim"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      );
+    }
+
+    return (
+      <View
+        style={{ flexDirection: "row", justifyContent: "flex-end", height: 80 }}
+      >
+        <TouchableOpacity
+          style={{
+            backgroundColor: "#909398",
+            padding: 15,
+            gap: 5,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+          onPress={() => {
+            setSelectedItem(item);
+            setModalVisible(true);
+          }}
+        >
+          <Feather name="more-horizontal" color={"#fff"} size={20}></Feather>
+          <Text style={{ color: "white" }}>Thêm</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={{
+            backgroundColor: "#f40000",
+            padding: 15,
+            gap: 5,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Feather name="trash" color={"#fff"} size={20}></Feather>
+          <Text style={{ color: "white" }}>Xóa</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => {
+            handleMarkAsUnread(item.key);
+            if (rowRefs.current[item.key] && rowRefs.current[item.key].close) {
+              rowRefs.current[item.key].close();
+            }
+          }}
+          style={{
+            backgroundColor: "#1068fe",
+            padding: 15,
+            gap: 5,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Feather name="message-circle" color={"#fff"} size={20}></Feather>
+          <Text style={{ color: "white" }}>Chưa đọc</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
+  //   Bỏ ghim button
+  const handlePinToggle = (itemKey) => {
+    setData((prevData) =>
+      prevData.map((item) =>
+        item.key === itemKey ? { ...item, pinned: !item.pinned } : item
+      )
+    );
+  };
+
+  const renderItem = ({ item }) => {
+    const isSpecialItem = item.key === 1 || item.name === "Cloud của tôi";
+    return (
+      <TouchableOpacity
+        onPress={() =>
+          setData((prev) =>
+            prev.map((d) =>
+              d.key === item.key ? { ...d, unread: 0, autoUnread: false } : d
+            )
+          )
+        }
+        ref={(ref) => (rowRefs.current[item.key] = ref)}
+        style={[
+          style.chatListItem,
+          { backgroundColor: item.pinned ? "#f9f9f9" : "#fff" },
+        ]}
+      >
+        {/* Avatar Chat Here */}
+        <View style={style.avatarContainer}>
+          <Image style={style.avt} source={item.image}></Image>
+        </View>
+
+        {/* Chat Info Here */}
+
+        <View style={style.chatInfoContainer}>
+          <Text style={{ fontSize: 18 }}>{item.name}</Text>
+          {item.unread >= 1 ? (
+            <Text style={{ fontSize: 14, color: "#000" }}>
+              {item.lastMessage}
+            </Text>
+          ) : (
+            <Text style={{ fontSize: 14, color: "#747373" }}>
+              {item.lastMessage}
+            </Text>
+          )}
+        </View>
+
+        {/* Status Here */}
+        <View style={style.statusContainer}>
+          {/* Pin Icon and Local Date Time Here */}
+          <View style={style.pinIconAndTimeContainer}>
+            <View
+              style={{
+                width: "30%",
+                height: "100%",
+                justifyContent: "flex-end",
+                alignItems: "flex-start",
+              }}
+            >
+              {item.pinned == true ? (
+                <MaterialCommunityIcons
+                  name="pin"
+                  size={20}
+                  color="#747373"
+                  style={{ transform: [{ rotate: "45deg" }] }}
+                />
+              ) : null}
+            </View>
+            <View
+              style={{
+                width: "70%",
+                height: "100%",
+                justifyContent: "flex-end",
+                alignItems: "center",
+              }}
+            >
+              <Text style={{ color: "#747373" }}>{item.time}</Text>
+            </View>
+          </View>
+
+          {/* Number of unread messages here */}
+          <View style={style.nouContainer}>
+            {item.unread >= 1 && !item.autoUnread ? (
+              <View style={style.numberUnreadSymbol}>
+                <Text
+                  style={{ color: "white", fontSize: 15, fontWeight: "bold" }}
+                >
+                  1
+                </Text>
+              </View>
+            ) : item.autoUnread ? (
+              <View
+                style={[
+                  style.numberUnreadSymbol,
+                  { width: 10, height: 10, margin: 5 },
+                ]}
+              ></View>
+            ) : null}
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  };
+
   return (
     <View style={style.chatListContainer}>
-      {/* If Pinned Icon, Change Background Color ##f9f9f9 */}
-      {/* My Cloud */}
-      <TouchableOpacity
-        style={[style.chatListItem, { backgroundColor: "#f9f9f9" }]}
+      <SwipeableFlatList
+        data={data}
+        renderItem={renderItem}
+        renderQuickActions={renderQuickActions}
+        //   maxSwipeDistance={data.some((item) => item.name === "Cloud của tôi") ? 80 : 220}
+        maxSwipeDistance={210}
+        keyExtractor={(item) => item.key.toString()}
+        onSwipeableOpen={(rowItem) => {}}
+        onSwipeableClose={(rowItem) => {
+          if (rowItem.item.unread === 0) {
+            if (
+              rowRefs.current[rowItem.item.key] &&
+              rowRefs.current[rowItem.item.key].close
+            ) {
+              rowRefs.current[rowItem.item.key].close();
+            }
+          }
+        }}
+      />
+
+      <Modal
+        transparent={true}
+        animationType="slide"
+        visible={modalVisible}
+        onRequestClose={() => {
+          setModalVisible(!modalVisible);
+        }}
       >
-        {/* Avatar Chat Here */}
-        <View style={style.avatarContainer}>
-          <Image
-            style={style.avt}
-            source={require("../../../assets/img/ChatList/MyCloud/My_Cloud_Avt-removebg-preview.png")}
-          ></Image>
-        </View>
-
-        {/* Chat Info Here */}
-
-        <View style={style.chatInfoContainer}>
-          <Text style={{ fontSize: 18 }}>Cloud của tôi</Text>
-          <Text style={{ fontSize: 14, color: "#747373" }}>[Hình ảnh]</Text>
-        </View>
-
-        {/* Status Here */}
-        <View style={style.statusContainer}>
-          {/* Pin Icon and Local Date Time Here */}
-          <View style={style.pinIconAndTimeContainer}>
-            <View
-              style={{
-                width: "30%",
-                height: "100%",
-                justifyContent: "flex-end",
-                alignItems: "center",
+        <View style={style.modalContainer}>
+          <View style={style.modalContent}>
+            <TouchableOpacity
+              onPress={() => {
+                handlePinToggle(selectedItem.key);
+                setModalVisible(false);
               }}
+              style={style.modalButton}
             >
-              <AntDesign
-                name="pushpino"
+              <MaterialCommunityIcons
+                name={
+                  selectedItem && selectedItem.pinned
+                    ? "pin-off-outline"
+                    : "pin-outline"
+                }
                 size={20}
-                color="#747373"
-                style={{ transform: [{ rotate: "90deg" }] }}
+                color="#000"
               />
-            </View>
-            <View
-              style={{
-                width: "70%",
-                height: "100%",
-                justifyContent: "flex-end",
-                alignItems: "center",
-              }}
-            >
-              <Text style={{ color: "#747373" }}>10 giờ</Text>
-            </View>
-          </View>
-
-          {/* Number of unread messages here */}
-          <View style={style.nouContainer}>
-            {/* Nothing here because this is My Cloud Component */}
-          </View>
-        </View>
-      </TouchableOpacity>
-
-      {/* User 1*/}
-      {/* Pinned, Unread */}
-      <TouchableOpacity
-        style={[style.chatListItem, { backgroundColor: "#f9f9f9" }]}
-      >
-        {/* Avatar Chat Here */}
-        <View style={style.avatarContainer}>
-          <Image
-            style={style.avt}
-            source={require("../../../assets/img/Profile/Default profile.jpg")}
-          ></Image>
-        </View>
-
-        {/* Chat Info Here */}
-
-        <View style={style.chatInfoContainer}>
-          <Text style={{ fontSize: 18 }}>User 1</Text>
-          <Text style={{ fontSize: 14, color: "#747373" }}>
-            Lorem ipsum dolor sit ...{" "}
-          </Text>
-        </View>
-
-        {/* Status Here */}
-        <View style={style.statusContainer}>
-          {/* Pin Icon and Local Date Time Here */}
-          <View style={style.pinIconAndTimeContainer}>
-            <View
-              style={{
-                width: "30%",
-                height: "100%",
-                justifyContent: "flex-end",
-                alignItems: "center",
-              }}
-            >
-              <AntDesign
-                name="pushpino"
-                size={20}
-                color="#747373"
-                style={{ transform: [{ rotate: "90deg" }] }}
-              />
-            </View>
-            <View
-              style={{
-                width: "70%",
-                height: "100%",
-                justifyContent: "flex-end",
-                alignItems: "center",
-              }}
-            >
-              <Text style={{ color: "#747373" }}>10 giờ</Text>
-            </View>
-          </View>
-
-          {/* Number of unread messages here */}
-          <View style={style.nouContainer}>
-            <View style={style.numberUnreadSymbol}>
-              <Text
-                style={{ color: "white", fontSize: 15, fontWeight: "bold" }}
-              >
-                1
+              <Text style={style.modalButtonText}>
+                {selectedItem && selectedItem.pinned ? "Bỏ ghim" : "Ghim"}
               </Text>
-            </View>
+            </TouchableOpacity>
+            <TouchableOpacity style={style.modalButton}>
+              <Feather name="bell-off" size={20} color="#000" />
+              <Text style={style.modalButtonText}>Tắt thông báo</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={style.modalButton}>
+              <Feather name="folder" size={20} color="#000" />
+              <Text style={style.modalButtonText}>Chuyển sang mục Khác</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={style.modalButton}>
+              <Feather name="eye-off" size={20} color="#000" />
+              <Text style={style.modalButtonText}>Ẩn</Text>
+            </TouchableOpacity>
           </View>
         </View>
-      </TouchableOpacity>
-
-      {/* User 2*/}
-      {/* Not Pinned, Unread */}
-      <TouchableOpacity
-        style={[style.chatListItem, { backgroundColor: "none" }]}
-      >
-        {/* Avatar Chat Here */}
-        <View style={style.avatarContainer}>
-          <Image
-            style={style.avt}
-            source={require("../../../assets/img/Profile/Default profile.jpg")}
-          ></Image>
-        </View>
-
-        {/* Chat Info Here */}
-
-        <View style={style.chatInfoContainer}>
-          <Text style={{ fontSize: 18 }}>User 1</Text>
-          <Text style={{ fontSize: 14, color: "#747373" }}>
-            Lorem ipsum dolor sit ...{" "}
-          </Text>
-        </View>
-
-        {/* Status Here */}
-        <View style={style.statusContainer}>
-          {/* Pin Icon and Local Date Time Here */}
-          <View style={style.pinIconAndTimeContainer}>
-            <View
-              style={{
-                width: "30%",
-                height: "100%",
-                justifyContent: "flex-end",
-                alignItems: "center",
-              }}
-            >
-              {/* <AntDesign name="pushpino" 
-                                        size={20} 
-                                        color="#747373"
-                                        style={{transform: [{rotate: '90deg'}]}}/> */}
-            </View>
-            <View
-              style={{
-                width: "70%",
-                height: "100%",
-                justifyContent: "flex-end",
-                alignItems: "center",
-              }}
-            >
-              <Text style={{ color: "#747373" }}>10 giờ</Text>
-            </View>
-          </View>
-
-          {/* Number of unread messages here */}
-          <View style={style.nouContainer}>
-            <View style={style.numberUnreadSymbol}>
-              <Text
-                style={{ color: "white", fontSize: 15, fontWeight: "bold" }}
-              >
-                1
-              </Text>
-            </View>
-          </View>
-        </View>
-      </TouchableOpacity>
+      </Modal>
     </View>
   );
 };
@@ -203,7 +359,7 @@ const style = StyleSheet.create({
     width: "100%",
   },
   chatListItem: {
-    flex: 0.13,
+    height: 80,
     width: "100%",
     flexDirection: "row",
     borderBottomWidth: 0.5,
@@ -216,7 +372,7 @@ const style = StyleSheet.create({
     alignItems: "center",
   },
   chatInfoContainer: {
-    width: "50%",
+    width: "45%",
     height: "100%",
     flexDirection: "column",
     justifyContent: "center",
@@ -224,7 +380,7 @@ const style = StyleSheet.create({
     gap: 5,
   },
   statusContainer: {
-    width: "25%",
+    width: "30%",
     height: "100%",
     flexDirection: "column",
     paddingHorizontal: 10,
@@ -254,5 +410,29 @@ const style = StyleSheet.create({
     borderRadius: 50,
     justifyContent: "center",
     alignItems: "center",
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0,0,0,0.5)",
+  },
+  modalContent: {
+    width: 300,
+    backgroundColor: "white",
+    borderRadius: 10,
+    padding: 20,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 10,
+    marginBottom: 10,
+  },
+  modalButtonText: {
+    marginLeft: 10,
+    fontSize: 18,
   },
 });
