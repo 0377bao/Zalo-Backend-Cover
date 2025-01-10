@@ -8,6 +8,7 @@ import RequestFriendItem from "./RequestFriendItem/RequestFriendItem";
 import ChatListItem from "./ChatListItem/ChatListItem";
 import StoryItem from "./StoryItem/StoryItem";
 import PostItem from "./PostItem/PostItem";
+import OtherItem from "./OtherItem/OtherItem";
 export {
   GlobalHeader,
   Suggest,
@@ -19,4 +20,5 @@ export {
   ChatListItem,
   StoryItem,
   PostItem,
+  OtherItem,
 };
