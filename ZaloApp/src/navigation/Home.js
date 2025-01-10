@@ -4,7 +4,7 @@ import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 // ChatList flow
-import { ChatList } from "../screens";
+import { ChatList, StoryDetail } from "../screens";
 
 // Explore Flow
 import { Explore, TimeLine } from "../screens";
@@ -43,6 +43,7 @@ const Home = () => {
         <Stack.Screen name="RequestFriend" component={RequestFriend} />
         <Stack.Screen name="AddFriend" component={AddFriend} />
         <Stack.Screen name="TimeLine" component={TimeLine} />
+        <Stack.Screen name="StoryDetail" component={StoryDetail} />
       </Stack.Navigator>
     </NavigationContainer>
   );
