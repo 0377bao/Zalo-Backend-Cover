@@ -52,6 +52,11 @@ const OtherItem = () => {
       name: "SinhVien_Nganh_SE_3",
       image: require("../../../assets/img/Profile/Default profile.jpg"),
     },
+    {
+      id: 10,
+      name: "SinhVien_Nganh_SE_3",
+      image: require("../../../assets/img/Profile/Default profile.jpg"),
+    },
 
   ];
 

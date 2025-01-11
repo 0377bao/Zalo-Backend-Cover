@@ -1,0 +1,492 @@
+import React, { useState, useRef, useEffect, useLayoutEffect} from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  FlatList,
+  Platform,
+  Image,
+  StatusBar,
+  Modal,
+  TouchableWithoutFeedback ,
+  KeyboardAvoidingView,
+  Keyboard
+} from "react-native";
+import Icon from "react-native-vector-icons/Ionicons";
+import AntDesign from "react-native-vector-icons/AntDesign";
+import Feather from "react-native-vector-icons/Feather";
+import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
+import Octicons from "react-native-vector-icons/Octicons";
+import {StatusBarIOS} from '../../components'
+
+const ChatScreen = ({ route, navigation }) => {
+  const { item } = route.params;
+  const flatListRef = useRef(null);
+  const [newMessage, setNewMessage] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  // Message Data
+  const [messages, setMessages] = useState([
+   
+  ]);
+
+  const [isModalVisible, setModalVisible] = useState(false);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+
+  // Tự động đẩy dữ liệu cuối cùng lên trên
+  const scrollToBottom = () => {
+    if (flatListRef.current) {
+      flatListRef.current.scrollToEnd({ animated: true });
+    }
+  };
+
+  // Chỉnh sửa giao diện nhập tin nhắn khi bàn phím mở và đóng
+  const [inputPaddingBottom, setInputPaddingBottom] = useState(25);
+  const [inputHeight, setInputHeight] = useState(70);
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      "keyboardDidShow",
+      () => {
+        setInputHeight(50);
+        setInputPaddingBottom(0);
+      }
+    );
+    const keyboardDidHideListener = Keyboard.addListener(
+      "keyboardDidHide",
+      () => {
+        setInputHeight(75);
+        setInputPaddingBottom(15);
+      }
+    );
+    return () => {
+      keyboardDidHideListener.remove();
+      keyboardDidShowListener.remove();
+    };
+  }, []);
+
+
+
+  // Chỉnh sửa giao diện chatList tự động cuộn trong quá trình nhắn tin
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+      setKeyboardVisible(true);
+      scrollToBottom();
+    });
+
+    const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardVisible(false);
+      scrollToBottom();
+    });
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!keyboardVisible) {
+      scrollToBottom(); 
+    }
+  }, [messages, keyboardVisible]);
+
+  // Modal Ellipsis-horizontal
+  const toggleModal = () => {
+    setModalVisible(!isModalVisible);
+  };
+
+
+  const handleTyping = (text) => {
+    setNewMessage(text);
+
+    if (!isTyping) {
+      setIsTyping(true);
+      setTimeout(() => setIsTyping(false), 2000);
+    }
+  };
+
+  const renderMessage = ({ item }) => (
+    <View
+      style={[
+        styles.messageContainer,
+        item.sender === "me" ? styles.myMessage : styles.otherMessage,
+      ]}
+    >
+      <Text style={styles.messageText}>{item.text}</Text>
+      <Text
+        style={[
+          styles.timeText,
+          item.sender === "me" ? styles.myTime : styles.otherTime,
+        ]}
+      >
+        {item.time}
+      </Text>
+    </View>
+  );
+
+  const sendMessage = () => {
+    if (newMessage.trim()) {
+      const newMsg = {
+        id: Date.now().toString(),
+        sender: "me",
+        text: newMessage,
+        time: "22:55",
+      };
+      setMessages((prevMessages) => [...prevMessages, newMsg]);
+      setNewMessage("");
+      setTimeout(() => {
+        flatListRef.current.scrollToIndex({
+          index: messages.length,
+          animated: true,
+        });
+      }, 100);
+    }
+  };
+
+  return (
+      <View style={styles.container}>
+        <StatusBarIOS />
+      
+      <KeyboardAvoidingView style={styles.container} 
+      
+        behavior={Platform.OS === "ios" ? "padding" : "height"} 
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0} >
+        <View style={styles.headerContainer}>
+          <View style={styles.headerLeftGroup}>
+            <TouchableOpacity>
+              <AntDesign
+                name="left"
+                size={20}
+                color="white"
+                onPress={() => navigation.goBack()}
+              />
+            </TouchableOpacity>
+            <Text style={{ fontSize: 17, color: "#fff", fontWeight: '600', letterSpacing: 0.25 }}>
+              {item.name}
+            </Text>
+          </View>
+
+          <View style={styles.headerRightGroup}>
+            {/* Contain Call, Video Call and More */}
+            <TouchableOpacity>
+              <Feather name="phone" size={24} color="white" />
+            </TouchableOpacity>
+            <TouchableOpacity>
+              <Feather name="video" size={24} color="white" />
+            </TouchableOpacity>
+            <TouchableOpacity>
+              <Feather name="list" size={24} color="white" />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {messages && messages.length > 0 ? (
+          <FlatList
+            ref={flatListRef}
+            data={messages}
+            renderItem={renderMessage}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={[styles.chatList]}
+          />
+        ) : (
+          <View style={styles.emptyContainer}>
+            <View style={{width: '100%', justifyContent: 'center', alignItems: 'center'}}>
+              <View style={styles.defaultMessage}>
+                
+                {/* Image Top */}
+                <View style={{width: '100%', height: 100}}>
+                  <Image
+                    source={{ uri: "https://picsum.photos/200/300" }}
+                    style={styles.defaultImage}
+                  />
+                </View>
+
+                {/* User Detail Bottom */}
+                <View style={{width: '100%', flexDirection: 'row'}}>
+                    {/* Avatar Left. OnPress = Full Profile */}
+                    <TouchableOpacity style={{width: '25%', justifyContent: 'flex-start', alignItems: 'center', paddingVertical: 5}}>
+                      <Image
+                        source={item.image}
+                        style={{width: 40, height: 40, borderRadius: 50}}
+                      />
+                    </TouchableOpacity>
+
+                    {/* User Detail Right */}
+                    <View style={{width: '65%', height: '100%'}}>
+                      <Text style={styles.userName}>{item.name}</Text>
+                      <Text style={styles.subMessage}>
+                        Let start this conversations with great stories!
+                      </Text>
+                    </View>
+
+                </View>
+                
+              </View>
+            </View>
+          </View>
+        )}
+
+
+        {isTyping && (
+          <Text style={styles.typingText}>
+            {Platform.OS === "web"
+              ? `${item.name} Đang soạn tin trên máy tính ...`
+              : `${item.name} Đang soạn tin ...`}
+          </Text>
+        )}
+
+        <View style={[styles.inputContainer, {height: inputHeight, paddingBottom: inputPaddingBottom}]}>
+          <TouchableOpacity style={styles.iconButton}>
+            <Octicons name="smiley" size={23} color="#666" />
+          </TouchableOpacity>
+          <TextInput
+            style={styles.input}
+            placeholder="Tin nhắn"
+            placeholderTextColor="#999"
+            value={newMessage}
+            onChangeText={handleTyping}
+          />
+
+          {newMessage.trim() === "" ? (
+            <>
+              <TouchableOpacity style={styles.iconButton}>
+                <Icon name="ellipsis-horizontal" size={23} color="#666" onPress={toggleModal}/>
+              </TouchableOpacity>
+              {/* Ellipsis-horizontal Modal */}
+              <Modal
+                animationType="slide"
+                transparent={true}
+                visible={isModalVisible}
+                onRequestClose={() => setModalVisible(false)}>
+                  <TouchableWithoutFeedback onPress={() => setModalVisible(false)}>
+                    <View style={styles.modalOverlay}>
+                      <TouchableWithoutFeedback>
+                        <View style={styles.modalContent}>
+                          <View style={styles.row}>
+                            <TouchableOpacity style={styles.option}>
+                              <Icon name="location-outline" size={30} color="#FF6D6D" />
+                              <Text style={styles.optionText}>Vị trí</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={styles.option}>
+                              <Icon name="document-text-outline" size={30} color="#3A6BDB" />
+                              <Text style={styles.optionText}>Tài liệu</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={styles.option}>
+                              <Icon name="alarm-outline" size={30} color="#FC5C65" />
+                              <Text style={styles.optionText}>Nhắc hẹn</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={styles.option}>
+                              <Icon name="flash-outline" size={30} color="#007AFF" />
+                              <Text style={styles.optionText}>Tin nhắn nhanh</Text>
+                            </TouchableOpacity>
+                          </View>
+                          <View style={styles.row}>
+                            <TouchableOpacity style={styles.option}>
+                              <Icon name="swap-horizontal-outline" size={30} color="#32B76C" />
+                              <Text style={styles.optionText}>Chuyển khoản</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={styles.option}>
+                              <Icon name="card-outline" size={30} color="#3A6BDB" />
+                              <Text style={styles.optionText}>Danh thiếp</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={styles.option}>
+                              <Icon name="cloud-outline" size={30} color="#4B7BEC" />
+                              <Text style={styles.optionText}>Cloud của tôi</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={styles.option}>
+                              <Icon name="wallet-outline" size={30} color="#8854D0" />
+                              <Text style={styles.optionText}>Gửi số tài khoản</Text>
+                            </TouchableOpacity>
+                          </View>
+                          <View style={styles.row}>
+                            <TouchableOpacity style={styles.option}>
+                              <Icon name="logo-github" size={30} color="#26de81" />
+                              <Text style={styles.optionText}>@GIF</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={styles.option}>
+                              <Icon name="brush-outline" size={30} color="#FC5C65" />
+                              <Text style={styles.optionText}>Vẽ hình</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={styles.option}>
+                              <Icon name="text-outline" size={30} color="#F7B731" />
+                              <Text style={styles.optionText}>Kiểu chữ</Text>
+                            </TouchableOpacity>
+                          </View>
+                        </View>
+                      </TouchableWithoutFeedback>
+                    </View>
+                </TouchableWithoutFeedback>
+              </Modal>
+
+              <TouchableOpacity style={styles.iconButton}>
+                <MaterialCommunityIcons
+                  name="microphone-outline"
+                  size={23}
+                  color="#666"
+                />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.iconButton}>
+                <Icon name="image" size={23} color="#666" />
+              </TouchableOpacity>
+            </>
+          ) : (
+            <TouchableOpacity onPress={sendMessage} style={styles.sendButton}>
+              <Icon name="send" size={23} color="#007AFF" />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        <StatusBar style="auto" />
+      </KeyboardAvoidingView>
+      </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#e4e8f3" },
+  headerContainer: {
+    width: "100%",
+    height: 60,
+    backgroundColor: "#008efc",
+    justifyContent: "flex-end",
+    padding: 10,
+    alignItems: "center",
+    flexDirection: "row",
+  },
+  headerLeftGroup: {
+    flexDirection: "row",
+    gap: 10,
+    justifyContent: "flex-start",
+    alignItems: "flex-end",
+    padding: 5,
+    width: "60%",
+    height: "100%",
+  },
+  headerRightGroup: {
+    flexDirection: "row",
+    gap: 10,
+    padding: 5,
+    justifyContent: "space-evenly",
+    alignItems: "flex-end",
+    width: "40%",
+    height: "100%",
+  },
+  chatList: { padding: 8 },
+  messageContainer: {
+    marginBottom: 8,
+    padding: 10,
+    borderRadius: 12,
+    maxWidth: "75%",
+  },
+  myMessage: {
+    alignSelf: "flex-end",
+    backgroundColor: "#d2effd",
+  },
+  otherMessage: {
+    alignSelf: "flex-start",
+    backgroundColor: "#fefefe",
+  },
+  messageText: { fontSize: 16 },
+  timeText: { fontSize: 12, color: "#999", marginTop: 4, textAlign: "right" },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: '100%',
+    width: '100%',
+  },
+  defaultMessage: {
+    borderRadius: 10,
+    backgroundColor: '#ffffff',
+    elevation: 2,
+    width: '85%',
+    height: 170
+  },
+  defaultImage: {
+    width: '100%',
+    height: 100,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+    marginBottom: 10,
+    objectFit: 'cover',
+  },
+  userName: {
+    fontWeight: 'bold',
+    fontSize: 15,
+    marginTop: 5,
+    marginBottom: 2,
+  },
+  subMessage: {
+    fontSize: 13,
+    color: '#666',
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    borderColor: '#ccc',
+    backgroundColor: '#fff',
+    width: '100%',
+  },
+  input: {
+    flex: 1,
+    fontSize: 16,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    color: '#333',
+  },
+  iconButton: {
+    paddingHorizontal: 10,
+  },
+  sendButton: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
+  },
+  myTime: {
+    textAlign: "right",
+  },
+  otherTime: {
+    textAlign: "left",
+  },
+  typingText: {
+    fontStyle: 'italic',
+    color: '#666',
+    alignSelf: 'flex-start',
+    borderRadius: 12,
+    maxWidth: '60%',
+    backgroundColor: 'transparent',
+    paddingLeft: 15,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    padding: 20,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingBottom: 40,
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 15,
+  },
+  option: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '23%',
+  },
+  optionText: {
+    marginTop: 8,
+    fontSize: 14,
+    color: '#333',
+    textAlign: 'center',
+  },
+});
+
+export default ChatScreen;

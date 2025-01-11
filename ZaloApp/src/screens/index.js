@@ -9,9 +9,9 @@ import Explore from "./Explore/Explore";
 import Profile from "./Profile/Profile";
 import ChangeAccount from "./Profile/ChangeAccount";
 import AddFriend from "./AddFriend/AddFriend";
+import Chat from "./Chat/Chat";
 
 
-export { ChatList };
 
-export { Contact, RequestFriend, Explore, Profile, ChangeAccount, AddFriend };
+export { Contact, RequestFriend, Explore, Profile, ChangeAccount, AddFriend, ChatList, Chat };
 

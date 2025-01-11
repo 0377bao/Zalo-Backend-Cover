@@ -27,7 +27,7 @@ const ChatList = ({ navigation }) => {
 
             {/* Ưu tiên */}
             {activeTab === "Ưu tiên" ? (
-                <ChatListItem/>
+                <ChatListItem navigation={navigation}/>
             ) : (
                 <OtherItem/>
             )}
