@@ -8,156 +8,165 @@ import {
   ScrollView,
 } from "react-native";
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
+import { GlobalHeader, StatusBarIOS } from "../../components";
 
-const Explore = () => {
+const Explore = ({ navigation, route }) => {
   return (
-    <ScrollView
-      contentContainerStyle={style.container}
-      showsHorizontalScrollIndicator={false}
-      showsVerticalScrollIndicator={false}
-    >
-      {/*  #1 */}
-      <View style={style.componentStyle}>
-        {/* 1.1 */}
-        <TouchableOpacity style={style.componentStyleItem}>
-          <View style={style.iconBtn}>
-            <Image
-              alt="Zalo Video Icon"
-              source={require("../../../assets/img/Explore/Zalo_Video_Icon-removebg-preview.png")}
-              style={{
-                width: "100%",
-                height: "100%",
-                transform: [{ rotate: "90deg" }],
-              }}
-            />
-          </View>
+    <>
+      <StatusBarIOS />
+      <GlobalHeader route={{ name: "explore" }} navigation={navigation} />
+      <ScrollView
+        contentContainerStyle={style.container}
+        showsHorizontalScrollIndicator={false}
+        showsVerticalScrollIndicator={false}
+      >
+        {/*  #1 */}
+        <View style={style.componentStyle}>
+          {/* 1.1 */}
+          <TouchableOpacity style={style.componentStyleItem}>
+            <View style={style.iconBtn}>
+              <Image
+                alt="Zalo Video Icon"
+                source={require("../../../assets/img/Explore/Zalo_Video_Icon-removebg-preview.png")}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  transform: [{ rotate: "90deg" }],
+                }}
+              />
+            </View>
 
-          <View style={style.content}>
-            <Text style={{ fontSize: 18, fontWeight: "500" }}>Zalo Video</Text>
-            <Text style={{ color: "#747373" }}>
-              Kênh xem có nhiều video mới..
-            </Text>
-          </View>
+            <View style={style.content}>
+              <Text style={{ fontSize: 18, fontWeight: "500" }}>
+                Zalo Video
+              </Text>
+              <Text style={{ color: "#747373" }}>
+                Kênh xem có nhiều video mới..
+              </Text>
+            </View>
 
-          <View style={style.option}>
-            <Image
-              alt="Image Example 1"
-              source={require("../../../assets/img/Explore/Zalo_Video_Icon-removebg-preview.png")}
-              style={{ width: "100%", height: "100%" }}
-            />
-          </View>
-        </TouchableOpacity>
+            <View style={style.option}>
+              <Image
+                alt="Image Example 1"
+                source={require("../../../assets/img/Explore/Zalo_Video_Icon-removebg-preview.png")}
+                style={{ width: "100%", height: "100%" }}
+              />
+            </View>
+          </TouchableOpacity>
 
-        {/* 1.2 */}
-        <TouchableOpacity style={style.componentStyleItem}>
-          <View style={style.iconBtn}>
-            <Image
-              alt="Game Center Icon"
-              source={require("../../../assets/img/Explore/Zalo_Game_Center_Icon-removebg-preview.png")}
-              style={{ width: "100%", height: "100%", objectFit: "contain" }}
-            />
-          </View>
+          {/* 1.2 */}
+          <TouchableOpacity style={style.componentStyleItem}>
+            <View style={style.iconBtn}>
+              <Image
+                alt="Game Center Icon"
+                source={require("../../../assets/img/Explore/Zalo_Game_Center_Icon-removebg-preview.png")}
+                style={{ width: "100%", height: "100%", objectFit: "contain" }}
+              />
+            </View>
 
-          <View style={style.content}>
-            <Text style={{ fontSize: 18, fontWeight: "500" }}>Game Center</Text>
-          </View>
+            <View style={style.content}>
+              <Text style={{ fontSize: 18, fontWeight: "500" }}>
+                Game Center
+              </Text>
+            </View>
 
-          <View style={style.option}>
-            <FontAwesome6 name="angle-right" size={20} color="#747373" />
-          </View>
-        </TouchableOpacity>
-      </View>
+            <View style={style.option}>
+              <FontAwesome6 name="angle-right" size={20} color="#747373" />
+            </View>
+          </TouchableOpacity>
+        </View>
 
-      {/* #2 */}
-      <View style={[style.componentStyle, { flex: 0.3 }]}>
-        {/* 2.1 */}
-        <TouchableOpacity style={style.componentStyleItem}>
-          <View style={style.iconBtn}>
-            <Image
-              alt="Zalo Video Icon"
-              source={require("../../../assets/img/Explore/Zalo_Tien_Ich_Doi_Song_Icon-removebg-preview.png")}
-              style={{ width: "100%", height: "100%", objectFit: "contain" }}
-            />
-          </View>
+        {/* #2 */}
+        <View style={[style.componentStyle, { flex: 0.3 }]}>
+          {/* 2.1 */}
+          <TouchableOpacity style={style.componentStyleItem}>
+            <View style={style.iconBtn}>
+              <Image
+                alt="Zalo Video Icon"
+                source={require("../../../assets/img/Explore/Zalo_Tien_Ich_Doi_Song_Icon-removebg-preview.png")}
+                style={{ width: "100%", height: "100%", objectFit: "contain" }}
+              />
+            </View>
 
-          <View style={style.content}>
-            <Text style={{ fontSize: 18, fontWeight: "500" }}>
-              Tiện ích đời sống
-            </Text>
-            <Text style={{ color: "#747373" }}>
-              Nạp điện thoại, Lịch bóng đá, ...
-            </Text>
-          </View>
+            <View style={style.content}>
+              <Text style={{ fontSize: 18, fontWeight: "500" }}>
+                Tiện ích đời sống
+              </Text>
+              <Text style={{ color: "#747373" }}>
+                Nạp điện thoại, Lịch bóng đá, ...
+              </Text>
+            </View>
 
-          <View style={style.option}>
-            <FontAwesome6 name="angle-right" size={20} color="#747373" />
-          </View>
-        </TouchableOpacity>
+            <View style={style.option}>
+              <FontAwesome6 name="angle-right" size={20} color="#747373" />
+            </View>
+          </TouchableOpacity>
 
-        {/* 2.2 */}
-        <TouchableOpacity style={style.componentStyleItem}>
-          <View style={style.iconBtn}>
-            <Image
-              alt="Zalo Video Icon"
-              source={require("../../../assets/img/Explore/Zalo_Tien_Ich_Tai_Chinh_Icon-removebg-preview.png")}
-              style={{ width: "100%", height: "100%", objectFit: "contain" }}
-            />
-          </View>
+          {/* 2.2 */}
+          <TouchableOpacity style={style.componentStyleItem}>
+            <View style={style.iconBtn}>
+              <Image
+                alt="Zalo Video Icon"
+                source={require("../../../assets/img/Explore/Zalo_Tien_Ich_Tai_Chinh_Icon-removebg-preview.png")}
+                style={{ width: "100%", height: "100%", objectFit: "contain" }}
+              />
+            </View>
 
-          <View style={style.content}>
-            <Text style={{ fontSize: 18, fontWeight: "500" }}>
-              Tiện ích tài chính
-            </Text>
-          </View>
+            <View style={style.content}>
+              <Text style={{ fontSize: 18, fontWeight: "500" }}>
+                Tiện ích tài chính
+              </Text>
+            </View>
 
-          <View style={style.option}>
-            <FontAwesome6 name="angle-right" size={20} color="#747373" />
-          </View>
-        </TouchableOpacity>
+            <View style={style.option}>
+              <FontAwesome6 name="angle-right" size={20} color="#747373" />
+            </View>
+          </TouchableOpacity>
 
-        {/* 2.3 */}
-        <TouchableOpacity style={style.componentStyleItem}>
-          <View style={style.iconBtn}>
-            <Image
-              alt="Zalo Video Icon"
-              source={require("../../../assets/img/Explore/Zalo_Dich_Vu_Cong_Icon-removebg-preview.png")}
-              style={{ width: "100%", height: "100%", objectFit: "contain" }}
-            />
-          </View>
+          {/* 2.3 */}
+          <TouchableOpacity style={style.componentStyleItem}>
+            <View style={style.iconBtn}>
+              <Image
+                alt="Zalo Video Icon"
+                source={require("../../../assets/img/Explore/Zalo_Dich_Vu_Cong_Icon-removebg-preview.png")}
+                style={{ width: "100%", height: "100%", objectFit: "contain" }}
+              />
+            </View>
 
-          <View style={style.content}>
-            <Text style={{ fontSize: 18, fontWeight: "500" }}>
-              Dịch Vụ Công
-            </Text>
-          </View>
+            <View style={style.content}>
+              <Text style={{ fontSize: 18, fontWeight: "500" }}>
+                Dịch Vụ Công
+              </Text>
+            </View>
 
-          <View style={style.option}>
-            <FontAwesome6 name="angle-right" size={20} color="#747373" />
-          </View>
-        </TouchableOpacity>
-      </View>
+            <View style={style.option}>
+              <FontAwesome6 name="angle-right" size={20} color="#747373" />
+            </View>
+          </TouchableOpacity>
+        </View>
 
-      {/* 3 */}
-      <View style={[style.componentStyle, { flex: 0.1 }]}>
-        <TouchableOpacity style={[style.componentStyleItem, { flex: 1 }]}>
-          <View style={style.iconBtn}>
-            <Image
-              alt="Zalo Video Icon"
-              source={require("../../../assets/img/Explore/Zalo_Mini_App_Icon-removebg-preview.png")}
-              style={{ width: "100%", height: "100%", objectFit: "contain" }}
-            />
-          </View>
+        {/* 3 */}
+        <View style={[style.componentStyle, { flex: 0.1 }]}>
+          <TouchableOpacity style={[style.componentStyleItem, { flex: 1 }]}>
+            <View style={style.iconBtn}>
+              <Image
+                alt="Zalo Video Icon"
+                source={require("../../../assets/img/Explore/Zalo_Mini_App_Icon-removebg-preview.png")}
+                style={{ width: "100%", height: "100%", objectFit: "contain" }}
+              />
+            </View>
 
-          <View style={style.content}>
-            <Text style={{ fontSize: 18, fontWeight: "500" }}>Mini App</Text>
-          </View>
+            <View style={style.content}>
+              <Text style={{ fontSize: 18, fontWeight: "500" }}>Mini App</Text>
+            </View>
 
-          <View style={style.option}>
-            <FontAwesome6 name="angle-right" size={20} color="#747373" />
-          </View>
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+            <View style={style.option}>
+              <FontAwesome6 name="angle-right" size={20} color="#747373" />
+            </View>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </>
   );
 };
 

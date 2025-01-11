@@ -20,7 +20,7 @@ const GlobalHeader = (props) => {
   const inputRef = useRef();
   const renderRightIconByRouteName = (route, navigation) => {
     switch (route.name.toLowerCase()) {
-      case "chat": {
+      case "chatlist": {
         return (
           <Pressable
             style={{

@@ -6,6 +6,8 @@ import ReceivedFriendItem from "./ReceivedFriendItem/ReceivedFriendItem";
 import StatusBarIOS from "./StatusBarIOS/StatusBarIOS";
 import RequestFriendItem from "./RequestFriendItem/RequestFriendItem";
 import ChatListItem from "./ChatListItem/ChatListItem";
+import StoryItem from "./StoryItem/StoryItem";
+import PostItem from "./PostItem/PostItem";
 import OtherItem from "./OtherItem/OtherItem";
 export {
   GlobalHeader,
@@ -16,5 +18,7 @@ export {
   RequestFriendItem,
   StatusBarIOS,
   ChatListItem,
-  OtherItem
+  StoryItem,
+  PostItem,
+  OtherItem,
 };

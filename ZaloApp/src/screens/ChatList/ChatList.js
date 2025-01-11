@@ -1,65 +1,87 @@
-import React, {useState} from 'react';
-import { View, Text, Button, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
-import AntDesign from 'react-native-vector-icons/AntDesign';
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  Button,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+} from "react-native";
+import AntDesign from "react-native-vector-icons/AntDesign";
 
-import { ChatListItem } from '../../components';
-import { OtherItem } from '../../components';
+import { ChatListItem, GlobalHeader, StatusBarIOS } from "../../components";
+import { OtherItem } from "../../components";
 
 const ChatList = ({ navigation }) => {
-    const [activeTab, setActiveTab] = useState("Ưu tiên");
+  const [activeTab, setActiveTab] = useState("Ưu tiên");
 
-    return (
-        <ScrollView contentContainerStyle={style.container}
-        >
-            <View style={style.chooseOption}>
-                <TouchableOpacity style={[style.chooseBtn, activeTab === "Ưu tiên" ? {borderBottomWidth: 1, borderColor: 'black'} : {borderBottomWidth:  0}]}
-                onPress={() => setActiveTab("Ưu tiên")}
-                >
-                    <Text style={{fontWeight: 500}}>Ưu tiên</Text>
-                </TouchableOpacity>
+  return (
+      <>
+        <StatusBarIOS />
+        <GlobalHeader route={{ name: "chatlist" }} navigation={navigation} />
+        <ScrollView contentContainerStyle={style.container}>
+          <View style={style.chooseOption}>
+            <TouchableOpacity
+              style={[
+                style.chooseBtn,
+                activeTab === "Ưu tiên"
+                  ? { borderBottomWidth: 1, borderColor: "black" }
+                  : { borderBottomWidth: 0 },
+              ]}
+              onPress={() => setActiveTab("Ưu tiên")}
+            >
+              <Text style={{ fontWeight: 500 }}>Ưu tiên</Text>
+            </TouchableOpacity>
 
-                <TouchableOpacity style={[style.chooseBtn, activeTab === "Khác" ? {borderBottomWidth: 1, borderColor: 'black'} : {borderBottomWidth:  0}]}
-                onPress={() => setActiveTab("Khác")}
-                >
-                    <Text style={{color: 'gray'}}>Khác</Text>
-                </TouchableOpacity>
-            </View>
+            <TouchableOpacity
+              style={[
+                style.chooseBtn,
+                activeTab === "Khác"
+                  ? { borderBottomWidth: 1, borderColor: "black" }
+                  : { borderBottomWidth: 0 },
+              ]}
+              onPress={() => setActiveTab("Khác")}
+            >
+              <Text style={{ color: "gray" }}>Khác</Text>
+            </TouchableOpacity>
+          </View>
 
-            {/* Ưu tiên */}
-            {activeTab === "Ưu tiên" ? (
-                <ChatListItem navigation={navigation}/>
-            ) : (
-                <OtherItem/>
-            )}
-        </ScrollView>
+              {/* Ưu tiên */}
+              {activeTab === "Ưu tiên" ? (
+                  <ChatListItem navigation={navigation}/>
+              ) : (
+                  <OtherItem/>
+              )}
+          </ScrollView>
+      </>
     );
 }
 
 export default ChatList;
 
 const style = StyleSheet.create({
-    container: {
-        width: "100%",
-        backgroundColor: "white",
-    },
-    chooseOption: {
-        flex: 0.075,
-        backgroundColor: "white",
-        width: "100%",
-        paddingHorizontal: 10,
-        flexDirection: "row",
-        gap: 5,
-        borderBottomWidth: 0.25,
-        borderColor: "gray",
-    },
-    chooseBtn: {
-        backgroundColor: "white",
-        height: "100%",
-        padding: 10,
-        justifyContent: "center",
-        alignItems: "center",
-        borderBottomWidth: 1,
-        borderColor: "gray",
-    },
-    
+  container: {
+    width: "100%",
+    backgroundColor: "white",
+  },
+  chooseOption: {
+    flex: 0.075,
+    backgroundColor: "white",
+    width: "100%",
+    paddingHorizontal: 10,
+    flexDirection: "row",
+    gap: 5,
+    borderBottomWidth: 0.25,
+    borderColor: "gray",
+  },
+  chooseBtn: {
+    backgroundColor: "white",
+    height: "100%",
+    padding: 10,
+    justifyContent: "center",
+    alignItems: "center",
+    borderBottomWidth: 1,
+    borderColor: "gray",
+  },
 });

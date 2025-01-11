@@ -254,7 +254,26 @@ const ChatScreen = ({ route, navigation }) => {
                 <Icon name="ellipsis-horizontal" size={23} color="#666" onPress={toggleModal}/>
               </TouchableOpacity>
               {/* Ellipsis-horizontal Modal */}
-              <Modal
+              
+
+              <TouchableOpacity style={styles.iconButton}>
+                <MaterialCommunityIcons
+                  name="microphone-outline"
+                  size={23}
+                  color="#666"
+                />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.iconButton}>
+                <Icon name="image" size={23} color="#666" />
+              </TouchableOpacity>
+            </>
+          ) : (
+            <TouchableOpacity onPress={sendMessage} style={styles.sendButton}>
+              <Icon name="send" size={23} color="#007AFF" />
+            </TouchableOpacity>
+          )}
+        </View>
+        <Modal
                 animationType="slide"
                 transparent={true}
                 visible={isModalVisible}
@@ -317,25 +336,7 @@ const ChatScreen = ({ route, navigation }) => {
                       </TouchableWithoutFeedback>
                     </View>
                 </TouchableWithoutFeedback>
-              </Modal>
-
-              <TouchableOpacity style={styles.iconButton}>
-                <MaterialCommunityIcons
-                  name="microphone-outline"
-                  size={23}
-                  color="#666"
-                />
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.iconButton}>
-                <Icon name="image" size={23} color="#666" />
-              </TouchableOpacity>
-            </>
-          ) : (
-            <TouchableOpacity onPress={sendMessage} style={styles.sendButton}>
-              <Icon name="send" size={23} color="#007AFF" />
-            </TouchableOpacity>
-          )}
-        </View>
+        </Modal>
 
         <StatusBar style="auto" />
       </KeyboardAvoidingView>
@@ -461,14 +462,11 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'flex-end',
   },
   modalContent: {
     backgroundColor: '#fff',
     padding: 20,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
     paddingBottom: 40,
   },
   row: {

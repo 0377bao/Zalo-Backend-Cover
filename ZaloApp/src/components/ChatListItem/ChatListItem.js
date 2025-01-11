@@ -364,8 +364,18 @@ const ChatListItem = ({navigation}) => {
               }}
               style={style.modalButton}
             >
-              <MaterialCommunityIcons name={selectedItem && selectedItem.pinned ? "pin-off-outline" : "pin-outline" } size={20} color="#000" />
-              <Text style={style.modalButtonText}>{selectedItem && selectedItem.pinned ? 'Bỏ ghim' : 'Ghim'}</Text>
+              <MaterialCommunityIcons
+                name={
+                  selectedItem && selectedItem.pinned
+                    ? "pin-off-outline"
+                    : "pin-outline"
+                }
+                size={20}
+                color="#000"
+              />
+              <Text style={style.modalButtonText}>
+                {selectedItem && selectedItem.pinned ? "Bỏ ghim" : "Ghim"}
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity style={style.modalButton}>
               <Feather name="bell-off" size={20} color="#000" />
@@ -466,8 +476,8 @@ const style = StyleSheet.create({
     padding: 10,
     marginBottom: 10,
   },
-  modalButtonText: { 
-    marginLeft: 10, 
-    fontSize: 18 
+  modalButtonText: {
+    marginLeft: 10,
+    fontSize: 18,
   },
 });

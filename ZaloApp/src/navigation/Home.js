@@ -4,11 +4,11 @@ import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 // ChatList flow
-import { ChatList } from "../screens";
 import { Chat } from "../screens";
+import { ChatList, StoryDetail } from "../screens";
 
 // Explore Flow
-import { Explore } from "../screens";
+import { Explore, TimeLine } from "../screens";
 
 // Profile Flow
 import {
@@ -19,7 +19,8 @@ import {
   AddFriend,
 } from "../screens";
 
-import Tab from '../navigation/Tab';
+// Tab
+import Tab from "./Tab";
 
 LogBox.ignoreAllLogs();
 
@@ -31,19 +32,24 @@ const Home = () => {
       <Stack.Navigator
         initialRouteName="Tab"
         screenOptions={{
-          headerShown: true,
+          headerShown: false,
         }}
       >
         <Stack.Screen name="Tab" component={Tab} />
+        <Stack.Screen name="ChatList" component={ChatList} />
+        <Stack.Screen name="Contact" component={Contact} />
+        <Stack.Screen name="Explore" component={Explore} />
+        <Stack.Screen name="Profile" component={Profile} />
         <Stack.Screen name="ChangeAccount" component={ChangeAccount} />
         <Stack.Screen name="RequestFriend" component={RequestFriend} />
         <Stack.Screen name="AddFriend" component={AddFriend} />
         <Stack.Screen name="Chat" component={Chat} options={{headerShown: false}}/>
+        <Stack.Screen name="TimeLine" component={TimeLine} />
+        <Stack.Screen name="StoryDetail" component={StoryDetail} />
       </Stack.Navigator>
     </NavigationContainer>
   );
-}
-
+};
 
 export default Home;
 
