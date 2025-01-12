@@ -10,6 +10,7 @@ import AddFriend from "./AddFriend/AddFriend";
 import Chat from "./Chat/Chat";
 import TimeLine from "./Timeline/TimeLine";
 import StoryDetail from "./StoryDetail/StoryDetail";
+import UserProfile from "./UserProfile/UserProfile";
 
 export {
   Contact,
@@ -21,5 +22,6 @@ export {
   TimeLine,
   ChatList,
   StoryDetail,
-  Chat
+  Chat,
+  UserProfile,
 };
