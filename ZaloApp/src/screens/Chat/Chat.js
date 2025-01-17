@@ -197,7 +197,7 @@ const ChatScreen = ({ route, navigation }) => {
                 {/* Image Top */}
                 <View style={{width: '100%', height: 100}}>
                   <Image
-                    source={{ uri: "https://picsum.photos/200/300" }}
+                    source={item.coverImage}
                     style={styles.defaultImage}
                   />
                 </View>
@@ -205,7 +205,9 @@ const ChatScreen = ({ route, navigation }) => {
                 {/* User Detail Bottom */}
                 <View style={{width: '100%', flexDirection: 'row'}}>
                     {/* Avatar Left. OnPress = Full Profile */}
-                    <TouchableOpacity style={{width: '25%', justifyContent: 'flex-start', alignItems: 'center', paddingVertical: 5}}>
+                    <TouchableOpacity 
+                    onPress={() => navigation.navigate('UserProfile', {userData: item})}
+                    style={{width: '25%', justifyContent: 'flex-start', alignItems: 'center', paddingVertical: 5}}>
                       <Image
                         source={item.image}
                         style={{width: 40, height: 40, borderRadius: 50}}

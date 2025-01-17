@@ -35,7 +35,9 @@ const ChatListItem = ({navigation}) => {
       unread: 0,
       pinned: true,
       image: require("../../../assets/img/ChatList/MyCloud/My_Cloud_Avt-removebg-preview.png"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
       autoUnread: true,
+      
     },
     {
       key: 2,
@@ -45,6 +47,7 @@ const ChatListItem = ({navigation}) => {
       unread: 1,
       pinned: true,
       image: require("../../../assets/img/Profile/Default profile.jpg"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
       autoUnread: false,
     },
     {
@@ -55,6 +58,7 @@ const ChatListItem = ({navigation}) => {
       unread: 1,
       pinned: false,
       image: require("../../../assets/img/Profile/Default profile.jpg"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
       autoUnread: false,
     },
     {
@@ -65,6 +69,7 @@ const ChatListItem = ({navigation}) => {
       unread: 1,
       pinned: false,
       image: require("../../../assets/img/Profile/Default profile.jpg"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
       autoUnread: false,
     },
     {
@@ -75,6 +80,7 @@ const ChatListItem = ({navigation}) => {
       unread: 1,
       pinned: false,
       image: require("../../../assets/img/Profile/Default profile.jpg"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
       autoUnread: false,
     },
     {
@@ -85,6 +91,7 @@ const ChatListItem = ({navigation}) => {
       unread: 1,
       pinned: false,
       image: require("../../../assets/img/Profile/Default profile.jpg"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
       autoUnread: false,
     },
     {
@@ -95,6 +102,7 @@ const ChatListItem = ({navigation}) => {
       unread: 1,
       pinned: false,
       image: require("../../../assets/img/Profile/Default profile.jpg"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
       autoUnread: false,
     },
     {
@@ -105,6 +113,7 @@ const ChatListItem = ({navigation}) => {
       unread: 1,
       pinned: false,
       image: require("../../../assets/img/Profile/Default profile.jpg"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
       autoUnread: false,
     },
     {
@@ -115,6 +124,7 @@ const ChatListItem = ({navigation}) => {
       unread: 1,
       pinned: false,
       image: require("../../../assets/img/Profile/Default profile.jpg"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
       autoUnread: false,
     },
 
