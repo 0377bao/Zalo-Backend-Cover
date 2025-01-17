@@ -206,7 +206,7 @@ const ChatScreen = ({ route, navigation }) => {
                 <View style={{width: '100%', flexDirection: 'row'}}>
                     {/* Avatar Left. OnPress = Full Profile */}
                     <TouchableOpacity 
-                    onPress={() => navigation.navigate('UserProfile', {userData: item})}
+                    onPress={() => navigation.navigate('UserProfile', {item})}
                     style={{width: '25%', justifyContent: 'flex-start', alignItems: 'center', paddingVertical: 5}}>
                       <Image
                         source={item.image}

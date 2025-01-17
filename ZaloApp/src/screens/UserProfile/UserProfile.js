@@ -6,9 +6,11 @@ import AntDesign from "react-native-vector-icons/AntDesign";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 const { height } = Dimensions.get('window');
 import { RadioButton } from 'react-native-paper';
+import CustomDatePicker from '../../components/UserProfileTool/CustomDatePicker';
 
 const UserProfile = ({ navigation, route }) => {
-    const {userData} = route.params;
+    const {userData = {}} = route.params;
+    
     const dataTool = [
         {
             id: 1,
@@ -52,13 +54,33 @@ const UserProfile = ({ navigation, route }) => {
         { label: 'Tùy chỉnh', value: 'custom' },
     ];
 
+    const [isDatePickerVisible, setDatePickerVisible] = useState(false);
+    const [selectedDate, setSelectedDate] = useState(new Date());
+    const [dateRange, setDateRange] = useState('Từ 11/12/2024 đến hôm nay');
+
+    const handleDateChange = (day, month, year) => {
+      const newDate = new Date(year, month - 1, day);
+      setSelectedDate(newDate);
+      const formattedDate = `${newDate.getDate().toString().padStart(2, '0')}/${(newDate.getMonth() + 1).toString().padStart(2, '0')}/${newDate.getFullYear()}`;
+      setDateRange(`Từ ${formattedDate} đến hôm nay`);
+    };
+
+    const formatDate = (date) => {
+      const day = date.getDate().toString().padStart(2, '0'); 
+      const month = (date.getMonth() + 1).toString().padStart(2, '0');
+      const year = date.getFullYear();
+    
+      return `${day}/${month}/${year}`;
+    };
+    
+    const formattedDate = formatDate(selectedDate);
 
     const ListItem = ({ item }) => (
         <TouchableOpacity style={style.listItem}>
             <FontAwesome6 name={item.iconName} color={item.color} size={17}/>
           <Text style={style.listLabel}>{item.name}</Text>
         </TouchableOpacity>
-      );
+    );
 
     return (
       <ScrollView
@@ -152,7 +174,6 @@ const UserProfile = ({ navigation, route }) => {
 
         <View style={style.diaryEntryContainer}>
           <View style={style.imageContainer}>
-            {/* Use an appropriate image or replace with your SVG/Icons */}
             <Image
               source={require("../../../assets/img/Profile/Default profile.jpg")}
               style={style.image}
@@ -168,7 +189,6 @@ const UserProfile = ({ navigation, route }) => {
           </TouchableOpacity>
         </View>
 
-        
         <Modal
           visible={isModalVisible}
           transparent={true}
@@ -177,37 +197,84 @@ const UserProfile = ({ navigation, route }) => {
         >
           <View style={style.modalContainer}>
             <View style={style.modalContent}>
-                <View style={style.header}>
-                    <Text style={style.modalTitle}>Cho phép bạn bè xem nhật ký</Text>
-                    <TouchableOpacity onPress={() => setModalVisible(false)} style={style.closeButton}>
-                        <AntDesign name="close" style={style.closeButtonText} />
-                    </TouchableOpacity>
-                </View>
-              {options.map((option) => (
+              <View style={style.header}>
+                <Text style={style.modalTitle}>
+                  Cho phép bạn bè xem nhật ký
+                </Text>
                 <TouchableOpacity
-                  key={option.value}
-                  style={style.option}
-                  onPress={() => setSelectedOption(option.value)}
+                  onPress={() => setModalVisible(false)}
+                  style={style.closeButton}
                 >
-                  <RadioButton
-                    value={option.value}
-                    status={
-                      selectedOption === option.value ? "checked" : "unchecked"
-                    }
-                  />
-                  <Text style={style.optionText}>{option.label}</Text>
+                  <AntDesign name="close" style={style.closeButtonText} />
                 </TouchableOpacity>
-              ))}
-              {selectedOption === "custom" && (
-                <Text style={style.dateRange}>Từ 11/12/2024 đến hôm nay</Text>
+              </View>
+              {!isDatePickerVisible ? (
+                <>
+                  {options.map((option) => (
+                    <TouchableOpacity
+                      key={option.value}
+                      style={style.option}
+                      onPress={() => setSelectedOption(option.value)}
+                    >
+                      <RadioButton
+                        value={option.value}
+                        status={
+                          selectedOption === option.value
+                            ? "checked"
+                            : "unchecked"
+                        }
+                      />
+                      <Text style={style.optionText}>{option.label}</Text>
+                    </TouchableOpacity>
+                  ))}
+
+                  {selectedOption === "custom" && (
+                    <>
+                      <Text
+                        style={style.dateRange}
+                        onPress={() => setDatePickerVisible(true)}
+                      >
+                        {dateRange}
+                      </Text>
+                    </>
+                  )}
+
+                  <TouchableOpacity
+                    style={style.saveButton}
+                    onPress={() => setModalVisible(false)}
+                  >
+                    <Text style={style.saveButtonText}>LƯU</Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <>
+                  <Text style={style.dateNotice}>
+                    Bạn bè sẽ không thấy các bài đăng trước {" "}
+                    <Text style={{fontWeight: 'bold'}}>{formatDate(selectedDate)}</Text>
+                  </Text>
+                  <View style={style.customPickerContainer}>
+                  <CustomDatePicker onDateChange={handleDateChange} initialDate={selectedDate} />
+                  </View>
+                  <TouchableOpacity
+                    style={style.saveButton}
+                    onPress={() => {
+                      const formattedDate = `${selectedDate
+                        .getDate()
+                        .toString()
+                        .padStart(2, "0")}/${(selectedDate.getMonth() + 1)
+                        .toString()
+                        .padStart(2, "0")}/${selectedDate.getFullYear()}`;
+                      setDateRange(`Từ ${formattedDate} đến hôm nay`);
+                      setDatePickerVisible(false);
+                    }}
+                  >
+                    <Text style={style.saveButtonText}>XONG</Text>
+                  </TouchableOpacity>
+                </>
               )}
-              <TouchableOpacity style={style.saveButton} onPress={() => setModalVisible(false)}>
-                <Text style={style.saveButtonText}>LƯU</Text>
-              </TouchableOpacity>
             </View>
           </View>
         </Modal>
-
       </ScrollView>
     );
 };
@@ -423,6 +490,15 @@ const style = StyleSheet.create({
       saveButtonText: {
         fontSize: 16,
         fontWeight: 'bold',
+      },
+      dateNotice: {
+        fontSize: 16,
+      },
+      customPickerContainer: {
+        height: height / 3.5,
+        backgroundColor: 'white',
+        borderRadius: 12,
+        overflow: 'hidden',
       },
 
 });
