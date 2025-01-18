@@ -12,7 +12,8 @@ import {
   Modal,
   TouchableWithoutFeedback ,
   KeyboardAvoidingView,
-  Keyboard
+  Keyboard,
+  Switch
 } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import AntDesign from "react-native-vector-icons/AntDesign";
@@ -30,18 +31,28 @@ const ChatScreen = ({ route, navigation }) => {
   const [messages, setMessages] = useState([
    
   ]);
-
-  const [isModalVisible, setModalVisible] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
-  // Tự động đẩy dữ liệu cuối cùng lên trên
+  // Ellipsis-horizontal Modal
+  const [isModalVisible, setModalVisible] = useState(false);
+  
+
+  // Recording Modal
+  const [isRecordingModalVisible, setRecordingModalVisible] = useState(false);
+  const [isSpeechToText, setIsSpeechToText] = React.useState(false);
+  const [isMicActive, setMicActive] = useState(false);
+  const toggleRecordingModal = () => {
+    setRecordingModalVisible(!isRecordingModalVisible);
+    setMicActive(!isMicActive); 
+  };
+  
+
   const scrollToBottom = () => {
     if (flatListRef.current) {
       flatListRef.current.scrollToEnd({ animated: true });
     }
   };
 
-  // Chỉnh sửa giao diện nhập tin nhắn khi bàn phím mở và đóng
   const [inputPaddingBottom, setInputPaddingBottom] = useState(25);
   const [inputHeight, setInputHeight] = useState(70);
   useEffect(() => {
@@ -67,7 +78,6 @@ const ChatScreen = ({ route, navigation }) => {
 
 
 
-  // Chỉnh sửa giao diện chatList tự động cuộn trong quá trình nhắn tin
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
       setKeyboardVisible(true);
@@ -190,7 +200,7 @@ const ChatScreen = ({ route, navigation }) => {
             contentContainerStyle={[styles.chatList]}
           />
         ) : (
-          <View style={styles.emptyContainer}>
+          <View style={[styles.emptyContainer, isRecordingModalVisible && styles.shiftUp]}>
             <View style={{width: '100%', justifyContent: 'center', alignItems: 'center'}}>
               <View style={styles.defaultMessage}>
                 
@@ -238,7 +248,7 @@ const ChatScreen = ({ route, navigation }) => {
           </Text>
         )}
 
-        <View style={[styles.inputContainer, {height: inputHeight, paddingBottom: inputPaddingBottom}]}>
+        <View style={[styles.inputContainer, {height: inputHeight, paddingBottom: inputPaddingBottom}, isRecordingModalVisible && styles.shiftUp]}>
           <TouchableOpacity style={styles.iconButton}>
             <Octicons name="smiley" size={23} color="#666" />
           </TouchableOpacity>
@@ -255,14 +265,15 @@ const ChatScreen = ({ route, navigation }) => {
               <TouchableOpacity style={styles.iconButton}>
                 <Icon name="ellipsis-horizontal" size={23} color="#666" onPress={toggleModal}/>
               </TouchableOpacity>
-              {/* Ellipsis-horizontal Modal */}
               
 
-              <TouchableOpacity style={styles.iconButton}>
+              <TouchableOpacity
+                onPress={toggleRecordingModal}
+                style={styles.iconButton}>
                 <MaterialCommunityIcons
                   name="microphone-outline"
                   size={23}
-                  color="#666"
+                  color={isMicActive ? "#0c84ff" : "#666"}
                 />
               </TouchableOpacity>
               <TouchableOpacity style={styles.iconButton}>
@@ -275,6 +286,8 @@ const ChatScreen = ({ route, navigation }) => {
             </TouchableOpacity>
           )}
         </View>
+
+        {/* Ellipsis-horizontal Modal */}
         <Modal
                 animationType="slide"
                 transparent={true}
@@ -339,6 +352,25 @@ const ChatScreen = ({ route, navigation }) => {
                     </View>
                 </TouchableWithoutFeedback>
         </Modal>
+
+        {/* Speech-to-text modal */}
+        {isRecordingModalVisible && (
+          <TouchableWithoutFeedback onPress={() => setRecordingModalVisible(false)}>
+            <View style={styles.modalOverlay}>
+              <View style={styles.recordingModal}>
+                <Text style={styles.recordingText}>Bấm hoặc giữ để ghi âm</Text>
+                <TouchableOpacity style={styles.microphoneButton}>
+                  <Icon name="mic" size={50} color="#fff" />
+                </TouchableOpacity>
+
+                <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
+                    <Switch value={isSpeechToText} onValueChange={setIsSpeechToText}/>
+                    <Text style={styles.switchLabel}>Chuyển giọng nói thành văn bản</Text>
+                </View>
+              </View>
+            </View>
+          </TouchableWithoutFeedback>
+        )}
 
         <StatusBar style="auto" />
       </KeyboardAvoidingView>
@@ -487,6 +519,39 @@ const styles = StyleSheet.create({
     color: '#333',
     textAlign: 'center',
   },
+  recordingModal: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 170,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+    
+  },
+  recordingText: {
+    textAlign: 'center',
+    fontSize: 16,
+    color: '#333',
+    marginBottom: 10,
+  },
+  microphoneButton: {
+    width: 70,
+    height: 70,
+    backgroundColor: '#007AFF',
+    borderRadius: 35,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  switchLabel: {
+    fontSize: 14,
+    color: '#666',
+  },
+  shiftUp: {
+    marginBottom: 120,
+  },
+  
 });
 
 export default ChatScreen;
