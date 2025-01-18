@@ -37,7 +37,8 @@ const ChatListItem = ({navigation}) => {
       image: require("../../../assets/img/ChatList/MyCloud/My_Cloud_Avt-removebg-preview.png"),
       coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
       autoUnread: true,
-      
+      numOfImage: 2,
+      numOfVideo: 1,
     },
     {
       key: 2,
