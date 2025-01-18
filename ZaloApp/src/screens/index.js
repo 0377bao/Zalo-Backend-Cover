@@ -12,6 +12,7 @@ import TimeLine from "./Timeline/TimeLine";
 import StoryDetail from "./StoryDetail/StoryDetail";
 import UserProfile from "./UserProfile/UserProfile";
 import OtherUserProfile from "./OtherUserProfile/OtherUserProfile"
+import OtherUserSetting from "./OtherUserProfile/OtherUserSetting/OtherUserSetting"
 
 export {
   Contact,
@@ -25,5 +26,6 @@ export {
   StoryDetail,
   Chat,
   UserProfile,
-  OtherUserProfile
+  OtherUserProfile,
+  OtherUserSetting
 };

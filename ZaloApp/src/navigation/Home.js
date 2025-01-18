@@ -18,7 +18,8 @@ import {
   RequestFriend,
   AddFriend,
   UserProfile,
-  OtherUserProfile
+  OtherUserProfile,
+  OtherUserSetting,
 } from "../screens";
 
 // Tab
@@ -50,6 +51,7 @@ const Home = () => {
         <Stack.Screen name="StoryDetail" component={StoryDetail} />
         <Stack.Screen name="UserProfile" component={UserProfile} />
         <Stack.Screen name="OtherUserProfile" component={OtherUserProfile} />
+        <Stack.Screen name="OtherUserSetting" component={OtherUserSetting} />
       </Stack.Navigator>
     </NavigationContainer>
   );
