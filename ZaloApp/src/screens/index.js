@@ -13,7 +13,7 @@ import StoryDetail from "./StoryDetail/StoryDetail";
 import UserProfile from "./UserProfile/UserProfile";
 import OtherUserProfile from "./OtherUserProfile/OtherUserProfile"
 import OtherUserSetting from "./OtherUserProfile/OtherUserSetting/OtherUserSetting"
-
+import UserProfileSetting from "./UserProfile/UserProfileSetting/UserProfileSetting"
 export {
   Contact,
   RequestFriend,
@@ -27,5 +27,6 @@ export {
   Chat,
   UserProfile,
   OtherUserProfile,
-  OtherUserSetting
+  OtherUserSetting,
+  UserProfileSetting
 };

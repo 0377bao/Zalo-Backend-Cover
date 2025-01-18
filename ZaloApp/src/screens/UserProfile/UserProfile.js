@@ -117,7 +117,7 @@ const UserProfile = ({ navigation, route }) => {
                     style={{ elevation: 2 }}
                   />
                 </TouchableOpacity>
-                <TouchableOpacity>
+                <TouchableOpacity onPress={() => navigation.navigate("UserProfileSetting", {userData})}>
                   <MaterialCommunityIcons
                     name="dots-horizontal"
                     size={28}
