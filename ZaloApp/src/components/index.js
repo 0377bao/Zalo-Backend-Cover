@@ -9,6 +9,9 @@ import ChatListItem from "./ChatListItem/ChatListItem";
 import StoryItem from "./StoryItem/StoryItem";
 import PostItem from "./PostItem/PostItem";
 import OtherItem from "./OtherItem/OtherItem";
+import CommentItem from "./CommentItem/CommentItem";
+import CommentList from "./CommentList/CommentList";
+import TagItem from "./TagItem/TagItem";
 export {
   GlobalHeader,
   Suggest,
@@ -21,4 +24,7 @@ export {
   StoryItem,
   PostItem,
   OtherItem,
+  CommentItem,
+  CommentList,
+  TagItem,
 };
