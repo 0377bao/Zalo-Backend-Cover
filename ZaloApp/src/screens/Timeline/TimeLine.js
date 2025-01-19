@@ -110,7 +110,10 @@ const TimeLine = ({ route, navigation }) => {
                 style={{ width: "100%", height: "100%", borderRadius: 30 }}
               />
             </View>
-            <Pressable style={{ flex: 1 }}>
+            <Pressable
+              style={{ flex: 1 }}
+              onPress={() => navigation.navigate("Post")}
+            >
               <Text style={{ fontSize: 17, color: "#78797d" }}>
                 Hôm nay bạn thế nào?
               </Text>
@@ -127,6 +130,7 @@ const TimeLine = ({ route, navigation }) => {
           >
             {optionPost.map((item) => (
               <TouchableOpacity
+                key={item.id}
                 style={{
                   width: "24%",
                   height: 30,
@@ -169,6 +173,7 @@ const TimeLine = ({ route, navigation }) => {
               )}
               keyExtractor={(item) => item.id}
               horizontal={true}
+              scrollEnabled={false}
             />
           </View>
         </View>
@@ -176,7 +181,7 @@ const TimeLine = ({ route, navigation }) => {
           style={{ height: 10, width: "100%", backgroundColor: "#f3f3f3" }}
         ></View>
         <View style={{ flex: 1, backgroundColor: "white" }}>
-          <PostItem />
+          <PostItem navigation={navigation} />
           <View
             style={{ height: 10, width: "100%", backgroundColor: "#f3f3f3" }}
           ></View>
@@ -200,6 +205,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "white",
+    position: "relative",
   },
   headerPost: {
     width: "100%",
