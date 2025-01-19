@@ -9,6 +9,8 @@ import ChangeAccount from "./Profile/ChangeAccount";
 import AddFriend from "./AddFriend/AddFriend";
 import TimeLine from "./Timeline/TimeLine";
 import StoryDetail from "./StoryDetail/StoryDetail";
+import PostDetail from "./PostDetail/PostDetail";
+import Post from "./Post/Post";
 
 export {
   Contact,
@@ -20,4 +22,6 @@ export {
   TimeLine,
   ChatList,
   StoryDetail,
+  PostDetail,
+  Post,
 };

@@ -16,6 +16,8 @@ import {
   Contact,
   RequestFriend,
   AddFriend,
+  PostDetail,
+  Post,
 } from "../screens";
 
 // Tab
@@ -44,6 +46,8 @@ const Home = () => {
         <Stack.Screen name="AddFriend" component={AddFriend} />
         <Stack.Screen name="TimeLine" component={TimeLine} />
         <Stack.Screen name="StoryDetail" component={StoryDetail} />
+        <Stack.Screen name="PostDetail" component={PostDetail} />
+        <Stack.Screen name="Post" component={Post} />
       </Stack.Navigator>
     </NavigationContainer>
   );
