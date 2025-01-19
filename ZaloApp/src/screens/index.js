@@ -7,11 +7,16 @@ import Explore from "./Explore/Explore";
 import Profile from "./Profile/Profile";
 import ChangeAccount from "./Profile/ChangeAccount";
 import AddFriend from "./AddFriend/AddFriend";
+import Chat from "./Chat/Chat";
 import TimeLine from "./Timeline/TimeLine";
 import StoryDetail from "./StoryDetail/StoryDetail";
 import PostDetail from "./PostDetail/PostDetail";
 import Post from "./Post/Post";
 
+import UserProfile from "./UserProfile/UserProfile";
+import OtherUserProfile from "./OtherUserProfile/OtherUserProfile";
+import OtherUserSetting from "./OtherUserProfile/OtherUserSetting/OtherUserSetting";
+import UserProfileSetting from "./UserProfile/UserProfileSetting/UserProfileSetting";
 export {
   Contact,
   RequestFriend,
@@ -24,4 +29,9 @@ export {
   StoryDetail,
   PostDetail,
   Post,
+  Chat,
+  UserProfile,
+  OtherUserProfile,
+  OtherUserSetting,
+  UserProfileSetting,
 };

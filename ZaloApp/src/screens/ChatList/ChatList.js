@@ -17,42 +17,46 @@ const ChatList = ({ navigation }) => {
   const [activeTab, setActiveTab] = useState("Ưu tiên");
 
   return (
-    <>
-      <StatusBarIOS />
-      <GlobalHeader route={{ name: "chatlist" }} navigation={navigation} />
-      <ScrollView contentContainerStyle={style.container}>
-        <View style={style.chooseOption}>
-          <TouchableOpacity
-            style={[
-              style.chooseBtn,
-              activeTab === "Ưu tiên"
-                ? { borderBottomWidth: 1, borderColor: "black" }
-                : { borderBottomWidth: 0 },
-            ]}
-            onPress={() => setActiveTab("Ưu tiên")}
-          >
-            <Text style={{ fontWeight: 500 }}>Ưu tiên</Text>
-          </TouchableOpacity>
+      <>
+        <StatusBarIOS />
+        <GlobalHeader route={{ name: "chatlist" }} navigation={navigation} />
+        <ScrollView contentContainerStyle={style.container}>
+          <View style={style.chooseOption}>
+            <TouchableOpacity
+              style={[
+                style.chooseBtn,
+                activeTab === "Ưu tiên"
+                  ? { borderBottomWidth: 1, borderColor: "black" }
+                  : { borderBottomWidth: 0 },
+              ]}
+              onPress={() => setActiveTab("Ưu tiên")}
+            >
+              <Text style={{ fontWeight: 500 }}>Ưu tiên</Text>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[
-              style.chooseBtn,
-              activeTab === "Khác"
-                ? { borderBottomWidth: 1, borderColor: "black" }
-                : { borderBottomWidth: 0 },
-            ]}
-            onPress={() => setActiveTab("Khác")}
-          >
-            <Text style={{ color: "gray" }}>Khác</Text>
-          </TouchableOpacity>
-        </View>
+            <TouchableOpacity
+              style={[
+                style.chooseBtn,
+                activeTab === "Khác"
+                  ? { borderBottomWidth: 1, borderColor: "black" }
+                  : { borderBottomWidth: 0 },
+              ]}
+              onPress={() => setActiveTab("Khác")}
+            >
+              <Text style={{ color: "gray" }}>Khác</Text>
+            </TouchableOpacity>
+          </View>
 
-        {/* Ưu tiên */}
-        {activeTab === "Ưu tiên" ? <ChatListItem /> : <OtherItem />}
-      </ScrollView>
-    </>
-  );
-};
+              {/* Ưu tiên */}
+              {activeTab === "Ưu tiên" ? (
+                  <ChatListItem navigation={navigation}/>
+              ) : (
+                  <OtherItem/>
+              )}
+          </ScrollView>
+      </>
+    );
+}
 
 export default ChatList;
 

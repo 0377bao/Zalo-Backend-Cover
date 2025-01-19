@@ -11,6 +11,13 @@ import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 import { GlobalHeader, StatusBarIOS } from "../../components";
 
 const Profile = ({ navigation, route }) => {
+  // Only one user profile data
+  const userData = {
+    name: "Đồng Mạnh Dũng",
+    img: require("../../../assets/img/Profile/Default profile.jpg"),
+    bgImg: require("../../../assets/img/UserProfile/user_profile_bgExample.jpg"),
+  };
+
   return (
     <>
       <StatusBarIOS />
@@ -23,7 +30,9 @@ const Profile = ({ navigation, route }) => {
         {/*  #1 */}
         <View style={[style.componentStyle, { flex: 0.1 }]}>
           {/* 1.1 */}
-          <TouchableOpacity style={[style.componentStyleItem, { flex: 1 }]}>
+          <TouchableOpacity style={[style.componentStyleItem, { flex: 1 }]}
+          onPress={() => navigation.navigate("UserProfile", {userData})}
+          >
             <View
               style={[
                 style.iconBtn,
@@ -36,10 +45,10 @@ const Profile = ({ navigation, route }) => {
             >
               <Image
                 alt="Default Profile"
-                source={require("../../../assets/img/Profile/Default profile.jpg")}
+                source={userData.img}
                 style={{
-                  width: "85%",
-                  height: "90%",
+                  width: 50,
+                  height: 50,
                   borderRadius: 50,
                 }}
               />
@@ -47,17 +56,17 @@ const Profile = ({ navigation, route }) => {
 
             <View style={[style.content, { width: "60%" }]}>
               {/* Name Data Here */}
-              <Text style={{ fontSize: 18, fontWeight: "500" }}>
-                Đồng Mạnh Dũng
+              <Text style={{ fontSize: 16, color: "black" }}>
+                {userData.name}
               </Text>
-              <Text style={{ color: "#747373" }}>Xem trang cá nhân</Text>
+              <Text style={{ color: "#747373", fontSize: 13 }}>Xem trang cá nhân</Text>
             </View>
 
             <TouchableOpacity
               style={style.option}
               onPress={() => navigation.navigate("ChangeAccount")}
             >
-              <FontAwesome6 name="user-plus" size={20} color="#397fef" />
+              <FontAwesome6 name="user-plus" size={18} color="#397fef" />
             </TouchableOpacity>
           </TouchableOpacity>
         </View>
@@ -75,11 +84,11 @@ const Profile = ({ navigation, route }) => {
             </View>
 
             <View style={style.content}>
-              <Text style={{ fontSize: 18, fontWeight: "500" }}>
+              <Text style={{ fontSize: 16 }}>
                 zStyle - Nổi bật trên Zalo
               </Text>
               <Text style={{ color: "#747373", fontSize: 13 }}>
-                Hình nền và nhạc cho cuộc gọi
+                Hình nền và nhạc cho cuộc gọi Zalo
               </Text>
             </View>
 
@@ -97,7 +106,7 @@ const Profile = ({ navigation, route }) => {
             </View>
 
             <View style={style.content}>
-              <Text style={{ fontSize: 18, fontWeight: "500" }}>Ví QR</Text>
+              <Text style={{ fontSize: 16 }}>Ví QR</Text>
               <Text style={{ color: "#747373", fontSize: 13 }}>
                 Lưu trữ và xuất trình các mã QR quan trọng
               </Text>
@@ -117,7 +126,7 @@ const Profile = ({ navigation, route }) => {
             </View>
 
             <View style={style.content}>
-              <Text style={{ fontSize: 18, fontWeight: "500" }}>zCloud</Text>
+              <Text style={{ fontSize: 16 }}>zCloud</Text>
               <Text style={{ color: "#747373", fontSize: 12 }}>
                 Không gian lưu trữ dữ liệu trên đám mây
               </Text>
@@ -139,7 +148,7 @@ const Profile = ({ navigation, route }) => {
             </View>
 
             <View style={style.content}>
-              <Text style={{ fontSize: 18, fontWeight: "500" }}>
+              <Text style={{ fontSize: 16 }}>
                 Cloud của tôi
               </Text>
               <Text style={{ color: "#747373", fontSize: 12 }}>
@@ -165,7 +174,7 @@ const Profile = ({ navigation, route }) => {
             </View>
 
             <View style={style.content}>
-              <Text style={{ fontSize: 18, fontWeight: "500" }}>
+              <Text style={{ fontSize: 16 }}>
                 Dữ liệu trên máy
               </Text>
               <Text style={{ color: "#747373", fontSize: 12 }}>
@@ -192,7 +201,7 @@ const Profile = ({ navigation, route }) => {
             </View>
 
             <View style={style.content}>
-              <Text style={{ fontSize: 18, fontWeight: "500" }}>
+              <Text style={{ fontSize: 16}}>
                 Tài khoản và bảo mật
               </Text>
             </View>
@@ -213,7 +222,7 @@ const Profile = ({ navigation, route }) => {
             </View>
 
             <View style={style.content}>
-              <Text style={{ fontSize: 18, fontWeight: "500" }}>
+              <Text style={{ fontSize: 16 }}>
                 Quyền riêng tư
               </Text>
             </View>
@@ -258,6 +267,8 @@ const style = StyleSheet.create({
     width: "15%",
     height: "100%",
     objectFit: "contain",
+    justifyContent: "center",
+    alignItems: "center",
   },
   content: {
     width: "75%",
@@ -265,6 +276,7 @@ const style = StyleSheet.create({
     flexDirection: "column",
     justifyContent: "space-evenly",
     alignItems: "flex-start",
+    paddingVertical: 7
   },
   option: {
     width: "10%",

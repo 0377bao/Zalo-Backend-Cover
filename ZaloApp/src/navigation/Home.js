@@ -4,6 +4,7 @@ import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 // ChatList flow
+import { Chat } from "../screens";
 import { ChatList, StoryDetail } from "../screens";
 
 // Explore Flow
@@ -18,6 +19,10 @@ import {
   AddFriend,
   PostDetail,
   Post,
+  UserProfile,
+  OtherUserProfile,
+  OtherUserSetting,
+  UserProfileSetting,
 } from "../screens";
 
 // Tab
@@ -44,10 +49,22 @@ const Home = () => {
         <Stack.Screen name="ChangeAccount" component={ChangeAccount} />
         <Stack.Screen name="RequestFriend" component={RequestFriend} />
         <Stack.Screen name="AddFriend" component={AddFriend} />
+        <Stack.Screen
+          name="Chat"
+          component={Chat}
+          options={{ headerShown: false }}
+        />
         <Stack.Screen name="TimeLine" component={TimeLine} />
         <Stack.Screen name="StoryDetail" component={StoryDetail} />
         <Stack.Screen name="PostDetail" component={PostDetail} />
         <Stack.Screen name="Post" component={Post} />
+        <Stack.Screen name="UserProfile" component={UserProfile} />
+        <Stack.Screen name="OtherUserProfile" component={OtherUserProfile} />
+        <Stack.Screen name="OtherUserSetting" component={OtherUserSetting} />
+        <Stack.Screen
+          name="UserProfileSetting"
+          component={UserProfileSetting}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

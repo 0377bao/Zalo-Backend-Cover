@@ -18,7 +18,9 @@ import SwipeableFlatList from "react-native-swipeable-list";
 import Feather from "react-native-vector-icons/Feather";
 LogBox.ignoreAllLogs();
 
-const ChatListItem = () => {
+
+
+const ChatListItem = ({navigation}) => {
   const rowRefs = useRef({});
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -33,7 +35,10 @@ const ChatListItem = () => {
       unread: 0,
       pinned: true,
       image: require("../../../assets/img/ChatList/MyCloud/My_Cloud_Avt-removebg-preview.png"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
       autoUnread: true,
+      numOfImage: 2,
+      numOfVideo: 1,
     },
     {
       key: 2,
@@ -43,6 +48,7 @@ const ChatListItem = () => {
       unread: 1,
       pinned: true,
       image: require("../../../assets/img/Profile/Default profile.jpg"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
       autoUnread: false,
     },
     {
@@ -53,6 +59,7 @@ const ChatListItem = () => {
       unread: 1,
       pinned: false,
       image: require("../../../assets/img/Profile/Default profile.jpg"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
       autoUnread: false,
     },
     {
@@ -63,6 +70,7 @@ const ChatListItem = () => {
       unread: 1,
       pinned: false,
       image: require("../../../assets/img/Profile/Default profile.jpg"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
       autoUnread: false,
     },
     {
@@ -73,8 +81,54 @@ const ChatListItem = () => {
       unread: 1,
       pinned: false,
       image: require("../../../assets/img/Profile/Default profile.jpg"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
       autoUnread: false,
     },
+    {
+      key: 6,
+      name: "User 6",
+      lastMessage: "Lorem ipsum dolor sit ...",
+      time: "21/22/23",
+      unread: 1,
+      pinned: false,
+      image: require("../../../assets/img/Profile/Default profile.jpg"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
+      autoUnread: false,
+    },
+    {
+      key: 7,
+      name: "User 7",
+      lastMessage: "Lorem ipsum dolor sit ...",
+      time: "21/22/23",
+      unread: 1,
+      pinned: false,
+      image: require("../../../assets/img/Profile/Default profile.jpg"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
+      autoUnread: false,
+    },
+    {
+      key: 8,
+      name: "User 8",
+      lastMessage: "Lorem ipsum dolor sit ...",
+      time: "21/22/23",
+      unread: 1,
+      pinned: false,
+      image: require("../../../assets/img/Profile/Default profile.jpg"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
+      autoUnread: false,
+    },
+    {
+      key: 9,
+      name: "User 9",
+      lastMessage: "Lorem ipsum dolor sit ...",
+      time: "21/22/23",
+      unread: 1,
+      pinned: false,
+      image: require("../../../assets/img/Profile/Default profile.jpg"),
+      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
+      autoUnread: false,
+    },
+
   ]);
 
   const handleMarkAsUnread = (itemKey) => {
@@ -186,17 +240,18 @@ const ChatListItem = () => {
     );
   };
 
-  const renderItem = ({ item }) => {
+  const renderItem = ({ item, navigation }) => {
     const isSpecialItem = item.key === 1 || item.name === "Cloud của tôi";
     return (
       <TouchableOpacity
-        onPress={() =>
+        onPress={() => {
           setData((prev) =>
             prev.map((d) =>
               d.key === item.key ? { ...d, unread: 0, autoUnread: false } : d
             )
-          )
-        }
+          );
+          navigation.navigate("Chat", { item });
+          }}
         ref={(ref) => (rowRefs.current[item.key] = ref)}
         style={[
           style.chatListItem,
@@ -283,8 +338,9 @@ const ChatListItem = () => {
   return (
     <View style={style.chatListContainer}>
       <SwipeableFlatList
+        scrollEnabled={false}
         data={data}
-        renderItem={renderItem}
+        renderItem={({ item }) => renderItem({ item, navigation })}
         renderQuickActions={renderQuickActions}
         //   maxSwipeDistance={data.some((item) => item.name === "Cloud của tôi") ? 80 : 220}
         maxSwipeDistance={210}
