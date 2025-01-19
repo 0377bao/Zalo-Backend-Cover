@@ -95,18 +95,6 @@ const GlobalHeader = (props) => {
     }
   };
 
-  useEffect(() => {
-    Keyboard.addListener("keyboardDidShow", () => {
-      setShowIcon(true);
-    });
-
-    Keyboard.addListener("keyboardDidHide", () => {
-      setShowIcon(false);
-
-      return () => Keyboard.removeAllListeners();
-    });
-  });
-
   const handleOnPressSearch = (action) => {
     if (inputRef.current) {
       if (action == "search") inputRef.current.focus();
@@ -154,6 +142,8 @@ const GlobalHeader = (props) => {
           style={{ width: "100%", fontSize: 17 }}
           ref={inputRef}
           onChangeText={(text) => setInput(text)}
+          onFocus={() => setShowIcon(true)}
+          onBlur={() => setShowIcon(false)}
         />
       </View>
       <View style={{ width: "20%" }}>
