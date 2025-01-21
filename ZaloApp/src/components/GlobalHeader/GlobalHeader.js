@@ -12,7 +12,9 @@ import Icon from "react-native-vector-icons/FontAwesome5";
 import Icon5 from "react-native-vector-icons/MaterialCommunityIcons";
 import Icon6 from "react-native-vector-icons/Ionicons";
 import Icon7 from "react-native-vector-icons/Feather";
+import Icon8 from "react-native-vector-icons/Fontisto";
 import { useEffect, useState, useRef } from "react";
+import { LinearGradient } from "expo-linear-gradient";
 const GlobalHeader = (props) => {
   const { route, navigation } = props;
   const [showIcon, setShowIcon] = useState(false);
@@ -22,18 +24,22 @@ const GlobalHeader = (props) => {
     switch (route.name.toLowerCase()) {
       case "chatlist": {
         return (
-          <Pressable
+          <View
             style={{
               flexDirection: "row",
               alignItems: "center",
-              justifyContent: "center",
+              justifyContent: "space-around",
               gap: 20,
               width: "100%",
             }}
           >
-            <Icon5 name="qrcode-scan" size={20} color={"gray"} />
-            <Icon name="plus" size={20} color={"gray"} />
-          </Pressable>
+            <Pressable>
+              <Icon5 name="qrcode-scan" size={22} color={"white"} />
+            </Pressable>
+            <Pressable>
+              <Icon name="plus" size={22} color={"white"} />
+            </Pressable>
+          </View>
         );
       }
       case "contact": {
@@ -46,7 +52,7 @@ const GlobalHeader = (props) => {
             }}
             onPress={() => navigation.navigate("AddFriend")}
           >
-            <Icon name="user-plus" size={20} color={"gray"} />
+            <Icon name="user-plus" size={22} color={"white"} />
           </Pressable>
         );
       }
@@ -59,24 +65,29 @@ const GlobalHeader = (props) => {
               justifyContent: "flex-end",
             }}
           >
-            <Icon5 name="qrcode-scan" size={20} color={"gray"} />;
+            <Icon5 name="qrcode-scan" size={22} color={"white"} />;
           </Pressable>
         );
       }
       case "timeline": {
+        const { openModal } = props;
         return (
-          <Pressable
+          <View
             style={{
               flexDirection: "row",
               alignItems: "center",
               gap: 20,
-              justifyContent: "center",
+              justifyContent: "space-around",
               width: "100%",
             }}
           >
-            <Icon5 name="book-edit-outline" size={20} color={"gray"} />
-            <Icon6 name="notifications-outline" size={20} color={"gray"} />
-          </Pressable>
+            <Pressable>
+              <Icon7 name="edit" size={22} color={"white"} />
+            </Pressable>
+            <Pressable onPress={openModal}>
+              <Icon8 name="bell" size={22} color={"white"} />
+            </Pressable>
+          </View>
         );
       }
       case "profile": {
@@ -88,7 +99,7 @@ const GlobalHeader = (props) => {
               justifyContent: "flex-end",
             }}
           >
-            <Icon7 name="settings" size={20} />;
+            <Icon7 name="settings" size={22} color={"white"} />;
           </Pressable>
         );
       }
@@ -103,7 +114,12 @@ const GlobalHeader = (props) => {
   };
 
   return (
-    <View style={styles.container}>
+    <LinearGradient
+      colors={["#0087fd", "#07a8f8"]}
+      start={{ x: 0.5, y: 1 }}
+      end={{ x: 1, y: 0.8 }}
+      style={styles.container}
+    >
       <Pressable
         style={{
           width: "8%",
@@ -115,8 +131,8 @@ const GlobalHeader = (props) => {
         {!showIcon && (
           <Icon
             name="search"
-            size={20}
-            color={"gray"}
+            size={22}
+            color={"white"}
             onPress={() => handleOnPressSearch("search")}
           />
         )}
@@ -124,7 +140,7 @@ const GlobalHeader = (props) => {
           <Icon
             name="chevron-left"
             size={20}
-            color={"gray"}
+            color={"white"}
             onPress={() => handleOnPressSearch("back")}
           />
         )}
@@ -139,7 +155,8 @@ const GlobalHeader = (props) => {
       >
         <TextInput
           placeholder="Tìm kiếm"
-          style={{ width: "100%", fontSize: 17 }}
+          placeholderTextColor={"white"}
+          style={{ width: "100%", fontSize: 17, color: "white" }}
           ref={inputRef}
           onChangeText={(text) => setInput(text)}
           onFocus={() => setShowIcon(true)}
@@ -150,7 +167,7 @@ const GlobalHeader = (props) => {
         {renderRightIconByRouteName(route, navigation)}
       </View>
       <StatusBar />
-    </View>
+    </LinearGradient>
   );
 };
 
@@ -158,12 +175,9 @@ const styles = StyleSheet.create({
   container: {
     width: "100%",
     height: 50,
-    backgroundColor: "white",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    borderBottomColor: "#ccc",
-    borderBottomWidth: 1,
   },
 });
 
