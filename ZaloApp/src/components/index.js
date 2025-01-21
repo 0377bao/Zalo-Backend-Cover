@@ -12,6 +12,7 @@ import OtherItem from "./OtherItem/OtherItem";
 import CommentItem from "./CommentItem/CommentItem";
 import CommentList from "./CommentList/CommentList";
 import TagItem from "./TagItem/TagItem";
+import NotificationItem from "./NotificationItem/NotificationItem";
 export {
   GlobalHeader,
   Suggest,
@@ -27,4 +28,5 @@ export {
   CommentItem,
   CommentList,
   TagItem,
+  NotificationItem,
 };

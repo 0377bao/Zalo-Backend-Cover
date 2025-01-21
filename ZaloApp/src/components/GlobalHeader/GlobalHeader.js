@@ -139,7 +139,7 @@ const GlobalHeader = (props) => {
         {showIcon && (
           <Icon
             name="chevron-left"
-            size={20}
+            size={22}
             color={"white"}
             onPress={() => handleOnPressSearch("back")}
           />

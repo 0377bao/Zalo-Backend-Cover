@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   View,
   TextInput,
@@ -10,6 +10,10 @@ import {
   TouchableOpacity,
   FlatList,
   ScrollView,
+  Modal,
+  Animated,
+  Dimensions,
+  Easing,
 } from "react-native";
 import {
   GlobalHeader,
@@ -19,6 +23,7 @@ import {
 } from "../../components";
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 import { Video, Audio } from "expo-av";
+import Notification from "../Notification/Notification";
 
 const TimeLine = ({ route, navigation }) => {
   const [optionPost, setOptionPost] = useState([
@@ -51,6 +56,9 @@ const TimeLine = ({ route, navigation }) => {
       color: "#f47300",
     },
   ]);
+  const [showNotifyModal, setShowNotifyModal] = useState(false);
+  const maxWidthScreen = Dimensions.get("screen").width;
+  const animatedSlide = useRef(new Animated.Value(maxWidthScreen)).current;
 
   const handlePressStory = () => {
     navigation.navigate("Story");
@@ -84,11 +92,39 @@ const TimeLine = ({ route, navigation }) => {
     },
   ];
 
+  // animation for modal notify
+  const slideXAnimation = animatedSlide.interpolate({
+    inputRange: [0, 1],
+    outputRange: [maxWidthScreen, 0],
+  });
+
+  // open modal
+  const renderAnimationOpenModal = () => {
+    setShowNotifyModal(true);
+    Animated.timing(animatedSlide, {
+      toValue: 1,
+      duration: 600,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  // close modal
+  const renderAnimationCloseModal = () =>
+    Animated.timing(animatedSlide, {
+      toValue: 0,
+      duration: 600,
+      useNativeDriver: true,
+    }).start(() => setShowNotifyModal(false));
+
   return (
     <View style={styles.container}>
       <StatusBarIOS />
       {/** Header */}
-      <GlobalHeader route={{ name: "timeline" }} navigation={navigation} />
+      <GlobalHeader
+        route={{ name: "timeline" }}
+        navigation={navigation}
+        openModal={renderAnimationOpenModal}
+      />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/** Header Post */}
         <View style={styles.headerPost}>
@@ -197,6 +233,27 @@ const TimeLine = ({ route, navigation }) => {
         </View>
       </ScrollView>
       <StatusBar style="auto" />
+      <Modal
+        visible={showNotifyModal}
+        transparent={true}
+        onRequestClose={renderAnimationCloseModal}
+      >
+        <Animated.View
+          style={{
+            width: "100%",
+            height: "100%",
+            position: "absolute",
+            top: 0,
+            right: 0,
+            left: 0,
+            bottom: 0,
+            backgroundColor: "white",
+            transform: [{ translateX: slideXAnimation }],
+          }}
+        >
+          <Notification onClose={renderAnimationCloseModal} />
+        </Animated.View>
+      </Modal>
     </View>
   );
 };
