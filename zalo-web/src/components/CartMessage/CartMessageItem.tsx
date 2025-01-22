@@ -6,24 +6,29 @@ import UserAvatar from "components/UserAvatar/UserAvatar";
 const cx = classNames.bind(styles);
 
 export type CartMessageItemProps = {
+  id: string;
   imgUrl: string;
   name: string;
   content: string;
   time: string;
   count: number;
+  onClick?: () => void;
 };
 
 function CartMessageItem({
+  id,
   imgUrl,
   name,
   content,
   time,
   count,
+  onClick,
 }: CartMessageItemProps) {
   const [isCountVisible, setIsCountVisible] = useState<boolean>(true);
 
   const handleClick: () => void = () => {
     setIsCountVisible(false);
+    if (onClick) onClick();
   };
 
   return (

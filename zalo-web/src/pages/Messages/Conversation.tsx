@@ -2,11 +2,29 @@ import classNames from "classnames/bind";
 import styles from "./Conversation.module.scss";
 import UserAvatar from "components/UserAvatar/UserAvatar";
 import IconWrapper from "components/icons/IconWrapper";
-import { AiOutlineEdit, AiOutlineUsergroupAdd, BsPinAngle, FaRegBell, HiOutlineUsers, LuAlarmClock } from "components/icons/icons";
+import {
+  AiOutlineEdit,
+  AiOutlineUsergroupAdd,
+  BsPinAngle,
+  FaRegBell,
+  HiOutlineUsers,
+  LuAlarmClock,
+} from "components/icons/icons";
+import { cartMessages } from "data/data";
 
 const cx = classNames.bind(styles);
 
-function Conversation() {
+type ConversationProps = {
+  messageId: string | null;
+};
+
+function Conversation({ messageId }: ConversationProps) {
+  const message = cartMessages.find((msg) => msg.id === messageId);
+
+  if (!message) {
+    return <div>No message selected.</div>;
+  }
+
   return (
     <div className={cx("conversation-container")}>
       <div className={cx("header")}>
@@ -15,9 +33,9 @@ function Conversation() {
 
       <div className={cx("main")}>
         <div className={cx("header-info")}>
-          <UserAvatar imgUrl="https://s120-ava-talk.zadn.vn/6/b/3/4/3/120/4f6d5874590954d04842fc06927faacf.jpg" />
+          <UserAvatar imgUrl={message.imgUrl} />
           <div className={cx("name")}>
-            <p>Thúy Kiều</p>
+            <p>{message.name}</p>
             <div className={cx("icon")}>
               <IconWrapper icon={AiOutlineEdit} size={16} color="#000" />
             </div>
@@ -37,9 +55,15 @@ function Conversation() {
             </div>
             <div className={cx("tool-item")}>
               <div className={cx("icon")}>
-                <IconWrapper icon={AiOutlineUsergroupAdd} size={20} color="#000" />
+                <IconWrapper
+                  icon={AiOutlineUsergroupAdd}
+                  size={20}
+                  color="#000"
+                />
               </div>
-              <p>Create <br/> group</p>
+              <p>
+                Create <br /> group
+              </p>
             </div>
           </div>
         </div>

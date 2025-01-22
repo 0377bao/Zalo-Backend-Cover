@@ -1,8 +1,8 @@
 import { useState } from "react";
 import classNames from "classnames/bind";
 import styles from "./Messages.module.scss";
-import SearchBar from "components/SearchBar/SearchBar";
 import { Link } from "react-router-dom";
+import SearchBar from "components/SearchBar/SearchBar";
 import IconWrapper from "components/icons/IconWrapper";
 import {
   IoIosArrowDown,
@@ -12,7 +12,11 @@ import CartMessage from "components/CartMessage/CartMessage";
 
 const cx = classNames.bind(styles);
 
-function Messages() {
+type LeftContentProps = {
+  onMessageSelect: (messageId: string) => void;
+};
+
+function Messages({ onMessageSelect }: LeftContentProps) {
 
   return (
     <div className={cx("messages-container")}>
@@ -40,7 +44,7 @@ function Messages() {
       </div>
 
       <div>
-        <CartMessage />
+        <CartMessage onMessageSelect={onMessageSelect} />
       </div>
     </div>
   );

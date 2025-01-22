@@ -5,24 +5,24 @@ import Contacts from "../pages/Contacts/Contacts";
 import Todo from "../pages/Todo/Todo";
 
 const appRoutes: RouteObject[] = [
-  {
-    path: "/",
-    element: <MainLayout />,
-    children: [
-      {
-        index: true,
-        element: <Messages />,
-      },
-      {
-        path: "contacts",
-        element: <Contacts />,
-      },
-      {
-        path: "todo",
-        element: <Todo />,
-      },
-    ],
-  },
+  // {
+  //   path: "/",
+  //   element: <MainLayout />,
+  //   children: [
+  //     {
+  //       index: true,
+  //       element: <Messages />,
+  //     },
+  //     {
+  //       path: "contacts",
+  //       element: <Contacts />,
+  //     },
+  //     {
+  //       path: "todo",
+  //       element: <Todo />,
+  //     },
+  //   ],
+  // },
 ];
 
 export default appRoutes;

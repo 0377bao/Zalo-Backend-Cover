@@ -20,12 +20,23 @@ import {
   TbLayoutSidebarRightFilled,
 } from "components/icons/icons";
 import Conversation from "./Conversation";
+import { cartMessages } from "data/data";
 
 const cx = classNames.bind(styles);
 
-function RightMessage() {
+type RightMessageProps = {
+  messageId: string | null;
+};
+
+function RightMessage({ messageId }: RightMessageProps) {
   const [isConversationVisible, setIsConversationVisible] =
     React.useState(true);
+
+  const message = cartMessages.find((msg) => msg.id === messageId);
+
+  if (!message) {
+    return <div>No message selected.</div>;
+  }
 
   const handleConversationVisible: () => void = () => {
     setIsConversationVisible(!isConversationVisible);
@@ -34,16 +45,16 @@ function RightMessage() {
   return (
     <div className={cx("wrapper")}>
       <div
-        className={cx("right-message-container", {
+        className={cx("chat-message-container", {
           isConversationVisible: !isConversationVisible,
         })}
       >
         <div className={cx("header")}>
           <div className={cx("infor")}>
-            <UserAvatar imgUrl="https://s120-ava-talk.zadn.vn/6/b/3/4/3/120/4f6d5874590954d04842fc06927faacf.jpg" />
+            <UserAvatar imgUrl={message.imgUrl} />
             <div className={cx("name-status")}>
-              <p className={cx("name")}>Thúy Kiều</p>
-              <p className={cx("status")}>Last seen 1 hour ago</p>
+              <p className={cx("name")}>{message.name}</p>
+              <p className={cx("status")}>Last seen {message.time}</p>
             </div>
           </div>
           <div className={cx("function")}>
@@ -75,7 +86,7 @@ function RightMessage() {
           </div>
         </div>
 
-        <div className={cx("message-container")}></div>
+        <div className={cx("message-view")}></div>
 
         <div className={cx("chat-container")}>
           <div className={cx("chat-bar")}>
@@ -137,7 +148,8 @@ function RightMessage() {
           </div>
         </div>
       </div>
-      {isConversationVisible && <Conversation />}
+
+      {isConversationVisible && <Conversation messageId={message.id} />}
     </div>
   );
 }

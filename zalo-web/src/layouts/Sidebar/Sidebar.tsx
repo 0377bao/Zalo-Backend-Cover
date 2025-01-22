@@ -44,24 +44,24 @@ const menuTop = [
     activeIcon: IoCheckbox,
     text: "To-Do",
   },
+];
+
+const menuBottom = [
   {
     id: 4,
-    to: "/",
     icon: MdOutlineCloudDone,
     activeIcon: MdOutlineCloudDone,
     text: "Zalo Cloud",
   },
   {
     id: 5,
-    to: "/",
     icon: MdOutlineCloudQueue,
     activeIcon: MdOutlineCloudQueue,
     text: "My Cloud",
   },
-  { id: 6, to: "/", icon: PiToolbox, activeIcon: PiToolboxFill, text: "Tools" },
+  { id: 6, icon: PiToolbox, activeIcon: PiToolboxFill, text: "Tools" },
   {
     id: 7,
-    to: "/",
     icon: IoSettingsOutline,
     activeIcon: IoSettings,
     text: "Settings",
@@ -81,7 +81,7 @@ function Sidebar() {
         <UserAvatarWithMenu imgUrl="https://i.pinimg.com/736x/b6/5e/ed/b65eed9bc16a890d4105fe285dbd81b1.jpg" />
 
         <ul className={cx("menu")}>
-          {menuTop.slice(0, 3).map((item) => (
+          {menuTop.map((item) => (
             <li
               key={item.id}
               className={cx("menuItem", {
@@ -113,31 +113,32 @@ function Sidebar() {
 
       <div className={cx("sidebarBottom")}>
         <ul className={cx("menu")}>
-          {menuTop.slice(3).map((item) => {
+          {menuBottom.map((item) => {
+            const idMenuBottom = item.id + menuTop.length;
             return (
               <li
-                key={item.id}
+                key={idMenuBottom}
                 className={cx("menuItem", {
-                  active: active === item.id ? "active" : "",
+                  active: active === idMenuBottom ? "active" : "",
                 })}
-                onClick={() => handleActive(item.id)}
+                onClick={() => handleActive(idMenuBottom)}
               >
-                <Link to={item.to}>
+                <div>
                   <div
-                    data-tooltip-id={`tooltip-${item.id}`}
+                    data-tooltip-id={`tooltip-${idMenuBottom}`}
                     data-tooltip-content={item.text}
                   >
                     <IconWrapper
-                      icon={active === item.id ? item.activeIcon : item.icon}
+                      icon={active === idMenuBottom ? item.activeIcon : item.icon}
                     />
                   </div>
                   <Tooltip
-                    id={`tooltip-${item.id}`}
+                    id={`tooltip-${idMenuBottom}`}
                     place="right"
                     delayShow={300}
                     className={cx("tooltip")}
                   />
-                </Link>
+                </div>
               </li>
             );
           })}
