@@ -39,7 +39,7 @@ function CartMessageItem({
       <UserAvatar imgUrl={imgUrl} />
       <div className={cx("info")}>
         <p className={cx("name")}>{name}</p>
-        <p className={cx("content")}>{content}</p>
+        <span className={cx("content")}>{content}</span>
       </div>
       <div className={cx("time")}>
         <p>{time}</p>

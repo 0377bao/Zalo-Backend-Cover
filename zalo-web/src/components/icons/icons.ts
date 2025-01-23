@@ -19,6 +19,8 @@ import {
   MdOutlineCloudQueue,
   MdOutlineCloudDone,
   MdOutlineQuickreply,
+  MdArrowBackIosNew,
+  MdArrowForwardIos,
 } from "react-icons/md";
 import { PiToolboxFill, PiToolbox } from "react-icons/pi";
 import {
@@ -76,4 +78,6 @@ export {
   BsPinAngle,
   LuAlarmClock,
   HiOutlineUsers,
+  MdArrowBackIosNew,
+  MdArrowForwardIos,
 };

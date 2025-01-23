@@ -54,7 +54,7 @@ function RightMessage({ messageId }: RightMessageProps) {
             <UserAvatar imgUrl={message.imgUrl} />
             <div className={cx("name-status")}>
               <p className={cx("name")}>{message.name}</p>
-              <p className={cx("status")}>Last seen {message.time}</p>
+              <p className={cx("status")}>Last seen {message.time} ago</p>
             </div>
           </div>
           <div className={cx("function")}>

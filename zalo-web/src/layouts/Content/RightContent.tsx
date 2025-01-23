@@ -1,4 +1,5 @@
 import RightContact from "pages/Contacts/RightContact";
+import Onboard from "pages/Messages/Onboard";
 import RightMessage from "pages/Messages/RightMessage";
 import { useState, useEffect, JSX } from "react";
 import { useLocation } from "react-router-dom";
@@ -48,7 +49,7 @@ const RightContent = ({ selectedMessageId }: RightContentProps) => {
         {selectedMessage ? (
           <RightMessage messageId={selectedMessageId} />
         ) : (
-          <div>Chưa chọn tin nhắn nào</div>
+          <Onboard />
         )}
       </>
     );

@@ -1,11 +1,14 @@
 @import 'normalize.css';
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap');
+@import "~bootstrap/scss/bootstrap";
+
+// @import "bootstrap/scss/bootstrap.scss";
 
 :root {
-    --primary: #dd3333;
-    --text: #7D7D7D;
-    --text-primary: #5a6981;
+    --text-primary: #081b3a;
+    --text-secondary: #5a6981;
     --background: #e5e7eb;
+    --color-main: #005ae0;
     --height-header: 64px;
     --width-left-content: 344px;
 }
@@ -30,4 +33,13 @@ body {
 a {
     text-decoration: none;
     color: inherit;
+}
+
+ol, ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+p {
+    margin-bottom: 0;
 }
