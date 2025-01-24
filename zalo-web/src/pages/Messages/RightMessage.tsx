@@ -21,6 +21,7 @@ import {
 } from "components/icons/icons";
 import Conversation from "./Conversation";
 import { cartMessages } from "data/data";
+import Onboard from "./Onboard";
 
 const cx = classNames.bind(styles);
 
@@ -35,7 +36,7 @@ function RightMessage({ messageId }: RightMessageProps) {
   const message = cartMessages.find((msg) => msg.id === messageId);
 
   if (!message) {
-    return <div>No message selected.</div>;
+    return <Onboard />;
   }
 
   const handleConversationVisible: () => void = () => {

@@ -1,0 +1,8 @@
+.todo-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: var(--width-left-content);
+  background-color: white;
+  border-right: 1px solid #d1d5db;
+}
