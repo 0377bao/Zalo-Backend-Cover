@@ -10,6 +10,14 @@
   &:hover {
     background-color: var(--background);
   }
+
+  &.selected {
+    background-color: var(--bg-active);
+  }
+}
+
+.selected {
+  background-color: var(--bg-active);
 }
 
 .info {

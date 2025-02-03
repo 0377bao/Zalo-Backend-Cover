@@ -1,19 +1,19 @@
+import { RootState } from "app/store";
 import RightContact from "pages/Contacts/RightContact";
 import Onboard from "pages/Messages/Onboard";
 import RightMessage from "pages/Messages/RightMessage";
 import { useState, useEffect, JSX } from "react";
+import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 
-type RightContentProps = {
-  selectedMessageId: string | null;
-};
-
-const RightContent = ({ selectedMessageId }: RightContentProps) => {
+const RightContent = () => {
   const [selectedMessage, setSelectedMessage] = useState<string | null>(null);
   const [previousSidebar, setPreviousSidebar] = useState<JSX.Element | null>(
     null
   );
   const location = useLocation();
+
+  const selectedMessageId = useSelector((state: RootState) => state.cartMessage.selectedMessageId);
 
   useEffect(() => {
     if (selectedMessageId) {
@@ -31,7 +31,7 @@ const RightContent = ({ selectedMessageId }: RightContentProps) => {
     if (location.pathname === "/contacts") {
       setPreviousSidebar(<RightContact />);
     } else if (location.pathname === "/") {
-      setPreviousSidebar(<RightMessage messageId={selectedMessageId} />);
+      setPreviousSidebar(<RightMessage />);
     }
   }, [location.pathname]);
 
@@ -47,7 +47,7 @@ const RightContent = ({ selectedMessageId }: RightContentProps) => {
     return (
       <>
         {selectedMessage ? (
-          <RightMessage messageId={selectedMessageId} />
+          <RightMessage />
         ) : (
           <Onboard />
         )}

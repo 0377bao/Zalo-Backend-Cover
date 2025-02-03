@@ -12,11 +12,7 @@ import CartMessage from "components/CartMessage/CartMessage";
 
 const cx = classNames.bind(styles);
 
-type LeftContentProps = {
-  onMessageSelect: (messageId: string) => void;
-};
-
-function Messages({ onMessageSelect }: LeftContentProps) {
+function Messages() {
 
   return (
     <div className={cx("messages-container")}>
@@ -44,7 +40,7 @@ function Messages({ onMessageSelect }: LeftContentProps) {
       </div>
 
       <div>
-        <CartMessage onMessageSelect={onMessageSelect} />
+        <CartMessage />
       </div>
     </div>
   );

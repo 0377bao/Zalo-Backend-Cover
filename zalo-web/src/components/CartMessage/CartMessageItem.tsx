@@ -2,6 +2,9 @@ import { useState } from "react";
 import classNames from "classnames/bind";
 import styles from "./CartMessageItem.module.scss";
 import UserAvatar from "components/UserAvatar/UserAvatar";
+import { useDispatch, useSelector } from "react-redux";
+import { selectMessage } from "features/cartMessage/cartMessageSlice";
+import { RootState } from "app/store";
 
 const cx = classNames.bind(styles);
 
@@ -24,16 +27,19 @@ function CartMessageItem({
   count,
   onClick,
 }: CartMessageItemProps) {
-  const [isCountVisible, setIsCountVisible] = useState<boolean>(true);
+
+  const dispatch = useDispatch();
+  const selectedMessageId = useSelector((state: RootState) => state.cartMessage.selectedMessageId);
+  const isSelected = selectedMessageId === id;
 
   const handleClick: () => void = () => {
-    setIsCountVisible(false);
+    dispatch(selectMessage(id));
     if (onClick) onClick();
   };
 
   return (
     <div
-      className={cx("cart-message-item-container")}
+      className={cx("cart-message-item-container", {selected: isSelected})}
       onClick={handleClick}
     >
       <UserAvatar imgUrl={imgUrl} />
@@ -43,7 +49,7 @@ function CartMessageItem({
       </div>
       <div className={cx("time")}>
         <p>{time}</p>
-        {isCountVisible && count > 0 && (
+        {count > 0 && (
           <div className={cx("count")}>{count > 5 ? "5+" : count}</div>
         )}
       </div>

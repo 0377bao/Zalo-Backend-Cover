@@ -6,8 +6,7 @@ import IconWrapper from "components/icons/IconWrapper";
 import {
   AiOutlineFontColors,
   AiOutlineUsergroupAdd,
-  BsCameraVideo,
-  BsLayoutSidebarReverse,
+  BsCameraVideo,  
   FaRegAddressCard,
   GoSmiley,
   HiMiniEllipsisHorizontal,
@@ -20,20 +19,20 @@ import {
   TbLayoutSidebarRightFilled,
 } from "components/icons/icons";
 import Conversation from "./Conversation";
-import { cartMessages } from "data/data";
 import Onboard from "./Onboard";
+import { useSelector } from "react-redux";
+import { RootState } from "app/store";
 
 const cx = classNames.bind(styles);
 
-type RightMessageProps = {
-  messageId: string | null;
-};
-
-function RightMessage({ messageId }: RightMessageProps) {
+function RightMessage() {
   const [isConversationVisible, setIsConversationVisible] =
     React.useState(true);
 
-  const message = cartMessages.find((msg) => msg.id === messageId);
+  const selectedMessageId = useSelector((state: RootState) => state.cartMessage.selectedMessageId);
+  const messages = useSelector((state: RootState) => state.cartMessage.messages);
+
+  const message = messages.find((msg) => msg.id === selectedMessageId);
 
   if (!message) {
     return <Onboard />;

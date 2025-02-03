@@ -3,11 +3,7 @@ import Contacts from "pages/Contacts/Contacts";
 import Messages from "pages/Messages/Messages";
 import Todo from "pages/Todo/Todo";
 
-type LeftContentProps = {
-  onMessageSelect: (messageId: string) => void;
-};
-
-function LeftContent({ onMessageSelect }: LeftContentProps) {
+function LeftContent() {
   const location = useLocation();
 
   if (location.pathname === "/todo") {
@@ -19,7 +15,7 @@ function LeftContent({ onMessageSelect }: LeftContentProps) {
   }
 
   if (location.pathname === "/") {
-    return <Messages onMessageSelect={onMessageSelect} />;
+    return <Messages />;
   }
 
   return null;

@@ -1,25 +1,31 @@
-import { useState } from "react";
-import CartMessageItem, { CartMessageItemProps } from "./CartMessageItem";
+import { useEffect, useState } from "react";
+import CartMessageItem from "./CartMessageItem";
 import { cartMessages } from "data/data";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "app/store";
+import { selectMessage, setMessages } from "features/cartMessage/cartMessageSlice";
 
-type CartMessageProps = {
-  onMessageSelect: (messageId: string) => void;
-};
+function CartMessage() {
 
-function CartMessage({ onMessageSelect }: CartMessageProps) {
+  const dispatch = useDispatch<AppDispatch>();
+  const messages = useSelector((state: RootState) => state.cartMessage.messages);
+
+  useEffect(() => {
+    dispatch(setMessages(cartMessages));
+  }, [dispatch]);
+
+  const handleSelectMessage = (messageId: string) => {
+    dispatch(selectMessage(messageId));
+  };
 
   return ( 
     <div >
-      {cartMessages.map((message, index) => (
+      {messages.map((message, index) => (
         <CartMessageItem
-          key={index}
-          id={message.id}
-          imgUrl={message.imgUrl}
-          name={message.name}
-          content={message.content}
-          time={message.time}
-          count={message.count}
-          onClick={() => onMessageSelect(message.id)} 
+          // key={index}
+          key={message.id}
+          {...message}
+          onClick={() => handleSelectMessage(message.id)} 
         />
       ))}
     </div>

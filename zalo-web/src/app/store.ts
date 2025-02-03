@@ -1,8 +1,9 @@
 import { configureStore } from "@reduxjs/toolkit";
+import cartMessageReducer from "../features/cartMessage/cartMessageSlice";
 
 const store = configureStore({
   reducer:{
-
+    cartMessage: cartMessageReducer,
   },
 })
 

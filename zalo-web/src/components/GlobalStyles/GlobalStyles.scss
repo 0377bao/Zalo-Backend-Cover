@@ -1,43 +1,45 @@
-@import 'normalize.css';
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap');
+@import "normalize.css";
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap");
 @import "~bootstrap/scss/bootstrap";
 
 :root {
-    --text-primary: #081b3a;
-    --text-secondary: #5a6981;
-    --background: #e5e7eb;
-    --color-main: #005ae0;
-    --height-header: 64px;
-    --width-left-content: 344px;
+  --text-primary: #081b3a;
+  --text-secondary: #5a6981;
+  --background: #e5e7eb;
+  --color-main: #005ae0;
+  --bg-active: #dbebff;
+  --height-header: 64px;
+  --width-left-content: 344px;
 }
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 html {
-    font-size: 62.5%;
+  font-size: 62.5%;
 }
 
 body {
-    font-family: 'Roboto', sans-serif;
-    font-size: 1.5rem;
-    line-height: 1.5;
-    text-rendering: optimizeSpeed;
+  font-family: "Roboto", sans-serif;
+  font-size: 1.5rem;
+  line-height: 1.5;
+  text-rendering: optimizeSpeed;
 }
 
 a {
-    text-decoration: none;
-    color: inherit;
+  text-decoration: none;
+  color: inherit;
 }
 
-ol, ul {
-    list-style: none;
-    padding-left: 0;
+ol,
+ul {
+  list-style: none;
+  padding-left: 0;
 }
 
 p {
-    margin-bottom: 0;
+  margin-bottom: 0;
 }
