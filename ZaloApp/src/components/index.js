@@ -9,6 +9,7 @@ import ChatListItem from "./ChatListItem/ChatListItem";
 import StoryItem from "./StoryItem/StoryItem";
 import PostItem from "./PostItem/PostItem";
 import OtherItem from "./OtherItem/OtherItem";
+import ChooseImageItem from "./ChatItem/ChooseImage/ChooseImageItem";
 export {
   GlobalHeader,
   Suggest,
@@ -21,4 +22,5 @@ export {
   StoryItem,
   PostItem,
   OtherItem,
+  ChooseImageItem,
 };

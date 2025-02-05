@@ -1,0 +1,97 @@
+import React from "react";
+import { Image, TouchableOpacity, View, StyleSheet, Text } from "react-native";
+
+const ChooseImageItem = ({ item, selectedImages, setSelectedImages }) => {
+  if (item.id === 1) {
+    return (
+      <TouchableOpacity style={styles.captureButton} onPress={() => console.log("Chụp ảnh")}>
+        <Image source={{ uri: "https://cdn-icons-png.flaticon.com/512/685/685655.png" }} style={styles.cameraIcon} />
+        <Text style={styles.captureText}>Chụp ảnh</Text>
+      </TouchableOpacity>
+    );
+  }
+
+  const isSelected = selectedImages.some((img) => img.id === item.id);
+  const index = selectedImages.findIndex((img) => img.id === item.id) + 1;
+
+  const handleSelect = () => {
+    if (isSelected) {
+      setSelectedImages((prev) => prev.filter((img) => img.id !== item.id));
+    } else {
+      setSelectedImages((prev) => [...prev, item]);
+    }
+  };
+
+  return (
+    <TouchableOpacity style={styles.imageItem}>
+      <Image source={{ uri: item.image }} style={styles.image} />
+      
+      {isSelected && <View style={styles.overlay} />}
+
+      <TouchableOpacity style={[styles.checkBox, isSelected && styles.checked]} onPress={handleSelect}>
+        {isSelected && <Text style={styles.selectedText}>{index}</Text>}
+      </TouchableOpacity>
+    </TouchableOpacity>
+  );
+};
+
+export default ChooseImageItem;
+
+const styles = StyleSheet.create({
+  captureButton: {
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 10,
+    backgroundColor: "#f5f5f5",
+    width: 120,
+    height: 120,
+  },
+  cameraIcon: {
+    width: 40,
+    height: 40,
+    tintColor: "#666",
+  },
+  captureText: {
+    fontSize: 14,
+    color: "#333",
+    marginTop: 5,
+  },
+  imageItem: {
+    width: 120,
+    height: 120,
+    justifyContent: "center",
+    alignItems: "center",
+    position: "relative",
+    pointerEvents: "box-none",
+  },
+  image: {
+    width: "100%",
+    height: "100%",
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0, 0, 0, 0.4)",
+    borderRadius: 8,
+  },
+  checkBox: {
+    width: 24,
+    height: 24,
+    backgroundColor: "transparent",
+    position: "absolute",
+    top: 10,
+    right: 10,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: "white",
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 1,
+  },
+  checked: {
+    backgroundColor: "#008efc",
+  },
+  selectedText: {
+    color: "white",
+    fontWeight: "bold",
+  },
+});
