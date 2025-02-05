@@ -27,9 +27,10 @@ function CartMessageItem({
   count,
   onClick,
 }: CartMessageItemProps) {
-
   const dispatch = useDispatch();
-  const selectedMessageId = useSelector((state: RootState) => state.cartMessage.selectedMessageId);
+  const selectedMessageId = useSelector(
+    (state: RootState) => state.cartMessage.selectedMessageId
+  );
   const isSelected = selectedMessageId === id;
 
   const handleClick: () => void = () => {
@@ -39,16 +40,16 @@ function CartMessageItem({
 
   return (
     <div
-      className={cx("cart-message-item-container", {selected: isSelected})}
+      className={cx("cart-message-item-container", { selected: isSelected })}
       onClick={handleClick}
     >
       <UserAvatar imgUrl={imgUrl} />
-      <div className={cx("info")}>
+      <div className={cx("info", { highlighted: count > 0 })}>
         <p className={cx("name")}>{name}</p>
         <span className={cx("content")}>{content}</span>
       </div>
-      <div className={cx("time")}>
-        <p>{time}</p>
+      <div className={cx("time-container", { highlighted: count > 0 })}>
+        <p className={cx("time")}>{time}</p>
         {count > 0 && (
           <div className={cx("count")}>{count > 5 ? "5+" : count}</div>
         )}

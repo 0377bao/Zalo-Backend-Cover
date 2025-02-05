@@ -25,18 +25,33 @@
   color: var(--text-primary);
 
   .content {
-    color: var(--text-primary);
+    color: var(--text-secondary);
     font-size: 13px;
   }
 }
 
-.time {
+.highlighted {
+  .name {
+    font-weight: 500;
+  }
+  .content,
+  .time {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+}
+
+.time-container {
   color: var(--text-primary);
   font-size: 12px;
   display: flex;
   align-items: end;
   flex-direction: column;
   width: 20%;
+
+  p {
+    color: var(--text-secondary);
+  }
 
   .count {
     background-color: #c31818;

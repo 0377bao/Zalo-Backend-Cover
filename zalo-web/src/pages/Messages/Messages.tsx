@@ -20,8 +20,8 @@ function Messages() {
         <SearchBar />
         <div className={cx("tabs-main")}>
           <div className={cx("tab-main-left")}>
-            <Link to="/messages">All</Link>
-            <Link to="/messages">Unread</Link>
+            <Link to="/">All</Link>
+            <Link to="/">Unread</Link>
           </div>
           <div className={cx("tab-main-right")}>
             <div className={cx("labels")}>
