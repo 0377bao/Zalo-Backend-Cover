@@ -1,4 +1,21 @@
+import { RootState } from "app/store";
 import { CartMessageItemProps } from "components/CartMessage/CartMessageItem";
+import {
+  AiFillMessage,
+  AiOutlineMessage,
+  IoCheckbox,
+  IoCheckboxOutline,
+  IoSettings,
+  IoSettingsOutline,
+  MdOutlineCloudDone,
+  MdOutlineCloudQueue,
+  PiToolbox,
+  PiToolboxFill,
+  RiContactsBook3Fill,
+  RiContactsBook3Line,
+} from "components/icons/icons";
+import { useSelector } from "react-redux";
+
 
 export const cartMessages: CartMessageItemProps[] = [
   {
@@ -40,5 +57,51 @@ export const cartMessages: CartMessageItemProps[] = [
     content: "You: I'm on my way",
     time: "4 hours",
     count: 0,
+  },
+];
+
+export const menuBottom = [
+  {
+    id: 4,
+    icon: MdOutlineCloudDone,
+    activeIcon: MdOutlineCloudDone,
+    text: "Zalo Cloud",
+  },
+  {
+    id: 5,
+    icon: MdOutlineCloudQueue,
+    activeIcon: MdOutlineCloudQueue,
+    text: "My Cloud",
+  },
+  { id: 6, icon: PiToolbox, activeIcon: PiToolboxFill, text: "Tools" },
+  {
+    id: 7,
+    icon: IoSettingsOutline,
+    activeIcon: IoSettings,
+    text: "Settings",
+  },
+];
+
+export const menuTop = [
+  {
+    id: 1,
+    to: "/",
+    icon: AiOutlineMessage,
+    activeIcon: AiFillMessage,
+    text: "Messages",
+  },
+  {
+    id: 2,
+    to: "/contacts",
+    icon: RiContactsBook3Line,
+    activeIcon: RiContactsBook3Fill,
+    text: "Contacts",
+  },
+  {
+    id: 3,
+    to: "/todo",
+    icon: IoCheckboxOutline,
+    activeIcon: IoCheckbox,
+    text: "To-Do",
   },
 ];

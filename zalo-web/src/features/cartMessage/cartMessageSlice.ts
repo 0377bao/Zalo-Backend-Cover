@@ -12,11 +12,15 @@ export type CartMessage = {
 type CartMessageState = {
   messages: CartMessage[];
   selectedMessageId: string | null;
+  tempUnreadMessages: CartMessage[];
+  activeTab: "all" | "unread";
 };
 
 const initialState: CartMessageState = {
   messages: [],
   selectedMessageId: null,
+  tempUnreadMessages: [],
+  activeTab: "all",
 };
 
 const cartMessageSlice = createSlice({
@@ -33,8 +37,14 @@ const cartMessageSlice = createSlice({
         message.count = 0;
       }
     },
+    setActiveTab: (state, action: PayloadAction<"all" | "unread">) => {
+      state.activeTab = action.payload;
+      if (action.payload === "unread") {
+        state.tempUnreadMessages = state.messages.filter((msg) => msg.count > 0);
+      }
+    },
   },
 });
 
-export const { setMessages, selectMessage } = cartMessageSlice.actions;
+export const { setMessages, selectMessage, setActiveTab } = cartMessageSlice.actions;
 export default cartMessageSlice.reducer;

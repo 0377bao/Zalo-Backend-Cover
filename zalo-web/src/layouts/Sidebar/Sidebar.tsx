@@ -4,72 +4,19 @@ import styles from "./Sidebar.module.scss";
 import { Link } from "react-router-dom";
 import { Tooltip } from "react-tooltip";
 import UserAvatarWithMenu from "components/UserAvatar/UserAvatarWithMenu";
-import {
-  AiFillMessage,
-  AiOutlineMessage,
-  IoCheckbox,
-  IoCheckboxOutline,
-  IoSettings,
-  IoSettingsOutline,
-  MdOutlineCloudDone,
-  MdOutlineCloudQueue,
-  PiToolbox,
-  PiToolboxFill,
-  RiContactsBook3Fill,
-  RiContactsBook3Line,
-} from "../../components/icons/icons";
 import IconWrapper from "../../components/icons/IconWrapper";
+import { useSelector } from "react-redux";
+import { RootState } from "app/store";
+import { menuBottom, menuTop } from "data/data";
 
 const cx = classNames.bind(styles);
 
-const menuTop = [
-  {
-    id: 1,
-    to: "/",
-    icon: AiOutlineMessage,
-    activeIcon: AiFillMessage,
-    text: "Messages",
-  },
-  {
-    id: 2,
-    to: "/contacts",
-    icon: RiContactsBook3Line,
-    activeIcon: RiContactsBook3Fill,
-    text: "Contacts",
-  },
-  {
-    id: 3,
-    to: "/todo",
-    icon: IoCheckboxOutline,
-    activeIcon: IoCheckbox,
-    text: "To-Do",
-  },
-];
-
-const menuBottom = [
-  {
-    id: 4,
-    icon: MdOutlineCloudDone,
-    activeIcon: MdOutlineCloudDone,
-    text: "Zalo Cloud",
-  },
-  {
-    id: 5,
-    icon: MdOutlineCloudQueue,
-    activeIcon: MdOutlineCloudQueue,
-    text: "My Cloud",
-  },
-  { id: 6, icon: PiToolbox, activeIcon: PiToolboxFill, text: "Tools" },
-  {
-    id: 7,
-    icon: IoSettingsOutline,
-    activeIcon: IoSettings,
-    text: "Settings",
-  },
-];
-
 function Sidebar() {
   const [active, setActive] = useState<number | null>(1);
+
+  const messageCount = useSelector((state: RootState) =>
+    state.cartMessage.messages.reduce((total, item) => total + item.count, 0)
+  );
 
   const handleActive = (id: number) => {
     setActive(id);
@@ -78,7 +25,7 @@ function Sidebar() {
   return (
     <div className={cx("sidebar")}>
       <div className={cx("sidebarTop")}>
-        <UserAvatarWithMenu imgUrl="https://i.pinimg.com/736x/b6/5e/ed/b65eed9bc16a890d4105fe285dbd81b1.jpg" />
+        <UserAvatarWithMenu imgUrl="https://cellphones.com.vn/sforum/wp-content/uploads/2023/12/anh-dai-dien-zalo-21.jpg" />
 
         <ul className={cx("menu")}>
           {menuTop.map((item) => (
@@ -93,11 +40,17 @@ function Sidebar() {
                 <div
                   data-tooltip-id={`tooltip-${item.id}`}
                   data-tooltip-content={item.text}
+                  className={cx("iconWrapper")}
                 >
                   <IconWrapper
                     icon={active === item.id ? item.activeIcon : item.icon}
                     size={item.id === 0 ? 28 : 26}
                   />
+                  {item.id === 1 && messageCount > 0 && (
+                    <span className={cx("badge")}>
+                      {messageCount > 5 ? "5+" : messageCount}
+                    </span>
+                  )}
                 </div>
                 <Tooltip
                   id={`tooltip-${item.id}`}
@@ -129,7 +82,9 @@ function Sidebar() {
                     data-tooltip-content={item.text}
                   >
                     <IconWrapper
-                      icon={active === idMenuBottom ? item.activeIcon : item.icon}
+                      icon={
+                        active === idMenuBottom ? item.activeIcon : item.icon
+                      }
                     />
                   </div>
                   <Tooltip

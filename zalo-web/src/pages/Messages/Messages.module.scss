@@ -23,6 +23,7 @@
   align-items: center;
   gap: 10px;
   font-weight: 600;
+  position: relative;
 
   a {
     text-decoration: none;
@@ -31,6 +32,37 @@
     &:hover {
       color: #498ddd;
     }
+  }
+}
+
+.tab-button {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  position: relative;
+  display: inline-block;
+  text-align: center;
+
+  &.active {
+    font-weight: bold;
+    color: var(--color-main);
+  }
+}
+
+.tab-indicator {
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 50%;
+  height: 1.5px;
+  background-color: #007bff;
+  transition: transform 0.3s ease-in-out;
+
+  &.unread {
+    transform: translateX(100%);
   }
 }
 
