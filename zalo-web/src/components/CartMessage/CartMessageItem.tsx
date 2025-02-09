@@ -24,13 +24,19 @@ function CartMessageItem({
   name,
   content,
   time,
-  count,
   onClick,
 }: CartMessageItemProps) {
   const dispatch = useDispatch();
+
   const selectedMessageId = useSelector(
     (state: RootState) => state.cartMessage.selectedMessageId
   );
+
+  const count = useSelector(
+    (state: RootState) =>
+      state.cartMessage.messages.find((msg) => msg.id === id)?.count || 0
+  );
+
   const isSelected = selectedMessageId === id;
 
   const handleClick: () => void = () => {

@@ -10,23 +10,17 @@ import {
 
 function CartMessage() {
   const dispatch = useDispatch<AppDispatch>();
-  // const messages = useSelector((state: RootState) => state.cartMessage.messages);
-  // const activeTab = useSelector((state: RootState) => state.cartMessage.activeTab);
 
   const { messages, tempUnreadMessages, activeTab } = useSelector(
     (state: RootState) => state.cartMessage
   );
+
   const displayedMessages =
     activeTab === "unread" ? tempUnreadMessages : messages;
 
   useEffect(() => {
     dispatch(setMessages(cartMessages));
   }, [dispatch]);
-
-  const filteredMessages =
-    activeTab === "unread"
-      ? messages.filter((item) => item.count > 0)
-      : messages;
 
   const handleSelectMessage = (messageId: string) => {
     dispatch(selectMessage(messageId));

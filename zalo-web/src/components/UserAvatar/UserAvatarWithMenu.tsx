@@ -1,38 +1,36 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import classNames from "classnames/bind";
 import styles from "./user-avatar-with-menu.module.scss";
 import UserAvatar from "./UserAvatar";
+import { FiExternalLink } from "components/icons/icons";
+import IconWrapper from "components/icons/IconWrapper";
+import {} from "react-icons/bs";
 
 const cx = classNames.bind(styles);
 
-// Props của AvatarWithMenu sẽ bao gồm các props của UserAvatar (lấy từ React.ComponentProps)
 type AvatarWithMenuProps = React.ComponentProps<typeof UserAvatar>;
 
-function AvatarWithMenu({
+const AvatarWithMenu: React.FC<AvatarWithMenuProps> = ({
   imgUrl,
   size = 50,
   borderColor = "#C5C7CA",
-}: AvatarWithMenuProps) {
+}) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLDivElement>(null);
 
-  const toggleMenu = () => {
+  // Tối ưu toggle menu bằng useCallback
+  const toggleMenu = useCallback(() => {
     setIsMenuOpen((prev) => !prev);
-  };
-
-  const handleClickOutside = (e: MouseEvent) => {
-    if (
-      menuRef.current &&
-      !menuRef.current.contains(e.target as Node) &&
-      avatarRef.current &&
-      !avatarRef.current.contains(e.target as Node)
-    ) {
-      setIsMenuOpen(false);
-    }
-  };
+  }, []);
 
   useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    };
+
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
@@ -40,25 +38,34 @@ function AvatarWithMenu({
   }, []);
 
   return (
-    <div className={cx("avatar-menu-container")}>
+    <div className={cx("menu-container")}>
       <div ref={avatarRef} onClick={toggleMenu}>
         <UserAvatar imgUrl={imgUrl} size={size} borderColor={borderColor} />
       </div>
 
       {isMenuOpen && (
-        <div ref={menuRef} className={cx("menu")}>
-          <div>
-            <p>Name</p>
+        <div ref={menuRef} className={cx("dropdown-menu")}>
+          <div className={cx("dropdown-header")}>Thúy Kiều</div>
+          <div className={cx("dropdown-divider")} />
+
+          <div className={cx("dropdown-item")}>
+            <span>Upgrade account</span>
+            <IconWrapper icon={FiExternalLink} size={20} color={"#233450"} />
           </div>
-          <ul>
-            <li>Profile</li>
-            <li>Settings</li>
-            <li>Log out</li>
-          </ul>
+          <div className={cx("dropdown-item")}>
+            <span>Profile</span>
+          </div>
+          <div className={cx("dropdown-item")}>
+            <span>Settings</span>
+          </div>
+          <div className={cx("dropdown-divider")} />
+          <div className={cx("dropdown-item")}>
+            <span>Log out</span>
+          </div>
         </div>
       )}
     </div>
   );
-}
+};
 
 export default AvatarWithMenu;

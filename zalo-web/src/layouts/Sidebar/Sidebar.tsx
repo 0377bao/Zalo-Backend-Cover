@@ -1,26 +1,70 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useSelector } from "react-redux";
 import classNames from "classnames/bind";
+import { Tooltip } from "react-tooltip";
 import styles from "./Sidebar.module.scss";
 import { Link } from "react-router-dom";
-import { Tooltip } from "react-tooltip";
 import UserAvatarWithMenu from "components/UserAvatar/UserAvatarWithMenu";
-import IconWrapper from "../../components/icons/IconWrapper";
-import { useSelector } from "react-redux";
 import { RootState } from "app/store";
-import { menuBottom, menuTop } from "data/data";
+import IconWrapper from "../../components/icons/IconWrapper";
+import { menuBottom, menuTop, submenuSettingItems } from "data/data";
+import {
+  GoDatabase,
+  HiOutlineUser,
+  IoSettingsOutline,
+  MdKeyboardArrowRight,
+  MdOutlineLanguage,
+  TbMessageCircleQuestion,
+} from "../../components/icons/icons";
 
 const cx = classNames.bind(styles);
 
 function Sidebar() {
-  const [active, setActive] = useState<number | null>(1);
+  const [activeTop, setActiveTop] = useState<number>(1);
+  const [activeBottom, setActiveBottom] = useState<number | null>(1);
+
+  const [isSettingOpen, setIsSettingOpen] = useState<boolean>(false);
+  const menuSettingRef = useRef<HTMLDivElement>(null);
+
+  const [openSubmenu, setOpenSubmenu] = useState<number | null>(null);
 
   const messageCount = useSelector((state: RootState) =>
     state.cartMessage.messages.reduce((total, item) => total + item.count, 0)
   );
 
-  const handleActive = (id: number) => {
-    setActive(id);
+  const handleActive = (id: number, isBottomMenu: boolean = false) => {
+    if (id === 7) {
+      setIsSettingOpen((prev) => !prev);
+      setActiveBottom((prev) => (prev === 7 ? null : 7));
+      return;
+    }
+
+    if (isBottomMenu) {
+      setActiveBottom(id);
+    } else {
+      setActiveTop(id);
+      setActiveBottom(null);
+    }
+
+    setIsSettingOpen(false);
   };
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        menuSettingRef.current &&
+        !menuSettingRef.current.contains(e.target as Node)
+      ) {
+        setIsSettingOpen(false);
+        setActiveBottom((prev) => (prev === 7 ? null : prev));
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   return (
     <div className={cx("sidebar")}>
@@ -32,7 +76,7 @@ function Sidebar() {
             <li
               key={item.id}
               className={cx("menuItem", {
-                active: active === item.id ? "active" : "",
+                active: activeTop === item.id ? "active" : "",
               })}
               onClick={() => handleActive(item.id)}
             >
@@ -43,9 +87,10 @@ function Sidebar() {
                   className={cx("iconWrapper")}
                 >
                   <IconWrapper
-                    icon={active === item.id ? item.activeIcon : item.icon}
+                    icon={activeTop === item.id ? item.activeIcon : item.icon}
                     size={item.id === 0 ? 28 : 26}
                   />
+
                   {item.id === 1 && messageCount > 0 && (
                     <span className={cx("badge")}>
                       {messageCount > 5 ? "5+" : messageCount}
@@ -67,32 +112,113 @@ function Sidebar() {
       <div className={cx("sidebarBottom")}>
         <ul className={cx("menu")}>
           {menuBottom.map((item) => {
-            const idMenuBottom = item.id + menuTop.length;
             return (
               <li
-                key={idMenuBottom}
+                key={item.id}
                 className={cx("menuItem", {
-                  active: active === idMenuBottom ? "active" : "",
+                  active: activeBottom === item.id ? "active" : "",
                 })}
-                onClick={() => handleActive(idMenuBottom)}
+                onClick={() => handleActive(item.id, true)}
               >
                 <div>
                   <div
-                    data-tooltip-id={`tooltip-${idMenuBottom}`}
+                    data-tooltip-id={`tooltip-${item.id}`}
                     data-tooltip-content={item.text}
                   >
                     <IconWrapper
                       icon={
-                        active === idMenuBottom ? item.activeIcon : item.icon
+                        activeBottom === item.id ? item.activeIcon : item.icon
                       }
                     />
                   </div>
                   <Tooltip
-                    id={`tooltip-${idMenuBottom}`}
+                    id={`tooltip-${item.id}`}
                     place="right"
                     delayShow={300}
                     className={cx("tooltip")}
                   />
+
+                  {item.id === 7 && isSettingOpen && (
+                    <div
+                      ref={menuSettingRef}
+                      className={cx("dropdown-menu")}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                      }}
+                    >
+                      <div className={cx("dropdown-item")}>
+                        <div className={cx("dropdown-item-left")}>
+                          <IconWrapper
+                            icon={HiOutlineUser}
+                            color={"#081b3a"}
+                            size={20}
+                          />
+                          <span>Account information</span>
+                        </div>
+                      </div>
+                      <div className={cx("dropdown-item")}>
+                        <div className={cx("dropdown-item-left")}>
+                          <IconWrapper
+                            icon={IoSettingsOutline}
+                            color={"#081b3a"}
+                            size={20}
+                          />
+                          <span>Settings</span>
+                        </div>
+                      </div>
+                      <div className={cx("dropdown-divider")} />
+
+                      {submenuSettingItems.map((item) => (
+                        <div
+                          key={item.id}
+                          className={cx("dropdown-item")}
+                          onMouseEnter={() => setOpenSubmenu(item.id)}
+                          onMouseLeave={() => setOpenSubmenu(null)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setOpenSubmenu(
+                              openSubmenu === item.id ? null : item.id
+                            );
+                          }}
+                        >
+                          <div className={cx("dropdown-item-left")}>
+                            <IconWrapper
+                              icon={item.icon}
+                              color={"#081b3a"}
+                              size={20}
+                            />
+                            <span>{item.text}</span>
+                          </div>
+                          <IconWrapper
+                            icon={MdKeyboardArrowRight}
+                            color={"#081b3a"}
+                            size={20}
+                          />
+
+                          {openSubmenu === item.id && (
+                            <div
+                              className={cx(
+                                "submenu",
+                                `submenu-${item.position}`
+                              )}
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              {item.options.map((option, index) => (
+                                <div key={index} className={cx("submenu-item")}>
+                                  {option}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+
+                      <div className={cx("dropdown-divider")} />
+                      <div className={cx("dropdown-item", "logout")}>
+                        <span>Log out</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </li>
             );

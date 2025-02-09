@@ -6,7 +6,6 @@ import {
   AiOutlineFontColors,
   AiOutlineEdit,
 } from "react-icons/ai";
-import { RiContactsBook3Line, RiContactsBook3Fill } from "react-icons/ri";
 import {
   IoCheckboxOutline,
   IoCheckbox,
@@ -21,26 +20,36 @@ import {
   MdOutlineQuickreply,
   MdArrowBackIosNew,
   MdArrowForwardIos,
+  MdLanguage,
+  MdOutlineLanguage,
+  MdKeyboardArrowRight,
 } from "react-icons/md";
-import { PiToolboxFill, PiToolbox } from "react-icons/pi";
 import {
   IoIosCloudOutline,
   IoIosArrowDown,
   IoIosSearch,
   IoIosThumbsUp,
 } from "react-icons/io";
-import { HiMiniEllipsisHorizontal, HiOutlineUsers } from "react-icons/hi2";
 import {
   BsCameraVideo,
   BsLayoutSidebarReverse,
   BsPinAngle,
 } from "react-icons/bs";
-import { GoSmiley } from "react-icons/go";
+import { RiContactsBook3Line, RiContactsBook3Fill } from "react-icons/ri";
+import { PiToolboxFill, PiToolbox } from "react-icons/pi";
+import { HiMiniEllipsisHorizontal, HiOutlineUsers } from "react-icons/hi2";
+import { GoSmiley, GoDatabase } from "react-icons/go";
 import { LuSticker, LuAlarmClock } from "react-icons/lu";
 import { SlPaperClip } from "react-icons/sl";
 import { FaRegAddressCard } from "react-icons/fa6";
-import { TbLayoutSidebarRightFilled } from "react-icons/tb";
+import {
+  TbLayoutSidebarRightFilled,
+  TbMessageCircleQuestion,
+} from "react-icons/tb";
 import { FaRegBell } from "react-icons/fa";
+import { FiExternalLink } from "react-icons/fi";
+import { CiUser } from "react-icons/ci";
+import { HiOutlineUser } from "react-icons/hi";
 
 export {
   AiFillMessage,
@@ -80,4 +89,12 @@ export {
   HiOutlineUsers,
   MdArrowBackIosNew,
   MdArrowForwardIos,
+  FiExternalLink,
+  CiUser,
+  GoDatabase,
+  MdLanguage,
+  MdOutlineLanguage,
+  TbMessageCircleQuestion,
+  HiOutlineUser,
+  MdKeyboardArrowRight,
 };

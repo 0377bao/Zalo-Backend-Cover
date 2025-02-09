@@ -59,7 +59,7 @@ function Messages() {
         </div>
       </div>
 
-      <div>
+      <div className={cx("messages-content")}>
         <CartMessage />
       </div>
     </div>

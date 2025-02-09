@@ -29,6 +29,7 @@ const cartMessageSlice = createSlice({
   reducers: {
     setMessages: (state, action: PayloadAction<CartMessage[]>) => {
       state.messages = action.payload;
+      state.tempUnreadMessages = state.messages.filter((msg) => msg.count > 0);
     },
     selectMessage: (state, action: PayloadAction<string>) => {
       state.selectedMessageId = action.payload;

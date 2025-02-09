@@ -97,3 +97,23 @@
     }
   }
 }
+
+.messages-content {
+  flex: 1;
+  overflow-y: auto;
+
+  /* Tùy chỉnh thanh cuộn cho trình duyệt Webkit */
+  &::-webkit-scrollbar {
+    width: 7px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #DADADA;
+    border-radius: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: #aeafb1;
+  }
+
+}
