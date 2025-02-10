@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet, LogBox } from "react-native";
+import { View, Text, StyleSheet, LogBox, Platform } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
@@ -23,6 +23,7 @@ import {
   OtherUserProfile,
   OtherUserSetting,
   UserProfileSetting,
+  Notification,
 } from "../screens";
 
 // Tab
@@ -64,6 +65,14 @@ const Home = () => {
         <Stack.Screen
           name="UserProfileSetting"
           component={UserProfileSetting}
+        />
+        <Stack.Screen
+          name="Notification"
+          component={Notification}
+          options={{
+            animation: "slide_from_right",
+            gestureEnabled: Platform.OS === "ios" ? true : false,
+          }}
         />
       </Stack.Navigator>
     </NavigationContainer>
