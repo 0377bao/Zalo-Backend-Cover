@@ -24,7 +24,7 @@ function Onboard() {
           id="carouselOnboard"
           className={cx("carousel", "slide", "h-100", "custom-carousel")}
           data-bs-ride="carousel" // tự động chạy carousel
-          data-bs-interval="5000" // chuyển slide sau mỗi 3 giây
+          data-bs-interval="5000" // chuyển slide sau mỗi 5 giây
         >
           <div className={cx("carousel-indicators", "custom-indicators")}>
             <button

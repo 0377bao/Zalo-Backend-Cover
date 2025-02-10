@@ -5,6 +5,7 @@ import {
   AiOutlineUserAdd,
   AiOutlineFontColors,
   AiOutlineEdit,
+  AiOutlineDelete,
 } from "react-icons/ai";
 import {
   IoCheckboxOutline,
@@ -23,12 +24,15 @@ import {
   MdLanguage,
   MdOutlineLanguage,
   MdKeyboardArrowRight,
+  MdOutlineReportProblem,
 } from "react-icons/md";
 import {
   IoIosCloudOutline,
   IoIosArrowDown,
   IoIosSearch,
   IoIosThumbsUp,
+  IoMdArrowDropright,
+  IoMdArrowDropdown,
 } from "react-icons/io";
 import {
   BsCameraVideo,
@@ -97,4 +101,8 @@ export {
   TbMessageCircleQuestion,
   HiOutlineUser,
   MdKeyboardArrowRight,
+  IoMdArrowDropright,
+  IoMdArrowDropdown,
+  AiOutlineDelete,
+  MdOutlineReportProblem,
 };

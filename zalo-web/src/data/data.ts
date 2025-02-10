@@ -179,3 +179,37 @@ export const submenuSettingItems = [
     options: ["Version", "Help Center", "Send logs file to Zalo"],
   },
 ];
+
+export const sharedMedia = [
+  {
+    id: 1,
+    title: "Photos/Videos",
+    children: [
+      {
+        id: 1,
+        urlImg:
+          "https://s120-ava-talk.zadn.vn/6/b/3/4/3/120/4f6d5874590954d04842fc06927faacf.jpg",
+      },
+      {
+        id: 2,
+        urlImg:
+          "https://s120-ava-talk.zadn.vn/0/4/0/8/3/120/25ca4267ecd8fe6e7fed7e0988ddd116.jpg",
+      },
+    ],
+  },
+  {
+    id: 2,
+    title: "File",
+    children: [],
+  },
+  {
+    id: 3,
+    title: "Link",
+    children: [],
+  },
+  {
+    id: 4,
+    title: "Privacy Settings",
+    children: [],
+  },
+];
