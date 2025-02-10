@@ -28,8 +28,8 @@ import Tag from "./Tag/Tag";
 const Post = ({ navigation, route }) => {
   const [inputText, setInputText] = useState("");
   const [showKeyboard, setShowKeyboard] = useState(false);
-  const [imageUri, setImageUri] = useState("");
-  const [videoUri, setVideoUri] = useState("");
+  const [imageUri, setImageUri] = useState(null);
+  const [videoUri, setVideoUri] = useState(null);
   const [showTagFriend, setShowTagFriend] = useState(false);
   const [titleOptionTagFriend, setTitleOptionTagFriend] = useState({
     name: "Tất cả bạn bè",
