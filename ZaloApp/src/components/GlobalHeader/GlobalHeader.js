@@ -70,7 +70,7 @@ const GlobalHeader = (props) => {
         );
       }
       case "timeline": {
-        const { openModal } = props;
+        const { openNotification } = props;
         return (
           <View
             style={{
@@ -84,7 +84,7 @@ const GlobalHeader = (props) => {
             <Pressable>
               <Icon7 name="edit" size={22} color={"white"} />
             </Pressable>
-            <Pressable onPress={openModal}>
+            <Pressable onPress={openNotification}>
               <Icon8 name="bell" size={22} color={"white"} />
             </Pressable>
           </View>

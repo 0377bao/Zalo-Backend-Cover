@@ -56,9 +56,6 @@ const TimeLine = ({ route, navigation }) => {
       color: "#f47300",
     },
   ]);
-  const [showNotifyModal, setShowNotifyModal] = useState(false);
-  const maxWidthScreen = Dimensions.get("screen").width;
-  const animatedSlide = useRef(new Animated.Value(maxWidthScreen)).current;
 
   const handlePressStory = () => {
     navigation.navigate("Story");
@@ -92,30 +89,6 @@ const TimeLine = ({ route, navigation }) => {
     },
   ];
 
-  // animation for modal notify
-  const slideXAnimation = animatedSlide.interpolate({
-    inputRange: [0, 1],
-    outputRange: [maxWidthScreen, 0],
-  });
-
-  // open modal
-  const renderAnimationOpenModal = () => {
-    setShowNotifyModal(true);
-    Animated.timing(animatedSlide, {
-      toValue: 1,
-      duration: 600,
-      useNativeDriver: true,
-    }).start();
-  };
-
-  // close modal
-  const renderAnimationCloseModal = () =>
-    Animated.timing(animatedSlide, {
-      toValue: 0,
-      duration: 600,
-      useNativeDriver: true,
-    }).start(() => setShowNotifyModal(false));
-
   return (
     <View style={styles.container}>
       <StatusBarIOS />
@@ -123,7 +96,7 @@ const TimeLine = ({ route, navigation }) => {
       <GlobalHeader
         route={{ name: "timeline" }}
         navigation={navigation}
-        openModal={renderAnimationOpenModal}
+        openNotification={() => navigation.navigate("Notification")}
       />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/** Header Post */}
@@ -221,39 +194,18 @@ const TimeLine = ({ route, navigation }) => {
           <View
             style={{ height: 10, width: "100%", backgroundColor: "#f3f3f3" }}
           ></View>
-          <PostItem />
+          <PostItem navigation={navigation} />
           <View
             style={{ height: 10, width: "100%", backgroundColor: "#f3f3f3" }}
           ></View>
-          <PostItem />
+          <PostItem navigation={navigation} />
           <View
             style={{ height: 10, width: "100%", backgroundColor: "#f3f3f3" }}
           ></View>
-          <PostItem />
+          <PostItem navigation={navigation} />
         </View>
       </ScrollView>
       <StatusBar style="auto" />
-      <Modal
-        visible={showNotifyModal}
-        transparent={true}
-        onRequestClose={renderAnimationCloseModal}
-      >
-        <Animated.View
-          style={{
-            width: "100%",
-            height: "100%",
-            position: "absolute",
-            top: 0,
-            right: 0,
-            left: 0,
-            bottom: 0,
-            backgroundColor: "white",
-            transform: [{ translateX: slideXAnimation }],
-          }}
-        >
-          <Notification onClose={renderAnimationCloseModal} />
-        </Animated.View>
-      </Modal>
     </View>
   );
 };
