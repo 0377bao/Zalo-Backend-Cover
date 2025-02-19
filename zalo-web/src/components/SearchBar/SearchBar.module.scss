@@ -19,7 +19,7 @@
     align-items: center;
     gap: 5px;
     padding: 0 10px;
-    background-color: var(--background);
+    background-color: var(--bg-main);
     height: 100%;
     width: 77%;
     border-radius: 5px;
@@ -44,7 +44,7 @@
     cursor: pointer;
 
     &:hover {
-      background-color: #e5e7eb;
+      background-color: var(--bg-main);
     }
   }
 }

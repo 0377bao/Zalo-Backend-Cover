@@ -5,18 +5,9 @@ import UserAvatar from "components/UserAvatar/UserAvatar";
 import { useDispatch, useSelector } from "react-redux";
 import { selectMessage } from "features/cartMessage/cartMessageSlice";
 import { RootState } from "app/store";
+import { CartMessageItemProps } from "data/data";
 
 const cx = classNames.bind(styles);
-
-export type CartMessageItemProps = {
-  id: string;
-  imgUrl: string;
-  name: string;
-  content: string;
-  time: string;
-  count: number;
-  onClick?: () => void;
-};
 
 function CartMessageItem({
   id,

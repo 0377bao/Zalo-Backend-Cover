@@ -15,7 +15,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
   title,
   children,
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
 
   return (
     <div className={cx("collapsible-section")}>

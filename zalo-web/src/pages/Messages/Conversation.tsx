@@ -5,12 +5,18 @@ import IconWrapper from "components/icons/IconWrapper";
 import {
   AiOutlineDelete,
   AiOutlineEdit,
+  AiOutlineEyeInvisible,
   AiOutlineUsergroupAdd,
+  BiSolidFileDoc,
   BsPinAngle,
   FaRegBell,
+  GoLink,
+  GoQuestion,
   HiOutlineUsers,
   LuAlarmClock,
+  LuClock12,
   MdOutlineReportProblem,
+  PiToggleRightFill,
 } from "components/icons/icons";
 import { cartMessages, sharedMedia } from "data/data";
 import CollapsibleSection from "components/CollapsibleSection/CollapsibleSection";
@@ -27,6 +33,10 @@ function Conversation({ messageId }: ConversationProps) {
   if (!message) {
     return <div>No message selected.</div>;
   }
+
+  const handleViewAll = (id: number) => {
+    console.log(`View all clicked for ID: ${id}`);
+  };
 
   return (
     <div className={cx("conversation-container")}>
@@ -82,48 +92,116 @@ function Conversation({ messageId }: ConversationProps) {
           </div>
         </div>
 
-        {/* <div className={cx("general-info")}>
-          <CollapsibleSection title="Photos/Videos">
-            <p>Danh sách ảnh & video...</p>
-          </CollapsibleSection>
-        </div>
-        <div className={cx("general-info")}>
-          <CollapsibleSection title="File">
-            <p>Danh sách ảnh & video...</p>
-          </CollapsibleSection>
-        </div>
-        <div className={cx("general-info")}>
-          <CollapsibleSection title="Link">
-            <p>Danh sách ảnh & video...</p>
-          </CollapsibleSection>
-        </div>
-        <div className={cx("general-info")}>
-          <CollapsibleSection title="Privacy Settings">
-            <div className="privacy-content">
-              <div className="setting-item">
-                <span>Disappearing messages</span>
-                <span className="status">Never</span>
-              </div>
-              <div className="setting-item">
-                <span>Hide conversation</span>
-                <label className="switch">
-                  <input type="checkbox" />
-                  <span className="slider"></span>
-                </label>
-              </div>
-            </div>
-          </CollapsibleSection>
-        </div> */}
-
         {sharedMedia.map((media) => (
-          <div className={cx("general-info")}>
-            <CollapsibleSection key={media.id} title={media.title}>
-              {media.children.map((child) => (
-                <img key={child.id} src={child.urlImg} alt="media" />
-              ))}
+          <div className={cx("general-info")} key={media.id}>
+            <CollapsibleSection title={media.title}>
+              <div className={cx("media-container")}>
+                <div
+                  className={cx(
+                    "media-content",
+                    media.title.toLowerCase().replace(/[^a-z0-9-]+/g, "-")
+                  )}
+                >
+                  {Array.isArray(media.children) &&
+                  media.children.length > 0 ? (
+                    media.children
+                      .slice(0, media.title === "Photos/Videos" ? 8 : 3)
+                      .map((child) => {
+                        if (media.id === 1 && "urlImg" in child) {
+                          return (
+                            <img
+                              key={child.id}
+                              src={child.urlImg}
+                              alt="media"
+                            />
+                          );
+                        } else if (media.id === 2 && "file" in child) {
+                          return (
+                            <div key={child.id} className={cx("file-item")}>
+                              <IconWrapper
+                                icon={BiSolidFileDoc}
+                                size={50}
+                                color={"#23B4E5"}
+                              />
+                              <div className={cx("file-info")}>
+                                <p>{child.file}</p>
+                                <div className={cx("file-info-detail")}>
+                                  <span>{child.capacity}</span>
+                                  <span>{child.date}</span>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        } else if (media.id === 3 && "link" in child) {
+                          return (
+                            <div key={child.id} className={cx("link-item")}>
+                              <div className={cx("link-icon")}>
+                                <IconWrapper
+                                  icon={GoLink}
+                                  size={16}
+                                  color={"#081b3a"}
+                                />
+                              </div>
+                              <div className={cx("link-info")}>
+                                <p>{child.title}</p>
+                                <div className={cx("link-detail")}>
+                                  <a
+                                    href={child.link}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    {child.link}
+                                  </a>
+                                  <span>{child.date}</span>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        }
+                        return null;
+                      })
+                  ) : (
+                    <div className={cx("no-content")}>No content available</div>
+                  )}
+                </div>
+
+                {media.children.length > 0 && (
+                  <div className={cx("view-all")}>
+                    <button onClick={() => handleViewAll(media.id)}>
+                      View all
+                    </button>
+                  </div>
+                )}
+              </div>
             </CollapsibleSection>
           </div>
         ))}
+
+        <div className={cx("general-info")}>
+          <CollapsibleSection title="Privacy settings">
+            <div className={cx("general-info-item")}>
+              <IconWrapper icon={LuClock12} size={24} color="#000" />
+              <div className={cx("pri1")}>
+                <div className={cx("pri2")}>
+                  <p>Disappearing messages</p>
+                  <IconWrapper icon={GoQuestion} size={16} color="#000" />
+                </div>
+                <span>Never</span>
+              </div>
+            </div>
+            <div className={cx("pri3")}>
+              <div className={cx("pri4")}>
+                <IconWrapper
+                  icon={AiOutlineEyeInvisible}
+                  size={24}
+                  color="#000"
+                />
+                <p>Hide conversation</p>
+              </div>
+              <IconWrapper icon={PiToggleRightFill} size={28} color="#5a6981" />
+            </div>
+          </CollapsibleSection>
+        </div>
 
         <div className={cx("general-info")}>
           <div className={cx("general-info-item")}>

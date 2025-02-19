@@ -1,4 +1,3 @@
-import { CartMessageItemProps } from "components/CartMessage/CartMessageItem";
 import {
   AiFillMessage,
   AiOutlineMessage,
@@ -16,6 +15,16 @@ import {
   RiContactsBook3Line,
   TbMessageCircleQuestion,
 } from "components/icons/icons";
+
+export type CartMessageItemProps = {
+  id: string;
+  imgUrl: string;
+  name: string;
+  content: string;
+  time: string;
+  count: number;
+  onClick?: () => void;
+};
 
 export const cartMessages: CartMessageItemProps[] = [
   {
@@ -79,7 +88,7 @@ export const cartMessages: CartMessageItemProps[] = [
     name: "Đồng Mạnh Dũng",
     content: "You: I'm on my way",
     time: "4 hours",
-    count: 0,
+    count: 10,
   },
   {
     id: "8",
@@ -106,7 +115,102 @@ export const cartMessages: CartMessageItemProps[] = [
     name: "Đồng Mạnh Dũng",
     content: "You: I'm on my way",
     time: "4 hours",
-    count: 10,
+    count: 0,
+  },
+];
+
+type Photo = {
+  id: number;
+  urlImg: string;
+};
+
+type FileItem = {
+  id: number;
+  file: string;
+  capacity: string;
+  date: string;
+};
+
+type LinkItem = {
+  id: number;
+  title: string;
+  link: string;
+  date: string;
+};
+
+type MediaItem = {
+  id: number;
+  title: string;
+  children: (Photo | FileItem | LinkItem)[];
+};
+
+export const sharedMedia: MediaItem[] = [
+  {
+    id: 1,
+    title: "Photos/Videos",
+    children: [
+      {
+        id: 1,
+        urlImg:
+          "https://s120-ava-talk.zadn.vn/6/b/3/4/3/120/4f6d5874590954d04842fc06927faacf.jpg",
+      },
+      {
+        id: 2,
+        urlImg:
+          "https://s120-ava-talk.zadn.vn/0/4/0/8/3/120/25ca4267ecd8fe6e7fed7e0988ddd116.jpg",
+      },
+      {
+        id: 3,
+        urlImg:
+          "https://s120-ava-talk.zadn.vn/2/5/7/0/10/120/b5e5409ae95a9b52cf374927ed73f2f9.jpg",
+      },
+      {
+        id: 4,
+        urlImg:
+          "https://s120-ava-talk.zadn.vn/3/0/2/0/4/120/66e5ef82d7f4439ddd274aa8b4d84206.jpg",
+      },
+      {
+        id: 5,
+        urlImg:
+          "https://s120-ava-talk.zadn.vn/1/b/8/9/20/120/ebe62103cf790e2e718668b65677f54f.jpg",
+      },
+    ],
+  },
+  {
+    id: 2,
+    title: "File",
+    children: [
+      {
+        id: 1,
+        file: "file1.doc",
+        capacity: "1.2 MB",
+        date: "Today",
+      },
+      {
+        id: 2,
+        file: "file2.doc",
+        capacity: "2.3 MB",
+        date: "Yesterday",
+      },
+    ],
+  },
+  {
+    id: 3,
+    title: "Link",
+    children: [
+      {
+        id: 1,
+        title: "link1wwwwwwwwwwwwwwwwwwwwwwwwww",
+        link: "https://www.google.com",
+        date: "Today",
+      },
+      {
+        id: 2,
+        title: "link2",
+        link: "https://www.facebook.com",
+        date: "Yesterday",
+      },
+    ],
   },
 ];
 
@@ -180,36 +284,3 @@ export const submenuSettingItems = [
   },
 ];
 
-export const sharedMedia = [
-  {
-    id: 1,
-    title: "Photos/Videos",
-    children: [
-      {
-        id: 1,
-        urlImg:
-          "https://s120-ava-talk.zadn.vn/6/b/3/4/3/120/4f6d5874590954d04842fc06927faacf.jpg",
-      },
-      {
-        id: 2,
-        urlImg:
-          "https://s120-ava-talk.zadn.vn/0/4/0/8/3/120/25ca4267ecd8fe6e7fed7e0988ddd116.jpg",
-      },
-    ],
-  },
-  {
-    id: 2,
-    title: "File",
-    children: [],
-  },
-  {
-    id: 3,
-    title: "Link",
-    children: [],
-  },
-  {
-    id: 4,
-    title: "Privacy Settings",
-    children: [],
-  },
-];

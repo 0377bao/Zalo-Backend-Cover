@@ -6,6 +6,8 @@ import {
   AiOutlineFontColors,
   AiOutlineEdit,
   AiOutlineDelete,
+  AiOutlineEyeInvisible,
+  AiOutlineEye,
 } from "react-icons/ai";
 import {
   IoCheckboxOutline,
@@ -40,10 +42,15 @@ import {
   BsPinAngle,
 } from "react-icons/bs";
 import { RiContactsBook3Line, RiContactsBook3Fill } from "react-icons/ri";
-import { PiToolboxFill, PiToolbox } from "react-icons/pi";
+import {
+  PiToolboxFill,
+  PiToolbox,
+  PiToggleLeftFill,
+  PiToggleRightFill,
+} from "react-icons/pi";
 import { HiMiniEllipsisHorizontal, HiOutlineUsers } from "react-icons/hi2";
-import { GoSmiley, GoDatabase } from "react-icons/go";
-import { LuSticker, LuAlarmClock } from "react-icons/lu";
+import { GoSmiley, GoDatabase, GoLink, GoQuestion } from "react-icons/go";
+import { LuSticker, LuAlarmClock, LuClock12 } from "react-icons/lu";
 import { SlPaperClip } from "react-icons/sl";
 import { FaRegAddressCard } from "react-icons/fa6";
 import {
@@ -54,8 +61,13 @@ import { FaRegBell } from "react-icons/fa";
 import { FiExternalLink } from "react-icons/fi";
 import { CiUser } from "react-icons/ci";
 import { HiOutlineUser } from "react-icons/hi";
+import { BiSolidFileDoc } from "react-icons/bi";
 
 export {
+  LuClock12,
+  PiToggleRightFill,
+  PiToggleLeftFill,
+  GoQuestion,
   AiFillMessage,
   AiOutlineMessage,
   RiContactsBook3Line,
@@ -105,4 +117,8 @@ export {
   IoMdArrowDropdown,
   AiOutlineDelete,
   MdOutlineReportProblem,
+  BiSolidFileDoc,
+  GoLink,
+  AiOutlineEyeInvisible,
+  AiOutlineEye,
 };
