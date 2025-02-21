@@ -27,6 +27,9 @@ import {
   MdOutlineLanguage,
   MdKeyboardArrowRight,
   MdOutlineReportProblem,
+  MdCheckBoxOutlineBlank,
+  MdCheckBox,
+  MdLabel
 } from "react-icons/md";
 import {
   IoIosCloudOutline,
@@ -56,6 +59,7 @@ import { FaRegAddressCard } from "react-icons/fa6";
 import {
   TbLayoutSidebarRightFilled,
   TbMessageCircleQuestion,
+  TbUserQuestion,
 } from "react-icons/tb";
 import { FaRegBell } from "react-icons/fa";
 import { FiExternalLink } from "react-icons/fi";
@@ -64,6 +68,10 @@ import { HiOutlineUser } from "react-icons/hi";
 import { BiSolidFileDoc } from "react-icons/bi";
 
 export {
+  TbUserQuestion,
+  MdLabel,
+  MdCheckBoxOutlineBlank,
+  MdCheckBox,
   LuClock12,
   PiToggleRightFill,
   PiToggleLeftFill,

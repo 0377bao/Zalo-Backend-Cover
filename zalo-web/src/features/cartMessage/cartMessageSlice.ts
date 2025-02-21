@@ -14,6 +14,8 @@ type CartMessageState = {
   selectedMessageId: string | null;
   tempUnreadMessages: CartMessage[];
   activeTab: "all" | "unread";
+  isSearchFocused: boolean;
+  isInputFocused?: boolean;
 };
 
 const initialState: CartMessageState = {
@@ -21,6 +23,8 @@ const initialState: CartMessageState = {
   selectedMessageId: null,
   tempUnreadMessages: [],
   activeTab: "all",
+  isSearchFocused: false,
+  isInputFocused: false,
 };
 
 const cartMessageSlice = createSlice({
@@ -41,11 +45,28 @@ const cartMessageSlice = createSlice({
     setActiveTab: (state, action: PayloadAction<"all" | "unread">) => {
       state.activeTab = action.payload;
       if (action.payload === "unread") {
-        state.tempUnreadMessages = state.messages.filter((msg) => msg.count > 0);
+        state.tempUnreadMessages = state.messages.filter(
+          (msg) => msg.count > 0
+        );
       }
+    },
+    setSearchFocused: (state, action: PayloadAction<boolean>) => {
+      state.isSearchFocused = action.payload;
+      if (!action.payload) {
+        state.isInputFocused = false; // Khi tắt search, cũng tắt focus
+      }
+    },
+    setInputFocused: (state, action: PayloadAction<boolean>) => {
+      state.isInputFocused = action.payload;
     },
   },
 });
 
-export const { setMessages, selectMessage, setActiveTab } = cartMessageSlice.actions;
+export const {
+  setMessages,
+  selectMessage,
+  setActiveTab,
+  setSearchFocused,
+  setInputFocused,
+} = cartMessageSlice.actions;
 export default cartMessageSlice.reducer;
