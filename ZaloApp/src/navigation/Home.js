@@ -4,7 +4,7 @@ import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 // ChatList flow
-import { Chat } from "../screens";
+import { Calling, Chat } from "../screens";
 import { ChatList, StoryDetail } from "../screens";
 
 // Explore Flow
@@ -37,7 +37,7 @@ const Home = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="Tab"
+        initialRouteName="Calling"
         screenOptions={{
           headerShown: false,
         }}
@@ -74,6 +74,7 @@ const Home = () => {
             gestureEnabled: Platform.OS === "ios" ? true : false,
           }}
         />
+        <Stack.Screen name="Calling" component={Calling} />
       </Stack.Navigator>
     </NavigationContainer>
   );

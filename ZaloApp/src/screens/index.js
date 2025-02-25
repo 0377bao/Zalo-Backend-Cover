@@ -19,6 +19,7 @@ import OtherUserSetting from "./OtherUserProfile/OtherUserSetting/OtherUserSetti
 import UserProfileSetting from "./UserProfile/UserProfileSetting/UserProfileSetting";
 
 import Notification from "./Notification/Notification";
+import Calling from "./Calling/Calling";
 export {
   Contact,
   RequestFriend,
@@ -37,4 +38,5 @@ export {
   OtherUserSetting,
   UserProfileSetting,
   Notification,
+  Calling,
 };
