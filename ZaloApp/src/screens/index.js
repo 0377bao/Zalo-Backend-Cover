@@ -19,6 +19,12 @@ import OtherUserSetting from "./OtherUserProfile/OtherUserSetting/OtherUserSetti
 import UserProfileSetting from "./UserProfile/UserProfileSetting/UserProfileSetting";
 
 import Notification from "./Notification/Notification";
+import Calling from "./Calling/Calling";
+import Register from "./Register/Register";
+import VerifyAccount from "./VerifyAccount/VerifyAccount";
+import UpdateAccount from "./UpdateAccount/UpdateAccount";
+
+import OnBoarding from "./OnBoarding/OnBoarding";
 export {
   Contact,
   RequestFriend,
@@ -37,4 +43,9 @@ export {
   OtherUserSetting,
   UserProfileSetting,
   Notification,
+  Calling,
+  Register,
+  VerifyAccount,
+  UpdateAccount,
+  OnBoarding,
 };
