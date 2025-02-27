@@ -4,7 +4,7 @@ import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 // ChatList flow
-import { Calling, Chat } from "../screens";
+import { Calling, Chat, UpdateAccount } from "../screens";
 import { ChatList, StoryDetail } from "../screens";
 
 // Explore Flow
@@ -24,6 +24,8 @@ import {
   OtherUserSetting,
   UserProfileSetting,
   Notification,
+  Register,
+  VerifyAccount,
 } from "../screens";
 
 // Tab
@@ -37,7 +39,7 @@ const Home = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="Calling"
+        initialRouteName="UpdateAccount"
         screenOptions={{
           headerShown: false,
         }}
@@ -75,6 +77,9 @@ const Home = () => {
           }}
         />
         <Stack.Screen name="Calling" component={Calling} />
+        <Stack.Screen name="Register" component={Register} />
+        <Stack.Screen name="VerifyAccount" component={VerifyAccount} />
+        <Stack.Screen name="UpdateAccount" component={UpdateAccount} />
       </Stack.Navigator>
     </NavigationContainer>
   );
