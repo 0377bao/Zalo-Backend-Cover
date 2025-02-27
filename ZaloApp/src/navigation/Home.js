@@ -26,7 +26,8 @@ import {
   Notification,
   Register,
   VerifyAccount,
-  OnBoarding
+  OnBoarding,
+  WelcomeCarousel
 } from "../screens";
 
 // Tab
@@ -82,6 +83,7 @@ const Home = () => {
         <Stack.Screen name="VerifyAccount" component={VerifyAccount} />
         <Stack.Screen name="UpdateAccount" component={UpdateAccount} />
         <Stack.Screen name="OnBoarding" component={OnBoarding} />
+        <Stack.Screen name="WelcomeCarousel" component={WelcomeCarousel} />
       </Stack.Navigator>
     </NavigationContainer>
   );

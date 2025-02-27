@@ -25,6 +25,7 @@ import VerifyAccount from "./VerifyAccount/VerifyAccount";
 import UpdateAccount from "./UpdateAccount/UpdateAccount";
 
 import OnBoarding from "./OnBoarding/OnBoarding";
+import WelcomeCarousel from "./WelcomeCarousel/WelcomeCarousel";
 export {
   Contact,
   RequestFriend,
@@ -48,4 +49,5 @@ export {
   VerifyAccount,
   UpdateAccount,
   OnBoarding,
+  WelcomeCarousel
 };
