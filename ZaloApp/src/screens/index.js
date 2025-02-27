@@ -20,6 +20,9 @@ import UserProfileSetting from "./UserProfile/UserProfileSetting/UserProfileSett
 
 import Notification from "./Notification/Notification";
 import Calling from "./Calling/Calling";
+import Register from "./Register/Register";
+import VerifyAccount from "./VerifyAccount/VerifyAccount";
+import UpdateAccount from "./UpdateAccount/UpdateAccount";
 export {
   Contact,
   RequestFriend,
@@ -39,4 +42,7 @@ export {
   UserProfileSetting,
   Notification,
   Calling,
+  Register,
+  VerifyAccount,
+  UpdateAccount,
 };
