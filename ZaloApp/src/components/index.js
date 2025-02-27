@@ -10,6 +10,10 @@ import StoryItem from "./StoryItem/StoryItem";
 import PostItem from "./PostItem/PostItem";
 import OtherItem from "./OtherItem/OtherItem";
 import ChooseImageItem from "./ChatItem/ChooseImage/ChooseImageItem";
+import CommentItem from "./CommentItem/CommentItem";
+import CommentList from "./CommentList/CommentList";
+import TagItem from "./TagItem/TagItem";
+import NotificationItem from "./NotificationItem/NotificationItem";
 export {
   GlobalHeader,
   Suggest,
@@ -23,4 +27,8 @@ export {
   PostItem,
   OtherItem,
   ChooseImageItem,
+  CommentItem,
+  CommentList,
+  TagItem,
+  NotificationItem,
 };

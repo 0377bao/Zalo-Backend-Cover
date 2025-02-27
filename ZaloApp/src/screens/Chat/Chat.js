@@ -35,9 +35,6 @@ const ChatScreen = ({ route, navigation }) => {
   ]);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
-  
-  
-
   // Recording Modal
   const [isRecordingModalVisible, setRecordingModalVisible] = useState(false);
   const [isSpeechToText, setIsSpeechToText] = React.useState(false);
@@ -168,6 +165,14 @@ const ChatScreen = ({ route, navigation }) => {
   ];
 
 
+  // Choose Sticker Modal
+  const [isChooseStickerVisible, setChooseStickerVisible] = useState(false);
+  const [isChooseStickerActive, setChooseStickerActive] = useState(false);
+  const toggleChooseStickerModal = () => {
+    setChooseStickerVisible(!isChooseStickerVisible);
+    setChooseStickerActive(!isChooseStickerActive);
+  };
+
   const handleTyping = (text) => {
     setNewMessage(text);
 
@@ -278,6 +283,7 @@ const ChatScreen = ({ route, navigation }) => {
               isRecordingModalVisible && styles.shiftUp,
               isEllipsisHorizontalVisible && styles.shiftUp,
               isChooseImageVisible && styles.shiftUp,
+              isChooseStickerVisible && styles.shiftUp,
             ]}
           >
             <View
@@ -343,6 +349,7 @@ const ChatScreen = ({ route, navigation }) => {
             isRecordingModalVisible && styles.shiftUp,
             isEllipsisHorizontalVisible && styles.shiftUp,
             isChooseImageVisible && styles.shiftUp,
+            isChooseStickerVisible && styles.shiftUp,
           ]}
         >
           {isSelectedImage.length > 0 ? ( // Nếu có ảnh đã chọn, hiển thị UI mới
@@ -367,8 +374,12 @@ const ChatScreen = ({ route, navigation }) => {
             </View>
           ) : (
             <>
-              <TouchableOpacity style={styles.iconButton}>
-                <Octicons name="smiley" size={23} color="#666" />
+              <TouchableOpacity style={styles.iconButton}
+              onPress={toggleChooseStickerModal}
+              >
+                <Octicons name="smiley" size={23}
+                color={isChooseStickerActive ? "#0c84ff" : "#666"}
+                />
               </TouchableOpacity>
               <TextInput
                 style={styles.input}
@@ -555,6 +566,27 @@ const ChatScreen = ({ route, navigation }) => {
                 />
               </View>
             </ScrollView>
+          </View>
+        )}
+
+        {/* Choose Sticker Modal */}
+        {isChooseStickerVisible && (
+          <View style={styles.modalOverlay}>
+            <View style={styles.stickerContainer}>
+              <View style={styles.stickerCategoryScroll}>
+                <View style={styles.stickerCategoryItem}>
+
+                </View>
+
+                <View style={styles.stickerCategoryItem}>
+
+                </View>
+
+                <View style={styles.stickerCategoryItem}>
+
+                </View>
+              </View>
+            </View>
           </View>
         )}
 
@@ -788,7 +820,28 @@ const styles = StyleSheet.create({
     position: "relative",
     zIndex: 0,
   },
-  
+  stickerContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 170,
+    backgroundColor: 'cyan',
+  },
+  stickerCategoryScroll: {
+    width: '100%',
+    height: 50,
+    backgroundColor: 'red',
+    paddingHorizontal: 10,
+    flexDirection: 'row',
+    gap: 10
+  },
+  stickerCategoryItem: {
+    width: 50,
+    height: 50,
+    backgroundColor: 'blue',
+    borderRadius: 10
+  },
 });
 
 export default ChatScreen;

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   View,
   TextInput,
@@ -10,6 +10,10 @@ import {
   TouchableOpacity,
   FlatList,
   ScrollView,
+  Modal,
+  Animated,
+  Dimensions,
+  Easing,
 } from "react-native";
 import {
   GlobalHeader,
@@ -19,6 +23,7 @@ import {
 } from "../../components";
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 import { Video, Audio } from "expo-av";
+import Notification from "../Notification/Notification";
 
 const TimeLine = ({ route, navigation }) => {
   const [optionPost, setOptionPost] = useState([
@@ -88,7 +93,11 @@ const TimeLine = ({ route, navigation }) => {
     <View style={styles.container}>
       <StatusBarIOS />
       {/** Header */}
-      <GlobalHeader route={{ name: "timeline" }} navigation={navigation} />
+      <GlobalHeader
+        route={{ name: "timeline" }}
+        navigation={navigation}
+        openNotification={() => navigation.navigate("Notification")}
+      />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/** Header Post */}
         <View style={styles.headerPost}>
@@ -110,7 +119,10 @@ const TimeLine = ({ route, navigation }) => {
                 style={{ width: "100%", height: "100%", borderRadius: 30 }}
               />
             </View>
-            <Pressable style={{ flex: 1 }}>
+            <Pressable
+              style={{ flex: 1 }}
+              onPress={() => navigation.navigate("Post")}
+            >
               <Text style={{ fontSize: 17, color: "#78797d" }}>
                 Hôm nay bạn thế nào?
               </Text>
@@ -127,6 +139,7 @@ const TimeLine = ({ route, navigation }) => {
           >
             {optionPost.map((item) => (
               <TouchableOpacity
+                key={item.id}
                 style={{
                   width: "24%",
                   height: 30,
@@ -169,6 +182,7 @@ const TimeLine = ({ route, navigation }) => {
               )}
               keyExtractor={(item) => item.id}
               horizontal={true}
+              scrollEnabled={false}
             />
           </View>
         </View>
@@ -176,19 +190,19 @@ const TimeLine = ({ route, navigation }) => {
           style={{ height: 10, width: "100%", backgroundColor: "#f3f3f3" }}
         ></View>
         <View style={{ flex: 1, backgroundColor: "white" }}>
-          <PostItem />
+          <PostItem navigation={navigation} />
           <View
             style={{ height: 10, width: "100%", backgroundColor: "#f3f3f3" }}
           ></View>
-          <PostItem />
+          <PostItem navigation={navigation} />
           <View
             style={{ height: 10, width: "100%", backgroundColor: "#f3f3f3" }}
           ></View>
-          <PostItem />
+          <PostItem navigation={navigation} />
           <View
             style={{ height: 10, width: "100%", backgroundColor: "#f3f3f3" }}
           ></View>
-          <PostItem />
+          <PostItem navigation={navigation} />
         </View>
       </ScrollView>
       <StatusBar style="auto" />
@@ -200,6 +214,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "white",
+    position: "relative",
   },
   headerPost: {
     width: "100%",
