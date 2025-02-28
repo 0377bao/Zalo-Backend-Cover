@@ -12,6 +12,7 @@ import {
   Alert,
 } from "react-native";
 import FontAwesome6Icon from "react-native-vector-icons/FontAwesome6";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const VerifyAccount = ({ navigation, route }) => {
   const phoneNumber = route?.params?.phoneNumber ?? "0977637656";
@@ -66,7 +67,7 @@ const VerifyAccount = ({ navigation, route }) => {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       style={{ flex: 1 }}
     >
-      <View style={styles.container}>
+      <SafeAreaView style={styles.container}>
         <Pressable style={styles.header} onPress={() => navigation.goBack("")}>
           <FontAwesome6Icon name="arrow-left" size={20} />
         </Pressable>
@@ -101,6 +102,7 @@ const VerifyAccount = ({ navigation, route }) => {
                 if (text != "") inputRef2.current.focus();
               }}
               maxLength={1}
+              keyboardType="numeric"
             />
             <TextInput
               style={styles.passcodeItem}
@@ -112,6 +114,7 @@ const VerifyAccount = ({ navigation, route }) => {
                 else inputRef1.current.focus();
               }}
               maxLength={1}
+              keyboardType="numeric"
             />
             <TextInput
               style={styles.passcodeItem}
@@ -123,6 +126,7 @@ const VerifyAccount = ({ navigation, route }) => {
                 else inputRef2.current.focus();
               }}
               maxLength={1}
+              keyboardType="numeric"
             />
             <TextInput
               style={styles.passcodeItem}
@@ -134,6 +138,7 @@ const VerifyAccount = ({ navigation, route }) => {
                 else inputRef3.current.focus();
               }}
               maxLength={1}
+              keyboardType="numeric"
             />
             <TextInput
               style={styles.passcodeItem}
@@ -145,6 +150,7 @@ const VerifyAccount = ({ navigation, route }) => {
                 else inputRef4.current.focus();
               }}
               maxLength={1}
+              keyboardType="numeric"
             />
             <TextInput
               style={styles.passcodeItem}
@@ -158,6 +164,7 @@ const VerifyAccount = ({ navigation, route }) => {
                 } else setIsActiveButton(true);
               }}
               maxLength={1}
+              keyboardType="numeric"
             />
           </View>
           <View style={{ width: "100%" }}>
@@ -198,7 +205,7 @@ const VerifyAccount = ({ navigation, route }) => {
           </View>
         </View>
         <StatusBar style="auto" />
-      </View>
+      </SafeAreaView>
     </KeyboardAvoidingView>
   );
 };

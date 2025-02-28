@@ -11,10 +11,12 @@ import {
   KeyboardAvoidingView,
   Platform,
   Modal,
+  Alert,
 } from "react-native";
 import FontAwesome6Icon from "react-native-vector-icons/FontAwesome6";
 import Checkbox from "expo-checkbox";
 import { ValidatePhoneNumber } from "../../utilities/validation";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const Register = ({ navigation, route }) => {
   const [inputValue, setInputValue] = useState("");
@@ -24,17 +26,21 @@ const Register = ({ navigation, route }) => {
 
   const handleRegisterPhoneNumber = () => {
     if (!checkBoxRuleOption || !checkBoxSocialOption) {
-      alert("Vui lòng đồng ý với các điều khoản của ứng dụng!");
+      Alert.alert(
+        "Thông báo",
+        "Vui lòng đồng ý với các điều khoản của ứng dụng!"
+      );
       return;
     }
-    if (inputValue == "") alert("Vui lòng số điện thoại đăng ký!");
+    if (inputValue == "")
+      Alert.alert("Thông báo", "Vui lòng số điện thoại đăng ký!");
     else {
       const message = ValidatePhoneNumber(inputValue);
       if (message === "success") {
         setIsShowModal(true);
         // chuyển trang
       } else {
-        alert(message);
+        Alert.alert("Thông báo", message);
         return;
       }
     }
@@ -45,7 +51,7 @@ const Register = ({ navigation, route }) => {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       style={{ flex: 1 }}
     >
-      <View style={styles.container}>
+      <SafeAreaView style={styles.container}>
         {/** Header */}
         <Pressable style={styles.header} onPress={() => navigation.goBack("")}>
           <FontAwesome6Icon
@@ -87,7 +93,7 @@ const Register = ({ navigation, route }) => {
                 <TextInput
                   style={styles.inputPhoneNumber}
                   placeholder=""
-                  keyboardType="number"
+                  keyboardType="numeric"
                   numberOfLines={1}
                   value={inputValue}
                   onChangeText={(text) => {
@@ -169,7 +175,7 @@ const Register = ({ navigation, route }) => {
         </View>
         <View style={styles.footer}>
           <Text style={{ fontSize: 16 }}>Bạn đã có tài khoản?</Text>
-          <Pressable>
+          <Pressable onPress={() => navigation.navigate("Login")}>
             <Text
               style={{
                 fontSize: 16,
@@ -182,7 +188,11 @@ const Register = ({ navigation, route }) => {
           </Pressable>
         </View>
 
-        <Modal transparent={true} visible={isShowModal}>
+        <Modal
+          transparent={true}
+          visible={isShowModal}
+          onRequestClose={() => setIsShowModal(false)}
+        >
           <View
             style={{
               flex: 1,
@@ -198,7 +208,7 @@ const Register = ({ navigation, route }) => {
           >
             <View
               style={{
-                width: 235,
+                width: 270,
                 height: 235,
                 backgroundColor: "white",
                 borderRadius: 10,
@@ -273,7 +283,7 @@ const Register = ({ navigation, route }) => {
           </View>
         </Modal>
         <StatusBar style="auto" />
-      </View>
+      </SafeAreaView>
     </KeyboardAvoidingView>
   );
 };
