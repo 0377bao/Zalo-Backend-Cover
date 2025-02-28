@@ -12,7 +12,7 @@ const slides = [
   { id: '5', text: '', desc: '',  image: require('../../../assets/img/WelcomeCarousel/Logo-Zalo.png') },
 ];
 
-const ZaloLoginScreen = () => {
+const WelcomeCarousel = ({navigation}) => {
   const flatListRef = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [modalVisible, setModalVisible] = useState(false);
@@ -66,7 +66,9 @@ const ZaloLoginScreen = () => {
       </View>
       
       <View style={{width: '100%', alignItems: 'center'}}>
-        <TouchableOpacity style={styles.loginButton}>
+        <TouchableOpacity style={styles.loginButton}
+        onPress={() => navigation.navigate('Login')}
+        >
             <Text style={styles.loginText}>Đăng nhập</Text>
         </TouchableOpacity>
         
@@ -246,4 +248,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ZaloLoginScreen;
+export default WelcomeCarousel;
