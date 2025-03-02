@@ -42,6 +42,12 @@ const ChatScreen = ({ route, navigation }) => {
   const toggleRecordingModal = () => {
     setRecordingModalVisible(!isRecordingModalVisible);
     setMicActive(!isMicActive); 
+    setEllipsisHorizontalVisible(false);
+    setChooseImageVisible(false);
+    setChooseStickerVisible(false);
+    setChooseImageActive(false);
+    setChooseStickerActive(false);
+    setEllipsisHorizontalActive(false);
   };
   
 
@@ -105,6 +111,12 @@ const ChatScreen = ({ route, navigation }) => {
   const toggleelElipsisHorizontalModal = () => {
     setEllipsisHorizontalVisible(!isEllipsisHorizontalVisible);
     setEllipsisHorizontalActive(!isEllipsisHorizontalActive);
+    setRecordingModalVisible(false);
+    setChooseImageVisible(false);
+    setChooseStickerVisible(false);
+    setChooseImageActive(false);
+    setChooseStickerActive(false);
+    setMicActive(false);
   };
 
 
@@ -114,6 +126,12 @@ const ChatScreen = ({ route, navigation }) => {
   const toggleChooseImageModal = () => {
     setChooseImageVisible(!isChooseImageVisible);
     setChooseImageActive(!isChooseImageActive);
+    setEllipsisHorizontalVisible(false);
+    setRecordingModalVisible(false);
+    setChooseStickerVisible(false);
+    setMicActive(false);
+    setChooseStickerActive(false);
+    setEllipsisHorizontalActive(false);
   };
 
   // Checkbox Choose Image
@@ -171,6 +189,12 @@ const ChatScreen = ({ route, navigation }) => {
   const toggleChooseStickerModal = () => {
     setChooseStickerVisible(!isChooseStickerVisible);
     setChooseStickerActive(!isChooseStickerActive);
+    setEllipsisHorizontalVisible(false);
+    setRecordingModalVisible(false);
+    setChooseImageVisible(false);
+    setMicActive(false);
+    setEllipsisHorizontalActive(false);
+    setChooseImageActive(false);
   };
 
   const handleTyping = (text) => {
@@ -256,7 +280,9 @@ const ChatScreen = ({ route, navigation }) => {
 
           <View style={styles.headerRightGroup}>
             {/* Contain Call, Video Call and More */}
-            <TouchableOpacity>
+            <TouchableOpacity
+            onPress={() => navigation.navigate("Calling", { item: item })}
+            >
               <Feather name="phone" size={24} color="white" />
             </TouchableOpacity>
             <TouchableOpacity>
@@ -274,7 +300,13 @@ const ChatScreen = ({ route, navigation }) => {
             data={messages}
             renderItem={renderMessage}
             keyExtractor={(item) => item.id}
-            contentContainerStyle={[styles.chatList]}
+            contentContainerStyle={[
+              styles.chatList,
+              isRecordingModalVisible && styles.shiftUp,
+              isEllipsisHorizontalVisible && styles.shiftUp,
+              isChooseImageVisible && styles.shiftUp,
+              isChooseStickerVisible && styles.shiftUp,
+            ]}
           />
         ) : (
           <View
@@ -432,163 +464,169 @@ const ChatScreen = ({ route, navigation }) => {
               )}
             </>
           )}
+
+              {/* Ellipsis-horizontal Modal */}
+            {isEllipsisHorizontalVisible && (
+              <TouchableWithoutFeedback
+                onPress={() => setEllipsisHorizontalVisible(false)}
+              >
+                <View style={styles.modalOverlay}>
+                  <View style={styles.attachmentModal}>
+                    <View style={styles.modalContent}>
+                      <View style={styles.row}>
+                        <TouchableOpacity style={styles.option}>
+                          <Icon name="location-outline" size={30} color="#FF6D6D" />
+                          <Text style={styles.optionText}>Vị trí</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.option}>
+                          <Icon
+                            name="document-text-outline"
+                            size={30}
+                            color="#3A6BDB"
+                          />
+                          <Text style={styles.optionText}>Tài liệu</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.option}>
+                          <Icon name="alarm-outline" size={30} color="#FC5C65" />
+                          <Text style={styles.optionText}>Nhắc hẹn</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.option}>
+                          <Icon name="flash-outline" size={30} color="#007AFF" />
+                          <Text style={styles.optionText}>Tin nhắn nhanh</Text>
+                        </TouchableOpacity>
+                      </View>
+                      <View style={styles.row}>
+                        <TouchableOpacity style={styles.option}>
+                          <Icon
+                            name="swap-horizontal-outline"
+                            size={30}
+                            color="#32B76C"
+                          />
+                          <Text style={styles.optionText}>Chuyển khoản</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.option}>
+                          <Icon name="card-outline" size={30} color="#3A6BDB" />
+                          <Text style={styles.optionText}>Danh thiếp</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.option}>
+                          <Icon name="cloud-outline" size={30} color="#4B7BEC" />
+                          <Text style={styles.optionText}>Cloud của tôi</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.option}>
+                          <Icon name="wallet-outline" size={30} color="#8854D0" />
+                          <Text style={styles.optionText}>Gửi số tài khoản</Text>
+                        </TouchableOpacity>
+                      </View>
+                      <View style={styles.row}>
+                        <TouchableOpacity style={styles.option}>
+                          <Icon name="logo-github" size={30} color="#26de81" />
+                          <Text style={styles.optionText}>@GIF</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.option}>
+                          <Icon name="brush-outline" size={30} color="#FC5C65" />
+                          <Text style={styles.optionText}>Vẽ hình</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.option}>
+                          <Icon name="text-outline" size={30} color="#F7B731" />
+                          <Text style={styles.optionText}>Kiểu chữ</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.option}>
+                          {/* Nothing here */}
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </View>
+                </View>
+              </TouchableWithoutFeedback>
+            )}
+
+            {/* Speech-to-text modal */}
+            {isRecordingModalVisible && (
+              <TouchableWithoutFeedback
+                onPress={() => setRecordingModalVisible(false)}
+              >
+                <View style={styles.modalOverlay}>
+                  <View style={styles.recordingModal}>
+                    <Text style={styles.recordingText}>Bấm hoặc giữ để ghi âm</Text>
+                    <TouchableOpacity style={styles.microphoneButton}>
+                      <Icon name="mic" size={50} color="#fff" />
+                    </TouchableOpacity>
+
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <Switch
+                        value={isSpeechToText}
+                        onValueChange={setIsSpeechToText}
+                      />
+                      <Text style={styles.switchLabel}>
+                        Chuyển giọng nói thành văn bản
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              </TouchableWithoutFeedback>
+            )}
+
+            {/* Choose Image Modal */}
+            {isChooseImageVisible && (
+              <View style={styles.modalOverlay}>
+                <ScrollView
+                  style={styles.imageModalContainer}
+                  showsVerticalScrollIndicator={false}
+                >
+                  <View style={styles.imageModal}>
+                    <FlatList
+                      data={imageData}
+                      renderItem={({ item }) => (
+                        <ChooseImageItem
+                          item={item}
+                          selectedImages={isSelectedImage}
+                          setSelectedImages={setSelectedImage}
+                        />
+                      )}
+                      keyExtractor={(item) => item.id.toString()}
+                      numColumns={3}
+                      scrollEnabled={false}
+                      columnWrapperStyle={{ gap: 3 }}
+                      contentContainerStyle={{ padding: 1, rowGap: 3 }}
+                    />
+                  </View>
+                </ScrollView>
+              </View>
+            )}
+
+            {/* Choose Sticker Modal */}
+            {isChooseStickerVisible && (
+              <View style={styles.modalOverlay}>
+                <View style={styles.stickerContainer}>
+                  <View style={styles.stickerCategoryScroll}>
+                    <View style={styles.stickerCategoryItem}>
+
+                    </View>
+
+                    <View style={styles.stickerCategoryItem}>
+
+                    </View>
+
+                    <View style={styles.stickerCategoryItem}>
+
+                    </View>
+                  </View>
+                </View>
+              </View>
+            )}
+
+
         </View>
 
-        {/* Ellipsis-horizontal Modal */}
-        {isEllipsisHorizontalVisible && (
-          <TouchableWithoutFeedback
-            onPress={() => setEllipsisHorizontalVisible(false)}
-          >
-            <View style={styles.modalOverlay}>
-              <View style={styles.attachmentModal}>
-                <View style={styles.modalContent}>
-                  <View style={styles.row}>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="location-outline" size={30} color="#FF6D6D" />
-                      <Text style={styles.optionText}>Vị trí</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon
-                        name="document-text-outline"
-                        size={30}
-                        color="#3A6BDB"
-                      />
-                      <Text style={styles.optionText}>Tài liệu</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="alarm-outline" size={30} color="#FC5C65" />
-                      <Text style={styles.optionText}>Nhắc hẹn</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="flash-outline" size={30} color="#007AFF" />
-                      <Text style={styles.optionText}>Tin nhắn nhanh</Text>
-                    </TouchableOpacity>
-                  </View>
-                  <View style={styles.row}>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon
-                        name="swap-horizontal-outline"
-                        size={30}
-                        color="#32B76C"
-                      />
-                      <Text style={styles.optionText}>Chuyển khoản</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="card-outline" size={30} color="#3A6BDB" />
-                      <Text style={styles.optionText}>Danh thiếp</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="cloud-outline" size={30} color="#4B7BEC" />
-                      <Text style={styles.optionText}>Cloud của tôi</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="wallet-outline" size={30} color="#8854D0" />
-                      <Text style={styles.optionText}>Gửi số tài khoản</Text>
-                    </TouchableOpacity>
-                  </View>
-                  <View style={styles.row}>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="logo-github" size={30} color="#26de81" />
-                      <Text style={styles.optionText}>@GIF</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="brush-outline" size={30} color="#FC5C65" />
-                      <Text style={styles.optionText}>Vẽ hình</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="text-outline" size={30} color="#F7B731" />
-                      <Text style={styles.optionText}>Kiểu chữ</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      {/* Nothing here */}
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </View>
-            </View>
-          </TouchableWithoutFeedback>
-        )}
+        
 
-        {/* Speech-to-text modal */}
-        {isRecordingModalVisible && (
-          <TouchableWithoutFeedback
-            onPress={() => setRecordingModalVisible(false)}
-          >
-            <View style={styles.modalOverlay}>
-              <View style={styles.recordingModal}>
-                <Text style={styles.recordingText}>Bấm hoặc giữ để ghi âm</Text>
-                <TouchableOpacity style={styles.microphoneButton}>
-                  <Icon name="mic" size={50} color="#fff" />
-                </TouchableOpacity>
-
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <Switch
-                    value={isSpeechToText}
-                    onValueChange={setIsSpeechToText}
-                  />
-                  <Text style={styles.switchLabel}>
-                    Chuyển giọng nói thành văn bản
-                  </Text>
-                </View>
-              </View>
-            </View>
-          </TouchableWithoutFeedback>
-        )}
-
-        {/* Choose Image Modal */}
-        {isChooseImageVisible && (
-          <View style={styles.modalOverlay}>
-            <ScrollView
-              style={styles.imageModalContainer}
-              showsVerticalScrollIndicator={false}
-            >
-              <View style={styles.imageModal}>
-                <FlatList
-                  data={imageData}
-                  renderItem={({ item }) => (
-                    <ChooseImageItem
-                      item={item}
-                      selectedImages={isSelectedImage}
-                      setSelectedImages={setSelectedImage}
-                    />
-                  )}
-                  keyExtractor={(item) => item.id.toString()}
-                  numColumns={3}
-                  scrollEnabled={false}
-                  columnWrapperStyle={{ gap: 3 }}
-                  contentContainerStyle={{ padding: 1, rowGap: 3 }}
-                />
-              </View>
-            </ScrollView>
-          </View>
-        )}
-
-        {/* Choose Sticker Modal */}
-        {isChooseStickerVisible && (
-          <View style={styles.modalOverlay}>
-            <View style={styles.stickerContainer}>
-              <View style={styles.stickerCategoryScroll}>
-                <View style={styles.stickerCategoryItem}>
-
-                </View>
-
-                <View style={styles.stickerCategoryItem}>
-
-                </View>
-
-                <View style={styles.stickerCategoryItem}>
-
-                </View>
-              </View>
-            </View>
-          </View>
-        )}
+       
 
         <StatusBar style="auto" />
       </KeyboardAvoidingView>
@@ -627,7 +665,7 @@ const styles = StyleSheet.create({
   },
   chatList: { padding: 8 },
   messageContainer: {
-    marginBottom: 8,
+    marginBottom: 8,  
     padding: 10,
     borderRadius: 12,
     maxWidth: "75%",
@@ -737,8 +775,18 @@ const styles = StyleSheet.create({
     paddingLeft: 15,
   },
   modalOverlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 210,
+    backgroundColor: "white", 
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+    elevation: 5,
   },
   attachmentModal: {
     position: 'absolute',
@@ -804,7 +852,7 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   shiftUp: {
-    marginBottom: 120,
+    marginBottom: 160,
   },
   imageModalContainer: {
     position: 'absolute',
