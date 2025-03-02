@@ -44,7 +44,8 @@ const Login = ({navigation}) => {
 
       
       <View style={{width: '100%', height: 35, justifyContent: 'center', alignItems: 'center'}}>
-        <TouchableOpacity style={styles.loginButton} disabled={!phone || !password}>
+        <TouchableOpacity style={styles.loginButton} disabled={!phone || !password}
+        onPress={() => navigation.navigate('ChatList')}>
           <Text style={styles.loginText}>Đăng nhập</Text>
         </TouchableOpacity>
       </View>

@@ -72,7 +72,9 @@ const WelcomeCarousel = ({navigation}) => {
             <Text style={styles.loginText}>Đăng nhập</Text>
         </TouchableOpacity>
         
-        <TouchableOpacity style={styles.registerButton}>
+        <TouchableOpacity style={styles.registerButton}
+        onPress={() => navigation.navigate('Register')}
+        >
             <Text style={styles.registerText}>Tạo tài khoản mới</Text>
         </TouchableOpacity>
       </View>
