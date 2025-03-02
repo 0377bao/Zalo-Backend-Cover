@@ -1,28 +1,60 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image } from "react-native";
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  Image,
+  Platform,
+} from "react-native";
 import { StatusBarIOS } from "../../components";
 import AntDesign from "react-native-vector-icons/AntDesign";
 
-const Login = ({navigation}) => {
+const Login = ({ navigation }) => {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [isActiveButtonLogin, setIsActiveButtonLogin] = useState(false);
 
   return (
     <View style={styles.container}>
-        <StatusBarIOS />
-        
-      <View style={styles.header}>
+      {/* <StatusBarIOS /> */}
+
+      <View
+        style={[
+          styles.header,
+          {
+            height: Platform.OS === "ios" ? 80 : 50,
+            alignItems: Platform.OS === "ios" ? "flex-end" : "center",
+          },
+        ]}
+      >
         <TouchableOpacity onPress={() => navigation.goBack()}>
-            <AntDesign name="left" size={20} color="white" style={{marginBottom: 2}}/>
+          <AntDesign
+            name="left"
+            size={20}
+            color="white"
+            style={{ marginBottom: 2 }}
+          />
         </TouchableOpacity>
         <Text style={styles.headerText}>Đăng nhập</Text>
       </View>
 
-      <View style={{width: "100%", alignItems: "center", justifyContent: "center", height: 40, backgroundColor: '#faf9ff'}}>
-        <Text style={styles.instruction}>Vui lòng nhập số điện thoại và mật khẩu để đăng nhập</Text>
+      <View
+        style={{
+          width: "100%",
+          alignItems: "center",
+          justifyContent: "center",
+          height: 40,
+          backgroundColor: "#faf9ff",
+        }}
+      >
+        <Text style={styles.instruction}>
+          Vui lòng nhập số điện thoại và mật khẩu để đăng nhập
+        </Text>
       </View>
 
-      <View style={{paddingHorizontal: 10}}>
+      <View style={{ paddingHorizontal: 10 }}>
         <TextInput
           style={styles.input}
           placeholder="Số điện thoại"
@@ -34,7 +66,13 @@ const Login = ({navigation}) => {
           style={styles.input}
           placeholder="Mật khẩu"
           value={password}
-          onChangeText={setPassword}
+          onChangeText={(text) => {
+            setPassword(text);
+            if (phone != "") {
+              if (text == "") setIsActiveButtonLogin(false);
+              else setIsActiveButtonLogin(true);
+            }
+          }}
           secureTextEntry
         />
         <TouchableOpacity>
@@ -42,15 +80,36 @@ const Login = ({navigation}) => {
         </TouchableOpacity>
       </View>
 
-      
-      <View style={{width: '100%', height: 35, justifyContent: 'center', alignItems: 'center'}}>
-        <TouchableOpacity style={styles.loginButton} disabled={!phone || !password}
-        onPress={() => navigation.navigate('ChatList')}>
+      <View
+        style={{
+          width: "100%",
+          height: 35,
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <TouchableOpacity
+          style={[
+            styles.loginButton,
+            {
+              backgroundColor: isActiveButtonLogin == true ? "#1068fe" : "#ccc",
+            },
+          ]}
+          disabled={!phone || !password}
+        >
           <Text style={styles.loginText}>Đăng nhập</Text>
         </TouchableOpacity>
       </View>
-      
-      <View style={{position: 'absolute', bottom: 0, width: '100%', alignItems: 'center', marginBottom: 20}}>
+
+      <View
+        style={{
+          position: "absolute",
+          bottom: 0,
+          width: "100%",
+          alignItems: "center",
+          marginBottom: 20,
+        }}
+      >
         <Text style={styles.footer}>Các câu hỏi thường gặp</Text>
       </View>
     </View>
@@ -66,16 +125,15 @@ const styles = StyleSheet.create({
     backgroundColor: "#0099FF",
     padding: 10,
     paddingLeft: 15,
-    alignItems: "flex-end",
+    alignItems: "center",
     justifyContent: "flex-start",
     width: "100%",
-    height: 70,
     gap: 12,
     flexDirection: "row",
   },
   headerText: {
     color: "white",
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: "500",
   },
   instruction: {
@@ -88,20 +146,22 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     paddingVertical: 8,
     fontSize: 16,
+    height: 45,
   },
   forgotPassword: {
     color: "#0099FF",
     textAlign: "left",
-    marginBottom: 20,
+    marginBottom: 25,
+    marginTop: 4,
   },
   loginButton: {
     backgroundColor: "#ccc",
     alignItems: "center",
     borderRadius: 5,
-    height: 35,
-    width: '50%',
-    justifyContent: 'center',
-    alignItems: 'center',
+    height: 40,
+    width: "50%",
+    justifyContent: "center",
+    alignItems: "center",
     borderRadius: 30,
   },
   loginText: {
