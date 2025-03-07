@@ -57,28 +57,28 @@ const ChatScreen = ({ route, navigation }) => {
     }
   };
 
-  const [inputPaddingBottom, setInputPaddingBottom] = useState(25);
-  const [inputHeight, setInputHeight] = useState(70);
-  useEffect(() => {
-    const keyboardDidShowListener = Keyboard.addListener(
-      "keyboardDidShow",
-      () => {
-        setInputHeight(50);
-        setInputPaddingBottom(0);
-      }
-    );
-    const keyboardDidHideListener = Keyboard.addListener(
-      "keyboardDidHide",
-      () => {
-        setInputHeight(75);
-        setInputPaddingBottom(15);
-      }
-    );
-    return () => {
-      keyboardDidHideListener.remove();
-      keyboardDidShowListener.remove();
-    };
-  }, []);
+  const [inputPaddingBottom, setInputPaddingBottom] = useState(0);
+  const [inputHeight, setInputHeight] = useState(55);
+  // useEffect(() => {
+  //   const keyboardDidShowListener = Keyboard.addListener(
+  //     "keyboardDidShow",
+  //     () => {
+  //       setInputHeight(50);
+  //       setInputPaddingBottom(0);
+  //     }
+  //   );
+  //   // const keyboardDidHideListener = Keyboard.addListener(
+  //   //   "keyboardDidHide",
+  //   //   () => {
+  //   //     setInputHeight(75);
+  //   //     setInputPaddingBottom(15);
+  //   //   }
+  //   // );
+  //   return () => {
+  //     keyboardDidHideListener.remove();
+  //     keyboardDidShowListener.remove();
+  //   };
+  // }, []);
 
 
 
@@ -196,6 +196,40 @@ const ChatScreen = ({ route, navigation }) => {
     setEllipsisHorizontalActive(false);
     setChooseImageActive(false);
   };
+  const stickerCategories = [
+    {
+      id: 1,
+      name: 'Niko keke',
+      image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"},
+      stickers: [
+        {id: 1, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+        {id: 2, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+        {id: 3, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+        {id: 4, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+        {id: 5, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+        {id: 6, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+        {id: 7, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+        {id: 8, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+      ]
+    },
+    {
+      id: 2,
+      name: 'Tonton Friends',
+      image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"},
+      stickers: [
+        {id: 1, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
+        {id: 2, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
+        {id: 3, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
+        {id: 4, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
+        {id: 5, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
+        {id: 6, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
+      ]
+    },
+  ];
+  // Select sticker scroll
+  const [selectedCategoryId, setSelectedCategoryId] = useState(stickerCategories[0].id);
+  // Select sticker item in sticker list
+  const [selectedStickers, setSelectedStickers] = useState(stickerCategories[0].stickers);
 
   const handleTyping = (text) => {
     setNewMessage(text);
@@ -574,12 +608,12 @@ const ChatScreen = ({ route, navigation }) => {
 
             {/* Choose Image Modal */}
             {isChooseImageVisible && (
-              <View style={styles.modalOverlay}>
-                <ScrollView
-                  style={styles.imageModalContainer}
-                  showsVerticalScrollIndicator={false}
+              <View style={[styles.modalOverlay]}>
+                <View
+                  style={[styles.imageModalContainer]}
                 >
-                  <View style={styles.imageModal}>
+                  <ScrollView
+                  >
                     <FlatList
                       data={imageData}
                       renderItem={({ item }) => (
@@ -593,10 +627,10 @@ const ChatScreen = ({ route, navigation }) => {
                       numColumns={3}
                       scrollEnabled={false}
                       columnWrapperStyle={{ gap: 3 }}
-                      contentContainerStyle={{ padding: 1, rowGap: 3 }}
+                      contentContainerStyle={{ padding: 1, rowGap: 3, flexGrow: 1 }}
                     />
-                  </View>
-                </ScrollView>
+                    </ScrollView>
+                </View>
               </View>
             )}
 
@@ -604,30 +638,59 @@ const ChatScreen = ({ route, navigation }) => {
             {isChooseStickerVisible && (
               <View style={styles.modalOverlay}>
                 <View style={styles.stickerContainer}>
+
                   <View style={styles.stickerCategoryScroll}>
-                    <View style={styles.stickerCategoryItem}>
-
-                    </View>
-
-                    <View style={styles.stickerCategoryItem}>
-
-                    </View>
-
-                    <View style={styles.stickerCategoryItem}>
-
-                    </View>
+                        <FlatList
+                        data={stickerCategories}
+                        keyExtractor={(item) => item.id.toString()}
+                        horizontal
+                        scrollEnabled
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={{ paddingVertical: 2, gap: 15}}
+                        renderItem={({ item }) => {
+                          const isSelected = item.id === selectedCategoryId;
+                            return(
+                              <TouchableOpacity 
+                              onPress={() => {
+                                setSelectedCategoryId(item.id);
+                                setSelectedStickers(item.stickers);
+                              }}
+                              style={[styles.stickerCategoryItem, isSelected && styles.selectedStickerCategoryItem]}>
+                                <Image
+                                  source={item.image}
+                                  style={{ width: 30, height: 30, borderRadius: 5 }}
+                                />
+                              </TouchableOpacity>
+                            );
+                        }}
+                        >
+                        </FlatList>
                   </View>
+
+                  <>
+                    <View style={{width: '100%', height: 30, paddingHorizontal: 10, alignItems: 'flex-start', justifyContent: 'flex-end'}}>
+                          <Text>Mimi % Neko 6</Text>
+                    </View>
+
+                    <View style={styles.stickerListContainer}>
+                      <FlatList
+                        data={selectedStickers}
+                        keyExtractor={(item) => item.id.toString()}
+                        numColumns={4}
+                        scrollEnabled
+                        showsVerticalScrollIndicator={false}
+                        renderItem={({ item }) => (
+                          <TouchableOpacity style={styles.stickerItem}>
+                            <Image source={item.image} style={styles.stickerImage} />
+                          </TouchableOpacity>
+                        )}
+                      />
+                    </View>
+                  </>
                 </View>
               </View>
             )}
-
-
         </View>
-
-        
-
-       
-
         <StatusBar style="auto" />
       </KeyboardAvoidingView>
     </View>
@@ -663,7 +726,7 @@ const styles = StyleSheet.create({
     width: "40%",
     height: "100%",
   },
-  chatList: { padding: 8 },
+  chatList: { padding: 8},
   messageContainer: {
     marginBottom: 8,  
     padding: 10,
@@ -743,6 +806,7 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
     backgroundColor: '#fff',
     width: '100%',
+    paddingBottom: Platform.OS === 'ios' ? 15 : 0,
   },
   input: {
     flex: 1,
@@ -776,9 +840,10 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     position: "absolute",
+    zIndex: 0,
     left: 0,
     right: 0,
-    top: 210,
+    top: 50,
     backgroundColor: "white", 
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
@@ -789,11 +854,7 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   attachmentModal: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 170,
+    height: 155,
     backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
@@ -823,11 +884,7 @@ const styles = StyleSheet.create({
     color: "#555",
   },
   recordingModal: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 170,
+    height: 155,
     backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
@@ -855,41 +912,42 @@ const styles = StyleSheet.create({
     marginBottom: 160,
   },
   imageModalContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 170,
+    height: 155,
     backgroundColor: '#fff',
   },
-  imageModal: {
-    width: "100%",
-    height: "100%",
-    position: "relative",
-    zIndex: 0,
-  },
   stickerContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 170,
-    backgroundColor: 'cyan',
+    height: 155,
   },
   stickerCategoryScroll: {
     width: '100%',
-    height: 50,
-    backgroundColor: 'red',
+    height: 35,
     paddingHorizontal: 10,
     flexDirection: 'row',
     gap: 10
   },
   stickerCategoryItem: {
-    width: 50,
-    height: 50,
-    backgroundColor: 'blue',
+    width: 30,
+    height: 30,
     borderRadius: 10
   },
+  stickerListContainer: {
+    flex: 1,
+    padding: 10,
+    backgroundColor: 'white',
+  },
+  stickerItem: {
+    flex: 1,
+    margin: 5,
+    alignItems: 'center',
+  },
+  stickerImage: {
+    width: 60,
+    height: 60,
+    resizeMode: 'contain',
+  },
+  selectedStickerCategoryItem: {
+    backgroundColor: '#007AFF',
+  }
 });
 
 export default ChatScreen;
