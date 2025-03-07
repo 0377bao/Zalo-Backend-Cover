@@ -23,6 +23,7 @@ import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityI
 import Octicons from "react-native-vector-icons/Octicons";
 import {StatusBarIOS, ChooseImageItem} from '../../components'
 import FontAwesome5Icon from "react-native-vector-icons/FontAwesome5";
+import * as MediaLibrary from 'expo-media-library';
 
 const ChatScreen = ({ route, navigation }) => {
   const { item } = route.params;
@@ -136,51 +137,39 @@ const ChatScreen = ({ route, navigation }) => {
 
   // Checkbox Choose Image
   const [isSelectedImage, setSelectedImage] = useState([]);
-  const imageData = [
-    {
-      id: 1,
-    },
-    {
-      id: 2,
-      name: "Image 2",
-      image: "https://reactnative.dev/img/tiny_logo.png"
-    },
-    {
-      id: 3,
-      name: "Image 3",
-      image: "https://picsum.photos/id/237/200/300"
-    },
-    {
-      id: 4,
-      name: "Image 4",
-      image: "https://picsum.photos/200/300"
-    },
-    {
-      id: 5,
-      name: "Image 5",
-      image: "https://picsum.photos/536/354"
-    },
-    {
-      id: 6,
-      name: "Image 6",
-      image: "https://picsum.photos/seed/picsum/200/300"
-    },
-    {
-      id: 7,
-      name: "Image 7",
-      image: "https://picsum.photos/200/300?grayscale"
-    },
-    {
-      id: 8,
-      name: "Image 8",
-      image: "https://picsum.photos/200/300/?blur"
-    },
-    {
-      id: 9,
-      name: "Image 9",
-      image: "https://picsum.photos/200"
-    },
-  ];
+  const [imageData, setImageData] = useState([]);
+  useEffect(() => {
+    loadAllImages();
+  }, []);
+
+
+  const loadAllImages = async () => {
+    const { status } = await MediaLibrary.requestPermissionsAsync();
+    if (status !== 'granted') {
+      alert('Bạn cần cấp quyền truy cập ảnh để tiếp tục.');
+      return;
+    }
+
+    const media = await MediaLibrary.getAssetsAsync({
+      mediaType: 'photo',
+      first: 100, // Lấy tối đa 100 ảnh
+      sortBy: MediaLibrary.SortBy.creationTime,
+    });
+
+    if (media.assets.length > 0) {
+      const images = await Promise.all(
+        media.assets.map(async (asset) => {
+          const assetInfo = await MediaLibrary.getAssetInfoAsync(asset.id);
+          return {
+            id: asset.id,
+            image: assetInfo.localUri || asset.uri, 
+          };
+        })
+      );
+      setImageData(images);
+    }
+  };
+  
 
 
   // Choose Sticker Modal

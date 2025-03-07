@@ -24,6 +24,7 @@
     "expo-checkbox": "^4.0.1",
     "expo-image-picker": "^16.0.4",
     "expo-linear-gradient": "^12.0.0",
+    "expo-media-library": "^17.0.6",
     "expo-status-bar": "~2.0.0",
     "react": "18.3.1",
     "react-native": "0.76.5",

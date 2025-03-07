@@ -3152,6 +3152,11 @@ expo-linear-gradient@^12.0.0:
   resolved "https://registry.npmjs.org/expo-linear-gradient/-/expo-linear-gradient-12.0.0.tgz"
   integrity sha512-4SQy4Q4B7v/bbcMDS//IIAuZarRCbR9z7UQE4bZOtp3sMEStZlvNHma0T/c1dkKOUwUaeerb2cqp5AljwYfjXQ==
 
+expo-media-library@^17.0.6:
+  version "17.0.6"
+  resolved "https://registry.npmjs.org/expo-media-library/-/expo-media-library-17.0.6.tgz"
+  integrity sha512-LUnfrddmee1xLOkyG2NN1l9xQbtvMX3fbM1brEGHg0SKSndvjod3FQdhTzZEYAariqW2RSxQR8v1IsheIoLQXg==
+
 expo-modules-autolinking@2.0.4:
   version "2.0.4"
   resolved "https://registry.npmjs.org/expo-modules-autolinking/-/expo-modules-autolinking-2.0.4.tgz"
