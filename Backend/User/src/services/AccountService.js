@@ -1,5 +1,8 @@
 const db = require("../../models/index")
+const bcrypt = require("bcrypt")
+const { generateAccessToken, generateRefreshToken } = require("./JwtService")
 const Account = db.Account
+const User = db.User
 
 class AccountService {
     checkPhoneExists(phone) {
@@ -14,16 +17,107 @@ class AccountService {
                     resolve({
                         status: "OK",
                         message: "Phone number already exists",
-                        data: accountFind
                     })
                 } else {
                     resolve({
                         status: "OK",
                         message: "Phone number does not exist",
-                        data: accountFind
                     })
                 }
             } catch (e) {
+                console.log(e);
+                reject(e)
+            }
+        })
+    }
+    createAccount(newAccount) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const {phone, password, confirmPassword, userName} = newAccount;
+                const accountFind = await Account.findAll({
+                    where: {
+                        phone,
+                    },
+                });
+                if(accountFind.length !== 0) {
+                    resolve({
+                        status: "ERR",
+                        message: "Phone number already exists",
+                    })
+                } else {
+                    const hash = bcrypt.hashSync(password, 10);
+                    const user = await User.create({
+                        name: userName,
+                    })
+
+                    const accessToken = await generateAccessToken({
+                        userID: user.userID,
+                        phone
+                    })
+
+                    const refreshToken = await generateRefreshToken({
+                        userID: user.userID,
+                        phone
+                    })
+                    
+                    const account = await Account.create({
+                        phone,
+                        password: hash,
+                        refreshToken,
+                        userID: user.userID
+                    })
+                    resolve({
+                        status: "OK",
+                        message: "Create account successfully",
+                        accessToken
+                    })
+                }
+            } catch(e) {
+                console.log(e);
+                reject(e)
+            }
+        })
+    }
+    loginAccount(accountLogin) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const {phone, password} = accountLogin;
+                const accountFind = await Account.findAll({
+                    where: {
+                        phone,
+                    },
+                });
+                if(accountFind.length === 0) {
+                    resolve({
+                        status: "ERR",
+                        message: "Phone number does not exists",
+                    })
+                } else {
+                    const comparePassword = await bcrypt.compare(password, accountFind[0].password)
+                    if(!comparePassword) {
+                        resolve({
+                            status: "ERR",
+                            message: "Incorrect password",
+                        })
+                    } else {
+                        const accessToken = await generateAccessToken({
+                            userID: accountFind[0].userID,
+                            phone
+                        })
+
+                        const refreshToken = await generateRefreshToken({
+                            userID: accountFind[0].userID,
+                            phone
+                        })
+                        resolve({
+                            status: "OK",
+                            message: "Login successfully",
+                            accessToken,
+                            refreshToken
+                        })
+                    }
+                }
+            } catch(e) {
                 console.log(e);
                 reject(e)
             }

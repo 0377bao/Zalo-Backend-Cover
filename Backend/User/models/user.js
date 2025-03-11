@@ -11,11 +11,11 @@ module.exports = (sequelize, Sequelize) => {
     },
     dob: {
       type: Sequelize.DATE,
-      allowNull: false
+      allowNull: true
     },
     gender: {
       type: Sequelize.BOOLEAN,
-      allowNull: false
+      allowNull: true
     },
     avatar: {
       type: Sequelize.STRING,

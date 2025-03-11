@@ -1,6 +1,10 @@
 const AccountService = require("../services/AccountService");
+const validator = require('validator');
+const passwordValidator = require('password-validator');
+const { refreshToken } = require("../services/JwtService");
 
 class AccountController {
+    // get /checkPhoneExists/:phoneCheck
     async checkPhoneExists(req, res) {
         try {
             const {phoneCheck} = req.params;
@@ -20,6 +24,117 @@ class AccountController {
                 status: "ERR",
                 message: e
             })
+        }
+    }
+    // post /sign-up
+    async createAccount(req, res) {
+        try {
+            const {phone, password, confirmPassword, userName} = req.body;
+            var schema = new passwordValidator();
+            schema
+                .is().min(8, "Mật khẩu phải tối thiểu 8 kí tự")                               
+                .is().max(32, "Mật khẩu tối đa thiểu 32 kí tự")                                  
+                .has().lowercase(1, "Mật khẩu phải chứa kí tự viết thường")                             
+                .has().uppercase(1, "Mật khẩu phải chứa kí tự viết hoa")                              
+                .has().digits(1, "Mật khẩu phải chứa kí tự số")
+                .has().symbols(1, "Mật khẩu phải chứa kí tự đặc biệt")                           
+                .has().not().spaces(1, "Mật khẩu không được chứa khoảng trắng")                           
+                .is().not().oneOf(['Passw0rd', 'Password123', "12345678"], "Mật khẩu quá yếu"); 
+            if(!phone) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Phone is require"
+                })
+            }
+            if(!password) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Password is require"
+                })
+            }
+            if(!userName) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "UserName is require"
+                })
+            }
+            if(!confirmPassword) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "ConfirmPassword is require"
+                })
+            }
+            if(!validator.isMobilePhone(phone, 'vi-VN')) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Phone is not a phone number"
+                })
+            }
+            const checkPassword = schema.validate(password, {details: true});
+            if(checkPassword[0]) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: checkPassword[0].message
+                })
+            }
+            if(password !== confirmPassword) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Xác nhận mật khẩu không khớp"
+                })
+            }
+            if (!validator.isLength(userName, { min: 3, max: 30 })) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Tên phải từ 3 đến 30 ký tự"
+                })
+            }
+            if (!/^[\p{L}\s]+$/u.test(userName)) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Tên chỉ được chứa chữ và khoảng trắng"
+                })
+            }
+            const response = await AccountService.createAccount(req.body);
+            return res.status(200).json(response)
+        } catch(e) {
+            console.log(e);
+            res.status(404).json(e)
+        }
+    }
+    // post /sign-in
+    async loginAccount(req, res) {
+        try {
+            const {phone, password} = req.body;
+            if(!phone || !password) {
+                res.status(404).json({
+                    status: "ERR",
+                    message: "Phone and password is require"
+                })
+            }
+            const response = await AccountService.loginAccount(req.body);
+            return res.status(200).json(response)
+        } catch(e) {
+            console.log(e);
+            res.status(404).json(e)
+        }
+    }
+    // post /refreshToken
+    async refreshToken(req, res) {
+        try {
+            const token = req.headers.token;
+            if(token) {
+                const response = await refreshToken(token);
+                return res.status(200).json(response)
+            } else {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Authentication failed"
+                })
+            }
+        } catch(e) {
+            console.log(e);
+            res.status(404).json(e)
         }
     }
 }

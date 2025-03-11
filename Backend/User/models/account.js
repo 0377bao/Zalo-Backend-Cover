@@ -16,7 +16,7 @@ module.exports = (sequelize, Sequelize) => {
     },
     refreshToken: {
       type: Sequelize.STRING,
-      allowNull: true
+      allowNull: false
     },
     userID: {
       type: Sequelize.INTEGER,

@@ -1,12 +1,15 @@
 const express = require('express');
 const AccountController = require('../controllers/AccountController');
+const { authUser } = require('../middleware/AuthMiddleware');
 
 const router = express.Router();
 
 router.get('/', function (req, res) {
     return res.send("Account");
 })
-
+router.post("/sign-up", AccountController.createAccount)
+router.post("/sign-in", AccountController.loginAccount)
+router.post("/refreshToken", AccountController.refreshToken)
 router.get("/checkPhoneExists/:phoneCheck", AccountController.checkPhoneExists);
 
 module.exports = router;
