@@ -1,7 +1,9 @@
 const AccountService = require("../services/AccountService");
 const validator = require('validator');
 const passwordValidator = require('password-validator');
-const { refreshToken } = require("../services/JwtService");
+const { refreshToken, generateAccessToken } = require("../services/JwtService");
+const jwt = require("jsonwebtoken");
+const sessions = {};
 
 class AccountController {
     // get /checkPhoneExists/:phoneCheck
@@ -132,6 +134,60 @@ class AccountController {
                     message: "Authentication failed"
                 })
             }
+        } catch(e) {
+            console.log(e);
+            res.status(404).json(e)
+        }
+    }
+    async generateQR(req, res) {
+        try {
+            const sessionId = Math.random().toString(36).substr(2, 9);
+            sessions[sessionId] = { status: "pending" };
+            // Hủy session sau 2 phút nếu không quét
+            setTimeout(() => {
+                if (sessions[sessionId] && sessions[sessionId].status === "pending") {
+                    delete sessions[sessionId];
+                    req.io.emit(`session-expired-${sessionId}`, { message: "Session expired" });
+                }
+            }, 0.5 * 60 * 1000);
+            
+            return res.status(200).json({ 
+                status: "OK",
+                message: "GenerateQR successfully",
+                sessionId
+             });
+        } catch(e) {
+            console.log(e);
+            res.status(404).json(e)
+        }
+    }
+    async scanQR(req, res) {
+        try {
+            const { sessionId } = req.body;
+            let token = req.headers.token;
+            if (!sessionId || !token) return res.status(400).json({ 
+                status: "ERR",
+                message: "sessionId and token is require"
+            });
+            token = token.split(" ")[1];
+            jwt.verify(token, process.env.ACCESS_TOKEN, (err, user) => {
+                console.log(sessions);
+                if (err) return res.status(403).json({ 
+                    status: "ERR",
+                    message: "Invalid token"
+                });
+
+                if (!sessions[sessionId]) return res.status(404).json({  
+                    status: "ERR",
+                    message: "Session not found or expired"
+                });
+
+                sessions[sessionId] = { status: "authenticated", user };
+
+                req.io.emit(`login-success-${sessionId}`, { accessToken: generateAccessToken({payload: {...user}}) });
+
+                res.json({ status: "OK", message: "Sign in successfully" });
+            });
         } catch(e) {
             console.log(e);
             res.status(404).json(e)

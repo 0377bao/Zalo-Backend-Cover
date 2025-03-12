@@ -11,5 +11,7 @@ router.post("/sign-up", AccountController.createAccount)
 router.post("/sign-in", AccountController.loginAccount)
 router.post("/refreshToken", AccountController.refreshToken)
 router.get("/checkPhoneExists/:phoneCheck", AccountController.checkPhoneExists);
+router.get("/generate-qr", AccountController.generateQR);
+router.post("/scan-qr", AccountController.scanQR);
 
 module.exports = router;
