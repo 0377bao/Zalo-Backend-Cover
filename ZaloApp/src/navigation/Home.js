@@ -29,6 +29,7 @@ import {
   OnBoarding,
   WelcomeCarousel,
   Login,
+  CreateGroup,
 } from "../screens";
 
 // Tab
@@ -42,7 +43,7 @@ const Home = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="OnBoarding"
+        initialRouteName="CreateGroup"
         screenOptions={{
           headerShown: false,
         }}
@@ -86,6 +87,7 @@ const Home = () => {
         <Stack.Screen name="OnBoarding" component={OnBoarding} />
         <Stack.Screen name="WelcomeCarousel" component={WelcomeCarousel} />
         <Stack.Screen name="Login" component={Login} />
+        <Stack.Screen name="CreateGroup" component={CreateGroup} />
       </Stack.Navigator>
     </NavigationContainer>
   );
