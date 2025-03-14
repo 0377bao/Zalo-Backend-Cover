@@ -69,7 +69,8 @@ class AccountService {
                     resolve({
                         status: "OK",
                         message: "Create account successfully",
-                        accessToken
+                        accessToken,
+                        refreshToken
                     })
                 }
             } catch(e) {
