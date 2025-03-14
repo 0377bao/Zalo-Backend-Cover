@@ -58,7 +58,7 @@ const VerifyAccount = ({ navigation, route }) => {
       );
     else {
       console.log("correct");
-      //navigation.navigate("UpdateAccount")
+      navigation.navigate("UpdateAccount");
     }
   };
 
