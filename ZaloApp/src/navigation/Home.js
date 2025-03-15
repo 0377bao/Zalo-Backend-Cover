@@ -43,7 +43,7 @@ const Home = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="CreateGroup"
+        initialRouteName="OnBoarding"
         screenOptions={{
           headerShown: false,
         }}

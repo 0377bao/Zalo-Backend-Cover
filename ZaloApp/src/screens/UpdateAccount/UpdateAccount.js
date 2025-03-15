@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   View,
   Text,
@@ -10,6 +10,9 @@ import {
   Alert,
 } from "react-native";
 import FontAwesome6Icon from "react-native-vector-icons/FontAwesome6";
+import passwordValidator from "password-validator";
+import axiosConfig from "../../utilities/axios";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const UpdateAccount = ({ navigation, route }) => {
   const [showPassWord, setShowPassWord] = useState({
@@ -20,24 +23,80 @@ const UpdateAccount = ({ navigation, route }) => {
   const [password, setPassword] = useState("");
   const [passwordAgain, setPasswordAgain] = useState("");
 
-  const handleActionButtonContinue = () => {
+  const inputPasswordRef = useRef();
+
+  const handleActionButtonContinue = async () => {
     if (username == "") {
       Alert.alert("Thống báo", "Vui lòng nhập tên tài khoản!");
+
       return;
     } else if (password == "") {
-      Alert.alert("Thông báo", "Vui lòng nhập mật khẩu");
-      return;
-    } else if (passwordAgain == "") {
-      Alert.alert("Thông báo", "Vui lòng xác nhận lại mật khẩu");
+      Alert.alert("Thống báo", "Vui lòng nhập mật khẩu!");
       return;
     } else if (password != passwordAgain) {
       Alert.alert(
         "Thống báo",
-        "Mật khẩu xác nhận không khớp. Vui lòng kiểm tra lại!"
+        "Mật khẩu và xác nhận mật khẩu không khớp. Vui long kiểm tra lại!"
       );
       return;
     } else {
-      navigation.navigate("Tab");
+      // tạo account
+      try {
+        const account = await axiosConfig().post(
+          "/user-service/api/account/sign-up",
+          {
+            phone: route.params?.phone,
+            password: password,
+            confirmPassword: passwordAgain,
+            userName: username,
+          }
+        );
+        if (account.data) {
+          AsyncStorage.setItem("userCurrent", JSON.stringify(account.data));
+          Alert.alert("Thông báo", "Tạo tài khoản thành công");
+          navigation.navigate("Tab");
+        }
+      } catch (err) {
+        if (err.response) {
+          const { message, status } = err.response;
+          Alert.alert(
+            "Thông báo",
+            `Tạo tài khoản không thành công vì: ${status}: ${message} `
+          );
+          return;
+        }
+      }
+    }
+  };
+
+  const handleVerifyPassword = () => {
+    const schemaPassword = new passwordValidator()
+      .is()
+      .min(8, "Mật khẩu phải tối thiểu 8 kí tự")
+      .is()
+      .max(32, "Mật khẩu tối đa thiểu 32 kí tự")
+      .has()
+      .lowercase(1, "Mật khẩu phải chứa kí tự viết thường")
+      .has()
+      .uppercase(1, "Mật khẩu phải chứa kí tự viết hoa")
+      .has()
+      .digits(1, "Mật khẩu phải chứa kí tự số")
+      .has()
+      .symbols(1, "Mật khẩu phải chứa kí tự đặc biệt")
+      .has()
+      .not()
+      .spaces(1, "Mật khẩu không được chứa khoảng trắng")
+      .is()
+      .not()
+      .oneOf(["Passw0rd", "Password123", "12345678"], "Mật khẩu quá yếu");
+
+    const resultValidate = schemaPassword.validate(password);
+    if (!resultValidate) {
+      const validate = schemaPassword.validate(password, { details: true });
+      Alert.alert("Thông báo", validate[0].message);
+      // focus again input password
+      inputPasswordRef.current.focus();
+      return;
     }
   };
   return (
@@ -67,11 +126,15 @@ const UpdateAccount = ({ navigation, route }) => {
           <Text style={styles.textOfContentItem}>Nhập mật khẩu</Text>
           <View style={styles.groupInput}>
             <TextInput
+              ref={inputPasswordRef}
               style={styles.inputInContent}
               numberOfLines={1}
               secureTextEntry={!showPassWord.newPassword}
               value={password}
               onChangeText={(text) => setPassword(text)}
+              onBlur={() => {
+                handleVerifyPassword(password);
+              }}
             />
             <Pressable
               style={{
