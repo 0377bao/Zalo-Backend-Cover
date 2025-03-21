@@ -1,4 +1,3 @@
-import React from "react";
 import {
   View,
   TextInput,
@@ -13,14 +12,14 @@ import Icon5 from "react-native-vector-icons/MaterialCommunityIcons";
 import Icon6 from "react-native-vector-icons/Ionicons";
 import Icon7 from "react-native-vector-icons/Feather";
 import Icon8 from "react-native-vector-icons/Fontisto";
-import { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 const GlobalHeader = (props) => {
   const { route, navigation } = props;
   const [showIcon, setShowIcon] = useState(false);
   const [input, setInput] = useState("");
   const inputRef = useRef();
-  const renderRightIconByRouteName = (route, navigation) => {
+  const renderRightIconByRouteName = (route, navigation, showIcon) => {
     switch (route.name.toLowerCase()) {
       case "chatlist": {
         return (
@@ -29,16 +28,19 @@ const GlobalHeader = (props) => {
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-around",
-              gap: 20,
               width: "100%",
             }}
           >
             <Pressable>
               <Icon5 name="qrcode-scan" size={22} color={"white"} />
             </Pressable>
-            <Pressable>
-              <Icon name="plus" size={22} color={"white"} />
-            </Pressable>
+            {!showIcon ? (
+              <Pressable>
+                <Icon name="plus" size={22} color={"white"} />
+              </Pressable>
+            ) : (
+              <></>
+            )}
           </View>
         );
       }
@@ -77,16 +79,21 @@ const GlobalHeader = (props) => {
               flexDirection: "row",
               alignItems: "center",
               gap: 20,
-              justifyContent: "space-around",
+              justifyContent: showIcon == true ? "flex-end" : "space-around",
               width: "100%",
             }}
           >
             <Pressable>
               <Icon7 name="edit" size={22} color={"white"} />
             </Pressable>
-            <Pressable onPress={openNotification}>
-              <Icon8 name="bell" size={22} color={"white"} />
-            </Pressable>
+
+            {!showIcon ? (
+              <Pressable onPress={openNotification}>
+                <Icon8 name="bell" size={22} color={"white"} />
+              </Pressable>
+            ) : (
+              <></>
+            )}
           </View>
         );
       }
@@ -122,7 +129,7 @@ const GlobalHeader = (props) => {
     >
       <Pressable
         style={{
-          width: "8%",
+          width: "10%",
           alignItems: "flex-start",
           backgroundColor: "transparent",
           padding: 5,
@@ -147,24 +154,36 @@ const GlobalHeader = (props) => {
       </Pressable>
       <View
         style={{
-          width: "65%",
-          paddingHorizontal: 10,
-          height: "100%",
+          width: showIcon == true ? "75%" : "65%",
+          paddingHorizontal: 5,
           justifyContent: "center",
+          alignItems: "center",
+          backgroundColor: !showIcon ? "transparent" : "white",
+          height: "80%",
+          borderRadius: 8,
         }}
       >
         <TextInput
           placeholder="Tìm kiếm"
           placeholderTextColor={"white"}
-          style={{ width: "100%", fontSize: 17, color: "white" }}
+          style={{
+            width: "100%",
+            fontSize: 16,
+            color: "black",
+            height: "100%",
+          }}
           ref={inputRef}
           onChangeText={(text) => setInput(text)}
           onFocus={() => setShowIcon(true)}
           onBlur={() => setShowIcon(false)}
         />
       </View>
-      <View style={{ width: "20%" }}>
-        {renderRightIconByRouteName(route, navigation)}
+      <View
+        style={{
+          width: showIcon == true ? "10%" : "20%",
+        }}
+      >
+        {renderRightIconByRouteName(route, navigation, showIcon)}
       </View>
       <StatusBar />
     </LinearGradient>

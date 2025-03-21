@@ -17,6 +17,7 @@ import FontAwesome6Icon from "react-native-vector-icons/FontAwesome6";
 import Checkbox from "expo-checkbox";
 import { ValidatePhoneNumber } from "../../utilities/validation";
 import { SafeAreaView } from "react-native-safe-area-context";
+import axiosConfig from "../../utilities/axios";
 
 const Register = ({ navigation, route }) => {
   const [inputValue, setInputValue] = useState("");
@@ -43,6 +44,19 @@ const Register = ({ navigation, route }) => {
         Alert.alert("Thông báo", message);
         return;
       }
+    }
+  };
+
+  const handleCheckPhoneExist = async (phone) => {
+    try {
+      const response = await axiosConfig().get(
+        `/user-service/api/account/checkPhoneExists/${phone}`
+      );
+      const { message } = response.data;
+      if (message == "Phone number does not exist") return false;
+      else if (message == "Phone number already exists") return true;
+    } catch (err) {
+      console.log(err);
     }
   };
 
@@ -158,6 +172,7 @@ const Register = ({ navigation, route }) => {
                   backgroundColor: inputValue ? "#1068fe" : "#d1d6da",
                 },
               ]}
+              disabled={inputValue != "" ? false : true}
               onPress={() => handleRegisterPhoneNumber()}
             >
               <Text
@@ -239,11 +254,21 @@ const Register = ({ navigation, route }) => {
                     borderBottomWidth: 1,
                     borderBottomColor: "#e7e7e7",
                   }}
-                  onPress={() => {
-                    navigation.navigate("VerifyAccount", {
-                      phoneNumber: inputValue,
-                    });
-                    setIsShowModal(false);
+                  onPress={async () => {
+                    const checkPhone = await handleCheckPhoneExist(inputValue);
+                    console.log(checkPhone);
+                    if (!checkPhone) {
+                      navigation.navigate("VerifyAccount", {
+                        phoneNumber: inputValue,
+                      });
+                      setIsShowModal(false);
+                    } else {
+                      Alert.alert(
+                        "Thông báo",
+                        "Số điện thoại đã tồn tại. Vui lòng đổi số khác"
+                      );
+                      return;
+                    }
                   }}
                 >
                   <Text

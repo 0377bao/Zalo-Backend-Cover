@@ -28,6 +28,7 @@ import FontAwesome5Icon from "react-native-vector-icons/FontAwesome5";
 import * as MediaLibrary from 'expo-media-library';
 import AudioRecorderPlayer from "react-native-audio-recorder-player";
 import { Audio } from "expo-av";
+import * as Permissions from 'expo-permissions';
 
 
 
@@ -60,24 +61,39 @@ const ChatScreen = ({ route, navigation }) => {
   };
   const [isRecording, setIsRecording] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const audioPath = useRef(null);
+  const [audioRef, setAudioRef] = useState(null);
   const [recording, setRecording] = useState(null);
-
+  const [recordingStartTime, setRecordingStartTime] = useState(null);
+  const [recordingDuration, setRecordingDuration] = useState(0); 
+  
+  const formatDuration = (durationInSeconds) => {
+    const minutes = Math.floor(durationInSeconds / 60);
+    const seconds = durationInSeconds % 60;
+    const formattedMinutes = minutes < 10 ? `0${minutes}` : `${minutes}`;
+    const formattedSeconds = seconds < 10 ? `0${seconds}` : `${seconds}`;
+    return `${formattedMinutes}:${formattedSeconds}`;
+  };
+  
   const startRecording = async () => {
     try {
       if (recording) {
         console.warn("Đang có một bản ghi âm chưa dừng, hãy thử lại!");
+        await stopRecording(); 
         return;
       }
 
       setIsRecording(true);
       await Audio.requestPermissionsAsync();
-      await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
+      await Audio.setAudioModeAsync({ 
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+      });
 
       const newRecording = new Audio.Recording();
-      await newRecording.prepareToRecordAsync(Audio.RECORDING_OPTIONS_PRESET_HIGH_QUALITY);
+      await newRecording.prepareToRecordAsync(Audio.RECORDING_OPTIONS_PRESET_LOW_QUALITY);
       await newRecording.startAsync();
       setRecording(newRecording);
+      setRecordingStartTime(Date.now());
     } catch (err) {
       console.error("Failed to start recording", err);
     }
@@ -90,7 +106,17 @@ const ChatScreen = ({ route, navigation }) => {
       setIsRecording(false);
       await recording.stopAndUnloadAsync();
       const uri = recording.getURI();
+      console.log("Recording stopped and stored at", uri);
       setRecording(null);
+
+      const endTime = Date.now();
+      const duration = Math.floor((endTime - recordingStartTime) / 1000);
+      const formattedDuration = formatDuration(duration);
+      setRecordingDuration(duration);
+      setRecordingStartTime(null);
+      console.log(await recording.getStatusAsync());
+
+      console.log("Formatted Duration", formattedDuration);
   
       if (uri) {
         setMessages((prevMessages) => [
@@ -104,6 +130,7 @@ const ChatScreen = ({ route, navigation }) => {
               hour: "2-digit",
               minute: "2-digit",
             }),
+            duration: formattedDuration,
           },
         ]);
       }
@@ -113,12 +140,20 @@ const ChatScreen = ({ route, navigation }) => {
   };
 
   const playAudio = async (uri) => {
-    if (sound) {
-      await sound.unloadAsync();
+    try {
+      if (isPlaying && audioRef) {
+        await audioRef.stopAsync(); 
+        setIsPlaying(false);
+      } else {
+        const sound = new Audio.Sound();
+        await sound.loadAsync({ uri }); 
+        setAudioRef(sound); 
+        await sound.playAsync(); 
+        setIsPlaying(true);
+      }
+    } catch (err) {
+      console.error("Lỗi khi phát/dừng âm thanh:", err);
     }
-    const { sound: newSound } = await Audio.Sound.createAsync({ uri });
-    setSound(newSound);
-    await newSound.playAsync();
   };
 
   const scrollToBottom = () => {
@@ -341,7 +376,7 @@ const ChatScreen = ({ route, navigation }) => {
                 <View style={{width: 160, height: 34}}>
                  
                 </View>
-                <Text>00:01</Text>
+                <Text>{item.duration}</Text>
             </View>
 
             <TouchableOpacity style={{backgroundColor: 'lime', borderRadius: 10, width: 35, height: 35, justifyContent: "center", alignItems: 'center'}}>

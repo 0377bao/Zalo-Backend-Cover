@@ -7,6 +7,7 @@ import {
   StatusBar,
   TouchableOpacity,
   Image,
+  Platform,
 } from "react-native";
 import { StatusBarIOS } from "../../components";
 import Icon from "react-native-vector-icons/FontAwesome6";
@@ -38,7 +39,12 @@ const AddFriend = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <StatusBarIOS />
+      {Platform.OS == "ios" ? (
+        <View style={{ width: "100%", height: 40, backgroundColor: "white" }} />
+      ) : (
+        <></>
+      )}
+      {/* <StatusBarIOS /> */}
       {/** Header */}
       <View style={styles.headerStyle}>
         <TouchableOpacity

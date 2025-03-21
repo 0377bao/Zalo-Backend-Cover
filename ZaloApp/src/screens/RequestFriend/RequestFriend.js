@@ -35,7 +35,11 @@ const RequestFriend = ({ navigation }) => {
   };
   return (
     <View style={styles.container}>
-      <StatusBarIOS />
+      {Platform.OS == "ios" ? (
+        <View style={{ width: "100%", height: 40, backgroundColor: "white" }} />
+      ) : (
+        <></>
+      )}
       {/** Header */}
       <View style={styles.headerStyle}>
         <TouchableOpacity
