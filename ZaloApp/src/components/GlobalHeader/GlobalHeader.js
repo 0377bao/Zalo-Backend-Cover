@@ -31,7 +31,9 @@ const GlobalHeader = (props) => {
               width: "100%",
             }}
           >
-            <Pressable>
+            <Pressable
+            onPress={() => navigation.navigate("QRScanScreen")}
+            >
               <Icon5 name="qrcode-scan" size={22} color={"white"} />
             </Pressable>
             {!showIcon ? (
