@@ -96,6 +96,7 @@ const Login = ({ navigation }) => {
             },
           ]}
           disabled={!phone || !password}
+          onPress={() => navigation.navigate("Tab")}
         >
           <Text style={styles.loginText}>Đăng nhập</Text>
         </TouchableOpacity>

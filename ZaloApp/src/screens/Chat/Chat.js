@@ -14,15 +14,25 @@ import {
   KeyboardAvoidingView,
   Keyboard,
   Switch,
-  ScrollView
+  ScrollView,
+  PermissionsAndroid
 } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import AntDesign from "react-native-vector-icons/AntDesign";
 import Feather from "react-native-vector-icons/Feather";
+import Entypo from "react-native-vector-icons/Entypo";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import Octicons from "react-native-vector-icons/Octicons";
 import {StatusBarIOS, ChooseImageItem} from '../../components'
 import FontAwesome5Icon from "react-native-vector-icons/FontAwesome5";
+import * as MediaLibrary from 'expo-media-library';
+import AudioRecorderPlayer from "react-native-audio-recorder-player";
+import { Audio } from "expo-av";
+import * as Permissions from 'expo-permissions';
+
+
+
+const audioRecorderPlayer = new AudioRecorderPlayer();
 
 const ChatScreen = ({ route, navigation }) => {
   const { item } = route.params;
@@ -42,8 +52,109 @@ const ChatScreen = ({ route, navigation }) => {
   const toggleRecordingModal = () => {
     setRecordingModalVisible(!isRecordingModalVisible);
     setMicActive(!isMicActive); 
+    setEllipsisHorizontalVisible(false);
+    setChooseImageVisible(false);
+    setChooseStickerVisible(false);
+    setChooseImageActive(false);
+    setChooseStickerActive(false);
+    setEllipsisHorizontalActive(false);
+  };
+  const [isRecording, setIsRecording] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [audioRef, setAudioRef] = useState(null);
+  const [recording, setRecording] = useState(null);
+  const [recordingStartTime, setRecordingStartTime] = useState(null);
+  const [recordingDuration, setRecordingDuration] = useState(0); 
+  
+  const formatDuration = (durationInSeconds) => {
+    const minutes = Math.floor(durationInSeconds / 60);
+    const seconds = durationInSeconds % 60;
+    const formattedMinutes = minutes < 10 ? `0${minutes}` : `${minutes}`;
+    const formattedSeconds = seconds < 10 ? `0${seconds}` : `${seconds}`;
+    return `${formattedMinutes}:${formattedSeconds}`;
   };
   
+  const startRecording = async () => {
+    try {
+      if (recording) {
+        console.warn("Đang có một bản ghi âm chưa dừng, hãy thử lại!");
+        await stopRecording(); 
+        return;
+      }
+
+      setIsRecording(true);
+      await Audio.requestPermissionsAsync();
+      await Audio.setAudioModeAsync({ 
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+      });
+
+      const newRecording = new Audio.Recording();
+      await newRecording.prepareToRecordAsync(Audio.RECORDING_OPTIONS_PRESET_LOW_QUALITY);
+      await newRecording.startAsync();
+      setRecording(newRecording);
+      setRecordingStartTime(Date.now());
+    } catch (err) {
+      console.error("Failed to start recording", err);
+    }
+  };
+
+  const stopRecording = async () => {
+    try {
+      if (!recording) return;
+  
+      setIsRecording(false);
+      await recording.stopAndUnloadAsync();
+      const uri = recording.getURI();
+      console.log("Recording stopped and stored at", uri);
+      setRecording(null);
+
+      const endTime = Date.now();
+      const duration = Math.floor((endTime - recordingStartTime) / 1000);
+      const formattedDuration = formatDuration(duration);
+      setRecordingDuration(duration);
+      setRecordingStartTime(null);
+      console.log(await recording.getStatusAsync());
+
+      console.log("Formatted Duration", formattedDuration);
+  
+      if (uri) {
+        setMessages((prevMessages) => [
+          ...prevMessages,
+          {
+            id: Date.now().toString(),
+            sender: "me",
+            type: "audio",
+            uri: uri,
+            time: new Date().toLocaleTimeString("en-GB", {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+            duration: formattedDuration,
+          },
+        ]);
+      }
+    } catch (err) {
+      console.error("Failed to stop recording", err);
+    }
+  };
+
+  const playAudio = async (uri) => {
+    try {
+      if (isPlaying && audioRef) {
+        await audioRef.stopAsync(); 
+        setIsPlaying(false);
+      } else {
+        const sound = new Audio.Sound();
+        await sound.loadAsync({ uri }); 
+        setAudioRef(sound); 
+        await sound.playAsync(); 
+        setIsPlaying(true);
+      }
+    } catch (err) {
+      console.error("Lỗi khi phát/dừng âm thanh:", err);
+    }
+  };
 
   const scrollToBottom = () => {
     if (flatListRef.current) {
@@ -51,28 +162,28 @@ const ChatScreen = ({ route, navigation }) => {
     }
   };
 
-  const [inputPaddingBottom, setInputPaddingBottom] = useState(25);
-  const [inputHeight, setInputHeight] = useState(70);
-  useEffect(() => {
-    const keyboardDidShowListener = Keyboard.addListener(
-      "keyboardDidShow",
-      () => {
-        setInputHeight(50);
-        setInputPaddingBottom(0);
-      }
-    );
-    const keyboardDidHideListener = Keyboard.addListener(
-      "keyboardDidHide",
-      () => {
-        setInputHeight(75);
-        setInputPaddingBottom(15);
-      }
-    );
-    return () => {
-      keyboardDidHideListener.remove();
-      keyboardDidShowListener.remove();
-    };
-  }, []);
+  const [inputPaddingBottom, setInputPaddingBottom] = useState(0);
+  const [inputHeight, setInputHeight] = useState(55);
+  // useEffect(() => {
+  //   const keyboardDidShowListener = Keyboard.addListener(
+  //     "keyboardDidShow",
+  //     () => {
+  //       setInputHeight(50);
+  //       setInputPaddingBottom(0);
+  //     }
+  //   );
+  //   // const keyboardDidHideListener = Keyboard.addListener(
+  //   //   "keyboardDidHide",
+  //   //   () => {
+  //   //     setInputHeight(75);
+  //   //     setInputPaddingBottom(15);
+  //   //   }
+  //   // );
+  //   return () => {
+  //     keyboardDidHideListener.remove();
+  //     keyboardDidShowListener.remove();
+  //   };
+  // }, []);
 
 
 
@@ -105,6 +216,12 @@ const ChatScreen = ({ route, navigation }) => {
   const toggleelElipsisHorizontalModal = () => {
     setEllipsisHorizontalVisible(!isEllipsisHorizontalVisible);
     setEllipsisHorizontalActive(!isEllipsisHorizontalActive);
+    setRecordingModalVisible(false);
+    setChooseImageVisible(false);
+    setChooseStickerVisible(false);
+    setChooseImageActive(false);
+    setChooseStickerActive(false);
+    setMicActive(false);
   };
 
 
@@ -114,55 +231,49 @@ const ChatScreen = ({ route, navigation }) => {
   const toggleChooseImageModal = () => {
     setChooseImageVisible(!isChooseImageVisible);
     setChooseImageActive(!isChooseImageActive);
+    setEllipsisHorizontalVisible(false);
+    setRecordingModalVisible(false);
+    setChooseStickerVisible(false);
+    setMicActive(false);
+    setChooseStickerActive(false);
+    setEllipsisHorizontalActive(false);
   };
 
   // Checkbox Choose Image
   const [isSelectedImage, setSelectedImage] = useState([]);
-  const imageData = [
-    {
-      id: 1,
-    },
-    {
-      id: 2,
-      name: "Image 2",
-      image: "https://reactnative.dev/img/tiny_logo.png"
-    },
-    {
-      id: 3,
-      name: "Image 3",
-      image: "https://picsum.photos/id/237/200/300"
-    },
-    {
-      id: 4,
-      name: "Image 4",
-      image: "https://picsum.photos/200/300"
-    },
-    {
-      id: 5,
-      name: "Image 5",
-      image: "https://picsum.photos/536/354"
-    },
-    {
-      id: 6,
-      name: "Image 6",
-      image: "https://picsum.photos/seed/picsum/200/300"
-    },
-    {
-      id: 7,
-      name: "Image 7",
-      image: "https://picsum.photos/200/300?grayscale"
-    },
-    {
-      id: 8,
-      name: "Image 8",
-      image: "https://picsum.photos/200/300/?blur"
-    },
-    {
-      id: 9,
-      name: "Image 9",
-      image: "https://picsum.photos/200"
-    },
-  ];
+  const [imageData, setImageData] = useState([]);
+  useEffect(() => {
+    loadAllImages();
+  }, []);
+
+
+  const loadAllImages = async () => {
+    const { status } = await MediaLibrary.requestPermissionsAsync();
+    if (status !== 'granted') {
+      alert('Bạn cần cấp quyền truy cập ảnh để tiếp tục.');
+      return;
+    }
+
+    const media = await MediaLibrary.getAssetsAsync({
+      mediaType: 'photo',
+      first: 100, // Lấy tối đa 100 ảnh
+      sortBy: MediaLibrary.SortBy.creationTime,
+    });
+
+    if (media.assets.length > 0) {
+      const images = await Promise.all(
+        media.assets.map(async (asset) => {
+          const assetInfo = await MediaLibrary.getAssetInfoAsync(asset.id);
+          return {
+            id: asset.id,
+            image: assetInfo.localUri || asset.uri, 
+          };
+        })
+      );
+      setImageData(images);
+    }
+  };
+  
 
 
   // Choose Sticker Modal
@@ -171,7 +282,47 @@ const ChatScreen = ({ route, navigation }) => {
   const toggleChooseStickerModal = () => {
     setChooseStickerVisible(!isChooseStickerVisible);
     setChooseStickerActive(!isChooseStickerActive);
+    setEllipsisHorizontalVisible(false);
+    setRecordingModalVisible(false);
+    setChooseImageVisible(false);
+    setMicActive(false);
+    setEllipsisHorizontalActive(false);
+    setChooseImageActive(false);
   };
+  const stickerCategories = [
+    {
+      id: 1,
+      name: 'Niko keke',
+      image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"},
+      stickers: [
+        {id: 1, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+        {id: 2, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+        {id: 3, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+        {id: 4, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+        {id: 5, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+        {id: 6, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+        {id: 7, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+        {id: 8, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+      ]
+    },
+    {
+      id: 2,
+      name: 'Tonton Friends',
+      image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"},
+      stickers: [
+        {id: 1, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
+        {id: 2, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
+        {id: 3, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
+        {id: 4, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
+        {id: 5, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
+        {id: 6, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
+      ]
+    },
+  ];
+  // Select sticker scroll
+  const [selectedCategoryId, setSelectedCategoryId] = useState(stickerCategories[0].id);
+  // Select sticker item in sticker list
+  const [selectedStickers, setSelectedStickers] = useState(stickerCategories[0].stickers);
 
   const handleTyping = (text) => {
     setNewMessage(text);
@@ -183,21 +334,58 @@ const ChatScreen = ({ route, navigation }) => {
   };
 
   const renderMessage = ({ item }) => (
-    <View
-      style={[
-        styles.messageContainer,
-        item.sender === "me" ? styles.myMessage : styles.otherMessage,
-      ]}
-    >
-      <Text style={styles.messageText}>{item.text}</Text>
-      <Text
-        style={[
-          styles.timeText,
-          item.sender === "me" ? styles.myTime : styles.otherTime,
-        ]}
-      >
-        {item.time}
-      </Text>
+    <View style={{ alignItems: "flex-end", marginVertical: 5 }}>
+      {item.type === "text" ? (
+        <View
+          style={
+            [
+              styles.messageContainer,
+              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+            ]
+          }
+        >
+          <Text>{item.text}</Text>
+          <Text
+            style={{ fontSize: 12, color: "gray", alignSelf: "flex-end" }}
+          >
+            {item.time}
+          </Text>
+        </View>
+      ) : (
+        <View
+            style={[{
+              backgroundColor: "#E5F6FF",
+              padding: 10,
+              borderRadius: 10,
+              alignItems: "center",
+              maxWidth: "80%",
+            },
+            item.sender === "me" ? styles.myMessage : styles.otherMessage,
+          ]}
+        >
+          <View style={{flexDirection: 'row', gap:5}}>
+            <TouchableOpacity onPress={() => playAudio(item.uri)}>
+              <AntDesign
+                name={isPlaying ? "play" : "pause"}
+                size={30}
+                color="#007AFF"
+              />
+            </TouchableOpacity>
+
+            <View style={{height: 50, width: 160, flexDirection: 'column'}}>
+                <View style={{width: 160, height: 34}}>
+                 
+                </View>
+                <Text>{item.duration}</Text>
+            </View>
+
+            <TouchableOpacity style={{backgroundColor: 'lime', borderRadius: 10, width: 35, height: 35, justifyContent: "center", alignItems: 'center'}}>
+              <MaterialCommunityIcons name="translate" size={20}/>
+            </TouchableOpacity>
+
+          </View>  
+        </View>
+      )}
     </View>
   );
 
@@ -206,8 +394,12 @@ const ChatScreen = ({ route, navigation }) => {
       const newMsg = {
         id: Date.now().toString(),
         sender: "me",
+        type: "text",
         text: newMessage,
-        time: "22:55",
+        time: new Date().toLocaleTimeString("en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
       };
       setMessages((prevMessages) => [...prevMessages, newMsg]);
       setNewMessage("");
@@ -256,7 +448,9 @@ const ChatScreen = ({ route, navigation }) => {
 
           <View style={styles.headerRightGroup}>
             {/* Contain Call, Video Call and More */}
-            <TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => navigation.navigate("Calling", { item: item })}
+            >
               <Feather name="phone" size={24} color="white" />
             </TouchableOpacity>
             <TouchableOpacity>
@@ -274,16 +468,18 @@ const ChatScreen = ({ route, navigation }) => {
             data={messages}
             renderItem={renderMessage}
             keyExtractor={(item) => item.id}
-            contentContainerStyle={[styles.chatList]}
+            contentContainerStyle={[
+              styles.chatList,
+              isRecordingModalVisible && styles.shiftUp,
+              isEllipsisHorizontalVisible && styles.shiftUp,
+              isChooseImageVisible && styles.shiftUp,
+              isChooseStickerVisible && styles.shiftUp,
+            ]}
           />
         ) : (
           <View
             style={[
               styles.emptyContainer,
-              isRecordingModalVisible && styles.shiftUp,
-              isEllipsisHorizontalVisible && styles.shiftUp,
-              isChooseImageVisible && styles.shiftUp,
-              isChooseStickerVisible && styles.shiftUp,
             ]}
           >
             <View
@@ -361,9 +557,14 @@ const ChatScreen = ({ route, navigation }) => {
                 <AntDesign name="left" size={20} color="#666" />
               </TouchableOpacity>
 
-              <View style={{flexDirection: 'row', alignItems: 'center'}}>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
                 <TouchableOpacity style={styles.hdButton}>
-                  <AntDesign name="check" size={18} color="white" style={{textAlign: 'center'}}/>
+                  <AntDesign
+                    name="check"
+                    size={18}
+                    color="white"
+                    style={{ textAlign: "center" }}
+                  />
                 </TouchableOpacity>
                 <Text style={styles.hdText}>HD</Text>
               </View>
@@ -374,11 +575,14 @@ const ChatScreen = ({ route, navigation }) => {
             </View>
           ) : (
             <>
-              <TouchableOpacity style={styles.iconButton}
-              onPress={toggleChooseStickerModal}
+              <TouchableOpacity
+                style={styles.iconButton}
+                onPress={toggleChooseStickerModal}
               >
-                <Octicons name="smiley" size={23}
-                color={isChooseStickerActive ? "#0c84ff" : "#666"}
+                <Octicons
+                  name="smiley"
+                  size={23}
+                  color={isChooseStickerActive ? "#0c84ff" : "#666"}
                 />
               </TouchableOpacity>
               <TextInput
@@ -432,164 +636,266 @@ const ChatScreen = ({ route, navigation }) => {
               )}
             </>
           )}
-        </View>
 
-        {/* Ellipsis-horizontal Modal */}
-        {isEllipsisHorizontalVisible && (
-          <TouchableWithoutFeedback
-            onPress={() => setEllipsisHorizontalVisible(false)}
-          >
-            <View style={styles.modalOverlay}>
-              <View style={styles.attachmentModal}>
-                <View style={styles.modalContent}>
-                  <View style={styles.row}>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="location-outline" size={30} color="#FF6D6D" />
-                      <Text style={styles.optionText}>Vị trí</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon
-                        name="document-text-outline"
-                        size={30}
-                        color="#3A6BDB"
-                      />
-                      <Text style={styles.optionText}>Tài liệu</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="alarm-outline" size={30} color="#FC5C65" />
-                      <Text style={styles.optionText}>Nhắc hẹn</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="flash-outline" size={30} color="#007AFF" />
-                      <Text style={styles.optionText}>Tin nhắn nhanh</Text>
-                    </TouchableOpacity>
-                  </View>
-                  <View style={styles.row}>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon
-                        name="swap-horizontal-outline"
-                        size={30}
-                        color="#32B76C"
-                      />
-                      <Text style={styles.optionText}>Chuyển khoản</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="card-outline" size={30} color="#3A6BDB" />
-                      <Text style={styles.optionText}>Danh thiếp</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="cloud-outline" size={30} color="#4B7BEC" />
-                      <Text style={styles.optionText}>Cloud của tôi</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="wallet-outline" size={30} color="#8854D0" />
-                      <Text style={styles.optionText}>Gửi số tài khoản</Text>
-                    </TouchableOpacity>
-                  </View>
-                  <View style={styles.row}>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="logo-github" size={30} color="#26de81" />
-                      <Text style={styles.optionText}>@GIF</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="brush-outline" size={30} color="#FC5C65" />
-                      <Text style={styles.optionText}>Vẽ hình</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      <Icon name="text-outline" size={30} color="#F7B731" />
-                      <Text style={styles.optionText}>Kiểu chữ</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.option}>
-                      {/* Nothing here */}
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </View>
-            </View>
-          </TouchableWithoutFeedback>
-        )}
-
-        {/* Speech-to-text modal */}
-        {isRecordingModalVisible && (
-          <TouchableWithoutFeedback
-            onPress={() => setRecordingModalVisible(false)}
-          >
-            <View style={styles.modalOverlay}>
-              <View style={styles.recordingModal}>
-                <Text style={styles.recordingText}>Bấm hoặc giữ để ghi âm</Text>
-                <TouchableOpacity style={styles.microphoneButton}>
-                  <Icon name="mic" size={50} color="#fff" />
-                </TouchableOpacity>
-
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <Switch
-                    value={isSpeechToText}
-                    onValueChange={setIsSpeechToText}
-                  />
-                  <Text style={styles.switchLabel}>
-                    Chuyển giọng nói thành văn bản
-                  </Text>
-                </View>
-              </View>
-            </View>
-          </TouchableWithoutFeedback>
-        )}
-
-        {/* Choose Image Modal */}
-        {isChooseImageVisible && (
-          <View style={styles.modalOverlay}>
-            <ScrollView
-              style={styles.imageModalContainer}
-              showsVerticalScrollIndicator={false}
+          {/* Ellipsis-horizontal Modal */}
+          {isEllipsisHorizontalVisible && (
+            <TouchableWithoutFeedback
+              onPress={() => setEllipsisHorizontalVisible(false)}
             >
-              <View style={styles.imageModal}>
-                <FlatList
-                  data={imageData}
-                  renderItem={({ item }) => (
-                    <ChooseImageItem
-                      item={item}
-                      selectedImages={isSelectedImage}
-                      setSelectedImages={setSelectedImage}
-                    />
-                  )}
-                  keyExtractor={(item) => item.id.toString()}
-                  numColumns={3}
-                  scrollEnabled={false}
-                  columnWrapperStyle={{ gap: 3 }}
-                  contentContainerStyle={{ padding: 1, rowGap: 3 }}
-                />
+              <View style={styles.modalOverlay}>
+                <View style={styles.attachmentModal}>
+                  <View style={styles.modalContent}>
+                    <View style={styles.row}>
+                      <TouchableOpacity style={styles.option}>
+                        <Icon
+                          name="location-outline"
+                          size={30}
+                          color="#FF6D6D"
+                        />
+                        <Text style={styles.optionText}>Vị trí</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={styles.option}>
+                        <Icon
+                          name="document-text-outline"
+                          size={30}
+                          color="#3A6BDB"
+                        />
+                        <Text style={styles.optionText}>Tài liệu</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={styles.option}>
+                        <Icon name="alarm-outline" size={30} color="#FC5C65" />
+                        <Text style={styles.optionText}>Nhắc hẹn</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={styles.option}>
+                        <Icon name="flash-outline" size={30} color="#007AFF" />
+                        <Text style={styles.optionText}>Tin nhắn nhanh</Text>
+                      </TouchableOpacity>
+                    </View>
+                    <View style={styles.row}>
+                      <TouchableOpacity style={styles.option}>
+                        <Icon
+                          name="swap-horizontal-outline"
+                          size={30}
+                          color="#32B76C"
+                        />
+                        <Text style={styles.optionText}>Chuyển khoản</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={styles.option}>
+                        <Icon name="card-outline" size={30} color="#3A6BDB" />
+                        <Text style={styles.optionText}>Danh thiếp</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={styles.option}>
+                        <Icon name="cloud-outline" size={30} color="#4B7BEC" />
+                        <Text style={styles.optionText}>Cloud của tôi</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={styles.option}>
+                        <Icon name="wallet-outline" size={30} color="#8854D0" />
+                        <Text style={styles.optionText}>Gửi số tài khoản</Text>
+                      </TouchableOpacity>
+                    </View>
+                    <View style={styles.row}>
+                      <TouchableOpacity style={styles.option}>
+                        <Icon name="logo-github" size={30} color="#26de81" />
+                        <Text style={styles.optionText}>@GIF</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={styles.option}>
+                        <Icon name="brush-outline" size={30} color="#FC5C65" />
+                        <Text style={styles.optionText}>Vẽ hình</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={styles.option}>
+                        <Icon name="text-outline" size={30} color="#F7B731" />
+                        <Text style={styles.optionText}>Kiểu chữ</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={styles.option}>
+                        {/* Nothing here */}
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                </View>
               </View>
-            </ScrollView>
-          </View>
-        )}
+            </TouchableWithoutFeedback>
+          )}
 
-        {/* Choose Sticker Modal */}
-        {isChooseStickerVisible && (
-          <View style={styles.modalOverlay}>
-            <View style={styles.stickerContainer}>
-              <View style={styles.stickerCategoryScroll}>
-                <View style={styles.stickerCategoryItem}>
+          {/* Speech-to-text modal */}
+          {isRecordingModalVisible && (
+            <TouchableWithoutFeedback
+              onPress={() => setRecordingModalVisible(false)}
+            >
+              <View style={styles.modalOverlay}>
+                {isRecording ? (
+                  <>
+                   <View style={{ backgroundColor: "#fff", gap:15, borderRadius: 10, alignItems: "center", height: 290, width: '100%', justifyContent: 'flex-start', paddingVertical: 10}}>
+                    <View
+                      style={{
+                        backgroundColor: "#E5F6FF",
+                        padding: 10,
+                        borderRadius: 10,
+                        width: '70%',
+                        height: 55,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        borderRadius: 20
+                      }}
+                    >
+                      <Text>Đang ghi âm... 00:05</Text>
+                    </View>
+                    <View style={{ alignItems: "center" }}>
+                        <Text>Thả tay để gửi</Text>
+                        <Text>Vuốt sang phải để bật chế độ rảnh tay</Text>
+                    </View>
+                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", width: '60%'}}>
+                      <TouchableOpacity>
+                        <MaterialCommunityIcons name="delete-outline" size={30} color="gray" />
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[styles.microphoneButton, {backgroundColor: "red"}]}
+                        onPressIn={startRecording}
+                        onPressOut={stopRecording}
+                      >
+                        <Icon name="mic" size={40} color="#fff" />
+                      </TouchableOpacity>
+                      <TouchableOpacity>
+                        <MaterialCommunityIcons name="lock-outline" size={30} color="gray" />
+                      </TouchableOpacity>
+                    </View>
+                    </View>
+                  </>
+                ) : (
+                  <View style={styles.recordingModal}>
+                    <Text style={styles.recordingText}>
+                      Bấm hoặc giữ để ghi âm
+                    </Text>
+                    <TouchableOpacity
+                      style={[styles.microphoneButton, {marginTop: 70}]}
+                      onPressIn={startRecording}
+                      onPressOut={stopRecording}
+                    >
+                      <Icon name="mic" size={40} color="#fff" />
+                    </TouchableOpacity>
 
-                </View>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <Switch
+                        value={isSpeechToText}
+                        onValueChange={setIsSpeechToText}
+                      />
+                      <Text style={styles.switchLabel}>
+                        Chuyển giọng nói thành văn bản
+                      </Text>
+                    </View>
+                  </View>
+                )}
+              </View>
+            </TouchableWithoutFeedback>
+          )}
 
-                <View style={styles.stickerCategoryItem}>
-
-                </View>
-
-                <View style={styles.stickerCategoryItem}>
-
-                </View>
+          {/* Choose Image Modal */}
+          {isChooseImageVisible && (
+            <View style={[styles.modalOverlay]}>
+              <View style={[styles.imageModalContainer]}>
+                <ScrollView showsVerticalScrollIndicator={false}>
+                  <FlatList
+                    data={imageData}
+                    renderItem={({ item }) => (
+                      <ChooseImageItem
+                        item={item}
+                        selectedImages={isSelectedImage}
+                        setSelectedImages={setSelectedImage}
+                      />
+                    )}
+                    keyExtractor={(item) => item.id.toString()}
+                    numColumns={3}
+                    scrollEnabled={false}
+                    columnWrapperStyle={{ gap: 5 }}
+                    contentContainerStyle={{
+                      padding: 1,
+                      rowGap: 5,
+                      flexGrow: 1,
+                      width: "100%",
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  />
+                </ScrollView>
               </View>
             </View>
-          </View>
-        )}
+          )}
 
+          {/* Choose Sticker Modal */}
+          {isChooseStickerVisible && (
+            <View style={styles.modalOverlay}>
+              <View style={styles.stickerContainer}>
+                <View style={styles.stickerCategoryScroll}>
+                  <FlatList
+                    data={stickerCategories}
+                    keyExtractor={(item) => item.id.toString()}
+                    horizontal
+                    scrollEnabled
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ paddingVertical: 2, gap: 15 }}
+                    renderItem={({ item }) => {
+                      const isSelected = item.id === selectedCategoryId;
+                      return (
+                        <TouchableOpacity
+                          onPress={() => {
+                            setSelectedCategoryId(item.id);
+                            setSelectedStickers(item.stickers);
+                          }}
+                          style={[
+                            styles.stickerCategoryItem,
+                            isSelected && styles.selectedStickerCategoryItem,
+                          ]}
+                        >
+                          <Image
+                            source={item.image}
+                            style={{ width: 30, height: 30, borderRadius: 5 }}
+                          />
+                        </TouchableOpacity>
+                      );
+                    }}
+                  ></FlatList>
+                </View>
+
+                <>
+                  <View
+                    style={{
+                      width: "100%",
+                      height: 30,
+                      paddingHorizontal: 10,
+                      alignItems: "flex-start",
+                      justifyContent: "flex-end",
+                    }}
+                  >
+                    <Text>Mimi % Neko 6</Text>
+                  </View>
+
+                  <View style={styles.stickerListContainer}>
+                    <FlatList
+                      data={selectedStickers}
+                      keyExtractor={(item) => item.id.toString()}
+                      numColumns={4}
+                      scrollEnabled
+                      showsVerticalScrollIndicator={false}
+                      renderItem={({ item }) => (
+                        <TouchableOpacity style={styles.stickerItem}>
+                          <Image
+                            source={item.image}
+                            style={styles.stickerImage}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    />
+                  </View>
+                </>
+              </View>
+            </View>
+          )}
+        </View>
         <StatusBar style="auto" />
       </KeyboardAvoidingView>
     </View>
@@ -625,12 +931,11 @@ const styles = StyleSheet.create({
     width: "40%",
     height: "100%",
   },
-  chatList: { padding: 8 },
+  chatList: { padding: 8},
   messageContainer: {
-    marginBottom: 8,
     padding: 10,
-    borderRadius: 12,
-    maxWidth: "75%",
+    borderRadius: 10,
+    maxWidth: "80%",
   },
   myMessage: {
     alignSelf: "flex-end",
@@ -705,6 +1010,7 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
     backgroundColor: '#fff',
     width: '100%',
+    paddingBottom: Platform.OS === 'ios' ? 15 : 0,
   },
   input: {
     flex: 1,
@@ -737,15 +1043,22 @@ const styles = StyleSheet.create({
     paddingLeft: 15,
   },
   modalOverlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  attachmentModal: {
-    position: 'absolute',
-    bottom: 0,
+    position: "absolute",
+    zIndex: 0,
     left: 0,
     right: 0,
-    height: 170,
+    top: 50,
+    backgroundColor: "white", 
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+    elevation: 5,
+  },
+  attachmentModal: {
+    height: 290,
     backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
@@ -775,27 +1088,23 @@ const styles = StyleSheet.create({
     color: "#555",
   },
   recordingModal: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 170,
+    height: 290,
     backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
+    
     
   },
   recordingText: {
     textAlign: 'center',
     fontSize: 16,
     color: '#333',
-    marginBottom: 10,
   },
   microphoneButton: {
-    width: 70,
-    height: 70,
+    width: 90,
+    height: 90,
     backgroundColor: '#007AFF',
-    borderRadius: 35,
+    borderRadius: 50,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -804,44 +1113,45 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   shiftUp: {
-    marginBottom: 120,
+    marginBottom: 280,
   },
   imageModalContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 170,
+    height: 290,
     backgroundColor: '#fff',
   },
-  imageModal: {
-    width: "100%",
-    height: "100%",
-    position: "relative",
-    zIndex: 0,
-  },
   stickerContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 170,
-    backgroundColor: 'cyan',
+    height: 290,
   },
   stickerCategoryScroll: {
     width: '100%',
-    height: 50,
-    backgroundColor: 'red',
+    height: 35,
     paddingHorizontal: 10,
     flexDirection: 'row',
     gap: 10
   },
   stickerCategoryItem: {
-    width: 50,
-    height: 50,
-    backgroundColor: 'blue',
+    width: 30,
+    height: 30,
     borderRadius: 10
   },
+  stickerListContainer: {
+    flex: 1,
+    padding: 10,
+    backgroundColor: 'white',
+  },
+  stickerItem: {
+    flex: 1,
+    margin: 5,
+    alignItems: 'center',
+  },
+  stickerImage: {
+    width: 60,
+    height: 60,
+    resizeMode: 'contain',
+  },
+  selectedStickerCategoryItem: {
+    backgroundColor: '#007AFF',
+  }
 });
 
 export default ChatScreen;
