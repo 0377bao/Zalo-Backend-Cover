@@ -1,0 +1,267 @@
+.profile-modal {
+  display: flex;
+  // flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 10;
+  padding-top: 100px;
+}
+
+@keyframes fadeInScale {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-content {
+  background-color: white;
+  border-radius: 5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26);
+  width: 400px;
+  color: var(--text-primary);
+  animation: fadeInScale 0.3s ease-out;
+
+  h3 {
+    font-size: 1.7rem;
+    cursor: default;
+    margin: 0;
+  }
+
+  button {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+  }
+
+  .icon-btn {
+    padding: 4px 6px;
+    border-radius: 50%;
+
+    &:hover {
+      background-color: var(--bg-main);
+    }
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  border-bottom: 1px solid var(--border-color);
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+.modal-body {
+  width: 100%;
+
+  select,
+  input {
+    width: 100%;
+    padding: 7px 5px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    line-height: 1.5;
+
+    &:focus {
+      outline: none;
+      border-color: var(--color-main);
+      background-color: white;
+    }
+
+    &::placeholder {
+      color: var(--text-secondary);
+    }
+  }
+}
+
+.header-info {
+  position: relative;
+  height: 255px;
+  border-bottom: 5px solid var(--border-color);
+
+  img {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+  }
+
+  .user-info {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+    gap: 10px;
+    position: absolute;
+    bottom: 13px;
+
+    .user-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+  }
+}
+
+.user-detail {
+  padding: 15px 15px 10px;
+  // margin: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-bottom: 1px solid var(--border-color);
+
+  span {
+    color: var(--text-secondary);
+    font-size: 13.5px;
+  }
+
+  .detail-item {
+    width: 60%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+
+    p,
+    span {
+      flex: 1;
+    }
+
+    p {
+      text-align: left;
+    }
+  }
+}
+
+.modal-footer {
+  width: 100%;
+  padding: 0 10px;
+  margin: 13px 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  color: var(--text-primary);
+
+  .footer-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+    padding: 5px;
+    width: 100%;
+
+    &:hover {
+      cursor: pointer;
+      background-color: var(--bg-main);
+      border-radius: 5px;
+    }
+  }
+
+  .cancel-btn,
+  .update-btn {
+    border: 1px solid var(--border-color);
+    background-color: white;
+    padding: 7px 15px;
+    border-radius: 5px;
+    font-weight: 550;
+    font-size: 15px;
+  }
+
+  .cancel-btn {
+    background-color: var(--bg-main);
+
+    &:hover {
+      background-color: #c6cad2;
+    }
+  }
+
+  .update-btn {
+    background-color: var(--btn-main);
+    color: white;
+
+    &:hover {
+      background-color: var(--btn-main-hover);
+    }
+  }
+}
+
+// edit mode
+.name-info {
+  padding: 10px 15px;
+  font-size: 14px;
+  color: var(--text-primary);
+  p {
+    margin-bottom: 7px;
+  }
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gender-radio-group {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin: 15px 0;
+
+  .radio-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    color: #1c1c1c;
+
+    input[type="radio"] {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid #c0c0c0;
+      border-radius: 50%;
+      position: relative;
+      cursor: pointer;
+      outline: none;
+      transition: border 0.2s ease;
+
+      &:checked {
+        border-color: var(--color-main);
+
+        &::before {
+          content: "";
+          position: absolute;
+          top: 3px;
+          left: 3px;
+          width: 8px;
+          height: 8px;
+          background-color: #0068ff;
+          border-radius: 50%;
+        }
+      }
+    }
+
+    span {
+      user-select: none;
+    }
+  }
+}

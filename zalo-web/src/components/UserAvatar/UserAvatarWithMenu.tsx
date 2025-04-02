@@ -4,7 +4,7 @@ import styles from "./user-avatar-with-menu.module.scss";
 import UserAvatar from "./UserAvatar";
 import { FiExternalLink } from "components/icons/icons";
 import IconWrapper from "components/icons/IconWrapper";
-import {} from "react-icons/bs";
+import Profile from "components/Profile/Profile";
 
 const cx = classNames.bind(styles);
 
@@ -18,12 +18,14 @@ const AvatarWithMenu: React.FC<AvatarWithMenuProps> = ({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLDivElement>(null);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   // Tối ưu toggle menu bằng useCallback
   const toggleMenu = useCallback(() => {
     setIsMenuOpen((prev) => !prev);
   }, []);
 
+  // Đóng menu khi click ra ngoài
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -36,6 +38,11 @@ const AvatarWithMenu: React.FC<AvatarWithMenuProps> = ({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  const handleClickProfile = () => {
+    setIsProfileOpen((prev) => !prev);
+    setIsMenuOpen(false);
+  };
 
   return (
     <div className={cx("menu-container")}>
@@ -52,7 +59,7 @@ const AvatarWithMenu: React.FC<AvatarWithMenuProps> = ({
             <span>Upgrade account</span>
             <IconWrapper icon={FiExternalLink} size={20} color={"#233450"} />
           </div>
-          <div className={cx("dropdown-item")}>
+          <div className={cx("dropdown-item")} onClick={handleClickProfile}>
             <span>Profile</span>
           </div>
           <div className={cx("dropdown-item")}>
@@ -64,6 +71,8 @@ const AvatarWithMenu: React.FC<AvatarWithMenuProps> = ({
           </div>
         </div>
       )}
+
+      <Profile isOpen={isProfileOpen} onClose={handleClickProfile} />
     </div>
   );
 };

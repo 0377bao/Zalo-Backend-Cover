@@ -1,4 +1,3 @@
-import { useState } from "react";
 import Sidebar from "../Sidebar/Sidebar";
 import RightContent from "layouts/Content/RightContent";
 import LeftContent from "layouts/Content/LeftContent";

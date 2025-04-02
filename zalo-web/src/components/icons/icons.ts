@@ -8,6 +8,7 @@ import {
   AiOutlineDelete,
   AiOutlineEyeInvisible,
   AiOutlineEye,
+  AiOutlineClose,
 } from "react-icons/ai";
 import {
   IoCheckboxOutline,
@@ -29,7 +30,7 @@ import {
   MdOutlineReportProblem,
   MdCheckBoxOutlineBlank,
   MdCheckBox,
-  MdLabel
+  MdLabel,
 } from "react-icons/md";
 import {
   IoIosCloudOutline,
@@ -54,7 +55,7 @@ import {
 import { HiMiniEllipsisHorizontal, HiOutlineUsers } from "react-icons/hi2";
 import { GoSmiley, GoDatabase, GoLink, GoQuestion } from "react-icons/go";
 import { LuSticker, LuAlarmClock, LuClock12 } from "react-icons/lu";
-import { SlPaperClip } from "react-icons/sl";
+import { SlPaperClip, SlArrowLeft } from "react-icons/sl";
 import { FaRegAddressCard } from "react-icons/fa6";
 import {
   TbLayoutSidebarRightFilled,
@@ -63,11 +64,14 @@ import {
 } from "react-icons/tb";
 import { FaRegBell } from "react-icons/fa";
 import { FiExternalLink } from "react-icons/fi";
-import { CiUser } from "react-icons/ci";
+import { CiUser, CiEdit } from "react-icons/ci";
 import { HiOutlineUser } from "react-icons/hi";
 import { BiSolidFileDoc } from "react-icons/bi";
 
 export {
+  SlArrowLeft,
+  CiEdit,
+  AiOutlineClose,
   TbUserQuestion,
   MdLabel,
   MdCheckBoxOutlineBlank,

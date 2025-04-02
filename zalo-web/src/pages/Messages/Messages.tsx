@@ -82,7 +82,7 @@ function Messages() {
                 {/* <div className={cx("tab-indicator", activeTab)} /> */}
               </div>
 
-              <div className={cx("tab-main-right")}>
+              {/* <div className={cx("tab-main-right")}>
                 <div
                   className={cx("labels", { "labels-active": isOpenLabel })}
                   onClick={toggleLabel}
@@ -150,7 +150,7 @@ function Messages() {
                     color="#000"
                   />
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
 
