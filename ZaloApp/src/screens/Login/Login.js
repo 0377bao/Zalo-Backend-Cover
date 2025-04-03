@@ -7,14 +7,45 @@ import {
   StyleSheet,
   Image,
   Platform,
+  Alert,
 } from "react-native";
 import { StatusBarIOS } from "../../components";
 import AntDesign from "react-native-vector-icons/AntDesign";
+import axiosConfig from "../../utilities/axios";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const Login = ({ navigation }) => {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [isActiveButtonLogin, setIsActiveButtonLogin] = useState(false);
+
+  const handleLogin = async () => {
+      try {
+        const account = await axiosConfig().post(
+          "/user-service/api/account/sign-in",
+          {
+            phone: phone,
+            password: password,
+          }
+        );
+        if (account && account.data) {
+          const { status, message } = account.data;
+          if (status == "ERR") {
+            Alert.alert("Thông báo", "Tài khoản hoặc khẩu không chính xác!");
+            return;
+          }
+          else{
+            // AsyncStorage.setItem("userCurrent", JSON.stringify(account.data));
+            Alert.alert("Thông báo", "Đăng nhập thành công!");
+            console.log("Login success", account.data);
+            navigation.navigate("Tab");
+          }
+        }
+      } catch (err) {
+        console.log(err.response ? err.response.data : err.message);
+        Alert.alert("Thông báo", "Đăng nhập không thành công!");
+      }
+  };
 
   return (
     <View style={styles.container}>
@@ -59,8 +90,11 @@ const Login = ({ navigation }) => {
           style={styles.input}
           placeholder="Số điện thoại"
           value={phone}
-          onChangeText={setPhone}
+          onChangeText={(text) => {
+            setPhone(text);
+          }}
           keyboardType="phone-pad"
+          numberOfLines={1}
         />
         <TextInput
           style={styles.input}
@@ -74,6 +108,7 @@ const Login = ({ navigation }) => {
             }
           }}
           secureTextEntry
+          numberOfLines={1}
         />
         <TouchableOpacity>
           <Text style={styles.forgotPassword}>Lấy lại mật khẩu</Text>
@@ -95,8 +130,7 @@ const Login = ({ navigation }) => {
               backgroundColor: isActiveButtonLogin == true ? "#1068fe" : "#ccc",
             },
           ]}
-          disabled={!phone || !password}
-          onPress={() => navigation.navigate("Tab")}
+          onPress={() => handleLogin()}
         >
           <Text style={styles.loginText}>Đăng nhập</Text>
         </TouchableOpacity>
