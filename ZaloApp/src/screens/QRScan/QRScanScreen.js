@@ -14,7 +14,6 @@ import {
   Animated
 } from "react-native";
 import { useEffect, useRef } from "react";
-import { BlurView } from "expo-blur";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import Entypo from "react-native-vector-icons/Entypo";
 
@@ -62,7 +61,6 @@ const QRScanScreen = ({navigation}) => {
       <CameraView
         style={StyleSheet.absoluteFillObject}
         facing="back"
-        flash="on"
         onBarcodeScanned={({ data }) => {
           if (data && !qrLock.current) {
             qrLock.current = true;

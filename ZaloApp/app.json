@@ -14,15 +14,18 @@
     },
     "ios": {
       "supportsTablet": true,
-      "infoPlist": {
-        "NSCameraUsageDescription": "Ứng dụng cần quyền truy cập camera để quét mã QR."
-      }
+      "bundleIdentifier": "com.anonymous.ZaloApp"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA"
+      ],
+      "package": "com.anonymous.ZaloApp"
     },
     "web": {
       "favicon": "./assets/favicon.png"
