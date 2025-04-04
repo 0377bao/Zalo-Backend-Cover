@@ -14,7 +14,13 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.ZaloApp"
+      "bundleIdentifier": "com.anonymous.ZaloApp",
+      "permissions": [
+        "microphone"
+      ],
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Ứng dụng của bạn cần quyền truy cập micro để ghi âm."
+      }
     },
     "android": {
       "adaptiveIcon": {

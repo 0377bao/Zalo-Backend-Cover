@@ -3416,10 +3416,10 @@ expo-constants@~17.0.0, expo-constants@~17.0.3:
     "@expo/config" "~10.0.4"
     "@expo/env" "~0.4.0"
 
-expo-file-system@~18.0.6:
-  version "18.0.6"
-  resolved "https://registry.npmjs.org/expo-file-system/-/expo-file-system-18.0.6.tgz"
-  integrity sha512-gGEwIJCXV3/wpIJ/wRyhmieLOSAY7HeFFjb+wEfHs04aE63JYR+rXXV4b7rBpEh1ZgNV9U91zfet/iQG7J8HBQ==
+expo-file-system@^18.0.12, expo-file-system@~18.0.6:
+  version "18.0.12"
+  resolved "https://registry.npmjs.org/expo-file-system/-/expo-file-system-18.0.12.tgz"
+  integrity sha512-HAkrd/mb8r+G3lJ9MzmGeuW2B+BxQR1joKfeCyY4deLl1zoZ48FrAWjgZjHK9aHUVhJ0ehzInu/NQtikKytaeg==
   dependencies:
     web-streams-polyfill "^3.3.2"
 
@@ -3447,10 +3447,10 @@ expo-image-manipulator@^13.0.6:
   dependencies:
     expo-image-loader "~5.0.0"
 
-expo-image-picker@^16.0.4:
-  version "16.0.4"
-  resolved "https://registry.npmjs.org/expo-image-picker/-/expo-image-picker-16.0.4.tgz"
-  integrity sha512-LeTdQxL+kS8wiFOf+mTxDZmr0Ok3KwcpvCaDnXwCdCQuszVd4sSml7lg+oaJfkWj793u74M+8j0hQaEDHCgkxg==
+expo-image-picker@^16.0.6:
+  version "16.0.6"
+  resolved "https://registry.npmjs.org/expo-image-picker/-/expo-image-picker-16.0.6.tgz"
+  integrity sha512-HN4xZirFjsFDIsWFb12AZh19fRzuvZjj2ll17cGr19VNRP06S/VPQU3Tdccn5vwUzQhOBlLu704CnNm278boiQ==
   dependencies:
     expo-image-loader "~5.0.0"
 
@@ -7352,6 +7352,7 @@ yocto-queue@^0.1.0:
     expo-blur "^14.0.3"
     expo-camera "^16.0.18"
     expo-checkbox "^4.0.1"
+    expo-file-system "^18.0.12"
     expo-image-manipulator "^13.0.6"
     expo-image-picker "^16.0.4"
     expo-linear-gradient "^12.0.0"
@@ -7372,7 +7373,6 @@ yocto-queue@^0.1.0:
     react-native-modal-datetime-picker "^18.0.0"
     react-native-paper "^5.13.1"
     react-native-permissions "^5.2.6"
-    react-native-qrcode-scanner "^1.5.5"
     react-native-reanimated "^3.16.7"
     react-native-safe-area-context "^5.0.0"
     react-native-screens "^4.8.0"
