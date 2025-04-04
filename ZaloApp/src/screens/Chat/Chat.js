@@ -329,11 +329,12 @@ const ChatScreen = ({ route, navigation }) => {
       setImageData(images);
     }
   };
+
   const sendSelectedImages = () => {
     const newMessages = isSelectedImage.map((image) => ({
-      id: Date.now().toString() + Math.random(), // Tạo ID duy nhất
+      id: Date.now().toString() + Math.random(), 
       type: "image",
-      imageUri: image.image, // URI của ảnh đã chọn
+      imageUri: image.image,
       sender: "me",
       time: new Date().toLocaleTimeString("en-GB", {
         hour: "2-digit",
@@ -358,9 +359,7 @@ const ChatScreen = ({ route, navigation }) => {
       ? "Vừa xong"
       : `${diffInMinutes} phút trước`;
   };
-
   // ------------------------------------------------------------------
-
 
   // Choose Sticker Modal
   const [isChooseStickerVisible, setChooseStickerVisible] = useState(false);
@@ -375,46 +374,78 @@ const ChatScreen = ({ route, navigation }) => {
     setEllipsisHorizontalActive(false);
     setChooseImageActive(false);
   };
+
   const stickerCategories = [
     {
       id: 1,
-      name: 'Niko keke',
-      image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"},
+      name: 'Nhà Tonton',
+      image: { uri: "https://i.pinimg.com/736x/38/e8/d2/38e8d299e1c2995cc810072a42dda757.jpg" },
       stickers: [
-        {id: 1, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
-        {id: 2, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
-        {id: 3, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
-        {id: 4, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
-        {id: 5, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
-        {id: 6, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
-        {id: 7, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
-        {id: 8, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+        { id: 1, image: { uri: "https://i.pinimg.com/originals/7e/85/83/7e85839c9f701134f1213debb1d92e25.gif" } },
+        { id: 2, image: { uri: "https://c.tenor.com/Xh1DnMI-6fEAAAAM/tonton-friends.gif" } },
+        { id: 3, image: { uri: "https://media1.tenor.com/images/0d444617c894d17895011f1a64e74cd8/tenor.gif?itemid=14535348" } },
+        { id: 4, image: { uri: "https://c.tenor.com/qDa2Q_CjHxAAAAAd/tonton-friends.gif" } },
+        { id: 5, image: { uri: "https://media1.tenor.com/images/9c3f0334f4f1ccebd3828106dcfe15ea/tenor.gif?itemid=16716670" } },
+        { id: 6, image: { uri: "https://media1.tenor.com/images/c72a9c668a2e4dd94837eb5685a42a1a/tenor.gif?itemid=14550325" } },
+        { id: 7, image: { uri: "https://media1.tenor.com/images/9614339ec0eae1bcfdaa976f3b7b0cac/tenor.gif?itemid=14535347" } },
+        { id: 8, image: { uri: "https://media.tenor.com/images/286b91d0f358bf9c4e559577bc163727/tenor.gif" } },
+        { id: 9, image: { uri: "https://media1.tenor.com/images/1fcf71175655782ce3441c8008ee14a2/tenor.gif?itemid=14550330" } },
+        { id: 10, image: { uri: "https://media1.tenor.com/images/1ab7a985c0a2ef31c8d7590cd7633f79/tenor.gif?itemid=16716674" } },
+        { id: 11, image: { uri: "https://media1.tenor.com/images/a8aa86f8199773b6d306a6099996c1b1/tenor.gif?itemid=14535340" } },
+        { id: 12, image: { uri: "https://gifdb.com/images/thumbnail/calm-tonton-friends-thinking-3rrk8frj4oj0j48r.gif" } },
       ]
     },
     {
       id: 2,
-      name: 'Tonton Friends',
-      image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"},
+      name: 'Mèo nào cắn mỉu nào',
+      image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" },
       stickers: [
-        {id: 1, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
-        {id: 2, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
-        {id: 3, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
-        {id: 4, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
-        {id: 5, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
-        {id: 6, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
+        { id: 1, image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" } },
+        { id: 2, image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" } },
+        { id: 3, image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" } },
+        { id: 4, image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" } },
+        { id: 5, image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" } },
+        { id: 6, image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" } },
+        { id: 7, image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" } },
+        { id: 8, image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" } },
       ]
     },
   ];
-  // Select sticker scroll
+
   const [selectedCategoryId, setSelectedCategoryId] = useState(stickerCategories[0].id);
-  // Select sticker item in sticker list
+  const [selectedCategoryName, setSelectedCategoryName] = useState(stickerCategories[0]?.name || '');
   const [selectedStickers, setSelectedStickers] = useState(stickerCategories[0].stickers);
 
   
+  const handleCategoryPress = (category) => {
+    setSelectedCategoryId(category.id);
+    setSelectedCategoryName(category.name);
+    // Làm mới danh sách sticker
+    const categoryStickers = [...category.stickers];
+    setSelectedStickers(categoryStickers);
+  };
 
+  const sentSticker = (item) => {
+    const newStickerMessage = {
+      id: Date.now().toString(), 
+      type: "sticker", 
+      imageUri: item.image.uri,
+      sender: "me", 
+      time: new Date().toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    };
+    setMessages((prevMessages) => [...prevMessages, newStickerMessage]);
+  };
+  // ------------------------------------------------------------------
+
+  
+  // Render Message
   const renderMessage = ({ item }) => (
     <View style={{ alignItems: "flex-end", marginVertical: 5 }}>
       {item.type === "text" ? (
+        // Text Message
         <View
           style={
             [
@@ -425,14 +456,15 @@ const ChatScreen = ({ route, navigation }) => {
         >
           <Text>{item.text}</Text>
           <Text
-            style={{ fontSize: 12, color: "gray", alignSelf: "flex-end" }}
+            style={{ fontSize: 12, color: "gray", alignSelf: "flex-start", marginTop: 7 }}
           >
             {item.time}
           </Text>
         </View>
       ) : item.type === "image" ? (
+        // Image Message
           <TouchableOpacity
-            onLongPress={() => viewImage(item.imageUri)} // Nhấn giữ để xem ảnh
+            onLongPress={() => viewImage(item.imageUri)}
             style={[
               styles.imageMessageContainer,
               item.sender === "me" ? styles.myMessage : styles.otherMessage,
@@ -442,10 +474,27 @@ const ChatScreen = ({ route, navigation }) => {
               source={{ uri: item.imageUri }}
               style={{ width: 200, height: 200, borderRadius: 10 }}
             />
-            <Text style={{ fontSize: 12, color: "gray", alignSelf: "flex-end" }}>
+            <Text style={{ fontSize: 12, color: "gray", alignSelf: "flex-start", marginTop: 7 }}>
               {item.time}
             </Text>
           </TouchableOpacity>
+        ) : item.type === "sticker" ? (
+          // Stickers Message
+          <View
+            style={[
+              styles.imageMessageContainer,
+              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              {backgroundColor: "transparent"}
+            ]}
+          >
+            <Image
+              source={{ uri: item.imageUri }}
+              style={{ width: 140, height: 140, borderRadius: 10 }}
+            />
+            <Text style={{ fontSize: 12, color: "gray", alignSelf: "flex-start", marginTop: 7 }}>
+              {item.time}
+            </Text>
+          </View>
         ) : (
         <View
             style={[{
@@ -1057,10 +1106,7 @@ const ChatScreen = ({ route, navigation }) => {
                       const isSelected = item.id === selectedCategoryId;
                       return (
                         <TouchableOpacity
-                          onPress={() => {
-                            setSelectedCategoryId(item.id);
-                            setSelectedStickers(item.stickers);
-                          }}
+                          onPress={() => handleCategoryPress(item)}
                           style={[
                             styles.stickerCategoryItem,
                             isSelected && styles.selectedStickerCategoryItem,
@@ -1075,7 +1121,6 @@ const ChatScreen = ({ route, navigation }) => {
                     }}
                   ></FlatList>
                 </View>
-
                 <>
                   <View
                     style={{
@@ -1086,7 +1131,7 @@ const ChatScreen = ({ route, navigation }) => {
                       justifyContent: "flex-end",
                     }}
                   >
-                    <Text>Mimi % Neko 6</Text>
+                    <Text>{selectedCategoryName}</Text>
                   </View>
 
                   <View style={styles.stickerListContainer}>
@@ -1097,7 +1142,9 @@ const ChatScreen = ({ route, navigation }) => {
                       scrollEnabled
                       showsVerticalScrollIndicator={false}
                       renderItem={({ item }) => (
-                        <TouchableOpacity style={styles.stickerItem}>
+                        <TouchableOpacity style={styles.stickerItem}
+                        onPress={() => sentSticker(item)}
+                        >
                           <Image
                             source={item.image}
                             style={styles.stickerImage}
@@ -1110,6 +1157,8 @@ const ChatScreen = ({ route, navigation }) => {
               </View>
             </View>
           )}
+
+
         </View>
         <StatusBar style="auto" />
       </KeyboardAvoidingView>
