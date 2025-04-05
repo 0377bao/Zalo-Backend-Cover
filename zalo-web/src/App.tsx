@@ -5,6 +5,7 @@ import Contacts from "pages/Contacts/Contacts";
 import Todo from "pages/Todo/Todo";
 import { Provider } from "react-redux";
 import store from "app/store";
+import Login from "pages/Login/Login";
 
 const App: React.FC = () => {
   return (
@@ -15,6 +16,7 @@ const App: React.FC = () => {
             <Route path="contacts" element={<Contacts />} />
             <Route path="todo" element={<Todo />} />
           </Route>
+          <Route path="login" element={<Login/>}/>
         </Routes>
       </Router>
     </Provider>
