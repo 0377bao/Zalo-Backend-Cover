@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import classNames from "classnames/bind";
 import { Tooltip } from "react-tooltip";
-import styles from "./Sidebar.module.scss";
+import styles from "./sidebar.module.scss";
 import { Link } from "react-router-dom";
 import UserAvatarWithMenu from "components/UserAvatar/UserAvatarWithMenu";
 import { RootState } from "app/store";
@@ -142,9 +142,9 @@ function Sidebar() {
                     <div
                       ref={menuSettingRef}
                       className={cx("dropdown-menu")}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                      }}
+                      // onClick={(e) => {
+                      //    e.stopPropagation();
+                      // }}
                     >
                       <div className={cx("dropdown-item")}>
                         <div className={cx("dropdown-item-left")}>
@@ -214,9 +214,11 @@ function Sidebar() {
                       ))}
 
                       <div className={cx("dropdown-divider")} />
-                      <div className={cx("dropdown-item", "logout")}>
-                        <span>Log out</span>
-                      </div>
+                      <Link to={"/login"}>
+                        <div className={cx("dropdown-item", "logout")}>
+                          <span>Log out</span>
+                        </div>
+                      </Link>
                     </div>
                   )}
                 </div>
