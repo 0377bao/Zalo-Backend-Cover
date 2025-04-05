@@ -16,7 +16,7 @@ const App: React.FC = () => {
             <Route path="contacts" element={<Contacts />} />
             <Route path="todo" element={<Todo />} />
           </Route>
-          <Route path="login" element={<Login/>}/>
+          <Route path="login" element={<Login />} />
         </Routes>
       </Router>
     </Provider>

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import classNames from "classnames/bind";
 import { Tooltip } from "react-tooltip";
-import styles from "./sidebar.module.scss";
+import styles from "./Sidebar.module.scss";
 import { Link } from "react-router-dom";
 import UserAvatarWithMenu from "components/UserAvatar/UserAvatarWithMenu";
 import { RootState } from "app/store";
