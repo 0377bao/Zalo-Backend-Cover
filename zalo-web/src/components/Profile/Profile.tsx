@@ -39,7 +39,7 @@ function Profile({ isOpen, onClose }: ProfileProps) {
               </button>
             </>
           ) : (
-            <>
+            <> 
               <h3>Profile</h3>
               <button onClick={onClose} className={cx("icon-btn")}>
                 <IconWrapper icon={AiOutlineClose} size={20} color="#000" />
