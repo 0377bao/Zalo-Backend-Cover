@@ -31,6 +31,7 @@ import {
   Login,
   CreateGroup,
   QRScanScreen,
+  ConfirmQRScan
 } from "../screens";
 
 // Tab
@@ -45,7 +46,7 @@ const Home = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="OnBoarding"
+        initialRouteName="ConfirmQRScan"
         screenOptions={{
           headerShown: false,
         }}
@@ -95,6 +96,7 @@ const Home = () => {
           animation: 'slide_from_bottom',
         }}
         />
+        <Stack.Screen name="ConfirmQRScan" component={ConfirmQRScan}></Stack.Screen>
       </Stack.Navigator>
     </NavigationContainer>
   );
