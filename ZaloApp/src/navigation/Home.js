@@ -36,7 +36,6 @@ import {
 // Tab
 import Tab from "./Tab";
 
-
 LogBox.ignoreAllLogs();
 
 const Stack = createNativeStackNavigator();
@@ -45,7 +44,7 @@ const Home = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="Tab"
+        initialRouteName="OnBoarding"
         screenOptions={{
           headerShown: false,
         }}
@@ -90,10 +89,12 @@ const Home = () => {
         <Stack.Screen name="WelcomeCarousel" component={WelcomeCarousel} />
         <Stack.Screen name="Login" component={Login} />
         <Stack.Screen name="CreateGroup" component={CreateGroup} />
-        <Stack.Screen name="QRScanScreen" component={QRScanScreen} 
-        options={{
-          animation: 'slide_from_bottom',
-        }}
+        <Stack.Screen
+          name="QRScanScreen"
+          component={QRScanScreen}
+          options={{
+            animation: "slide_from_bottom",
+          }}
         />
       </Stack.Navigator>
     </NavigationContainer>

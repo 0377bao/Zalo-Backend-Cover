@@ -11,14 +11,14 @@ import {
   Dimensions,
   TouchableOpacity,
   Image,
-  Animated
+  Animated,
 } from "react-native";
 import { useEffect, useRef } from "react";
 import { BlurView } from "expo-blur";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import Entypo from "react-native-vector-icons/Entypo";
 
-const QRScanScreen = ({navigation}) => {
+const QRScanScreen = ({ navigation }) => {
   const qrLock = useRef(false);
   const appState = useRef(AppState.currentState);
   const bounceValue = useRef(new Animated.Value(1)).current;
@@ -62,7 +62,7 @@ const QRScanScreen = ({navigation}) => {
       <CameraView
         style={StyleSheet.absoluteFillObject}
         facing="back"
-        flash="on"
+        // flash="on"
         onBarcodeScanned={({ data }) => {
           if (data && !qrLock.current) {
             qrLock.current = true;
@@ -74,21 +74,47 @@ const QRScanScreen = ({navigation}) => {
         }}
       />
 
-      <View style={styles.scanAreaIndicator} >
-        <Animated.View style={[styles.cornerTopLeft, {transform: [{scale: bounceValue}]} ]} />
-        <Animated.View style={[styles.cornerTopRight, {transform: [{scale: bounceValue}]} ]} />
-        <Animated.View style={[styles.cornerBottomLeft, {transform: [{scale: bounceValue}]} ]} />
-        <Animated.View style={[styles.cornerBottomRight, {transform: [{scale: bounceValue}]} ]} />
+      <View style={styles.scanAreaIndicator}>
+        <Animated.View
+          style={[
+            styles.cornerTopLeft,
+            { transform: [{ scale: bounceValue }] },
+          ]}
+        />
+        <Animated.View
+          style={[
+            styles.cornerTopRight,
+            { transform: [{ scale: bounceValue }] },
+          ]}
+        />
+        <Animated.View
+          style={[
+            styles.cornerBottomLeft,
+            { transform: [{ scale: bounceValue }] },
+          ]}
+        />
+        <Animated.View
+          style={[
+            styles.cornerBottomRight,
+            { transform: [{ scale: bounceValue }] },
+          ]}
+        />
       </View>
 
       {/* Header */}
       <View style={styles.headerContainer}>
-        <TouchableOpacity onPress={() => navigation.goBack()}
-          style={{ position: 'absolute', left: 10 }} >
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={{ position: "absolute", left: 10 }}
+        >
           <MaterialCommunityIcons name="close" size={30} color="#fff" />
         </TouchableOpacity>
         <TouchableOpacity style={styles.qrButton}>
-          <MaterialCommunityIcons name="account-box-outline" size={25} color="#fff" />
+          <MaterialCommunityIcons
+            name="account-box-outline"
+            size={25}
+            color="#fff"
+          />
           <Text style={styles.qrButtonText}>Mã QR của tôi</Text>
         </TouchableOpacity>
       </View>
@@ -97,9 +123,9 @@ const QRScanScreen = ({navigation}) => {
       <View style={styles.optionsContainer}>
         <Text style={styles.optionText}>Quét mọi mã QR</Text>
         <View style={styles.optionIcons}>
-          <Text style={[styles.optionItem, {fontWeight: '500'}]}>VIETQR</Text> 
+          <Text style={[styles.optionItem, { fontWeight: "500" }]}>VIETQR</Text>
           <Text style={styles.optionItem}>🌐 website</Text>
-          <Text style={[styles.optionItem, {fontWeight: '500'}]}>Zalo</Text>
+          <Text style={[styles.optionItem, { fontWeight: "500" }]}>Zalo</Text>
         </View>
       </View>
 
@@ -116,7 +142,7 @@ const QRScanScreen = ({navigation}) => {
       </View>
     </SafeAreaView>
   );
-}
+};
 
 const styles = StyleSheet.create({
   scanAreaIndicator: {
@@ -204,7 +230,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 6,
     borderLeftWidth: 6,
     borderColor: "#fff",
-    borderTopLeftRadius:10
+    borderTopLeftRadius: 10,
   },
   cornerTopRight: {
     position: "absolute",
@@ -215,7 +241,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 6,
     borderRightWidth: 6,
     borderColor: "#fff",
-    borderTopRightRadius:10
+    borderTopRightRadius: 10,
   },
   cornerBottomLeft: {
     position: "absolute",
@@ -226,7 +252,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 6,
     borderLeftWidth: 6,
     borderColor: "#fff",
-    borderBottomLeftRadius:10,
+    borderBottomLeftRadius: 10,
   },
   cornerBottomRight: {
     position: "absolute",
@@ -237,8 +263,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 6,
     borderRightWidth: 6,
     borderColor: "#fff",
-    borderBottomRightRadius:10
+    borderBottomRightRadius: 10,
   },
 });
 
-export default QRScanScreen;  
+export default QRScanScreen;

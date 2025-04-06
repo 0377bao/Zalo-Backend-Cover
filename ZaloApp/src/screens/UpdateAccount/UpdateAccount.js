@@ -8,11 +8,18 @@ import {
   TextInput,
   TouchableOpacity,
   Alert,
+  Platform,
+  Image,
+  Button,
+  Modal,
 } from "react-native";
 import FontAwesome6Icon from "react-native-vector-icons/FontAwesome6";
 import passwordValidator from "password-validator";
 import axiosConfig from "../../utilities/axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as ImagePicker from "expo-image-picker";
+import { CalendarCustom } from "../../components";
+import Checkbox from "expo-checkbox";
 
 const UpdateAccount = ({ navigation, route }) => {
   const [showPassWord, setShowPassWord] = useState({
@@ -24,6 +31,10 @@ const UpdateAccount = ({ navigation, route }) => {
   const [passwordAgain, setPasswordAgain] = useState("");
 
   const inputPasswordRef = useRef();
+
+  const [urlImage, setUrlImage] = useState("");
+  const [dayOfBirth, setDayOfBirth] = useState("");
+  const [openModalDayOfBirth, setOpenModalDayOfBirth] = useState(false);
 
   const handleActionButtonContinue = async () => {
     if (username == "") {
@@ -99,14 +110,61 @@ const UpdateAccount = ({ navigation, route }) => {
       return;
     }
   };
+
+  // handle choose avatar
+  const handleChooseAvatar = async () => {
+    const image = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      quality: 1,
+      allowsEditing: true,
+    });
+
+    if (!image.canceled) {
+      setUrlImage(image.assets[0].uri);
+    }
+  };
   return (
     <View style={styles.container}>
+      {Platform.OS === "ios" ? (
+        <View style={{ width: "100%", height: 40 }} />
+      ) : (
+        <></>
+      )}
       <Pressable style={styles.header} onPress={() => navigation.goBack("")}>
         <FontAwesome6Icon name="arrow-left" size={20} />
       </Pressable>
+      <View style={styles.containerImage}>
+        <Image
+          source={{
+            uri:
+              urlImage === ""
+                ? "https://cdn-icons-png.flaticon.com/512/6596/6596121.png"
+                : `${urlImage}`,
+          }}
+          style={{ width: 140, height: 140, borderRadius: 75 }}
+        />
+        <View style={{ width: "100%", alignItems: "center" }}>
+          <TouchableOpacity
+            style={{
+              width: 120,
+              height: 40,
+              borderRadius: 10,
+              backgroundColor: "#1169fe",
+              alignItems: "center",
+              justifyContent: "center",
+              marginTop: 12,
+            }}
+            onPress={handleChooseAvatar}
+          >
+            <Text style={{ fontSize: 16, fontWeight: "bold", color: "white" }}>
+              Chọn avatar
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
       <View style={styles.content}>
         <View style={styles.contentItem}>
-          <Text style={styles.textOfContentItem}>Nhập tên tài khoản</Text>
+          <Text style={styles.textOfContentItem}>Nhập tên người dùng</Text>
           <TextInput
             style={[
               styles.inputInContent,
@@ -121,6 +179,52 @@ const UpdateAccount = ({ navigation, route }) => {
             value={username}
             onChangeText={(text) => setUsername(text)}
           />
+        </View>
+
+        <View
+          style={{
+            flexDirection: "row",
+            width: "100%",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <View style={[styles.contentItem, { width: "50%" }]}>
+            <Text style={styles.textOfContentItem}>Nhập ngày sinh</Text>
+            <View style={styles.groupInput}>
+              <TextInput
+                style={styles.inputInContent}
+                numberOfLines={1}
+                value={dayOfBirth}
+              />
+              <Pressable
+                style={{
+                  width: "15%",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexDirection: "row",
+                }}
+                onPress={() => setOpenModalDayOfBirth(true)}
+              >
+                <FontAwesome6Icon name="calendar" size={20} />
+              </Pressable>
+            </View>
+          </View>
+          <View style={[styles.contentItem, { width: "45%" }]}>
+            <Text style={styles.textOfContentItem}>Giới tính</Text>
+            <View
+              style={[styles.groupInput, { height: 45, paddingHorizontal: 4 }]}
+            >
+              <View style={{ flexDirection: "row", gap: 10 }}>
+                <Checkbox value={false} />
+                <Text style={{ fontSize: 15 }}>Nam</Text>
+              </View>
+              <View style={{ flexDirection: "row", gap: 10 }}>
+                <Checkbox value={false} />
+                <Text style={{ fontSize: 15 }}>Nữ</Text>
+              </View>
+            </View>
+          </View>
         </View>
         <View style={styles.contentItem}>
           <Text style={styles.textOfContentItem}>Nhập mật khẩu</Text>
@@ -231,6 +335,17 @@ const UpdateAccount = ({ navigation, route }) => {
           </Text>
         </TouchableOpacity>
       </View>
+      <Modal transparent={true} visible={true}>
+        <View
+          style={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            left: 0,
+            backgroundColor: "rgba(0, 0, 0, 0.4)",
+          }}
+        ></View>
+      </Modal>
       <StatusBar style="auto" />
     </View>
   );
@@ -264,6 +379,7 @@ const styles = StyleSheet.create({
   },
   inputInContent: {
     width: "85%",
+    height: 45,
     fontSize: 16,
   },
   groupInput: {
@@ -288,6 +404,11 @@ const styles = StyleSheet.create({
   textInputButton: {
     fontSize: 18,
     textAlign: "center",
+  },
+  containerImage: {
+    width: "100%",
+    height: 220,
+    alignItems: "center",
   },
 });
 

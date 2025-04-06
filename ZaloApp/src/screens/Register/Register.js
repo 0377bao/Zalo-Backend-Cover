@@ -12,6 +12,7 @@ import {
   Platform,
   Modal,
   Alert,
+  ActivityIndicator,
 } from "react-native";
 import FontAwesome6Icon from "react-native-vector-icons/FontAwesome6";
 import Checkbox from "expo-checkbox";
@@ -24,6 +25,8 @@ const Register = ({ navigation, route }) => {
   const [checkBoxRuleOption, setCheckBoxRuleOption] = useState(false);
   const [checkBoxSocialOption, setCheckBoxSocialOption] = useState(false);
   const [isShowModal, setIsShowModal] = useState(false);
+
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleRegisterPhoneNumber = () => {
     if (!checkBoxRuleOption || !checkBoxSocialOption) {
@@ -255,19 +258,28 @@ const Register = ({ navigation, route }) => {
                     borderBottomColor: "#e7e7e7",
                   }}
                   onPress={async () => {
-                    const checkPhone = await handleCheckPhoneExist(inputValue);
-                    console.log(checkPhone);
-                    if (!checkPhone) {
-                      navigation.navigate("VerifyAccount", {
-                        phoneNumber: inputValue,
-                      });
-                      setIsShowModal(false);
-                    } else {
-                      Alert.alert(
-                        "Thông báo",
-                        "Số điện thoại đã tồn tại. Vui lòng đổi số khác"
+                    setIsLoading(true);
+                    try {
+                      const checkPhone = await handleCheckPhoneExist(
+                        inputValue
                       );
-                      return;
+                      console.log(checkPhone);
+                      if (!checkPhone) {
+                        navigation.navigate("VerifyAccount", {
+                          phoneNumber: inputValue,
+                        });
+                        setIsShowModal(false);
+                      } else {
+                        Alert.alert(
+                          "Thông báo",
+                          "Số điện thoại đã tồn tại. Vui lòng đổi số khác"
+                        );
+                        return;
+                      }
+                    } catch (err) {
+                      Alert.alert("Thông báo", err.message);
+                    } finally {
+                      setIsLoading(false);
                     }
                   }}
                 >
@@ -277,6 +289,7 @@ const Register = ({ navigation, route }) => {
                       textAlign: "center",
                       color: "#0769ff",
                       fontWeight: "bold",
+                      width: "100%",
                     }}
                   >
                     Tiếp tục
@@ -304,6 +317,50 @@ const Register = ({ navigation, route }) => {
                   </Text>
                 </Pressable>
               </View>
+            </View>
+          </View>
+        </Modal>
+
+        <Modal transparent={true} visible={isLoading} animationType="fade">
+          <View
+            style={{
+              width: "100%",
+              position: "absolute",
+              top: 0,
+              right: 0,
+              left: 0,
+              bottom: 0,
+              backgroundColor: "rgba(0,0,0,0.4)",
+            }}
+          >
+            <View
+              style={{
+                width: "80%",
+                height: 150,
+                alignSelf: "center",
+                top: "35%",
+                backgroundColor: "white",
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: 20,
+              }}
+            >
+              {isLoading ? (
+                <View>
+                  <Text
+                    style={{
+                      fontSize: 25,
+                      fontWeight: "500",
+                      marginBottom: 12,
+                    }}
+                  >
+                    Đang gửi mã xác thực...
+                  </Text>
+                  <ActivityIndicator size={30} />
+                </View>
+              ) : (
+                <></>
+              )}
             </View>
           </View>
         </Modal>
