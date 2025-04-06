@@ -3,6 +3,7 @@ const validator = require('validator');
 const passwordValidator = require('password-validator');
 const { refreshToken, generateAccessToken } = require("../services/JwtService");
 const jwt = require("jsonwebtoken");
+const UserService = require("../services/UserService");
 const sessions = {};
 
 class AccountController {
@@ -163,6 +164,28 @@ class AccountController {
     }
     async scanQR(req, res) {
         try {
+            const { sessionId, userId } = req.body;
+            if (!sessionId || !userId) return res.status(400).json({ 
+                status: "ERR",
+                message: "sessionId and userId is require"
+            });
+
+            if (!sessions[sessionId]) return res.status(404).json({  
+                status: "ERR",
+                message: "Session not found or expired"
+            });
+            const user = await UserService.getDetailUser(userId);
+
+            req.io.emit(`scan-success-${sessionId}`, {user: user.data});
+
+            res.json({ status: "OK", message: "ScanQR successfully" });
+        } catch(e) {
+            console.log(e);
+            res.status(404).json(e)
+        }
+    }
+    async loginScanQR(req, res) {
+        try {
             const { sessionId } = req.body;
             let token = req.headers.token;
             if (!sessionId || !token) return res.status(400).json({ 
@@ -171,7 +194,6 @@ class AccountController {
             });
             token = token.split(" ")[1];
             jwt.verify(token, process.env.ACCESS_TOKEN, (err, user) => {
-                console.log(sessions);
                 if (err) return res.status(403).json({ 
                     status: "ERR",
                     message: "Invalid token"

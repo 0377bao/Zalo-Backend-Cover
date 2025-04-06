@@ -26,6 +26,10 @@ app.use((req, res, next) => {
 //start router
 router(app);
 
+app.get("/", (req, res) => {
+ return res.send("Hello")
+})
+
 app.listen(port, () => {
     console.log(`${nameService} listening on ${port}`)
 })
