@@ -263,24 +263,23 @@ export const menuTop = [
 export const submenuSettingItems = [
   {
     id: 1,
-    text: "Data",
+    text: "Dữ liệu",
     icon: GoDatabase,
     position: "position1",
-    options: ["Manage Files"],
+    options: ["Quản lý File"],
   },
   {
     id: 2,
-    text: "Language",
+    text: "Ngôn ngữ",
     icon: MdOutlineLanguage,
     position: "position2",
     options: ["Tiếng Việt", "English"],
   },
   {
     id: 3,
-    text: "Help",
+    text: "Hỗ trợ",
     icon: TbMessageCircleQuestion,
     position: "position3",
-    options: ["Version", "Help Center", "Send logs file to Zalo"],
+    options: ["Thông tin phiên bản", "Liên hệ", "Gửi file log tới Zalo"],
   },
 ];
-

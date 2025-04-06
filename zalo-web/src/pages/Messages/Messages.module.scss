@@ -25,44 +25,38 @@
   font-weight: 600;
   position: relative;
 
-  a {
-    text-decoration: none;
-    color: var(--text-secondary);
+  .tab-button {
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    position: relative;
+    display: inline-block;
+    text-align: center;
 
-    &:hover {
-      color: #498ddd;
+    &.active {
+      font-weight: bold;
+      color: var(--color-main);
     }
-  }
-}
 
-.tab-button {
-  background: none;
-  border: none;
-  color: inherit;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  position: relative;
-  display: inline-block;
-  text-align: center;
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      height: 2px;
+      width: 100%;
+      background-color: var(--color-main);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
 
-  &.active {
-    font-weight: bold;
-    color: var(--color-main);
-  }
-}
-
-.tab-indicator {
-  position: absolute;
-  bottom: -5px;
-  left: 0;
-  width: 50%;
-  height: 1.5px;
-  background-color: #007bff;
-  transition: transform 0.3s ease-in-out;
-
-  &.unread {
-    transform: translateX(100%);
+    &.active::after {
+      transform: scaleX(1);
+    }
   }
 }
 
@@ -90,7 +84,7 @@
 .labels-active {
   background-color: var(--bg-active);
   color: var(--color-main);
-  
+
   &:hover {
     background-color: var(--bg-active);
   }

@@ -12,11 +12,11 @@ function Onboard() {
       <div className={cx("onboard-content")}>
         <div className={cx("onboard-header")}>
           <p>
-            Welcome to <b>Zalo PC</b>!
+            Chào mừng đến với <b>Zalo PC</b>!
           </p>
           <span>
-            Explore the best features to support your work and allow you to chat
-            with your friends and family. All are optimized for your computer!
+            Khám phá những tiện ích hỗ trợ làm việc và trò chuyện cùng người
+            thân, bạn bè được tối ưu hoá cho máy tính của bạn.
           </span>
         </div>
 
@@ -72,12 +72,19 @@ function Onboard() {
                 className={cx("d-block")}
                 alt="first-slide"
               />
-              <div className={cx("carousel-caption d-none d-md-block", "custom-caption")}>
-                <p>New! Introducing Dark Mode!</p>
+              <div
+                className={cx(
+                  "carousel-caption d-none d-md-block",
+                  "custom-caption"
+                )}
+              >
+                <p>Giao diện Dark Mode!</p>
                 <span>
-                  Try the new <b>Dark Mode</b> to reduce glare and give your eyes a break
-                </span> <br />
-                <button className={cx("custom-btn")}>Try now</button>
+                  Thư giãn và bảo vệ mắt với chế độ <b>giao diện tối</b> mới
+                  trên Zalo PC
+                </span>{" "}
+                <br />
+                <button className={cx("custom-btn")}>Thử ngay</button>
               </div>
             </div>
             <div className={cx("carousel-item", "custom-item")}>
@@ -86,12 +93,20 @@ function Onboard() {
                 className={cx("d-block")}
                 alt="second-slide"
               />
-              <div className={cx("carousel-caption d-none d-md-block", "custom-caption")}>
-                <p>Boost your business with zBusiness Pro</p>
+              <div
+                className={cx(
+                  "carousel-caption d-none d-md-block",
+                  "custom-caption"
+                )}
+              >
+                <p>Kinh doanh hiệu quả với zBusiness Pro</p>
                 <span>
-                  Get professional with <b>Business label</b> and <b>Business tools,</b> unlocking potential to each more customers on Zalo
-                </span> <br />
-                <button className={cx("custom-btn")}>Learn more</button>
+                  Bán hàng chuyên nghiệp với <b>nhãn Business </b> và{" "}
+                  <b>Bộ công cụ Business</b> mở khóa tiềm năng{" "}
+                  <b>tiếp cận khách hàng</b> trên Zalo
+                </span>{" "}
+                <br />
+                <button className={cx("custom-btn")}>Tìm hiểu thêm</button>
               </div>
             </div>
             <div className={cx("carousel-item", "custom-item")}>
@@ -100,11 +115,18 @@ function Onboard() {
                 className={cx("d-block")}
                 alt="third-slide"
               />
-              <div className={cx("carousel-caption d-none d-md-block", "custom-caption")}>
-                <p>Message more, work less</p>
+              <div
+                className={cx(
+                  "carousel-caption d-none d-md-block",
+                  "custom-caption"
+                )}
+              >
+                <p>Nhắn tin nhiều hơn, soạn thảo ít hơn</p>
                 <span>
-                  Use <b>Quick Messages</b> to save common message and respond faster in any conversation
-                </span> <br />
+                  Sử dụng <b>Tin Nhắn Nhanh</b> để lưu sẵn các tin nhắn thường
+                  dùng và gửi nhanh trong hội thoại bất kỳ.
+                </span>{" "}
+                <br />
               </div>
             </div>
             <div className={cx("carousel-item", "custom-item")}>
@@ -113,11 +135,18 @@ function Onboard() {
                 className={cx("d-block")}
                 alt="third-slide"
               />
-              <div className={cx("carousel-caption d-none d-md-block", "custom-caption")}>
-                <p>Stay connected work on any device</p>
+              <div
+                className={cx(
+                  "carousel-caption d-none d-md-block",
+                  "custom-caption"
+                )}
+              >
+                <p>Trải nghiệm xuyên suốt</p>
                 <span>
-                  With advanced synchoronization
-                </span> <br />
+                  Kết nối và giải quyết công việc trên mọi thiết bị với dữ liệu
+                  luôn được đồng bộ
+                </span>{" "}
+                <br />
               </div>
             </div>
             <div className={cx("carousel-item", "custom-item")}>
@@ -126,11 +155,14 @@ function Onboard() {
                 className={cx("d-block")}
                 alt="third-slide"
               />
-              <div className={cx("carousel-caption d-none d-md-block", "custom-caption")}>
-                <p>Heavy files to send?</p>
-                <span>
-                  Let Zalo PC deal with it!
-                </span> <br />
+              <div
+                className={cx(
+                  "carousel-caption d-none d-md-block",
+                  "custom-caption"
+                )}
+              >
+                <p>Gửi file nặng?</p>
+                <span>Đã có Zalo PC "xử" hết!</span> <br />
               </div>
             </div>
           </div>

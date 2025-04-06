@@ -4,7 +4,7 @@ import styles from "./Login.module.scss";
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { io } from "socket.io-client";
-import { data, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import UserAvatar from "components/UserAvatar/UserAvatar";
 
 const cx = classNames.bind(styles);
@@ -49,7 +49,6 @@ const Login: React.FC = () => {
           (data: { message: string }) => {
             if (user) {
               console.log("Session Expired:", data.message);
-              setQrCodeValue(""); // Ẩn mã QR
               alert(data.message + ". Please generate a new QR code.");
               setIsTimeout(true);
             }
@@ -67,7 +66,7 @@ const Login: React.FC = () => {
       }
     } catch (error) {
       console.error("Tạo mã QR không thành công:", error);
-      setQrCodeValue(""); // Xóa mã QR nếu có lỗi
+      setQrCodeValue("");
       alert("Failed to generate QR code. Please try again.");
     }
   };
@@ -88,9 +87,9 @@ const Login: React.FC = () => {
   console.log("Current QR Code Value:", qrCodeValue);
 
   const handleGetNewQRCode = () => {
-    setQrCodeValue(""); // Xóa mã QR hiện tại
-    setIsTimeout(false); // Đặt lại trạng thái timeout
-    setUser(null); // Đặt lại thông tin người dùng
+    setQrCodeValue("");
+    setIsTimeout(false);
+    setUser(null);
     // Gọi lại hàm fetchQRCode để tạo mã QR mới
     fetchQRCode();
   };

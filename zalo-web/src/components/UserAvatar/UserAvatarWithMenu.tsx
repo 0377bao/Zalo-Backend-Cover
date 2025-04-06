@@ -56,19 +56,19 @@ const AvatarWithMenu: React.FC<AvatarWithMenuProps> = ({
           <div className={cx("dropdown-divider")} />
 
           <div className={cx("dropdown-item")}>
-            <span>Upgrade account</span>
+            <span>Nâng cấp tài khoản</span>
             <IconWrapper icon={FiExternalLink} size={20} color={"#233450"} />
           </div>
           <div className={cx("dropdown-item")} onClick={handleClickProfile}>
-            <span>Profile</span>
+            <span>Hồ sơ của bạn</span>
           </div>
           <div className={cx("dropdown-item")}>
-            <span>Settings</span>
+            <span>Cài đặt</span>
           </div>
-          <div className={cx("dropdown-divider")} />
+          {/* <div className={cx("dropdown-divider")} />
           <div className={cx("dropdown-item")}>
-            <span>Log out</span>
-          </div>
+            <span>Đăng xuất</span>
+          </div> */}
         </div>
       )}
 

@@ -33,7 +33,7 @@ function SearchBar() {
           <IconWrapper icon={IoSearchOutline} size={20} color="#000" />
           <input
             type="search"
-            placeholder="Search"
+            placeholder="Tìm kiếm"
             onFocus={() => {
               dispatch(setInputFocused(true));
               dispatch(setSearchFocused(true));
@@ -59,7 +59,7 @@ function SearchBar() {
             className={cx("btn-close")}
             onClick={() => dispatch(setSearchFocused(false))}
           >
-            <p>Close</p>
+            <p>Đóng</p>
           </div>
         )}
       </div>

@@ -32,15 +32,15 @@ function Profile({ isOpen, onClose }: ProfileProps) {
                 >
                   <IconWrapper icon={SlArrowLeft} size={16} color="#000" />
                 </button>
-                <h3>Edit your personal information</h3>
+                <h3>Cặp nhật thông tin cá nhân</h3>
               </div>
               <button onClick={onClose} className={cx("icon-btn")}>
                 <IconWrapper icon={AiOutlineClose} size={20} color="#000" />
               </button>
             </>
           ) : (
-            <> 
-              <h3>Profile</h3>
+            <>
+              <h3>Thông tin tài khoản</h3>
               <button onClick={onClose} className={cx("icon-btn")}>
                 <IconWrapper icon={AiOutlineClose} size={20} color="#000" />
               </button>
@@ -52,24 +52,24 @@ function Profile({ isOpen, onClose }: ProfileProps) {
           <>
             <div className={cx("modal-body")}>
               <div className={cx("name-info")}>
-                <p>Display name</p>
+                <p>Tên hiển thị</p>
                 <input type="text" value="Thúy Kiều" />
               </div>
               <div className={cx("user-detail")}>
-                <h3>Personal information</h3>
+                <h3>Thông tin cá nhân</h3>
                 <div className={cx("gender-radio-group")}>
                   <label className={cx("radio-label")}>
                     <input type="radio" name="gender" value="male" />
-                    <span>Male</span>
+                    <span>Nam</span>
                   </label>
 
                   <label className={cx("radio-label")}>
                     <input type="radio" name="gender" value="female" />
-                    <span>Female</span>
+                    <span>Nữ</span>
                   </label>
                 </div>
 
-                <p>Birthday</p>
+                <p>Ngày sinh</p>
                 <div className={cx("form-row")}>
                   <select>
                     <option>Day</option>
@@ -84,8 +84,13 @@ function Profile({ isOpen, onClose }: ProfileProps) {
               </div>
             </div>
             <div className={cx("modal-footer")}>
-              <button className={cx("cancel-btn")}>Cancel</button>
-              <button className={cx("update-btn")}>Update</button>
+              <button
+                className={cx("cancel-btn")}
+                onClick={() => setIsEditMode(false)}
+              >
+                Hủy
+              </button>
+              <button className={cx("update-btn")}>Cập nhật</button>
             </div>
           </>
         ) : (
@@ -110,23 +115,23 @@ function Profile({ isOpen, onClose }: ProfileProps) {
                 </div>
               </div>
               <div className={cx("user-detail")}>
-                <h3>Personal information</h3>
+                <h3>Thông tin cá nhân</h3>
                 <div className={cx("detail-item")}>
-                  <span>Gender</span>
-                  <p>Female</p>
+                  <span>Giới tính</span>
+                  <p>Nữ</p>
                 </div>
                 <div className={cx("detail-item")}>
-                  <span>Birthday</span>
+                  <span>Ngày sinh</span>
                   <p>13/03/2003</p>
                 </div>
                 <div className={cx("detail-item")}>
-                  <span>Phone number</span>
+                  <span>Điện thoại</span>
                   <p>+84 123 456 789</p>
                 </div>
                 <div>
                   <span>
-                    Only friends who have saved your number in their contacts
-                    can see this number
+                    Chỉ bạn bè có lưu số điện thoại của bạn trong danh bạ máy
+                    xem được số này
                   </span>
                 </div>
               </div>
@@ -137,7 +142,7 @@ function Profile({ isOpen, onClose }: ProfileProps) {
                 onClick={() => setIsEditMode(true)}
               >
                 <IconWrapper icon={CiEdit} size={26} color="#000" />
-                <button>Update</button>
+                <button>Cập nhật</button>
               </div>
             </div>
           </>

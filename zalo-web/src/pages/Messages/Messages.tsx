@@ -69,7 +69,7 @@ function Messages() {
                   className={cx("tab-button", { active: activeTab === "all" })}
                   onClick={() => handleTabChange("all")}
                 >
-                  All
+                  Tất cả
                 </button>
                 <button
                   className={cx("tab-button", {
@@ -77,9 +77,8 @@ function Messages() {
                   })}
                   onClick={() => handleTabChange("unread")}
                 >
-                  Unread
+                  Chưa đọc
                 </button>
-                {/* <div className={cx("tab-indicator", activeTab)} /> */}
               </div>
 
               {/* <div className={cx("tab-main-right")}>

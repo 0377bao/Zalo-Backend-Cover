@@ -146,7 +146,7 @@ function Sidebar() {
                       //    e.stopPropagation();
                       // }}
                     >
-                      <div className={cx("dropdown-item")}>
+                      {/* <div className={cx("dropdown-item")}>
                         <div className={cx("dropdown-item-left")}>
                           <IconWrapper
                             icon={HiOutlineUser}
@@ -155,7 +155,7 @@ function Sidebar() {
                           />
                           <span>Account information</span>
                         </div>
-                      </div>
+                      </div> */}
                       <div className={cx("dropdown-item")}>
                         <div className={cx("dropdown-item-left")}>
                           <IconWrapper
@@ -163,7 +163,7 @@ function Sidebar() {
                             color={"#081b3a"}
                             size={20}
                           />
-                          <span>Settings</span>
+                          <span>Cài đặt</span>
                         </div>
                       </div>
                       <div className={cx("dropdown-divider")} />
@@ -216,7 +216,7 @@ function Sidebar() {
                       <div className={cx("dropdown-divider")} />
                       <Link to={"/login"}>
                         <div className={cx("dropdown-item", "logout")}>
-                          <span>Log out</span>
+                          <span>Đăng xuất</span>
                         </div>
                       </Link>
                     </div>
