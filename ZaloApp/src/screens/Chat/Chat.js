@@ -15,11 +15,14 @@ import {
   Keyboard,
   Switch,
   ScrollView,
-  PermissionsAndroid
+  PermissionsAndroid,
+  Alert,
+  Linking,
 } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import AntDesign from "react-native-vector-icons/AntDesign";
 import Feather from "react-native-vector-icons/Feather";
+import FontAwesome5 from "react-native-vector-icons/FontAwesome5";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import Octicons from "react-native-vector-icons/Octicons";
 import {StatusBarIOS, ChooseImageItem} from '../../components'
@@ -27,7 +30,9 @@ import * as MediaLibrary from 'expo-media-library';
 import * as ImagePicker from "expo-image-picker";
 import { Audio } from "expo-av";
 import * as FileSystem from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 import Entypo from "react-native-vector-icons/Entypo";
+import * as DocumentPicker from 'expo-document-picker';
 
 const ChatScreen = ({ route, navigation }) => {
   const { item } = route.params;
@@ -78,6 +83,8 @@ const ChatScreen = ({ route, navigation }) => {
     }
   };
 
+  
+
   // Recording Modal ------------------------------------------------------------------
   const [isRecordingModalVisible, setRecordingModalVisible] = useState(false);
   const [isSpeechToText, setIsSpeechToText] = React.useState(false);
@@ -101,6 +108,9 @@ const ChatScreen = ({ route, navigation }) => {
   const [playingMessageId, setPlayingMessageId] = useState(null);
   const recordingIntervalRef = useRef(null);
   const [sound, setSound] = useState(null);
+  const [listRecording, setListRecording] = useState([]);
+  
+
   const formatDuration = (durationInSeconds) => {
     const minutes = Math.floor(durationInSeconds / 60);
     const seconds = durationInSeconds % 60;
@@ -139,13 +149,14 @@ const ChatScreen = ({ route, navigation }) => {
         setRecordingDuration((prevTime) => prevTime + 1);
       }, 1000);
 
+      const newRecording = new Audio.Recording();
+
       await Audio.setAudioModeAsync({
         allowsRecordingIOS: true,
         playsInSilentModeIOS: true,
         shouldDuckAndroid: true,
-        staysActiveInBackground: true,
+        playThroughEarpieceAndroid: false,
       });
-      const newRecording = new Audio.Recording();
 
       await newRecording.prepareToRecordAsync({
         android: {
@@ -159,7 +170,7 @@ const ChatScreen = ({ route, navigation }) => {
         ios: {
           extension: ".m4a",
           outputFormat: Audio.RECORDING_OPTION_IOS_OUTPUT_FORMAT_MPEG_4, 
-          audioQuality: Audio.RECORDING_OPTION_IOS_AUDIO_QUALITY_HIGH,
+          audioQuality: Audio.RECORDING_OPTIONS_PRESET_HIGH_QUALITY,
           sampleRate: 44100,
           numberOfChannels: 1,
           bitRate: 64000,
@@ -176,44 +187,44 @@ const ChatScreen = ({ route, navigation }) => {
   };
   const stopRecording = async () => {
     try {
-      if (!recording) return;
+      if (recording) {
+        await Audio.setAudioModeAsync({
+          allowsRecordingIOS: false,
+          playsInSilentModeIOS: true,
+          shouldDuckAndroid: true,
+          playThroughEarpieceAndroid: false,
+        });
+        await recording.stopAndUnloadAsync();
+        const uri = recording.getURI();
+        console.log("Recording stopped and stored at", uri);
+        setIsRecording(false);
 
-      setIsRecording(false);
-      setRecording(null);
+        if(recordingIntervalRef.current) {
+          clearInterval(recordingIntervalRef.current);
+          recordingIntervalRef.current = null;
+        }
+        setRecordingDuration(0);
+        setRecording(null);
 
-      if(recordingIntervalRef.current) {
-        clearInterval(recordingIntervalRef.current);
-        recordingIntervalRef.current = null;
-      }
-
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
-      await recording.stopAndUnloadAsync();
-      const uri = recording.getURI();
-      console.log("Recording stopped and stored at", uri);
-
-      setRecordingDuration(0);
-
-      const endTime = Date.now();
+        const endTime = Date.now();
       const duration = Math.floor((endTime - recordingStartTime) / 1000);
       const formattedDuration = formatDuration(duration);
       setRecordingDuration(duration);
       setRecordingStartTime(null);
 
-      console.log(await recording.getStatusAsync());
+      
       console.log("Formatted Duration", formattedDuration);
   
       if (uri) {
-        const { sound } = await Audio.Sound.createAsync(
+        const { sound: newSound } = await Audio.Sound.createAsync(
           { uri: uri },
-          { shouldPlay: true }
+          { shouldPlay: false }
         );
-        await sound.playAsync();
-        setSound(sound);
+        setListRecording(prev  => [...prev, {messageId: uri , soundItem: newSound}]);
         setMessages((prevMessages) => [
           ...prevMessages,
           {
-            id: Date.now().toString(),
+            id: uri,
             sender: "me",
             type: "audio",
             uri: uri,
@@ -225,41 +236,51 @@ const ChatScreen = ({ route, navigation }) => {
           },
         ]);
       }
+      }
+      
     } catch (err) {
       console.error("Failed to stop recording", err);
     }
   };
   const playAudio = async (uri, messageId) => {
     try {
-        if (audioRef) {
-          await audioRef.stopAsync(); 
-          await audioRef.unloadAsync();
-          setAudioRef(null);
-          setIsPlaying(false);
-          setPlayingMessageId(null);
-        }
-        if (playingMessageId !== messageId || !isPlaying) {
-          const sound = new Audio.Sound();
-          await sound.loadAsync({ uri });
-          setAudioRef(sound);
+        // if (audioRef) {
+        //   await audioRef.stopAsync(); 
+        //   await audioRef.unloadAsync();
+        //   setAudioRef(null);
+        //   setIsPlaying(false);
+        //   setPlayingMessageId(null);
+        // }
+        await Audio.setAudioModeAsync({
+          allowsRecordingIOS: false,
+          playsInSilentModeIOS: true,
+          shouldDuckAndroid: true,
+          playThroughEarpieceAndroid: false,
+        });
+        console.log("message id: ",messageId)
+        //console.log(listRecording)
+        const soundChoosed = listRecording.find(item => item.messageId === messageId);
+        console.log("Sound Choosed:", soundChoosed);
+
+        if (soundChoosed) {
+          await soundChoosed.soundItem.setVolumeAsync(1.0);
+          await soundChoosed.soundItem.replayAsync();
+          setIsPlaying(true);
           setPlayingMessageId(messageId);
   
-          sound.setOnPlaybackStatusUpdate((status) => {
-            console.log("Playback status update:", status);
+          soundChoosed.soundItem.setOnPlaybackStatusUpdate((status) => {
+            //console.log("Playback status update:", status);
             if (status.didJustFinish) {
               setIsPlaying(false);
-              setAudioRef(null);
+              //setAudioRef(null);
               setPlayingMessageId(null);
             }
           });
-          await sound.playAsync(); 
-          const statusAfterPlay = await sound.getStatusAsync();
-          console.log("Audio status after playing:", statusAfterPlay);  
-          setIsPlaying(true);
-        } else {
-          await audioRef.stopAsync();
-          setIsPlaying(false);
-        }
+          //await sound.playAsync(); 
+          // const statusAfterPlay = await sound.getStatusAsync();
+          // console.log("Audio status after playing:", statusAfterPlay);  
+          
+        } 
     } catch (err) {
       console.error("Lỗi khi phát/dừng âm thanh:", err);
     }
@@ -360,7 +381,6 @@ const ChatScreen = ({ route, navigation }) => {
       : `${diffInMinutes} phút trước`;
   };
   // ------------------------------------------------------------------
-
   // Choose Sticker Modal
   const [isChooseStickerVisible, setChooseStickerVisible] = useState(false);
   const [isChooseStickerActive, setChooseStickerActive] = useState(false);
@@ -416,7 +436,6 @@ const ChatScreen = ({ route, navigation }) => {
   const [selectedCategoryName, setSelectedCategoryName] = useState(stickerCategories[0]?.name || '');
   const [selectedStickers, setSelectedStickers] = useState(stickerCategories[0].stickers);
 
-  
   const handleCategoryPress = (category) => {
     setSelectedCategoryId(category.id);
     setSelectedCategoryName(category.name);
@@ -439,8 +458,79 @@ const ChatScreen = ({ route, navigation }) => {
     setMessages((prevMessages) => [...prevMessages, newStickerMessage]);
   };
   // ------------------------------------------------------------------
+  // Choose Document model
+  const getFileTypeIcon = (mimeType) => {
+    if (mimeType.includes("application/pdf")) {
+      return "file-pdf";
+    } else if (mimeType.includes("application/vnd.openxmlformats-officedocument.wordprocessingml.document") || mimeType.includes("application/msword")) {
+      return "file-word";
+    } else if (mimeType.includes("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") || mimeType.includes("application/vnd.ms-excel")) {
+      return "file-excel"; 
+    } else {
+      return "file"; 
+    }
+  };
 
+  const openDocumentPicker = async () => {
+    console.log("Document Picker Started");
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: '*/*', 
+        copyToCacheDirectory: true,
+      });
+
+      console.log("Document Picker Result:", result);
   
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        const file = result.assets[0];
+        console.log('Document selected:', file);
+  
+        Alert.alert(
+          "Gửi tài liệu",
+          `Bạn có muốn gửi tài liệu "${file.name}" không?`,
+          [
+            {
+              text: "Hủy", 
+              style: "cancel",
+            },
+            {
+              text: "Gửi", 
+              onPress: () => {
+                const newDocumentMessage = {
+                  id: Date.now().toString(),
+                  type: "document",
+                  uri: file.uri, 
+                  name: file.name, 
+                  sender: "me",
+                  mimeType: file.mimeType,
+                  icon: getFileTypeIcon(file.mimeType),
+                  time: new Date().toLocaleTimeString("en-GB", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
+                };
+                
+                setMessages((prevMessages) => {
+                  const updatedMessages = [...prevMessages, newDocumentMessage];
+                  console.log('Updated messages:', updatedMessages);
+                  return updatedMessages;
+                });
+              },
+            },
+          ]
+        );
+      }
+    } catch (error) {
+      if (DocumentPicker.isCancel(error)) {
+        console.log('User canceled document picker');
+      } else {
+        console.error('Error picking document:', error);
+      }
+    }
+  };
+
+ 
+  // ------------------------------------------------------------------
   // Render Message
   const renderMessage = ({ item }) => (
     <View style={{ alignItems: "flex-end", marginVertical: 5 }}>
@@ -464,7 +554,7 @@ const ChatScreen = ({ route, navigation }) => {
       ) : item.type === "image" ? (
         // Image Message
           <TouchableOpacity
-            onLongPress={() => viewImage(item.imageUri)}
+            onPress={() => viewImage(item.imageUri)}
             style={[
               styles.imageMessageContainer,
               item.sender === "me" ? styles.myMessage : styles.otherMessage,
@@ -492,6 +582,40 @@ const ChatScreen = ({ route, navigation }) => {
               style={{ width: 140, height: 140, borderRadius: 10 }}
             />
             <Text style={{ fontSize: 12, color: "gray", alignSelf: "flex-start", marginTop: 7 }}>
+              {item.time}
+            </Text>
+          </View>
+        ) : item.type === "document" ? (
+          <View
+            style={[
+              styles.documentMessageContainer,
+              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+            ]}
+          >
+            <TouchableOpacity
+              onPress={() => {
+                Sharing.isAvailableAsync().then((available) => {
+                  if (available) {
+                    Sharing.shareAsync(item.uri)
+                      .catch((err) => console.error('Error sharing file:', err));
+                  } else {
+                    Alert.alert("Không thể mở", "Thiết bị không hỗ trợ mở tài liệu.");
+                  }
+                });
+              }} 
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+                <FontAwesome5
+                  name={item.icon} 
+                  size={24}
+                  color="#007AFF"
+                />
+                <Text style={{ color: "#007AFF", textDecorationLine: "underline", width: 150 }}>
+                  {item.name}
+                </Text>
+              </View>
+            </TouchableOpacity>
+            <Text style={{ fontSize: 12, color: "gray", alignSelf: "flex-start", marginTop: 7  }}>
               {item.time}
             </Text>
           </View>
@@ -798,7 +922,9 @@ const ChatScreen = ({ route, navigation }) => {
                         />
                         <Text style={styles.optionText}>Vị trí</Text>
                       </TouchableOpacity>
-                      <TouchableOpacity style={styles.option}>
+                      <TouchableOpacity style={styles.option}
+                      onPress={openDocumentPicker}
+                      >
                         <Icon
                           name="document-text-outline"
                           size={30}
@@ -925,8 +1051,7 @@ const ChatScreen = ({ route, navigation }) => {
                             styles.microphoneButton,
                             { backgroundColor: "red" },
                           ]}
-                          onPressIn={startRecording}
-                          onPressOut={stopRecording}
+                          onPress={stopRecording}
                         >
                           <Icon name="mic" size={40} color="#fff" />
                         </TouchableOpacity>
@@ -947,8 +1072,7 @@ const ChatScreen = ({ route, navigation }) => {
                     </Text>
                     <TouchableOpacity
                       style={[styles.microphoneButton, { marginTop: 70 }]}
-                      onPressIn={startRecording}
-                      onPressOut={stopRecording}
+                      onPress={startRecording}
                     >
                       <Icon name="mic" size={40} color="#fff" />
                     </TouchableOpacity>
@@ -1493,6 +1617,23 @@ const styles = StyleSheet.create({
     padding: 7,
     borderRadius: 50,
     backgroundColor: "rgb(255, 255, 255)",
+  },
+  documentMessageContainer: {
+    backgroundColor: "#E5F6FF",
+    padding: 10,
+    borderRadius: 10,
+    alignItems: "flex-start",
+    maxWidth: "80%",
+  },
+  myMessage: {
+    backgroundColor: "#D1EEFC",
+    borderRadius: 10,
+    padding: 10,
+  },
+  otherMessage: {
+    backgroundColor: "#F1F1F1",
+    borderRadius: 10,
+    padding: 10,
   },
 });
 
