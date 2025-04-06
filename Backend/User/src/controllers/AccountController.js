@@ -144,13 +144,6 @@ class AccountController {
         try {
             const sessionId = Math.random().toString(36).substr(2, 9);
             sessions[sessionId] = { status: "pending" };
-            // Hủy session sau 2 phút nếu không quét
-            setTimeout(() => {
-                if (sessions[sessionId] && sessions[sessionId].status === "pending") {
-                    delete sessions[sessionId];
-                    req.io.emit(`session-expired-${sessionId}`, { message: "Session expired" });
-                }
-            }, 0.5 * 60 * 1000);
             
             return res.status(200).json({ 
                 status: "OK",
@@ -174,6 +167,13 @@ class AccountController {
                 status: "ERR",
                 message: "Session not found or expired"
             });
+            // Hủy session sau 2 phút nếu không quét
+            setTimeout(() => {
+                if (sessions[sessionId] && sessions[sessionId].status === "pending") {
+                    delete sessions[sessionId];
+                    req.io.emit(`session-expired-${sessionId}`, { message: "Session expired" });
+                }
+            }, 0.5 * 60 * 1000);
             const user = await UserService.getDetailUser(userId);
 
             req.io.emit(`scan-success-${sessionId}`, {user: user.data});
