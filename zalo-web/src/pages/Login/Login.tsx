@@ -90,6 +90,7 @@ const Login: React.FC = () => {
   const handleGetNewQRCode = () => {
     setQrCodeValue(""); // Xóa mã QR hiện tại
     setIsTimeout(false); // Đặt lại trạng thái timeout
+    setUser(null); // Đặt lại thông tin người dùng
     // Gọi lại hàm fetchQRCode để tạo mã QR mới
     fetchQRCode();
   };
@@ -103,36 +104,31 @@ const Login: React.FC = () => {
       </div>
       <div className={cx("qr-container")}>
         <h4>Đăng nhập qua mã QR</h4>
-        <div className={cx("qr-code")}>
-          {qrCodeValue && <QRCode value={qrCodeValue} size={240} />}
-          {isTimeout && (
-            <div className={cx("overlay")}>
-              <p>Mã QR hết hạn</p>
-              <button
-                className={cx("overlay-button")}
-                onClick={handleGetNewQRCode}
-              >
-                Lấy mã mới
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* {user && ( */}
-        {/* <div className={cx("qr-success")}> */}
-        {/* <UserAvatar imgUrl={user.avatar} size={70} /> */}
-        {/* <p className={cx("user-name")}>{user.name}</p> */}
-        {/* <UserAvatar
-            imgUrl="https://cellphones.com.vn/sforum/wp-content/uploads/2023/12/anh-dai-dien-zalo-21.jpg"
-            size={100}
-          />
-          <h3 className={cx("user-name")}>Thúy Kiều</h3>
-          <p>
-            Quét mã thành công. Vui lòng chọn "Đăng nhập" trên thiết bị di động
-            của bạn.
-          </p>
-        </div> */}
-        {/* )} */}
+        {user && !isTimeout ? (
+          <div className={cx("qr-success")}>
+            <UserAvatar imgUrl={user.avatar} size={100} />
+            <h3 className={cx("user-name")}>{user.name}</h3>
+            <p>
+              Quét mã thành công. Vui lòng chọn "Đăng nhập" trên thiết bị di
+              động của bạn.
+            </p>
+          </div>
+        ) : (
+          <div className={cx("qr-code")}>
+            {qrCodeValue && <QRCode value={qrCodeValue} size={240} />}
+            {isTimeout && (
+              <div className={cx("overlay")}>
+                <p>Mã QR hết hạn</p>
+                <button
+                  className={cx("overlay-button")}
+                  onClick={handleGetNewQRCode}
+                >
+                  Lấy mã mới
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
