@@ -5,6 +5,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { io } from "socket.io-client";
 import { data, useNavigate } from "react-router-dom";
+import UserAvatar from "components/UserAvatar/UserAvatar";
 
 const cx = classNames.bind(styles);
 
@@ -12,10 +13,11 @@ const Login: React.FC = () => {
   const [qrCodeValue, setQrCodeValue] = useState<string>("");
   const [socket, setSocket] = useState<any>(null);
   const navigate = useNavigate();
-  const [user, setUser] = useState<any>(null); // Thêm state để lưu thông tin người dùng
+  const [user, setUser] = useState<any>(null);
+  const [isTimeout, setIsTimeout] = useState(false);
 
+  // Khởi tạo kết nối Socket.IO
   useEffect(() => {
-    // Khởi tạo kết nối Socket.IO
     const newSocket = io("http://localhost:3001");
     setSocket(newSocket);
 
@@ -24,61 +26,57 @@ const Login: React.FC = () => {
     };
   }, []);
 
-  useEffect(() => {
-    // Hàm gọi API để tạo mã QR
-    const fetchQRCode = async () => {
-      try {
-        const response = await axios.get(
-          "http://localhost:3000/user-service/api/account/generate-qr"
+  // Hàm gọi API để tạo mã QR
+  const fetchQRCode = async () => {
+    try {
+      const response = await axios.get(
+        "http://localhost:3000/user-service/api/account/generate-qr"
+      );
+      console.log("Generate QR Response:", response);
+      if (response.data.status === "OK") {
+        setQrCodeValue(response.data.sessionId);
+        socket?.on(
+          `scan-success-${response.data.sessionId}`,
+          (data: { user: any }) => {
+            setUser(data.user); // Lưu thông tin người dùng vào state
+            console.log("User Data:", data.user);
+          }
         );
-        console.log("Generate QR Response:", response);
-        if (response.data.status === "OK") {
-          setQrCodeValue(response.data.sessionId);
-          socket?.on(
-            `scan-success-${response.data.sessionId}`,
-            (data: { user: any }) => {
-              setUser(data.user); // Lưu thông tin người dùng vào state
-              console.log("User Data:", data.user);
-            }
-          );
 
-          // Lắng nghe sự kiện session hết hạn cho sessionId này
-          socket?.on(
-            `session-expired-${response.data.sessionId}`,
-            (data: { message: string }) => {
-              if (user) {
-                console.log("Session Expired:", data.message);
-                setQrCodeValue(""); // Ẩn mã QR
-                alert(data.message + ". Please generate a new QR code.");
-              }
+        // Lắng nghe sự kiện session hết hạn cho sessionId này
+        socket?.on(
+          `session-expired-${response.data.sessionId}`,
+          (data: { message: string }) => {
+            if (user) {
+              console.log("Session Expired:", data.message);
+              setQrCodeValue(""); // Ẩn mã QR
+              alert(data.message + ". Please generate a new QR code.");
+              setIsTimeout(true);
             }
-          );
-          // Lắng nghe sự kiện đăng nhập thành công cho sessionId này
-          socket?.on(
-            `login-success-${response.data.sessionId}`,
-            (data: { accessToken: string }) => {
-              console.log("Login Successful:", data);
-              localStorage.setItem("accessToken", data.accessToken);
-              navigate("/");
-            }
-          );
-        }
-      } catch (error) {
-        console.error("Tạo mã QR không thành công:", error);
-        setQrCodeValue(""); // Xóa mã QR nếu có lỗi
-        alert("Failed to generate QR code. Please try again.");
+          }
+        );
+        // Lắng nghe sự kiện đăng nhập thành công cho sessionId này
+        socket?.on(
+          `login-success-${response.data.sessionId}`,
+          (data: { accessToken: string }) => {
+            console.log("Login Successful:", data);
+            localStorage.setItem("accessToken", data.accessToken);
+            navigate("/");
+          }
+        );
       }
-    };
+    } catch (error) {
+      console.error("Tạo mã QR không thành công:", error);
+      setQrCodeValue(""); // Xóa mã QR nếu có lỗi
+      alert("Failed to generate QR code. Please try again.");
+    }
+  };
 
+  useEffect(() => {
     if (socket) {
       fetchQRCode(); // Gọi API lần đầu khi component mount và socket sẵn sàng
-
-      // Thiết lập interval để gọi API tạo mã QR mới sau một khoảng thời gian
-      const interval = setInterval(fetchQRCode, 110 * 1000); // Gọi lại sau 1 phút 50 giây, đảm bảo trước khi backend timeout
-
       // Dọn dẹp interval và các listener socket khi component bị unmount
       return () => {
-        clearInterval(interval);
         if (qrCodeValue) {
           socket?.off(`session-expired-${qrCodeValue}`);
           socket?.off(`login-success-${qrCodeValue}`);
@@ -89,6 +87,13 @@ const Login: React.FC = () => {
 
   console.log("Current QR Code Value:", qrCodeValue);
 
+  const handleGetNewQRCode = () => {
+    setQrCodeValue(""); // Xóa mã QR hiện tại
+    setIsTimeout(false); // Đặt lại trạng thái timeout
+    // Gọi lại hàm fetchQRCode để tạo mã QR mới
+    fetchQRCode();
+  };
+
   return (
     <div className={cx("login-page")}>
       <div className={cx("header-login")}>
@@ -98,7 +103,36 @@ const Login: React.FC = () => {
       </div>
       <div className={cx("qr-container")}>
         <h4>Đăng nhập qua mã QR</h4>
-        {qrCodeValue && <QRCode value={qrCodeValue} size={256} />}
+        <div className={cx("qr-code")}>
+          {qrCodeValue && <QRCode value={qrCodeValue} size={240} />}
+          {isTimeout && (
+            <div className={cx("overlay")}>
+              <p>Mã QR hết hạn</p>
+              <button
+                className={cx("overlay-button")}
+                onClick={handleGetNewQRCode}
+              >
+                Lấy mã mới
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* {user && ( */}
+        {/* <div className={cx("qr-success")}> */}
+        {/* <UserAvatar imgUrl={user.avatar} size={70} /> */}
+        {/* <p className={cx("user-name")}>{user.name}</p> */}
+        {/* <UserAvatar
+            imgUrl="https://cellphones.com.vn/sforum/wp-content/uploads/2023/12/anh-dai-dien-zalo-21.jpg"
+            size={100}
+          />
+          <h3 className={cx("user-name")}>Thúy Kiều</h3>
+          <p>
+            Quét mã thành công. Vui lòng chọn "Đăng nhập" trên thiết bị di động
+            của bạn.
+          </p>
+        </div> */}
+        {/* )} */}
       </div>
     </div>
   );
