@@ -30,6 +30,6 @@ app.get("/", (req, res) => {
  return res.send("Hello")
 })
 
-app.listen(port, () => {
+server.listen(port, () => {
     console.log(`${nameService} listening on ${port}`)
 })
