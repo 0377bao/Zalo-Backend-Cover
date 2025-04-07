@@ -4,6 +4,7 @@ const passwordValidator = require('password-validator');
 const { refreshToken, generateAccessToken } = require("../services/JwtService");
 const jwt = require("jsonwebtoken");
 const UserService = require("../services/UserService");
+const UploadService = require("../services/UploadService");
 const sessions = {};
 
 class AccountController {
@@ -32,7 +33,9 @@ class AccountController {
     // post /sign-up
     async createAccount(req, res) {
         try {
-            const {phone, password, confirmPassword, userName} = req.body;
+            const {phone, password, confirmPassword, userName, gender, dob} = req.body;
+            const image = req.file;
+            // schema cho mật khẩu
             var schema = new passwordValidator();
             schema
                 .is().min(8, "Mật khẩu phải tối thiểu 8 kí tự")                               
@@ -73,6 +76,38 @@ class AccountController {
                     message: "Phone is not a phone number"
                 })
             }
+            if(!image) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Avatar is require"
+                })
+            }
+            if (!typeof gender === 'boolean') {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Gender is not boolean"
+                })
+            }
+            const isValidDate = (dateStr) => {
+                const date = new Date(dateStr);
+                return !isNaN(date.getTime());
+            };
+            if (!isValidDate(dob)) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Dob invalid"
+                })
+            }
+            // So sánh với ngày hiện tại
+            const now = new Date();
+            const inputDate = new Date(dob);
+
+            if (inputDate > now) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Dob cannot be greater than current date"
+                })
+            }
             const checkPassword = schema.validate(password, {details: true});
             if(checkPassword[0]) {
                 return res.status(400).json({
@@ -98,7 +133,17 @@ class AccountController {
                     message: "Tên chỉ được chứa chữ và khoảng trắng"
                 })
             }
-            const response = await AccountService.createAccount(req.body);
+            const responseUploadAvt = await UploadService.upLoadImage(image);
+            console.log(responseUploadAvt);
+            
+            let avatar;
+            if(responseUploadAvt.status === "OK") {
+                avatar = responseUploadAvt.imageUrl;
+            } else {
+                avatar = process.env.AVATAR_DEFAULT;
+            }
+            
+            const response = await AccountService.createAccount({...req.body, avatar});
             return res.status(200).json(response)
         } catch(e) {
             console.log(e);

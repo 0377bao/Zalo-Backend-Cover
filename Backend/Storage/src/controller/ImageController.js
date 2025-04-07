@@ -13,6 +13,7 @@ class ImageController {
                 })
             } else {
                 const response = await UpLoadFileService.upLoadImage(image);
+                
                 return res.status(200).json(response);
             }
         } catch(e) {

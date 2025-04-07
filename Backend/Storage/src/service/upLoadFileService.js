@@ -23,10 +23,11 @@ class UpLoadFileService {
                         const data = await s3.upload(upLoadParams).promise();
                         console.log("upload successfully");
                         const imageUrl = data.Location;
+                        
                         resolve({
                             status: "OK",
                             message: "Upload image successfully",
-                            imageUrl
+                            imageUrl: imageUrl
                         })
                     } catch(err) {
                         console.log(err);

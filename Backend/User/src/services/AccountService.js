@@ -33,7 +33,8 @@ class AccountService {
     createAccount(newAccount) {
         return new Promise(async (resolve, reject) => {
             try {
-                const {phone, password, confirmPassword, userName} = newAccount;
+                const {phone, password, userName, avatar, dob, gender} = newAccount;
+                
                 const accountFind = await Account.findAll({
                     where: {
                         phone,
@@ -48,6 +49,9 @@ class AccountService {
                     const hash = bcrypt.hashSync(password, 10);
                     const user = await User.create({
                         name: userName,
+                        avatar,
+                        dob,
+                        gender
                     })
 
                     const accessToken = await generateAccessToken({
@@ -57,7 +61,7 @@ class AccountService {
 
                     const refreshToken = await generateRefreshToken({
                         userID: user.userID,
-                        phone
+                        phone,
                     })
                     
                     const account = await Account.create({
