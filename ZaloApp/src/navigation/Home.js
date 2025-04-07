@@ -31,7 +31,8 @@ import {
   Login,
   CreateGroup,
   QRScanScreen,
-  ConfirmQRScan
+  ConfirmQRScan,
+  Setting,
 } from "../screens";
 
 // Tab
@@ -97,6 +98,7 @@ const Home = () => {
         }}
         />
         <Stack.Screen name="ConfirmQRScan" component={ConfirmQRScan}></Stack.Screen>
+        <Stack.Screen name="Setting" component={Setting} />
       </Stack.Navigator>
     </NavigationContainer>
   );

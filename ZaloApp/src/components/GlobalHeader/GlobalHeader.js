@@ -107,6 +107,7 @@ const GlobalHeader = (props) => {
               flexDirection: "row",
               justifyContent: "flex-end",
             }}
+            onPress={() => navigation.navigate("Setting")}
           >
             <Icon7 name="settings" size={22} color={"white"} />;
           </Pressable>
