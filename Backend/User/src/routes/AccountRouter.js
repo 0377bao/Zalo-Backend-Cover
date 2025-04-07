@@ -9,6 +9,8 @@ router.get('/', function (req, res) {
     return res.send("Account");
 })
 router.post("/sign-up",upload, AccountController.createAccount)
+router.post("/send-otp", AccountController.sendOtp)
+router.post("/confirm-otp", AccountController.confirmOtp)
 router.post("/sign-in", AccountController.loginAccount)
 router.post("/refreshToken", AccountController.refreshToken)
 router.get("/checkPhoneExists/:phoneCheck", AccountController.checkPhoneExists);

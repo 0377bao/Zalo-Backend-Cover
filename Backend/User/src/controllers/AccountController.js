@@ -5,7 +5,10 @@ const { refreshToken, generateAccessToken } = require("../services/JwtService");
 const jwt = require("jsonwebtoken");
 const UserService = require("../services/UserService");
 const UploadService = require("../services/UploadService");
+const { sns } = require("../utils/aws.hepler");
+const { PublishCommand } = require("@aws-sdk/client-sns")
 const sessions = {};
+const otps= {};
 
 class AccountController {
     // get /checkPhoneExists/:phoneCheck
@@ -134,7 +137,6 @@ class AccountController {
                 })
             }
             const responseUploadAvt = await UploadService.upLoadImage(image);
-            console.log(responseUploadAvt);
             
             let avatar;
             if(responseUploadAvt.status === "OK") {
@@ -154,6 +156,7 @@ class AccountController {
     async loginAccount(req, res) {
         try {
             const {phone, password} = req.body;
+            
             if(!phone || !password) {
                 res.status(404).json({
                     status: "ERR",
@@ -198,6 +201,93 @@ class AccountController {
         } catch(e) {
             console.log(e);
             res.status(404).json(e)
+        }
+    }
+    
+    // post /send-otp
+    async sendOtp(req, res) {
+        try {
+            const {toPhone} = req.body;
+            const convertPhoneToVn = "+84" + toPhone.slice(1);
+            
+            
+            if(!toPhone) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Phone is require"
+                })
+            } else {
+                const otp = Math.floor(100000 + Math.random() * 900000).toString();
+                otps[toPhone] = { status: "pending", otp };
+
+                const params = {
+                    Message: `Your OTP code is: ${otp}`,
+                    PhoneNumber: convertPhoneToVn,
+                    MessageAttributes: {
+                        "AWS.SNS.SMS.SenderID": {
+                            "DataType": "String",
+                            "StringValue": "String"
+                        }
+                    }
+                };
+                // Hủy otp sau 5 phút
+                setTimeout(() => {
+                    if (otps[toPhone] && otps[toPhone].status === "pending") {
+                        delete otps[toPhone];
+                        req.io.emit(`otp-expired-${toPhone}`, { message: "otp expired" });
+                    }
+                }, 5 * 60 * 1000);
+                const command = new PublishCommand(params);
+                const message = await sns.send(command);
+                
+                return res.status(200).json({ status: "OK", message: "Send otp successfully" });
+            }
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
+    // post /confirm-otp
+    async confirmOtp(req, res) {
+        try {
+            const {phone, otp} = req.body;
+            
+            if(!phone) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Phone is require"
+                })
+            } 
+            if (!otp) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "otp is require"
+                })
+            } 
+            if(!otps[phone]) {
+                return res.status(404).json({  
+                    status: "ERR",
+                    message: "Otp not found or expired"
+                })
+            }
+            
+            if(otps[phone].otp != otp) {
+                return res.status(404).json({  
+                    status: "ERR",
+                    message: "Wrong otp"
+                })
+            }
+            delete otps[phone];
+            return res.status(200).json({ status: "OK", message: "Confirm otp successfully" });
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
         }
     }
     async scanQR(req, res) {
