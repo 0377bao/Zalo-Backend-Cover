@@ -239,21 +239,21 @@ export const menuBottom = [
 export const menuTop = [
   {
     id: 1,
-    to: "/",
+    to: "/home",
     icon: AiOutlineMessage,
     activeIcon: AiFillMessage,
     text: "Messages",
   },
   {
     id: 2,
-    to: "/contacts",
+    to: "/home/contact",
     icon: RiContactsBook3Line,
     activeIcon: RiContactsBook3Fill,
     text: "Contacts",
   },
   {
     id: 3,
-    to: "/todo",
+    to: "/home/todo",
     icon: IoCheckboxOutline,
     activeIcon: IoCheckbox,
     text: "To-Do",

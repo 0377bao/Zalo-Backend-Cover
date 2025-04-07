@@ -1,6 +1,5 @@
 .profile-modal {
   display: flex;
-  // flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   position: fixed;
@@ -115,6 +114,24 @@
       display: flex;
       align-items: center;
       gap: 10px;
+    }
+  }
+}
+
+.user-avatar {
+  position: relative;
+
+  .change-img {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding: 4px 6px;
+    border-radius: 50%;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+
+    &:hover {
+      background-color: #c6cad2;
     }
   }
 }
@@ -262,6 +279,35 @@
 
     span {
       user-select: none;
+    }
+  }
+}
+
+// edit phote
+.edit-photo {
+  height: 509px;
+  padding: 20px;
+
+  .load-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: var(--bg-active);
+    border-radius: 5px;
+    padding: 7px 10px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: #c7e0ff;
+    }
+
+    p {
+      color: #2f6ac0;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
     }
   }
 }

@@ -1,9 +1,15 @@
 import classNames from "classnames/bind";
 import styles from "./Profile.module.scss";
 import IconWrapper from "components/icons/IconWrapper";
-import { AiOutlineClose, CiEdit, SlArrowLeft } from "../icons/icons";
+import {
+  AiOutlineCamera,
+  AiOutlineClose,
+  CiEdit,
+  IoImageOutline,
+  SlArrowLeft,
+} from "../icons/icons";
 import UserAvatar from "components/UserAvatar/UserAvatar";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 const cx = classNames.bind(styles);
 
@@ -12,10 +18,47 @@ type ProfileProps = {
   onClose: () => void;
 };
 
+const years: number[] = Array.from({ length: 100 }, (_, i) => 2011 - i);
+const months: string[] = Array.from({ length: 12 }, (_, i) =>
+  String(i + 1).padStart(2, "0")
+);
+
+function getDaysInMonth(month: number, year: number): number[] {
+  const daysInMonth = new Date(year, month, 0).getDate();
+  return Array.from({ length: daysInMonth }, (_, i) => i + 1);
+}
+
 function Profile({ isOpen, onClose }: ProfileProps) {
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
+  const [selectedYear, setSelectedYear] = useState<number>(2003);
+  const [selectedMonth, setSelectedMonth] = useState<string>("03");
+  const [selectedDay, setSelectedDay] = useState<number>(13);
+  const [gender, setGender] = useState<string>("female");
+  const [name, setName] = useState<string>("Thúy Kiều");
+  const [isEditPhoto, setIsEditPhoto] = useState<boolean>(false);
+
+  // tính số ngày trong tháng, năm đã chọn
+  const days = useMemo(
+    () => getDaysInMonth(Number(selectedMonth), selectedYear),
+    [selectedMonth, selectedYear]
+  );
+
+  // tính lại số ngày nếu ngày đã chọn lớn hơn số ngày trong tháng
+  useEffect(() => {
+    const maxDay = getDaysInMonth(Number(selectedMonth), selectedYear).length;
+    if (selectedDay > maxDay) {
+      setSelectedDay(maxDay);
+    }
+  }, [selectedMonth, selectedYear]);
 
   if (!isOpen) return null;
+
+  // đóng modal
+  const handleClose = () => {
+    setIsEditMode(false);
+    setIsEditPhoto(false);
+    onClose();
+  };
 
   return (
     <div className={cx("profile-modal")} onClick={onClose}>
@@ -27,21 +70,40 @@ function Profile({ isOpen, onClose }: ProfileProps) {
                 <button
                   onClick={() => {
                     setIsEditMode(false);
+                    setIsEditPhoto(false);
                   }}
                   className={cx("icon-btn")}
                 >
                   <IconWrapper icon={SlArrowLeft} size={16} color="#000" />
                 </button>
-                <h3>Cặp nhật thông tin cá nhân</h3>
+                <h3>Cập nhật thông tin cá nhân</h3>
               </div>
-              <button onClick={onClose} className={cx("icon-btn")}>
+              <button onClick={handleClose} className={cx("icon-btn")}>
+                <IconWrapper icon={AiOutlineClose} size={20} color="#000" />
+              </button>
+            </>
+          ) : isEditPhoto ? (
+            <>
+              <div className={cx("header-title")}>
+                <button
+                  onClick={() => {
+                    setIsEditMode(false);
+                    setIsEditPhoto(false);
+                  }}
+                  className={cx("icon-btn")}
+                >
+                  <IconWrapper icon={SlArrowLeft} size={16} color="#000" />
+                </button>
+                <h3>Cập nhật ảnh đại diện</h3>
+              </div>
+              <button onClick={handleClose} className={cx("icon-btn")}>
                 <IconWrapper icon={AiOutlineClose} size={20} color="#000" />
               </button>
             </>
           ) : (
             <>
               <h3>Thông tin tài khoản</h3>
-              <button onClick={onClose} className={cx("icon-btn")}>
+              <button onClick={handleClose} className={cx("icon-btn")}>
                 <IconWrapper icon={AiOutlineClose} size={20} color="#000" />
               </button>
             </>
@@ -53,32 +115,72 @@ function Profile({ isOpen, onClose }: ProfileProps) {
             <div className={cx("modal-body")}>
               <div className={cx("name-info")}>
                 <p>Tên hiển thị</p>
-                <input type="text" value="Thúy Kiều" />
+                <input
+                  type="text"
+                  value={name}
+                  onChange={() => {
+                    setName(name);
+                  }}
+                />
               </div>
               <div className={cx("user-detail")}>
                 <h3>Thông tin cá nhân</h3>
                 <div className={cx("gender-radio-group")}>
                   <label className={cx("radio-label")}>
-                    <input type="radio" name="gender" value="male" />
+                    <input
+                      type="radio"
+                      name="gender"
+                      value="male"
+                      checked={gender === "male"}
+                      onChange={(e) => setGender(e.target.value)}
+                    />
                     <span>Nam</span>
                   </label>
 
                   <label className={cx("radio-label")}>
-                    <input type="radio" name="gender" value="female" />
+                    <input
+                      type="radio"
+                      name="gender"
+                      value="female"
+                      checked={gender === "female"}
+                      onChange={(e) => setGender(e.target.value)}
+                    />
                     <span>Nữ</span>
                   </label>
                 </div>
 
                 <p>Ngày sinh</p>
                 <div className={cx("form-row")}>
-                  <select>
-                    <option>Day</option>
+                  <select
+                    className={cx("custom-select")}
+                    value={selectedDay}
+                    onChange={(e) => setSelectedDay(Number(e.target.value))}
+                  >
+                    {days.map((day) => (
+                      <option key={day} value={day}>
+                        {day}
+                      </option>
+                    ))}
                   </select>
-                  <select>
-                    <option>Month</option>
+                  <select
+                    value={selectedMonth}
+                    onChange={(e) => setSelectedMonth(e.target.value)}
+                  >
+                    {months.map((month) => (
+                      <option key={month} value={month}>
+                        {month}
+                      </option>
+                    ))}
                   </select>
-                  <select>
-                    <option>Year</option>
+                  <select
+                    value={selectedYear}
+                    onChange={(e) => setSelectedYear(Number(e.target.value))}
+                  >
+                    {years.map((year) => (
+                      <option key={year} value={year}>
+                        {year}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -93,16 +195,38 @@ function Profile({ isOpen, onClose }: ProfileProps) {
               <button className={cx("update-btn")}>Cập nhật</button>
             </div>
           </>
+        ) : isEditPhoto ? (
+          <div className={cx("edit-photo")}>
+            <div className={cx("load-btn")}>
+              <IconWrapper icon={IoImageOutline} color="#2F6AC0" />
+              <label htmlFor="file-upload">
+                <input id="file-upload" type="file" hidden />
+                <p>Tải lên từ máy tính</p>
+              </label>
+            </div>
+          </div>
         ) : (
           <>
             <div className={cx("modal-body")}>
               <div className={cx("header-info")}>
                 <img src="https://res-zalo.zadn.vn/upload/media/2019/9/18/28_1568803270858_25195.jpg" />
                 <div className={cx("user-info")}>
-                  <UserAvatar
-                    imgUrl="https://cellphones.com.vn/sforum/wp-content/uploads/2023/12/anh-dai-dien-zalo-21.jpg"
-                    size={80}
-                  />
+                  <div className={cx("user-avatar")}>
+                    <UserAvatar
+                      imgUrl="https://cellphones.com.vn/sforum/wp-content/uploads/2023/12/anh-dai-dien-zalo-21.jpg"
+                      size={80}
+                    />
+                    <button
+                      className={cx("change-img")}
+                      onClick={() => setIsEditPhoto(true)}
+                    >
+                      <IconWrapper
+                        icon={AiOutlineCamera}
+                        size={20}
+                        color="#000"
+                      />
+                    </button>
+                  </div>
                   <div className={cx("user-name")}>
                     <h3>Thúy Kiều</h3>
                     <button

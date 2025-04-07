@@ -1,7 +1,7 @@
 function RightContact() {
     return ( 
         <div>
-            <h1>RightContact</h1>
+            <h1>Chức năng chưa được hiện thực</h1>
         </div>
      );
 }

@@ -6,15 +6,15 @@ import Todo from "pages/Todo/Todo";
 function LeftContent() {
   const location = useLocation();
 
-  if (location.pathname === "/todo") {
+  if (location.pathname === "/home/todo") {
     return <Todo />;
   }
 
-  if (location.pathname === "/contacts") {
+  if (location.pathname === "/home/contact") {
     return <Contacts />;
   }
 
-  if (location.pathname === "/") {
+  if (location.pathname === "/home") {
     return <Messages />;
   }
 

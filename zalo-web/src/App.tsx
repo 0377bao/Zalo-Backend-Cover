@@ -12,11 +12,11 @@ const App: React.FC = () => {
     <Provider store={store}>
       <Router>
         <Routes>
-          <Route path="/" element={<MainLayout />}>
-            <Route path="contacts" element={<Contacts />} />
+          <Route path="/home" element={<MainLayout />}>
+            <Route path="contact" element={<Contacts />} />
             <Route path="todo" element={<Todo />} />
           </Route>
-          <Route path="login" element={<Login />} />
+          <Route path="/" element={<Login />} />
         </Routes>
       </Router>
     </Provider>

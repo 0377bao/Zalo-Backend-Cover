@@ -24,26 +24,26 @@ const RightContent = () => {
   }, [selectedMessageId]);
 
   useEffect(() => {
-    if (location.pathname === "/todo") {
+    if (location.pathname === "/home/todo") {
       return;
     }
 
-    if (location.pathname === "/contacts") {
+    if (location.pathname === "/home/contact") {
       setPreviousSidebar(<RightContact />);
-    } else if (location.pathname === "/") {
+    } else if (location.pathname === "/home") {
       setPreviousSidebar(<RightMessage />);
     }
   }, [location.pathname]);
 
-  if (location.pathname === "/todo" && previousSidebar) {
+  if (location.pathname === "/home/todo" && previousSidebar) {
     return <>{previousSidebar}</>;
   }
 
-  if (location.pathname === "/contacts") {
+  if (location.pathname === "/home/contact") {
     return <RightContact />;
   }
 
-  if (location.pathname === "/") {
+  if (location.pathname === "/home") {
     return (
       <>
         {selectedMessage ? (

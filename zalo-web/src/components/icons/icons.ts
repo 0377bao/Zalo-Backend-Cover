@@ -9,6 +9,7 @@ import {
   AiOutlineEyeInvisible,
   AiOutlineEye,
   AiOutlineClose,
+  AiOutlineCamera,
 } from "react-icons/ai";
 import {
   IoCheckboxOutline,
@@ -69,6 +70,7 @@ import { HiOutlineUser } from "react-icons/hi";
 import { BiSolidFileDoc } from "react-icons/bi";
 
 export {
+  AiOutlineCamera,
   SlArrowLeft,
   CiEdit,
   AiOutlineClose,

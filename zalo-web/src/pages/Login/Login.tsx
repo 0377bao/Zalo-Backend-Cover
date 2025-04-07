@@ -60,7 +60,7 @@ const Login: React.FC = () => {
           (data: { accessToken: string }) => {
             console.log("Login Successful:", data);
             localStorage.setItem("accessToken", data.accessToken);
-            navigate("/");
+            navigate("/home");
           }
         );
       }
