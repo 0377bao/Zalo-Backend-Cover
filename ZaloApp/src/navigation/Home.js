@@ -46,7 +46,7 @@ const Home = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="ConfirmQRScan"
+        initialRouteName="OnBoarding"
         screenOptions={{
           headerShown: false,
         }}

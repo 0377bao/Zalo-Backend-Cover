@@ -49,7 +49,7 @@ const ChatScreen = ({ route, navigation }) => {
   };
 
   const [inputPaddingBottom, setInputPaddingBottom] = useState(0);
-  const [inputHeight, setInputHeight] = useState(55);
+  const [inputHeight, setInputHeight] = useState(70);
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
@@ -402,16 +402,16 @@ const ChatScreen = ({ route, navigation }) => {
       image: { uri: "https://i.pinimg.com/736x/38/e8/d2/38e8d299e1c2995cc810072a42dda757.jpg" },
       stickers: [
         { id: 1, image: { uri: "https://i.pinimg.com/originals/7e/85/83/7e85839c9f701134f1213debb1d92e25.gif" } },
-        { id: 2, image: { uri: "https://c.tenor.com/Xh1DnMI-6fEAAAAM/tonton-friends.gif" } },
-        { id: 3, image: { uri: "https://media1.tenor.com/images/0d444617c894d17895011f1a64e74cd8/tenor.gif?itemid=14535348" } },
-        { id: 4, image: { uri: "https://c.tenor.com/qDa2Q_CjHxAAAAAd/tonton-friends.gif" } },
-        { id: 5, image: { uri: "https://media1.tenor.com/images/9c3f0334f4f1ccebd3828106dcfe15ea/tenor.gif?itemid=16716670" } },
-        { id: 6, image: { uri: "https://media1.tenor.com/images/c72a9c668a2e4dd94837eb5685a42a1a/tenor.gif?itemid=14550325" } },
-        { id: 7, image: { uri: "https://media1.tenor.com/images/9614339ec0eae1bcfdaa976f3b7b0cac/tenor.gif?itemid=14535347" } },
-        { id: 8, image: { uri: "https://media.tenor.com/images/286b91d0f358bf9c4e559577bc163727/tenor.gif" } },
-        { id: 9, image: { uri: "https://media1.tenor.com/images/1fcf71175655782ce3441c8008ee14a2/tenor.gif?itemid=14550330" } },
-        { id: 10, image: { uri: "https://media1.tenor.com/images/1ab7a985c0a2ef31c8d7590cd7633f79/tenor.gif?itemid=16716674" } },
-        { id: 11, image: { uri: "https://media1.tenor.com/images/a8aa86f8199773b6d306a6099996c1b1/tenor.gif?itemid=14535340" } },
+        { id: 2, image: { uri: "https://i.pinimg.com/originals/7e/85/83/7e85839c9f701134f1213debb1d92e25.gif" } },
+        { id: 3, image: { uri: "https://i.pinimg.com/originals/7e/85/83/7e85839c9f701134f1213debb1d92e25.gif" } },
+        { id: 4, image: { uri: "https://i.pinimg.com/originals/7e/85/83/7e85839c9f701134f1213debb1d92e25.gif" } },
+        { id: 5, image: { uri: "https://i.pinimg.com/originals/7e/85/83/7e85839c9f701134f1213debb1d92e25.gif" } },
+        { id: 6, image: { uri: "https://i.pinimg.com/originals/7e/85/83/7e85839c9f701134f1213debb1d92e25.gif" } },
+        { id: 7, image: { uri: "https://i.pinimg.com/originals/7e/85/83/7e85839c9f701134f1213debb1d92e25.gif" } },
+        { id: 8, image: { uri: "https://i.pinimg.com/originals/7e/85/83/7e85839c9f701134f1213debb1d92e25.gif" } },
+        { id: 9, image: { uri: "https://gifdb.com/images/thumbnail/calm-tonton-friends-thinking-3rrk8frj4oj0j48r.gif" } },
+        { id: 10, image: { uri: "https://gifdb.com/images/thumbnail/calm-tonton-friends-thinking-3rrk8frj4oj0j48r.gif" } },
+        { id: 11, image: { uri: "https://gifdb.com/images/thumbnail/calm-tonton-friends-thinking-3rrk8frj4oj0j48r.gif" } },
         { id: 12, image: { uri: "https://gifdb.com/images/thumbnail/calm-tonton-friends-thinking-3rrk8frj4oj0j48r.gif" } },
       ]
     },
@@ -806,7 +806,7 @@ const ChatScreen = ({ route, navigation }) => {
         <View
           style={[
             styles.inputContainer,
-            { height: inputHeight, paddingBottom: inputPaddingBottom },
+            { height: keyboardVisible ? 55 : 70 },
             isRecordingModalVisible && styles.shiftUp,
             isEllipsisHorizontalVisible && styles.shiftUp,
             isChooseImageVisible && styles.shiftUp,
@@ -851,6 +851,7 @@ const ChatScreen = ({ route, navigation }) => {
                   name="smiley"
                   size={23}
                   color={isChooseStickerActive ? "#0c84ff" : "#666"}
+                  style={{ marginTop: 3 }}
                 />
               </TouchableOpacity>
               <TextInput
@@ -1393,12 +1394,13 @@ const styles = StyleSheet.create({
   },
   inputContainer: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     paddingHorizontal: 10,
     borderColor: '#ccc',
     backgroundColor: '#fff',
     width: '100%',
-    paddingBottom: Platform.OS === 'ios' ? 15 : 0,
+    // paddingBottom: Platform.OS === 'ios' ? 15 : 0,
+    paddingTop: 10,
   },
   input: {
     flex: 1,
@@ -1435,18 +1437,13 @@ const styles = StyleSheet.create({
     zIndex: 0,
     left: 0,
     right: 0,
-    top: 50,
+    top: 65,
     backgroundColor: "white", 
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 5,
-    elevation: 5,
+    borderWidth: 0.5,
+    borderColor: "#ccc",
   },
   attachmentModal: {
-    height: 290,
+    height: 300,
     backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1476,11 +1473,10 @@ const styles = StyleSheet.create({
     color: "#555",
   },
   recordingModal: {
-    height: 290,
+    height: 300,
     backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
-    
     
   },
   recordingText: {
@@ -1504,11 +1500,11 @@ const styles = StyleSheet.create({
     marginBottom: 280,
   },
   imageModalContainer: {
-    height: 290,
+    height: 300,
     backgroundColor: '#fff',
   },
   stickerContainer: {
-    height: 290,
+    height: 300,
   },
   stickerCategoryScroll: {
     width: '100%',
