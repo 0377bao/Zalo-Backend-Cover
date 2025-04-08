@@ -16,6 +16,7 @@ const Profile = ({ navigation, route }) => {
 
   const [userName, setUsername] = useState('');
   const [avatar, setAvatar] = useState('');
+  const [phone, setPhone] = useState('');
 
   useEffect(() => {
     const fetchUserName = async () => {
@@ -24,10 +25,14 @@ const Profile = ({ navigation, route }) => {
         if (storedUser !== null) {
           const parsedUser = JSON.parse(storedUser);
           const userResponse = await axiosConfig().get(`/user-service/api/user/getDetailUser/${parsedUser.userID}`);
+          const userPhone = parsedUser.phone;
+          setPhone(userPhone);
           console.log(userResponse.data);
           console.log("User avatar", userResponse.data.data.avatar);
+          console.log("User phone: ", userPhone);
           setUsername(userResponse.data.data.name);
           setAvatar(userResponse.data.data.avatar);
+          setPhone(userPhone);
         }
       } catch (error) {
         console.log('Lỗi lấy userCurrent:', error);
@@ -40,7 +45,7 @@ const Profile = ({ navigation, route }) => {
   return (
     <>
       <StatusBarIOS />
-      <GlobalHeader route={{ name: "profile" }} navigation={navigation} />
+      <GlobalHeader route={{ name: "profile", userName, avatar, phone }} navigation={navigation} />
       <ScrollView
         contentContainerStyle={style.container}
         showsHorizontalScrollIndicator={false}

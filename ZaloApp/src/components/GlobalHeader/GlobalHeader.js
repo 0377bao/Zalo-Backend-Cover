@@ -19,7 +19,7 @@ const GlobalHeader = (props) => {
   const [showIcon, setShowIcon] = useState(false);
   const [input, setInput] = useState("");
   const inputRef = useRef();
-  const { userName  } = props.route.params || {};
+ 
   const renderRightIconByRouteName = (route, navigation, showIcon) => {
     switch (route.name.toLowerCase()) {
       case "chatlist": {
@@ -101,6 +101,10 @@ const GlobalHeader = (props) => {
         );
       }
       case "profile": {
+        const { userName, avatar, phone  } = props.route || {};
+        console.log("Retrieved userName: ", userName);
+        console.log("Retrieved avatar: ", avatar);
+        console.log("Retrieved phone: ", phone);
         return (
           <Pressable
             style={{
@@ -108,7 +112,7 @@ const GlobalHeader = (props) => {
               flexDirection: "row",
               justifyContent: "flex-end",
             }}
-            onPress={() => navigation.navigate("Setting", {userName})}
+            onPress={() => navigation.navigate("Setting", {userName, avatar, phone})}
           >
             <Icon7 name="settings" size={22} color={"white"} />;
           </Pressable>
