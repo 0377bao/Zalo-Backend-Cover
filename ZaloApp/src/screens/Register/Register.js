@@ -266,13 +266,13 @@ const Register = ({ navigation, route }) => {
                       console.log(checkPhone);
                       if (!checkPhone) {
                         // gửi mã xác thực
-                        const sms = await axiosConfig().post(
-                          "/user-service/api/account/send-otp",
-                          {
-                            toPhone: inputValue,
-                          }
-                        );
-                        console.log(sms.data);
+                        // const sms = await axiosConfig().post(
+                        //   "/user-service/api/account/send-otp",
+                        //   {
+                        //     toPhone: inputValue,
+                        //   }
+                        // );
+                        // console.log(sms.data);
                         navigation.navigate("VerifyAccount", {
                           phoneNumber: inputValue,
                         });
