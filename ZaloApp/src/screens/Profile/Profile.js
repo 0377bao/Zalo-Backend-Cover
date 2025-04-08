@@ -16,6 +16,9 @@ const Profile = ({ navigation, route }) => {
 
   const [userName, setUsername] = useState('');
   const [avatar, setAvatar] = useState('');
+  const [phone, setPhone] = useState('');
+  const [gender, setGender] = useState('');
+  const [dob, setDob] = useState('');
 
   useEffect(() => {
     const fetchUserName = async () => {
@@ -24,10 +27,18 @@ const Profile = ({ navigation, route }) => {
         if (storedUser !== null) {
           const parsedUser = JSON.parse(storedUser);
           const userResponse = await axiosConfig().get(`/user-service/api/user/getDetailUser/${parsedUser.userID}`);
-          console.log(userResponse.data);
-          console.log("User avatar", userResponse.data.data.avatar);
+          const userPhone = parsedUser.phone;        
+          console.log("User data:",userResponse.data);
+          console.log("User information:");
+          console.log("User avatar:", userResponse.data.data.avatar);
+          console.log("User phone:", userPhone);
+          console.log("Gender:", userResponse.data.data.gender);
+          console.log("Date of Birth:", userResponse.data.data.dob);
           setUsername(userResponse.data.data.name);
           setAvatar(userResponse.data.data.avatar);
+          setPhone(userPhone);
+          setGender(userResponse.data.data.gender);
+          setDob(userResponse.data.data.dob);
         }
       } catch (error) {
         console.log('Lỗi lấy userCurrent:', error);
@@ -40,7 +51,7 @@ const Profile = ({ navigation, route }) => {
   return (
     <>
       <StatusBarIOS />
-      <GlobalHeader route={{ name: "profile" }} navigation={navigation} />
+      <GlobalHeader route={{ name: "profile", userName, avatar, phone, gender, dob }} navigation={navigation} />
       <ScrollView
         contentContainerStyle={style.container}
         showsHorizontalScrollIndicator={false}
@@ -50,7 +61,7 @@ const Profile = ({ navigation, route }) => {
         <View style={[style.componentStyle, { flex: 0.1 }]}>
           {/* 1.1 */}
           <TouchableOpacity style={[style.componentStyleItem, { flex: 1 }]}
-          onPress={() => navigation.navigate("UserProfile", {userName})}>
+          onPress={() => navigation.navigate("UserProfile", {userName, avatar, phone, gender, dob})}>
             <View
               style={[
                 style.iconBtn,

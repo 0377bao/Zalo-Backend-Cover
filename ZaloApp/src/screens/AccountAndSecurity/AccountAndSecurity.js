@@ -11,7 +11,10 @@ import {
 } from "react-native";
 import { Ionicons, Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import AntDesign from "react-native-vector-icons/AntDesign";
-const AccountSecurityScreen = ({navigation}) => {
+const AccountSecurityScreen = ({navigation, route}) => {
+
+  const {userName, avatar, phone, gender, dob} = route.params || {};
+
   return (
     <ScrollView style={styles.container}>
       <View
@@ -37,12 +40,14 @@ const AccountSecurityScreen = ({navigation}) => {
       <View style={{ padding: 16 }}>
         <Text style={styles.sectionTitle}>Tài khoản</Text>
 
-        <TouchableOpacity style={styles.row}>
+        <TouchableOpacity style={styles.row}
+        onPress={() => navigation.navigate("ViewProfile", {userName, avatar, gender, dob})}
+        >
           <View style={[styles.rowContent, {flexDirection: "row", height: 80, borderWidth: 1, 
           borderColor: "#eee", borderRadius: 10
           }]}>
             <View style={[styles.rowLeft, {justifyContent: "center", alignItems: "center"}]}>
-                <Image source={require("../../../assets/img/Profile/Default profile.jpg")}
+                <Image source={avatar ? {uri: avatar} : require("../../../assets/img/Profile/Default profile.jpg")}
                 style={{height: 60, width: 60, borderRadius: 30}}
                 />
             </View>
@@ -56,7 +61,7 @@ const AccountSecurityScreen = ({navigation}) => {
                 gap: 5,
                 }]}>
                 <Text style={[styles.label, {fontSize: 13, fontWeight: "0", color: "#888"}]}>Thông tin cá nhân</Text>
-                <Text style={[styles.value, {marginLeft: 0, fontWeight: "bold"}]}>Đồng Mạnh Dũng</Text>
+                <Text style={[styles.value, {marginLeft: 0, fontWeight: "bold"}]}>{userName}</Text>
             </View>
             <View style={[styles.rowRight, {justifyContent: "center", alignItems: "center", width: "10%"}]}>
                 <Ionicons name="chevron-forward-outline" size={25} color="#888" />
@@ -68,7 +73,7 @@ const AccountSecurityScreen = ({navigation}) => {
           <Feather name="phone" size={20} color="#333" />
             <View style={{flexDirection: "column", width: "100%", paddingLeft: 12}}>
                 <Text style={styles.label}>Số điện thoại</Text>
-                <Text style={[styles.value, {marginLeft: 0, color: "#888"}]}>(+84) 963 439 045</Text>
+                <Text style={[styles.value, {marginLeft: 0, color: "#888"}]}>{phone}</Text>
             </View>
         </View>
 

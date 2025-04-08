@@ -9,7 +9,7 @@ import { RadioButton } from 'react-native-paper';
 import CustomDatePicker from '../../components/UserProfileTool/CustomDatePicker';
 
 const UserProfile = ({ navigation, route }) => {
-    const {userName} = route.params;
+    const {userName, avatar, phone, gender, dob} = route.params;
     
     const dataTool = [
         {
@@ -133,7 +133,7 @@ const UserProfile = ({ navigation, route }) => {
         <View style={style.avatarContainer}>
           <TouchableOpacity style={style.avatarItem}>
             <Image
-              source={require("../../../assets/img/Profile/Default profile.jpg")}
+              source={avatar ? { uri: avatar } : require("../../../assets/img/Profile/Default profile.jpg")}
               style={{ width: "100%", height: "100%", borderRadius: 75 }}
             ></Image>
           </TouchableOpacity>
@@ -175,7 +175,7 @@ const UserProfile = ({ navigation, route }) => {
         <View style={style.diaryEntryContainer}>
           <View style={style.imageContainer}>
             <Image
-              source={require("../../../assets/img/Profile/Default profile.jpg")}
+              source={avatar ? { uri: avatar } : require("../../../assets/img/Profile/Default profile.jpg")}
               style={style.image}
             />
           </View>
