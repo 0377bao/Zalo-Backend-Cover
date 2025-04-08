@@ -17,13 +17,15 @@ import {
 } from "react-native";
 import FontAwesome6Icon from "react-native-vector-icons/FontAwesome6";
 import passwordValidator from "password-validator";
-import axiosConfig from "../../utilities/axios";
+import axiosConfig, { getInfoUser } from "../../utilities/axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImagePicker from "expo-image-picker";
 import { ChooseDayOfBirth } from "../../components";
 import Checkbox from "expo-checkbox";
 import { deEncodeUser } from "../../utilities/jwt/jwt";
 import axios from "axios";
+import { useDispatch } from "react-redux";
+import { getUser } from "../../redux/slice/UserReducer";
 
 const UpdateAccount = ({ navigation, route }) => {
   const [showPassWord, setShowPassWord] = useState({
@@ -43,6 +45,8 @@ const UpdateAccount = ({ navigation, route }) => {
     male: false,
     female: false,
   });
+
+  const dispatch = useDispatch();
 
   const handleActionButtonContinue = async () => {
     if (urlImage == "") {
@@ -92,15 +96,20 @@ const UpdateAccount = ({ navigation, route }) => {
           Alert.alert("Thông báo", "Tạo tài khoản thành công");
           navigation.navigate("Tab");
           const user = deEncodeUser(account.data.accessToken);
-          await AsyncStorage.setItem(
-            "userCurrent",
-            JSON.stringify({
-              userID: user.payload.userID,
-              phone: user.payload.phone,
-              accessToken: account.data.accessToken,
-              refreshToken: account.data.refreshToken,
-            })
-          );
+
+          // lưu dữ liệu vào redux và AsyncStorage
+          await Promise.all([
+            getInfoUser(user.payload.userID, dispatch, getUser),
+            AsyncStorage.setItem(
+              "userCurrent",
+              JSON.stringify({
+                userID: user.payload.userID,
+                phone: user.payload.phone,
+                accessToken: account.data.accessToken,
+                refreshToken: account.data.refreshToken,
+              })
+            ),
+          ]);
         } else {
           Alert.alert(
             "Thông báo",
@@ -165,7 +174,7 @@ const UpdateAccount = ({ navigation, route }) => {
         name: image.assets[0].fileName || "photo.jpg",
         type: image.assets[0].mimeType || "image/jpeg",
       };
-      console.log(file);
+      // console.log(file);
       setUrlImage(file);
     }
   };

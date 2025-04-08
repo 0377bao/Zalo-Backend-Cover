@@ -14,11 +14,17 @@ import AntDesign from "react-native-vector-icons/AntDesign";
 import axiosConfig from "../../utilities/axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { deEncodeUser } from "../../utilities/jwt/jwt";
+import { useDispatch } from "react-redux";
+import { getUser } from "../../redux/slice/UserReducer";
+import { getInfoUser } from "../../utilities/axios";
 
 const Login = ({ navigation }) => {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [isActiveButtonLogin, setIsActiveButtonLogin] = useState(false);
+
+  // khởi tạo dispatcher
+  const dispatch = useDispatch();
 
   const handleLogin = async () => {
     try {
@@ -35,8 +41,9 @@ const Login = ({ navigation }) => {
           Alert.alert("Thông báo", "Tài khoản hoặc khẩu không chính xác!");
           return;
         } else {
-          console.log(account.data.accessToken);
           const user = deEncodeUser(account.data.accessToken);
+          await getInfoUser(user.payload.userID, dispatch, getUser);
+          // lưu token vào AsyncStorage
           await AsyncStorage.setItem(
             "userCurrent",
             JSON.stringify({
@@ -69,7 +76,9 @@ const Login = ({ navigation }) => {
           },
         ]}
       >
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity
+          onPress={() => navigation.navigate("WelcomeCarousel")}
+        >
           <AntDesign
             name="left"
             size={20}
