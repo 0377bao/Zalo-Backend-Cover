@@ -9,8 +9,10 @@ import {
   SlArrowLeft,
 } from "../icons/icons";
 import UserAvatar from "components/UserAvatar/UserAvatar";
-import { useEffect, useMemo, useState } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import { UserProps } from "data/data";
+import { formatDateToDDMMYYYY } from "utils";
+import { jwtDecode } from "jwt-decode";
 
 const cx = classNames.bind(styles);
 
@@ -18,6 +20,15 @@ type ProfileProps = {
   user?: UserProps;
   isOpen: boolean;
   onClose: () => void;
+};
+
+type TokenPayload = {
+  exp: number;
+  iat: number;
+  payload: {
+    phone: string;
+    userID: number;
+  }
 };
 
 const years: number[] = Array.from({ length: 100 }, (_, i) => 2011 - i);
@@ -30,7 +41,14 @@ function getDaysInMonth(month: number, year: number): number[] {
   return Array.from({ length: daysInMonth }, (_, i) => i + 1);
 }
 
-function Profile({ isOpen, onClose }: ProfileProps) {
+function Profile({ user, isOpen, onClose }: ProfileProps) {
+  // lấy accessToken từ localStorage
+  const accessToken:any = localStorage.getItem("accessToken");
+  const [phoneNumber, setPhoneNumber] = useState<string>("");
+
+  // giải mã accessToken để lấy thông tin người dùng
+
+  const decodedToken = jwtDecode<TokenPayload>(accessToken);
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
   const [selectedYear, setSelectedYear] = useState<number>(2003);
   const [selectedMonth, setSelectedMonth] = useState<string>("03");
@@ -214,10 +232,7 @@ function Profile({ isOpen, onClose }: ProfileProps) {
                 <img src="https://res-zalo.zadn.vn/upload/media/2019/9/18/28_1568803270858_25195.jpg" />
                 <div className={cx("user-info")}>
                   <div className={cx("user-avatar")}>
-                    <UserAvatar
-                      imgUrl="https://cellphones.com.vn/sforum/wp-content/uploads/2023/12/anh-dai-dien-zalo-21.jpg"
-                      size={80}
-                    />
+                    <UserAvatar imgUrl={user?.avatar ?? ""} size={80} />
                     <button
                       className={cx("change-img")}
                       onClick={() => setIsEditPhoto(true)}
@@ -230,7 +245,7 @@ function Profile({ isOpen, onClose }: ProfileProps) {
                     </button>
                   </div>
                   <div className={cx("user-name")}>
-                    <h3>Thúy Kiều</h3>
+                    <h3>{user?.name}</h3>
                     <button
                       className={cx("icon-btn")}
                       onClick={() => setIsEditMode(true)}
@@ -244,15 +259,15 @@ function Profile({ isOpen, onClose }: ProfileProps) {
                 <h3>Thông tin cá nhân</h3>
                 <div className={cx("detail-item")}>
                   <span>Giới tính</span>
-                  <p>Nữ</p>
+                  <p>{user?.gender ? "Nam" : "Nữ"}</p>
                 </div>
                 <div className={cx("detail-item")}>
                   <span>Ngày sinh</span>
-                  <p>13/03/2003</p>
+                  <p>{formatDateToDDMMYYYY(user?.dob ?? "")}</p>
                 </div>
                 <div className={cx("detail-item")}>
                   <span>Điện thoại</span>
-                  <p>+84 123 456 789</p>
+                  <p>{decodedToken.payload.phone}</p>
                 </div>
                 <div>
                   <span>

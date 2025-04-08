@@ -50,11 +50,9 @@ const Login: React.FC = () => {
         socket?.on(
           `session-expired-${response.data.sessionId}`,
           (data: { message: string }) => {
-            if (user) {
               console.log("Session Expired:", data.message);
               alert(data.message + ". Please generate a new QR code.");
               setIsTimeout(true);
-            }
           }
         );
         // Lắng nghe sự kiện đăng nhập thành công cho sessionId này
@@ -63,6 +61,7 @@ const Login: React.FC = () => {
           (data: { accessToken: string }) => {
             console.log("Login Successful:", data);
             localStorage.setItem("accessToken", data.accessToken);
+            console.log("Access Token:", data.accessToken);
             navigate("/home");
           }
         );

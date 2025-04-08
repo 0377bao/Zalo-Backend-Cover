@@ -21,7 +21,6 @@ function Sidebar() {
   const user: UserProps = storedUser ? JSON.parse(storedUser) : null;
 
   console.log("user", user);
-  console.log("userimg", user?.avatar);
   const [activeTop, setActiveTop] = useState<number>(1);
   const [activeBottom, setActiveBottom] = useState<number | null>(1);
 

@@ -19,7 +19,7 @@ import {
 export type UserProps = {
   userID: number;
   name: string;
-  dob: Date;
+  dob: string;
   gender: boolean;
   avatar: string;
   background: string;
