@@ -24,6 +24,50 @@ class UserService {
             }
         })
     }
+    updateUser(user) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const {userName, avtUrl, bgrUrl, bio, dob, gender, userID} = user;
+                
+                const userFind = await User.findByPk(userID);
+                if(!userFind) {
+                    resolve({
+                        status: "ERR",
+                        message: "User not found",
+                    })
+                } else {
+                    // Chỉ lấy các field được truyền vào
+                    const updateData = {};
+                    if (userName) updateData.name = userName;
+                    if (avtUrl) updateData.avatar = avtUrl;
+                    if (bgrUrl) updateData.background = bgrUrl;
+                    if (bio) updateData.bio = bio;
+                    if (dob) updateData.dob = dob;
+                    if (gender) updateData.gender = gender;
+
+                    if (Object.keys(updateData).length === 0) {
+                        resolve({
+                            status: "ERR",
+                            message: "Nothing to update",
+                        })
+                    }
+                    console.log(updateData);
+                    
+                    // Cập nhật
+                    await User.update(updateData, { where: { userID } });
+                    const userNew = await User.findOne({ where: { userID } });;
+                    resolve({
+                        status: "OK",
+                        message: "Update account successfully",
+                        userNew
+                    })
+                }
+            } catch(e) {
+                console.log(e);
+                reject(e)
+            }
+        })
+    }
 }
 
 module.exports = new UserService();

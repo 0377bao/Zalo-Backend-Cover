@@ -1,7 +1,7 @@
 const express = require('express');
 const AccountController = require('../controllers/AccountController');
 const { authUser } = require('../middleware/AuthMiddleware');
-const { upload } = require('../middleware/upLoad');
+const { upload, uploadUpdateUser } = require('../middleware/upLoad');
 
 const router = express.Router();
 

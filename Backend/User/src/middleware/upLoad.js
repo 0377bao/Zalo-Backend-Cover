@@ -12,4 +12,14 @@ const upload = multer({
     }
 }).single("image");
 
-module.exports = {upload}
+const uploadUpdateUser = multer({
+    storage: storage,
+    limits: {
+        fileSize: 1024 * 1024 * 5
+    }
+}).fields([
+    { name: "avatar", maxCount: 1 },
+    { name: "background", maxCount: 1 }
+]);
+
+module.exports = {upload, uploadUpdateUser}

@@ -203,7 +203,6 @@ class AccountController {
             res.status(404).json(e)
         }
     }
-    
     // post /send-otp
     async sendOtp(req, res) {
         try {
