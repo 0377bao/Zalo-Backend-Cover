@@ -7,6 +7,9 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
+    "extra": {
+      "SALT": "access_token"
+    },
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
@@ -14,15 +17,23 @@
     },
     "ios": {
       "supportsTablet": true,
+      "bundleIdentifier": "com.anonymous.ZaloApp",
+      "permissions": ["microphone", "camera"],
       "infoPlist": {
-        "NSCameraUsageDescription": "Ứng dụng cần quyền truy cập camera để quét mã QR."
+        "NSMicrophoneUsageDescription": "Ứng dụng của bạn cần quyền truy cập micro để ghi âm.",
+        "NSCameraUsageDescription": "Ứng dụng cần truy cập camera để quét mã QR"
       }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA"
+      ],
+      "package": "com.anonymous.ZaloApp"
     },
     "web": {
       "favicon": "./assets/favicon.png"

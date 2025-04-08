@@ -12,14 +12,17 @@ import {
   Image,
   Button,
   Modal,
+  KeyboardAvoidingView,
+  ScrollView,
 } from "react-native";
 import FontAwesome6Icon from "react-native-vector-icons/FontAwesome6";
 import passwordValidator from "password-validator";
 import axiosConfig from "../../utilities/axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImagePicker from "expo-image-picker";
-import { CalendarCustom } from "../../components";
+import { ChooseDayOfBirth } from "../../components";
 import Checkbox from "expo-checkbox";
+import { deEncodeUser } from "../../utilities/jwt/jwt";
 
 const UpdateAccount = ({ navigation, route }) => {
   const [showPassWord, setShowPassWord] = useState({
@@ -35,11 +38,23 @@ const UpdateAccount = ({ navigation, route }) => {
   const [urlImage, setUrlImage] = useState("");
   const [dayOfBirth, setDayOfBirth] = useState("");
   const [openModalDayOfBirth, setOpenModalDayOfBirth] = useState(false);
+  const [gender, setGender] = useState({
+    male: false,
+    female: false,
+  });
 
   const handleActionButtonContinue = async () => {
-    if (username == "") {
+    if (urlImage == "") {
+      Alert.alert("Thông báo", "Vui lòng chọn ảnh đại diện!");
+      return;
+    } else if (username == "") {
       Alert.alert("Thống báo", "Vui lòng nhập tên tài khoản!");
-
+      return;
+    } else if (dayOfBirth == "") {
+      Alert.alert("Thông báo", "Vui lòng nhập ngày sinh");
+      return;
+    } else if (gender.male == false && gender.female == false) {
+      Alert.alert("Thông báo", "Vui lòng chọn giới tính");
       return;
     } else if (password == "") {
       Alert.alert("Thống báo", "Vui lòng nhập mật khẩu!");
@@ -47,29 +62,50 @@ const UpdateAccount = ({ navigation, route }) => {
     } else if (password != passwordAgain) {
       Alert.alert(
         "Thống báo",
-        "Mật khẩu và xác nhận mật khẩu không khớp. Vui long kiểm tra lại!"
+        "Mật khẩu và xác nhận mật khẩu không khớp. Vui lòng kiểm tra lại!"
       );
       return;
     } else {
+      console.log(urlImage);
       // tạo account
+      const formData = new FormData();
+      formData.append("image", urlImage);
+      formData.append("phone", route?.params?.phone);
+      formData.append("confirmPassword", passwordAgain);
+      formData.append("password", password);
+      formData.append("userName", username);
+      formData.append("dob", new Date(dayOfBirth).toISOString());
+      formData.append(
+        "gender",
+        gender.male == true ? gender.male : gender.female // nam : 1 - nữ 0
+      );
       try {
         const account = await axiosConfig().post(
           "/user-service/api/account/sign-up",
-          {
-            phone: route.params?.phone,
-            password: password,
-            confirmPassword: passwordAgain,
-            userName: username,
-          }
+          formData
         );
-        if (account.data) {
-          AsyncStorage.setItem("userCurrent", JSON.stringify(account.data));
+        if (account.data.status == "OK") {
           Alert.alert("Thông báo", "Tạo tài khoản thành công");
           navigation.navigate("Tab");
+          const user = deEncodeUser(account.data.accessToken);
+          await AsyncStorage.setItem(
+            "userCurrent",
+            JSON.stringify({
+              userID: user.payload.userID,
+              phone: user.payload.phone,
+              accessToken: account.data.accessToken,
+              refreshToken: account.data.refreshToken,
+            })
+          );
+        } else {
+          Alert.alert(
+            "Thông báo",
+            `Tạo tài khoản không thành công.\n${account.data.message}`
+          );
         }
       } catch (err) {
         if (err.response) {
-          const { message, status } = err.response;
+          const { message, status } = err.response.data;
           Alert.alert(
             "Thông báo",
             `Tạo tài khoản không thành công vì: ${status}: ${message} `
@@ -120,82 +156,155 @@ const UpdateAccount = ({ navigation, route }) => {
     });
 
     if (!image.canceled) {
-      setUrlImage(image.assets[0].uri);
+      const file = {
+        uri: image.assets[0].uri,
+        name: image.assets[0].fileName || "photo.jpg",
+        type: image.assets[0].mimeType || "image/jpeg",
+      };
+      console.log(file);
+      setUrlImage(file);
     }
   };
   return (
-    <View style={styles.container}>
-      {Platform.OS === "ios" ? (
-        <View style={{ width: "100%", height: 40 }} />
-      ) : (
-        <></>
-      )}
-      <Pressable style={styles.header} onPress={() => navigation.goBack("")}>
-        <FontAwesome6Icon name="arrow-left" size={20} />
-      </Pressable>
-      <View style={styles.containerImage}>
-        <Image
-          source={{
-            uri:
-              urlImage === ""
-                ? "https://cdn-icons-png.flaticon.com/512/6596/6596121.png"
-                : `${urlImage}`,
-          }}
-          style={{ width: 140, height: 140, borderRadius: 75 }}
-        />
-        <View style={{ width: "100%", alignItems: "center" }}>
-          <TouchableOpacity
-            style={{
-              width: 120,
-              height: 40,
-              borderRadius: 10,
-              backgroundColor: "#1169fe",
-              alignItems: "center",
-              justifyContent: "center",
-              marginTop: 12,
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <ScrollView style={styles.container}>
+        {Platform.OS === "ios" ? (
+          <View style={{ width: "100%", height: 40 }} />
+        ) : (
+          <></>
+        )}
+        <Pressable style={styles.header} onPress={() => navigation.goBack("")}>
+          <FontAwesome6Icon name="arrow-left" size={20} />
+        </Pressable>
+        <View style={styles.containerImage}>
+          <Image
+            source={{
+              uri:
+                urlImage === ""
+                  ? "https://cdn-icons-png.flaticon.com/512/6596/6596121.png"
+                  : `${urlImage.uri}`,
             }}
-            onPress={handleChooseAvatar}
-          >
-            <Text style={{ fontSize: 16, fontWeight: "bold", color: "white" }}>
-              Chọn avatar
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-      <View style={styles.content}>
-        <View style={styles.contentItem}>
-          <Text style={styles.textOfContentItem}>Nhập tên người dùng</Text>
-          <TextInput
-            style={[
-              styles.inputInContent,
-              {
-                width: "100%",
-                borderColor: "rgba(0, 0, 0, 0.5)",
-                borderWidth: 1,
-                borderRadius: 8,
-              },
-            ]}
-            numberOfLines={1}
-            value={username}
-            onChangeText={(text) => setUsername(text)}
+            style={{ width: 140, height: 140, borderRadius: 75 }}
           />
+          <View style={{ width: "100%", alignItems: "center" }}>
+            <TouchableOpacity
+              style={{
+                width: 120,
+                height: 40,
+                borderRadius: 10,
+                backgroundColor: "#1169fe",
+                alignItems: "center",
+                justifyContent: "center",
+                marginTop: 12,
+              }}
+              onPress={handleChooseAvatar}
+            >
+              <Text
+                style={{ fontSize: 16, fontWeight: "bold", color: "white" }}
+              >
+                Chọn avatar
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
+        <View style={styles.content}>
+          <View style={styles.contentItem}>
+            <Text style={styles.textOfContentItem}>Nhập tên người dùng</Text>
+            <TextInput
+              style={[
+                styles.inputInContent,
+                {
+                  width: "100%",
+                  borderColor: "rgba(0, 0, 0, 0.5)",
+                  borderWidth: 1,
+                  borderRadius: 8,
+                },
+              ]}
+              numberOfLines={1}
+              value={username}
+              onChangeText={(text) => setUsername(text)}
+            />
+          </View>
 
-        <View
-          style={{
-            flexDirection: "row",
-            width: "100%",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <View style={[styles.contentItem, { width: "50%" }]}>
-            <Text style={styles.textOfContentItem}>Nhập ngày sinh</Text>
+          <View
+            style={{
+              flexDirection: "row",
+              width: "100%",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <View style={[styles.contentItem, { width: "50%" }]}>
+              <Text style={styles.textOfContentItem}>Nhập ngày sinh</Text>
+              <View style={styles.groupInput}>
+                <TextInput
+                  style={styles.inputInContent}
+                  numberOfLines={1}
+                  value={dayOfBirth}
+                />
+                <Pressable
+                  style={{
+                    width: "15%",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexDirection: "row",
+                  }}
+                  onPress={() => setOpenModalDayOfBirth(true)}
+                >
+                  <FontAwesome6Icon name="calendar" size={20} />
+                </Pressable>
+              </View>
+            </View>
+            <View style={[styles.contentItem, { width: "45%" }]}>
+              <Text style={styles.textOfContentItem}>Giới tính</Text>
+              <View
+                style={[
+                  styles.groupInput,
+                  { height: 45, paddingHorizontal: 15 },
+                ]}
+              >
+                <View style={{ flexDirection: "row", gap: 10 }}>
+                  <Checkbox
+                    value={gender.male}
+                    onValueChange={() =>
+                      setGender((prev) => ({ male: !prev.male, female: false }))
+                    }
+                    style={{ borderRadius: 20 }}
+                  />
+                  <Text style={{ fontSize: 15 }}>Nam</Text>
+                </View>
+                <View style={{ flexDirection: "row", gap: 10 }}>
+                  <Checkbox
+                    value={gender.female}
+                    onValueChange={() =>
+                      setGender((prev) => ({
+                        male: false,
+                        female: !prev.female,
+                      }))
+                    }
+                    style={{ borderRadius: 20 }}
+                  />
+                  <Text style={{ fontSize: 15 }}>Nữ</Text>
+                </View>
+              </View>
+            </View>
+          </View>
+          <View style={styles.contentItem}>
+            <Text style={styles.textOfContentItem}>Nhập mật khẩu</Text>
             <View style={styles.groupInput}>
               <TextInput
+                ref={inputPasswordRef}
                 style={styles.inputInContent}
                 numberOfLines={1}
-                value={dayOfBirth}
+                secureTextEntry={!showPassWord.newPassword}
+                value={password}
+                onChangeText={(text) => setPassword(text)}
+                onBlur={() => {
+                  handleVerifyPassword(password);
+                }}
               />
               <Pressable
                 style={{
@@ -204,150 +313,129 @@ const UpdateAccount = ({ navigation, route }) => {
                   justifyContent: "center",
                   flexDirection: "row",
                 }}
-                onPress={() => setOpenModalDayOfBirth(true)}
+                onPress={() =>
+                  setShowPassWord((prev) => ({
+                    ...prev,
+                    newPassword: !prev.newPassword,
+                  }))
+                }
               >
-                <FontAwesome6Icon name="calendar" size={20} />
+                {showPassWord.newPassword && (
+                  <FontAwesome6Icon
+                    name="eye"
+                    size={20}
+                    style={{ textAlign: "center" }}
+                  />
+                )}
+                {!showPassWord.newPassword && (
+                  <FontAwesome6Icon
+                    name="eye-slash"
+                    size={20}
+                    style={{ textAlign: "center" }}
+                  />
+                )}
               </Pressable>
             </View>
           </View>
-          <View style={[styles.contentItem, { width: "45%" }]}>
-            <Text style={styles.textOfContentItem}>Giới tính</Text>
-            <View
-              style={[styles.groupInput, { height: 45, paddingHorizontal: 4 }]}
-            >
-              <View style={{ flexDirection: "row", gap: 10 }}>
-                <Checkbox value={false} />
-                <Text style={{ fontSize: 15 }}>Nam</Text>
-              </View>
-              <View style={{ flexDirection: "row", gap: 10 }}>
-                <Checkbox value={false} />
-                <Text style={{ fontSize: 15 }}>Nữ</Text>
-              </View>
+          <View style={styles.contentItem}>
+            <Text style={styles.textOfContentItem}>Xác nhận mật khẩu</Text>
+            <View style={styles.groupInput}>
+              <TextInput
+                style={styles.inputInContent}
+                numberOfLines={1}
+                secureTextEntry={!showPassWord.newPasswordAgain}
+                value={passwordAgain}
+                onChangeText={(text) => setPasswordAgain(text)}
+              />
+              <Pressable
+                style={{
+                  width: "15%",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexDirection: "row",
+                }}
+                onPress={() =>
+                  setShowPassWord((prev) => ({
+                    ...prev,
+                    newPasswordAgain: !prev.newPasswordAgain,
+                  }))
+                }
+              >
+                {showPassWord.newPasswordAgain && (
+                  <FontAwesome6Icon
+                    name="eye"
+                    size={20}
+                    style={{ textAlign: "center" }}
+                  />
+                )}
+                {!showPassWord.newPasswordAgain && (
+                  <FontAwesome6Icon
+                    name="eye-slash"
+                    size={20}
+                    style={{ textAlign: "center" }}
+                  />
+                )}
+              </Pressable>
             </View>
           </View>
         </View>
-        <View style={styles.contentItem}>
-          <Text style={styles.textOfContentItem}>Nhập mật khẩu</Text>
-          <View style={styles.groupInput}>
-            <TextInput
-              ref={inputPasswordRef}
-              style={styles.inputInContent}
-              numberOfLines={1}
-              secureTextEntry={!showPassWord.newPassword}
-              value={password}
-              onChangeText={(text) => setPassword(text)}
-              onBlur={() => {
-                handleVerifyPassword(password);
-              }}
-            />
-            <Pressable
-              style={{
-                width: "15%",
-                alignItems: "center",
-                justifyContent: "center",
-                flexDirection: "row",
-              }}
-              onPress={() =>
-                setShowPassWord((prev) => ({
-                  ...prev,
-                  newPassword: !prev.newPassword,
-                }))
-              }
-            >
-              {showPassWord.newPassword && (
-                <FontAwesome6Icon
-                  name="eye"
-                  size={20}
-                  style={{ textAlign: "center" }}
-                />
-              )}
-              {!showPassWord.newPassword && (
-                <FontAwesome6Icon
-                  name="eye-slash"
-                  size={20}
-                  style={{ textAlign: "center" }}
-                />
-              )}
-            </Pressable>
-          </View>
-        </View>
-        <View style={styles.contentItem}>
-          <Text style={styles.textOfContentItem}>Xác nhận mật khẩu</Text>
-          <View style={styles.groupInput}>
-            <TextInput
-              style={styles.inputInContent}
-              numberOfLines={1}
-              secureTextEntry={!showPassWord.newPasswordAgain}
-              value={passwordAgain}
-              onChangeText={(text) => setPasswordAgain(text)}
-            />
-            <Pressable
-              style={{
-                width: "15%",
-                alignItems: "center",
-                justifyContent: "center",
-                flexDirection: "row",
-              }}
-              onPress={() =>
-                setShowPassWord((prev) => ({
-                  ...prev,
-                  newPasswordAgain: !prev.newPasswordAgain,
-                }))
-              }
-            >
-              {showPassWord.newPasswordAgain && (
-                <FontAwesome6Icon
-                  name="eye"
-                  size={20}
-                  style={{ textAlign: "center" }}
-                />
-              )}
-              {!showPassWord.newPasswordAgain && (
-                <FontAwesome6Icon
-                  name="eye-slash"
-                  size={20}
-                  style={{ textAlign: "center" }}
-                />
-              )}
-            </Pressable>
-          </View>
-        </View>
-      </View>
-      <View style={{ width: "100%", alignItems: "center" }}>
-        <TouchableOpacity
-          style={[
-            styles.buttonAction,
-            {
-              backgroundColor: "#1068fe",
-            },
-          ]}
-          onPress={() => handleActionButtonContinue()}
-        >
-          <Text
+        <View style={{ width: "100%", alignItems: "center" }}>
+          <TouchableOpacity
             style={[
-              styles.textInputButton,
+              styles.buttonAction,
               {
-                color: "white",
+                backgroundColor: "#1068fe",
               },
             ]}
+            onPress={() => handleActionButtonContinue()}
           >
-            Tiếp tục
-          </Text>
-        </TouchableOpacity>
-      </View>
-      <Modal transparent={true} visible={true}>
-        <View
-          style={{
-            position: "absolute",
-            top: 0,
-            right: 0,
-            left: 0,
-            backgroundColor: "rgba(0, 0, 0, 0.4)",
-          }}
-        ></View>
-      </Modal>
-      <StatusBar style="auto" />
-    </View>
+            <Text
+              style={[
+                styles.textInputButton,
+                {
+                  color: "white",
+                },
+              ]}
+            >
+              Tiếp tục
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <Modal transparent={true} visible={openModalDayOfBirth}>
+          <View
+            style={{
+              position: "absolute",
+              top: 0,
+              right: 0,
+              left: 0,
+              bottom: 0,
+              backgroundColor: "rgba(0, 0, 0, 0.4)",
+              alignItems: "center",
+            }}
+          >
+            <View
+              style={{
+                width: "90%",
+                top: "35%",
+                backgroundColor: "white",
+                flexDirection: "row",
+                height: 200,
+                borderRadius: 10,
+              }}
+            >
+              <ChooseDayOfBirth
+                width={"100%"}
+                handleAcceptDayOfBirth={(day, month, year) => {
+                  setDayOfBirth(day + "-" + month + "-" + year);
+                  setOpenModalDayOfBirth(false);
+                }}
+              />
+            </View>
+          </View>
+        </Modal>
+        <StatusBar style="auto" />
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 };
 const styles = StyleSheet.create({
@@ -381,6 +469,7 @@ const styles = StyleSheet.create({
     width: "85%",
     height: 45,
     fontSize: 16,
+    paddingLeft: 10,
   },
   groupInput: {
     flexDirection: "row",

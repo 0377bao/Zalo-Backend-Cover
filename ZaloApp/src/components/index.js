@@ -15,6 +15,7 @@ import CommentList from "./CommentList/CommentList";
 import TagItem from "./TagItem/TagItem";
 import NotificationItem from "./NotificationItem/NotificationItem";
 import FriendItem from "./FriendItem/FriendItem";
+import ChooseDayOfBirth from "./ChooseDayOfBirth/ChooseDayOfBirth";
 export {
   GlobalHeader,
   Suggest,
@@ -33,4 +34,5 @@ export {
   TagItem,
   NotificationItem,
   FriendItem,
+  ChooseDayOfBirth,
 };

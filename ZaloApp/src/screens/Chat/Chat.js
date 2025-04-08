@@ -15,146 +15,32 @@ import {
   Keyboard,
   Switch,
   ScrollView,
-  PermissionsAndroid
+  PermissionsAndroid,
+  Alert,
+  Linking,
 } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import AntDesign from "react-native-vector-icons/AntDesign";
 import Feather from "react-native-vector-icons/Feather";
-import Entypo from "react-native-vector-icons/Entypo";
+import FontAwesome5 from "react-native-vector-icons/FontAwesome5";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import Octicons from "react-native-vector-icons/Octicons";
 import {StatusBarIOS, ChooseImageItem} from '../../components'
-import FontAwesome5Icon from "react-native-vector-icons/FontAwesome5";
 import * as MediaLibrary from 'expo-media-library';
-import AudioRecorderPlayer from "react-native-audio-recorder-player";
+import * as ImagePicker from "expo-image-picker";
 import { Audio } from "expo-av";
-import * as Permissions from 'expo-permissions';
-
-
-
-const audioRecorderPlayer = new AudioRecorderPlayer();
+import * as FileSystem from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
+import Entypo from "react-native-vector-icons/Entypo";
+import * as DocumentPicker from 'expo-document-picker';
 
 const ChatScreen = ({ route, navigation }) => {
   const { item } = route.params;
   const flatListRef = useRef(null);
   const [newMessage, setNewMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  // Message Data
-  const [messages, setMessages] = useState([
-   
-  ]);
+  const [messages, setMessages] = useState([]);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
-
-  // Recording Modal
-  const [isRecordingModalVisible, setRecordingModalVisible] = useState(false);
-  const [isSpeechToText, setIsSpeechToText] = React.useState(false);
-  const [isMicActive, setMicActive] = useState(false);
-  const toggleRecordingModal = () => {
-    setRecordingModalVisible(!isRecordingModalVisible);
-    setMicActive(!isMicActive); 
-    setEllipsisHorizontalVisible(false);
-    setChooseImageVisible(false);
-    setChooseStickerVisible(false);
-    setChooseImageActive(false);
-    setChooseStickerActive(false);
-    setEllipsisHorizontalActive(false);
-  };
-  const [isRecording, setIsRecording] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [audioRef, setAudioRef] = useState(null);
-  const [recording, setRecording] = useState(null);
-  const [recordingStartTime, setRecordingStartTime] = useState(null);
-  const [recordingDuration, setRecordingDuration] = useState(0); 
-  
-  const formatDuration = (durationInSeconds) => {
-    const minutes = Math.floor(durationInSeconds / 60);
-    const seconds = durationInSeconds % 60;
-    const formattedMinutes = minutes < 10 ? `0${minutes}` : `${minutes}`;
-    const formattedSeconds = seconds < 10 ? `0${seconds}` : `${seconds}`;
-    return `${formattedMinutes}:${formattedSeconds}`;
-  };
-  
-  const startRecording = async () => {
-    try {
-      if (recording) {
-        console.warn("Đang có một bản ghi âm chưa dừng, hãy thử lại!");
-        await stopRecording(); 
-        return;
-      }
-
-      setIsRecording(true);
-      await Audio.requestPermissionsAsync();
-      await Audio.setAudioModeAsync({ 
-        allowsRecordingIOS: true,
-        playsInSilentModeIOS: true,
-      });
-
-      const newRecording = new Audio.Recording();
-      await newRecording.prepareToRecordAsync(Audio.RECORDING_OPTIONS_PRESET_LOW_QUALITY);
-      await newRecording.startAsync();
-      setRecording(newRecording);
-      setRecordingStartTime(Date.now());
-    } catch (err) {
-      console.error("Failed to start recording", err);
-    }
-  };
-
-  const stopRecording = async () => {
-    try {
-      if (!recording) return;
-  
-      setIsRecording(false);
-      await recording.stopAndUnloadAsync();
-      const uri = recording.getURI();
-      console.log("Recording stopped and stored at", uri);
-      setRecording(null);
-
-      const endTime = Date.now();
-      const duration = Math.floor((endTime - recordingStartTime) / 1000);
-      const formattedDuration = formatDuration(duration);
-      setRecordingDuration(duration);
-      setRecordingStartTime(null);
-      console.log(await recording.getStatusAsync());
-
-      console.log("Formatted Duration", formattedDuration);
-  
-      if (uri) {
-        setMessages((prevMessages) => [
-          ...prevMessages,
-          {
-            id: Date.now().toString(),
-            sender: "me",
-            type: "audio",
-            uri: uri,
-            time: new Date().toLocaleTimeString("en-GB", {
-              hour: "2-digit",
-              minute: "2-digit",
-            }),
-            duration: formattedDuration,
-          },
-        ]);
-      }
-    } catch (err) {
-      console.error("Failed to stop recording", err);
-    }
-  };
-
-  const playAudio = async (uri) => {
-    try {
-      if (isPlaying && audioRef) {
-        await audioRef.stopAsync(); 
-        setIsPlaying(false);
-      } else {
-        const sound = new Audio.Sound();
-        await sound.loadAsync({ uri }); 
-        setAudioRef(sound); 
-        await sound.playAsync(); 
-        setIsPlaying(true);
-      }
-    } catch (err) {
-      console.error("Lỗi khi phát/dừng âm thanh:", err);
-    }
-  };
 
   const scrollToBottom = () => {
     if (flatListRef.current) {
@@ -164,28 +50,6 @@ const ChatScreen = ({ route, navigation }) => {
 
   const [inputPaddingBottom, setInputPaddingBottom] = useState(0);
   const [inputHeight, setInputHeight] = useState(55);
-  // useEffect(() => {
-  //   const keyboardDidShowListener = Keyboard.addListener(
-  //     "keyboardDidShow",
-  //     () => {
-  //       setInputHeight(50);
-  //       setInputPaddingBottom(0);
-  //     }
-  //   );
-  //   // const keyboardDidHideListener = Keyboard.addListener(
-  //   //   "keyboardDidHide",
-  //   //   () => {
-  //   //     setInputHeight(75);
-  //   //     setInputPaddingBottom(15);
-  //   //   }
-  //   // );
-  //   return () => {
-  //     keyboardDidHideListener.remove();
-  //     keyboardDidShowListener.remove();
-  //   };
-  // }, []);
-
-
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
@@ -210,7 +74,220 @@ const ChatScreen = ({ route, navigation }) => {
     }
   }, [messages, keyboardVisible]);
 
-  // Modal Ellipsis-horizontal
+  const handleTyping = (text) => {
+    setNewMessage(text);
+
+    if (!isTyping) {
+      setIsTyping(true);
+      setTimeout(() => setIsTyping(false), 2000);
+    }
+  };
+
+  
+
+  // Recording Modal ------------------------------------------------------------------
+  const [isRecordingModalVisible, setRecordingModalVisible] = useState(false);
+  const [isSpeechToText, setIsSpeechToText] = React.useState(false);
+  const [isMicActive, setMicActive] = useState(false);
+  const toggleRecordingModal = () => {
+    setRecordingModalVisible(!isRecordingModalVisible);
+    setMicActive(!isMicActive); 
+    setEllipsisHorizontalVisible(false);
+    setChooseImageVisible(false);
+    setChooseStickerVisible(false);
+    setChooseImageActive(false);
+    setChooseStickerActive(false);
+    setEllipsisHorizontalActive(false);
+  };
+  const [isRecording, setIsRecording] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [audioRef, setAudioRef] = useState(null);
+  const [recording, setRecording] = useState(null);
+  const [recordingStartTime, setRecordingStartTime] = useState(null);
+  const [recordingDuration, setRecordingDuration] = useState(0); 
+  const [playingMessageId, setPlayingMessageId] = useState(null);
+  const recordingIntervalRef = useRef(null);
+  const [sound, setSound] = useState(null);
+  const [listRecording, setListRecording] = useState([]);
+  
+
+  const formatDuration = (durationInSeconds) => {
+    const minutes = Math.floor(durationInSeconds / 60);
+    const seconds = durationInSeconds % 60;
+    const formattedMinutes = minutes < 10 ? `0${minutes}` : `${minutes}`;
+    const formattedSeconds = seconds < 10 ? `0${seconds}` : `${seconds}`;
+    return `${formattedMinutes}:${formattedSeconds}`;
+  };
+  const getPermissions = async () => {
+    const { status } = await Audio.requestPermissionsAsync();
+    console.log("Microphone permission status:", status);
+    if (status !== "granted") {
+      console.error("Permission to access microphone was denied");
+      return false;
+    }
+    return true;
+  };
+  const startRecording = async () => {
+    try {
+      if (!(await getPermissions())) {return;}
+
+      if (recording) {
+        console.warn("Đang có một bản ghi âm chưa dừng, hãy thử lại!");
+        await stopRecording(); 
+        return;
+      }
+
+      if(recordingIntervalRef.current){
+        clearInterval(recordingIntervalRef.current);
+        recordingIntervalRef.current = null;
+      }
+
+      setIsRecording(true);
+      setRecordingDuration(0);
+
+      recordingIntervalRef.current = setInterval(() => {
+        setRecordingDuration((prevTime) => prevTime + 1);
+      }, 1000);
+
+      const newRecording = new Audio.Recording();
+
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+        shouldDuckAndroid: true,
+        playThroughEarpieceAndroid: false,
+      });
+
+      await newRecording.prepareToRecordAsync({
+        android: {
+          extension: ".m4a",
+          outputFormat: Audio.RECORDING_OPTION_ANDROID_OUTPUT_FORMAT_MPEG_4,
+          audioEncoder: Audio.RECORDING_OPTION_ANDROID_AUDIO_ENCODER_AAC,
+          sampleRate: 44100, 
+          numberOfChannels: 1, 
+          bitRate: 64000, 
+        },
+        ios: {
+          extension: ".m4a",
+          outputFormat: Audio.RECORDING_OPTION_IOS_OUTPUT_FORMAT_MPEG_4, 
+          audioQuality: Audio.RECORDING_OPTIONS_PRESET_HIGH_QUALITY,
+          sampleRate: 44100,
+          numberOfChannels: 1,
+          bitRate: 64000,
+          audioEncoder: Audio.RECORDING_OPTION_IOS_AUDIO_ENCODER_AAC,
+        },
+      });
+      await newRecording.startAsync();
+      setRecording(newRecording);
+      setRecordingStartTime(Date.now());
+      console.log("Recording started");
+    } catch (err) {
+      console.error("Failed to start recording", err);
+    }
+  };
+  const stopRecording = async () => {
+    try {
+      if (recording) {
+        await Audio.setAudioModeAsync({
+          allowsRecordingIOS: false,
+          playsInSilentModeIOS: true,
+          shouldDuckAndroid: true,
+          playThroughEarpieceAndroid: false,
+        });
+        await recording.stopAndUnloadAsync();
+        const uri = recording.getURI();
+        console.log("Recording stopped and stored at", uri);
+        setIsRecording(false);
+
+        if(recordingIntervalRef.current) {
+          clearInterval(recordingIntervalRef.current);
+          recordingIntervalRef.current = null;
+        }
+        setRecordingDuration(0);
+        setRecording(null);
+
+        const endTime = Date.now();
+      const duration = Math.floor((endTime - recordingStartTime) / 1000);
+      const formattedDuration = formatDuration(duration);
+      setRecordingDuration(duration);
+      setRecordingStartTime(null);
+
+      
+      console.log("Formatted Duration", formattedDuration);
+  
+      if (uri) {
+        const { sound: newSound } = await Audio.Sound.createAsync(
+          { uri: uri },
+          { shouldPlay: false }
+        );
+        setListRecording(prev  => [...prev, {messageId: uri , soundItem: newSound}]);
+        setMessages((prevMessages) => [
+          ...prevMessages,
+          {
+            id: uri,
+            sender: "me",
+            type: "audio",
+            uri: uri,
+            time: new Date().toLocaleTimeString("en-GB", {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+            duration: formattedDuration,
+          },
+        ]);
+      }
+      }
+      
+    } catch (err) {
+      console.error("Failed to stop recording", err);
+    }
+  };
+  const playAudio = async (uri, messageId) => {
+    try {
+        // if (audioRef) {
+        //   await audioRef.stopAsync(); 
+        //   await audioRef.unloadAsync();
+        //   setAudioRef(null);
+        //   setIsPlaying(false);
+        //   setPlayingMessageId(null);
+        // }
+        await Audio.setAudioModeAsync({
+          allowsRecordingIOS: false,
+          playsInSilentModeIOS: true,
+          shouldDuckAndroid: true,
+          playThroughEarpieceAndroid: false,
+        });
+        console.log("message id: ",messageId)
+        //console.log(listRecording)
+        const soundChoosed = listRecording.find(item => item.messageId === messageId);
+        console.log("Sound Choosed:", soundChoosed);
+
+        if (soundChoosed) {
+          await soundChoosed.soundItem.setVolumeAsync(1.0);
+          await soundChoosed.soundItem.replayAsync();
+          setIsPlaying(true);
+          setPlayingMessageId(messageId);
+  
+          soundChoosed.soundItem.setOnPlaybackStatusUpdate((status) => {
+            //console.log("Playback status update:", status);
+            if (status.didJustFinish) {
+              setIsPlaying(false);
+              //setAudioRef(null);
+              setPlayingMessageId(null);
+            }
+          });
+          //await sound.playAsync(); 
+          // const statusAfterPlay = await sound.getStatusAsync();
+          // console.log("Audio status after playing:", statusAfterPlay);  
+          
+        } 
+    } catch (err) {
+      console.error("Lỗi khi phát/dừng âm thanh:", err);
+    }
+  };
+  // ------------------------------------------------------------------
+  
+  // Modal Ellipsis-horizontal ---------------------------------------------------
   const [isEllipsisHorizontalVisible, setEllipsisHorizontalVisible] = useState(false);
   const [isEllipsisHorizontalActive, setEllipsisHorizontalActive] = useState(false);
   const toggleelElipsisHorizontalModal = () => {
@@ -223,9 +300,9 @@ const ChatScreen = ({ route, navigation }) => {
     setChooseStickerActive(false);
     setMicActive(false);
   };
+  // ------------------------------------------------------------------
 
-
-  //Modal Choose Image
+  // Modal Choose Image ---------------------------------------------------
   const [isChooseImageVisible, setChooseImageVisible] = useState(false);
   const [isChooseImageActive, setChooseImageActive] = useState(false);
   const toggleChooseImageModal = () => {
@@ -242,11 +319,11 @@ const ChatScreen = ({ route, navigation }) => {
   // Checkbox Choose Image
   const [isSelectedImage, setSelectedImage] = useState([]);
   const [imageData, setImageData] = useState([]);
+  const [isPreviewVisible, setPreviewVisible] = useState(false);
+  const [previewImage, setPreviewImage] = useState("");
   useEffect(() => {
     loadAllImages();
   }, []);
-
-
   const loadAllImages = async () => {
     const { status } = await MediaLibrary.requestPermissionsAsync();
     if (status !== 'granted') {
@@ -273,9 +350,37 @@ const ChatScreen = ({ route, navigation }) => {
       setImageData(images);
     }
   };
+
+  const sendSelectedImages = () => {
+    const newMessages = isSelectedImage.map((image) => ({
+      id: Date.now().toString() + Math.random(), 
+      type: "image",
+      imageUri: image.image,
+      sender: "me",
+      time: new Date().toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      timestamp: new Date().toISOString(),
+    }));
   
+    setMessages((prevMessages) => [...prevMessages, ...newMessages]); 
+    setSelectedImage([]); 
+  };
+  const viewImage = (imageUri) => {
+    setPreviewImage(imageUri);
+    setPreviewVisible(true);
+  };
 
-
+  const calculateTimeSent = (timestamp) => {
+    const now = new Date();
+    const sentTime = new Date(timestamp);
+    const diffInMinutes = Math.floor((now - sentTime) / (1000 * 60));
+    return diffInMinutes === 0
+      ? "Vừa xong"
+      : `${diffInMinutes} phút trước`;
+  };
+  // ------------------------------------------------------------------
   // Choose Sticker Modal
   const [isChooseStickerVisible, setChooseStickerVisible] = useState(false);
   const [isChooseStickerActive, setChooseStickerActive] = useState(false);
@@ -289,53 +394,148 @@ const ChatScreen = ({ route, navigation }) => {
     setEllipsisHorizontalActive(false);
     setChooseImageActive(false);
   };
+
   const stickerCategories = [
     {
       id: 1,
-      name: 'Niko keke',
-      image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"},
+      name: 'Nhà Tonton',
+      image: { uri: "https://i.pinimg.com/736x/38/e8/d2/38e8d299e1c2995cc810072a42dda757.jpg" },
       stickers: [
-        {id: 1, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
-        {id: 2, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
-        {id: 3, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
-        {id: 4, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
-        {id: 5, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
-        {id: 6, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
-        {id: 7, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
-        {id: 8, image: {uri: "https://scontent.fhan4-5.fna.fbcdn.net/v/t39.30808-6/329330920_664910135430846_361070041817177728_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeGWd-gOP-ywtsrbXzwnMJ0ynMcn-Yh-fQKcxyf5iH59Asst3Vzj5Od59fQhgCQsauFi3k1gcOAc9Y7kt9V1fw0q&_nc_ohc=DTqXKQLvdTsQ7kNvgHqbLXg&_nc_oc=AdgYS9fFSSMGHKm-5QLMk0nUiivqfM4BKm6Ko2x4Kkm5OCI23mfY2aRvKmuOWdBVtsc&_nc_zt=23&_nc_ht=scontent.fhan4-5.fna&_nc_gid=Aaa0a4QuLtZdMftyShzpwUP&oh=00_AYELRBWwZ0T66W-0QsN3gIqX86JlL0EV78oQ9cIXamJV8g&oe=67D06631"}},
+        { id: 1, image: { uri: "https://i.pinimg.com/originals/7e/85/83/7e85839c9f701134f1213debb1d92e25.gif" } },
+        { id: 2, image: { uri: "https://c.tenor.com/Xh1DnMI-6fEAAAAM/tonton-friends.gif" } },
+        { id: 3, image: { uri: "https://media1.tenor.com/images/0d444617c894d17895011f1a64e74cd8/tenor.gif?itemid=14535348" } },
+        { id: 4, image: { uri: "https://c.tenor.com/qDa2Q_CjHxAAAAAd/tonton-friends.gif" } },
+        { id: 5, image: { uri: "https://media1.tenor.com/images/9c3f0334f4f1ccebd3828106dcfe15ea/tenor.gif?itemid=16716670" } },
+        { id: 6, image: { uri: "https://media1.tenor.com/images/c72a9c668a2e4dd94837eb5685a42a1a/tenor.gif?itemid=14550325" } },
+        { id: 7, image: { uri: "https://media1.tenor.com/images/9614339ec0eae1bcfdaa976f3b7b0cac/tenor.gif?itemid=14535347" } },
+        { id: 8, image: { uri: "https://media.tenor.com/images/286b91d0f358bf9c4e559577bc163727/tenor.gif" } },
+        { id: 9, image: { uri: "https://media1.tenor.com/images/1fcf71175655782ce3441c8008ee14a2/tenor.gif?itemid=14550330" } },
+        { id: 10, image: { uri: "https://media1.tenor.com/images/1ab7a985c0a2ef31c8d7590cd7633f79/tenor.gif?itemid=16716674" } },
+        { id: 11, image: { uri: "https://media1.tenor.com/images/a8aa86f8199773b6d306a6099996c1b1/tenor.gif?itemid=14535340" } },
+        { id: 12, image: { uri: "https://gifdb.com/images/thumbnail/calm-tonton-friends-thinking-3rrk8frj4oj0j48r.gif" } },
       ]
     },
     {
       id: 2,
-      name: 'Tonton Friends',
-      image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"},
+      name: 'Mèo nào cắn mỉu nào',
+      image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" },
       stickers: [
-        {id: 1, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
-        {id: 2, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
-        {id: 3, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
-        {id: 4, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
-        {id: 5, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
-        {id: 6, image: {uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg"}},
+        { id: 1, image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" } },
+        { id: 2, image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" } },
+        { id: 3, image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" } },
+        { id: 4, image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" } },
+        { id: 5, image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" } },
+        { id: 6, image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" } },
+        { id: 7, image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" } },
+        { id: 8, image: { uri: "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg" } },
       ]
     },
   ];
-  // Select sticker scroll
+
   const [selectedCategoryId, setSelectedCategoryId] = useState(stickerCategories[0].id);
-  // Select sticker item in sticker list
+  const [selectedCategoryName, setSelectedCategoryName] = useState(stickerCategories[0]?.name || '');
   const [selectedStickers, setSelectedStickers] = useState(stickerCategories[0].stickers);
 
-  const handleTyping = (text) => {
-    setNewMessage(text);
+  const handleCategoryPress = (category) => {
+    setSelectedCategoryId(category.id);
+    setSelectedCategoryName(category.name);
+    // Làm mới danh sách sticker
+    const categoryStickers = [...category.stickers];
+    setSelectedStickers(categoryStickers);
+  };
 
-    if (!isTyping) {
-      setIsTyping(true);
-      setTimeout(() => setIsTyping(false), 2000);
+  const sentSticker = (item) => {
+    const newStickerMessage = {
+      id: Date.now().toString(), 
+      type: "sticker", 
+      imageUri: item.image.uri,
+      sender: "me", 
+      time: new Date().toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    };
+    setMessages((prevMessages) => [...prevMessages, newStickerMessage]);
+  };
+  // ------------------------------------------------------------------
+  // Choose Document model
+  const getFileTypeIcon = (mimeType) => {
+    if (mimeType.includes("application/pdf")) {
+      return "file-pdf";
+    } else if (mimeType.includes("application/vnd.openxmlformats-officedocument.wordprocessingml.document") || mimeType.includes("application/msword")) {
+      return "file-word";
+    } else if (mimeType.includes("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") || mimeType.includes("application/vnd.ms-excel")) {
+      return "file-excel"; 
+    } else {
+      return "file"; 
     }
   };
 
+  const openDocumentPicker = async () => {
+    console.log("Document Picker Started");
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: '*/*', 
+        copyToCacheDirectory: true,
+      });
+
+      console.log("Document Picker Result:", result);
+  
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        const file = result.assets[0];
+        console.log('Document selected:', file);
+  
+        Alert.alert(
+          "Gửi tài liệu",
+          `Bạn có muốn gửi tài liệu "${file.name}" không?`,
+          [
+            {
+              text: "Hủy", 
+              style: "cancel",
+            },
+            {
+              text: "Gửi", 
+              onPress: () => {
+                const newDocumentMessage = {
+                  id: Date.now().toString(),
+                  type: "document",
+                  uri: file.uri, 
+                  name: file.name, 
+                  sender: "me",
+                  mimeType: file.mimeType,
+                  icon: getFileTypeIcon(file.mimeType),
+                  time: new Date().toLocaleTimeString("en-GB", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
+                };
+                
+                setMessages((prevMessages) => {
+                  const updatedMessages = [...prevMessages, newDocumentMessage];
+                  console.log('Updated messages:', updatedMessages);
+                  return updatedMessages;
+                });
+              },
+            },
+          ]
+        );
+      }
+    } catch (error) {
+      if (DocumentPicker.isCancel(error)) {
+        console.log('User canceled document picker');
+      } else {
+        console.error('Error picking document:', error);
+      }
+    }
+  };
+
+ 
+  // ------------------------------------------------------------------
+  // Render Message
   const renderMessage = ({ item }) => (
     <View style={{ alignItems: "flex-end", marginVertical: 5 }}>
       {item.type === "text" ? (
+        // Text Message
         <View
           style={
             [
@@ -346,12 +546,80 @@ const ChatScreen = ({ route, navigation }) => {
         >
           <Text>{item.text}</Text>
           <Text
-            style={{ fontSize: 12, color: "gray", alignSelf: "flex-end" }}
+            style={{ fontSize: 12, color: "gray", alignSelf: "flex-start", marginTop: 7 }}
           >
             {item.time}
           </Text>
         </View>
-      ) : (
+      ) : item.type === "image" ? (
+        // Image Message
+          <TouchableOpacity
+            onPress={() => viewImage(item.imageUri)}
+            style={[
+              styles.imageMessageContainer,
+              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+            ]}
+          >
+            <Image
+              source={{ uri: item.imageUri }}
+              style={{ width: 200, height: 200, borderRadius: 10 }}
+            />
+            <Text style={{ fontSize: 12, color: "gray", alignSelf: "flex-start", marginTop: 7 }}>
+              {item.time}
+            </Text>
+          </TouchableOpacity>
+        ) : item.type === "sticker" ? (
+          // Stickers Message
+          <View
+            style={[
+              styles.imageMessageContainer,
+              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              {backgroundColor: "transparent"}
+            ]}
+          >
+            <Image
+              source={{ uri: item.imageUri }}
+              style={{ width: 140, height: 140, borderRadius: 10 }}
+            />
+            <Text style={{ fontSize: 12, color: "gray", alignSelf: "flex-start", marginTop: 7 }}>
+              {item.time}
+            </Text>
+          </View>
+        ) : item.type === "document" ? (
+          <View
+            style={[
+              styles.documentMessageContainer,
+              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+            ]}
+          >
+            <TouchableOpacity
+              onPress={() => {
+                Sharing.isAvailableAsync().then((available) => {
+                  if (available) {
+                    Sharing.shareAsync(item.uri)
+                      .catch((err) => console.error('Error sharing file:', err));
+                  } else {
+                    Alert.alert("Không thể mở", "Thiết bị không hỗ trợ mở tài liệu.");
+                  }
+                });
+              }} 
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+                <FontAwesome5
+                  name={item.icon} 
+                  size={24}
+                  color="#007AFF"
+                />
+                <Text style={{ color: "#007AFF", textDecorationLine: "underline", width: 150 }}>
+                  {item.name}
+                </Text>
+              </View>
+            </TouchableOpacity>
+            <Text style={{ fontSize: 12, color: "gray", alignSelf: "flex-start", marginTop: 7  }}>
+              {item.time}
+            </Text>
+          </View>
+        ) : (
         <View
             style={[{
               backgroundColor: "#E5F6FF",
@@ -364,9 +632,9 @@ const ChatScreen = ({ route, navigation }) => {
           ]}
         >
           <View style={{flexDirection: 'row', gap:5}}>
-            <TouchableOpacity onPress={() => playAudio(item.uri)}>
+            <TouchableOpacity onPress={() => playAudio(item.uri, item.id)}>
               <AntDesign
-                name={isPlaying ? "play" : "pause"}
+                name={playingMessageId === item.id ? "pause" : "play"}
                 size={30}
                 color="#007AFF"
               />
@@ -462,6 +730,7 @@ const ChatScreen = ({ route, navigation }) => {
           </View>
         </View>
 
+        {/* Message Container */}
         {messages && messages.length > 0 ? (
           <FlatList
             ref={flatListRef}
@@ -477,11 +746,7 @@ const ChatScreen = ({ route, navigation }) => {
             ]}
           />
         ) : (
-          <View
-            style={[
-              styles.emptyContainer,
-            ]}
-          >
+          <View style={[styles.emptyContainer]}>
             <View
               style={{
                 width: "100%",
@@ -569,7 +834,10 @@ const ChatScreen = ({ route, navigation }) => {
                 <Text style={styles.hdText}>HD</Text>
               </View>
 
-              <TouchableOpacity style={styles.sendButton} onPress={sendMessage}>
+              <TouchableOpacity
+                style={styles.sendButton}
+                onPress={sendSelectedImages}
+              >
                 <Icon name="send" size={23} color="#007AFF" />
               </TouchableOpacity>
             </View>
@@ -654,7 +922,9 @@ const ChatScreen = ({ route, navigation }) => {
                         />
                         <Text style={styles.optionText}>Vị trí</Text>
                       </TouchableOpacity>
-                      <TouchableOpacity style={styles.option}>
+                      <TouchableOpacity style={styles.option}
+                      onPress={openDocumentPicker}
+                      >
                         <Icon
                           name="document-text-outline"
                           size={30}
@@ -724,40 +994,75 @@ const ChatScreen = ({ route, navigation }) => {
               <View style={styles.modalOverlay}>
                 {isRecording ? (
                   <>
-                   <View style={{ backgroundColor: "#fff", gap:15, borderRadius: 10, alignItems: "center", height: 290, width: '100%', justifyContent: 'flex-start', paddingVertical: 10}}>
                     <View
                       style={{
-                        backgroundColor: "#E5F6FF",
-                        padding: 10,
+                        backgroundColor: "#fff",
+                        gap: 15,
                         borderRadius: 10,
-                        width: '70%',
-                        height: 55,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        borderRadius: 20
+                        alignItems: "center",
+                        height: 290,
+                        width: "100%",
+                        justifyContent: "flex-start",
+                        paddingVertical: 10,
                       }}
                     >
-                      <Text>Đang ghi âm... 00:05</Text>
-                    </View>
-                    <View style={{ alignItems: "center" }}>
+                      <View
+                        style={{
+                          backgroundColor: "#E5F6FF",
+                          padding: 10,
+                          borderRadius: 10,
+                          width: "70%",
+                          height: 55,
+                          justifyContent: "center",
+                          alignItems: "center",
+                          borderRadius: 20,
+                        }}
+                      >
+                        <Text>
+                          Đang ghi âm...{" "}
+                          {Math.floor(recordingDuration / 60)
+                            .toString()
+                            .padStart(2, "0")}
+                          :
+                          {(recordingDuration % 60).toString().padStart(2, "0")}
+                        </Text>
+                      </View>
+                      <View style={{ alignItems: "center" }}>
                         <Text>Thả tay để gửi</Text>
                         <Text>Vuốt sang phải để bật chế độ rảnh tay</Text>
-                    </View>
-                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", width: '60%'}}>
-                      <TouchableOpacity>
-                        <MaterialCommunityIcons name="delete-outline" size={30} color="gray" />
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        style={[styles.microphoneButton, {backgroundColor: "red"}]}
-                        onPressIn={startRecording}
-                        onPressOut={stopRecording}
+                      </View>
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          width: "60%",
+                        }}
                       >
-                        <Icon name="mic" size={40} color="#fff" />
-                      </TouchableOpacity>
-                      <TouchableOpacity>
-                        <MaterialCommunityIcons name="lock-outline" size={30} color="gray" />
-                      </TouchableOpacity>
-                    </View>
+                        <TouchableOpacity>
+                          <MaterialCommunityIcons
+                            name="delete-outline"
+                            size={30}
+                            color="gray"
+                          />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={[
+                            styles.microphoneButton,
+                            { backgroundColor: "red" },
+                          ]}
+                          onPress={stopRecording}
+                        >
+                          <Icon name="mic" size={40} color="#fff" />
+                        </TouchableOpacity>
+                        <TouchableOpacity>
+                          <MaterialCommunityIcons
+                            name="lock-outline"
+                            size={30}
+                            color="gray"
+                          />
+                        </TouchableOpacity>
+                      </View>
                     </View>
                   </>
                 ) : (
@@ -766,9 +1071,8 @@ const ChatScreen = ({ route, navigation }) => {
                       Bấm hoặc giữ để ghi âm
                     </Text>
                     <TouchableOpacity
-                      style={[styles.microphoneButton, {marginTop: 70}]}
-                      onPressIn={startRecording}
-                      onPressOut={stopRecording}
+                      style={[styles.microphoneButton, { marginTop: 70 }]}
+                      onPress={startRecording}
                     >
                       <Icon name="mic" size={40} color="#fff" />
                     </TouchableOpacity>
@@ -826,6 +1130,90 @@ const ChatScreen = ({ route, navigation }) => {
             </View>
           )}
 
+          {/* Xem ảnh khi nhấn giữ */}
+          {isPreviewVisible && (
+            <Modal
+              animationType="fade"
+              transparent={true}
+              visible={isPreviewVisible}
+              onRequestClose={() => setPreviewVisible(false)}
+            >
+              <View style={styles.previewContainer}>
+                <View style={styles.overlayTop}>
+                  {/* Go Back */}
+                  <TouchableOpacity
+                    style={styles.goBackButton}
+                    onPress={() => setPreviewVisible(false)}
+                  >
+                    <AntDesign name="left" size={20} color="#fff" />
+                  </TouchableOpacity>
+
+                  {/* Thông tin người gửi */}
+                  <View style={{width: "60%", height: "100%", justifyContent: "flex-end", alignItems: "flex-start"}}>
+                    <View style={{flexDirection: "row", gap: 10, alignItems: "center"}}>
+                      {/* Avatar người gửi */}
+                      <View style={{width: 40, height: 40, borderRadius: 50, overflow: "hidden"}}>
+                        <Image
+                          source={item.image}
+                          style={{ width: 40, height: 40, borderRadius: 50 }}
+                        />
+                      </View>
+                      {/* Thông tin người gửi và thời gian gửi */}
+                      <View>
+                        <Text style={styles.senderInfo}>{item.name}</Text>
+                        <Text style={styles.timeSent}>
+                          {calculateTimeSent(item.timestamp)}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+
+                  {/* Tải xuống */}
+                  <TouchableOpacity style={styles.downloadButton}>
+                    <AntDesign name="download" size={22} color="#fff" />
+                  </TouchableOpacity>
+
+                  <TouchableOpacity style={styles.downloadButton}>
+                    <MaterialCommunityIcons name="dots-vertical" size={25} color="#fff" />
+                  </TouchableOpacity>
+                </View>
+
+                {/* Hình ảnh */}
+                <Image
+                  source={{ uri: previewImage }}
+                  style={{ width: "100%", height: "100%" }}
+                  resizeMode="contain"
+                />
+
+                {/* Overlay Bottom */}
+                <View style={styles.overlayBottom}>
+                  {/* Biểu tượng HD */}
+                  <TouchableOpacity style={{backgroundColor: "rgba(0, 0, 0, 0.1)" ,padding: 4 ,borderRadius: 5, borderColor: "white", borderWidth: 0.5, width: '10%'}}>
+                    <Text style={{color: "white",fontSize: 13,fontWeight: "500", textAlign: "center"}}>HD</Text>
+                  </TouchableOpacity>
+
+                  {/* 3 nút bày tỏ cảm xúc */}
+                  <View style={styles.reactionContainer}>
+                    <TouchableOpacity style={styles.reactionButton}>
+                      <AntDesign name="like1" size={20} color="white" />
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.reactionButton}>
+                      <AntDesign name="heart" size={20} color="white" />
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.reactionButton}>
+                      <AntDesign name="star" size={20} color="white" />
+                    </TouchableOpacity>
+                  </View>
+
+                  {/* Nút chuyển tiếp tin nhắn */}
+                  <TouchableOpacity style={styles.forwardButton}>
+                    <Entypo name="forward" size={25} color="black" />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </Modal>
+          )}
+
           {/* Choose Sticker Modal */}
           {isChooseStickerVisible && (
             <View style={styles.modalOverlay}>
@@ -842,10 +1230,7 @@ const ChatScreen = ({ route, navigation }) => {
                       const isSelected = item.id === selectedCategoryId;
                       return (
                         <TouchableOpacity
-                          onPress={() => {
-                            setSelectedCategoryId(item.id);
-                            setSelectedStickers(item.stickers);
-                          }}
+                          onPress={() => handleCategoryPress(item)}
                           style={[
                             styles.stickerCategoryItem,
                             isSelected && styles.selectedStickerCategoryItem,
@@ -860,7 +1245,6 @@ const ChatScreen = ({ route, navigation }) => {
                     }}
                   ></FlatList>
                 </View>
-
                 <>
                   <View
                     style={{
@@ -871,7 +1255,7 @@ const ChatScreen = ({ route, navigation }) => {
                       justifyContent: "flex-end",
                     }}
                   >
-                    <Text>Mimi % Neko 6</Text>
+                    <Text>{selectedCategoryName}</Text>
                   </View>
 
                   <View style={styles.stickerListContainer}>
@@ -882,7 +1266,9 @@ const ChatScreen = ({ route, navigation }) => {
                       scrollEnabled
                       showsVerticalScrollIndicator={false}
                       renderItem={({ item }) => (
-                        <TouchableOpacity style={styles.stickerItem}>
+                        <TouchableOpacity style={styles.stickerItem}
+                        onPress={() => sentSticker(item)}
+                        >
                           <Image
                             source={item.image}
                             style={styles.stickerImage}
@@ -895,6 +1281,8 @@ const ChatScreen = ({ route, navigation }) => {
               </View>
             </View>
           )}
+
+
         </View>
         <StatusBar style="auto" />
       </KeyboardAvoidingView>
@@ -1151,7 +1539,102 @@ const styles = StyleSheet.create({
   },
   selectedStickerCategoryItem: {
     backgroundColor: '#007AFF',
-  }
+  },
+  imageMessageContainer: {
+    backgroundColor: "#E5F6FF",
+    padding: 5,
+    borderRadius: 10,
+    maxWidth: "80%",
+    alignItems: "center",
+  },
+  chooseImageButton: {
+    backgroundColor: "#E5F6FF",
+    padding: 10,
+    borderRadius: 50,
+    margin: 5,
+  },
+  previewContainer: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.9)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  overlayTop: {
+    position: "absolute",
+    top: 0,
+    height: 100, 
+    width: "100%", 
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
+    padding: 10,
+    backgroundColor: "rgba(0, 0, 0, 0.8)",
+    zIndex: 1,
+  },  
+  goBackButton: {
+    padding: 10,
+    width: "10%",
+  },
+  senderInfo: {
+    color: "white",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  timeSent: {
+    color: "white",
+    fontSize: 14,
+  },
+  downloadButton: {
+    padding: 10,
+  },
+  overlayBottom: {
+    position: "absolute",
+    bottom: 0,
+    height: 100,
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: 10,
+    backgroundColor: "rgba(0, 0, 0, 0.8)",
+  },
+  reactionContainer: {
+    flexDirection: "row",
+    gap: 10,
+    width: "80%",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  reactionButton: {
+    padding: 10,
+    backgroundColor: "rgba(0, 0, 0, 0.)",
+    borderRadius: 30,
+    borderWidth: 0.5,
+    borderColor: "white",
+  },
+  forwardButton: {
+    backgroundColor: "rgba(0, 0, 0, 0.)",
+    padding: 7,
+    borderRadius: 50,
+    backgroundColor: "rgb(255, 255, 255)",
+  },
+  documentMessageContainer: {
+    backgroundColor: "#E5F6FF",
+    padding: 10,
+    borderRadius: 10,
+    alignItems: "flex-start",
+    maxWidth: "80%",
+  },
+  myMessage: {
+    backgroundColor: "#D1EEFC",
+    borderRadius: 10,
+    padding: 10,
+  },
+  otherMessage: {
+    backgroundColor: "#F1F1F1",
+    borderRadius: 10,
+    padding: 10,
+  },
 });
 
 export default ChatScreen;

@@ -29,6 +29,7 @@ import WelcomeCarousel from "./WelcomeCarousel/WelcomeCarousel";
 import Login from "./Login/Login";
 import CreateGroup from "./CreateGroup/CreateGroup";
 import QRScanScreen from "./QRScan/QRScanScreen";
+import ConfirmQRScan from "./ConfirmQRScan/ConfirmQRScan";
 export {
   Contact,
   RequestFriend,
@@ -56,4 +57,5 @@ export {
   Login,
   CreateGroup,
   QRScanScreen,
+  ConfirmQRScan
 };

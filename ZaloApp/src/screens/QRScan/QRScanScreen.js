@@ -13,15 +13,17 @@ import {
   Image,
   Animated,
 } from "react-native";
-import { useEffect, useRef } from "react";
-import { BlurView } from "expo-blur";
+import { useEffect, useRef, useState } from "react";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import Entypo from "react-native-vector-icons/Entypo";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import axiosConfig from "../../utilities/axios";
 
 const QRScanScreen = ({ navigation }) => {
   const qrLock = useRef(false);
   const appState = useRef(AppState.currentState);
   const bounceValue = useRef(new Animated.Value(1)).current;
+  const [user, setUser] = useState("");
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (nextAppState) => {
@@ -36,6 +38,18 @@ const QRScanScreen = ({ navigation }) => {
     return () => {
       subscription.remove();
     };
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const userJson = await AsyncStorage.getItem("userCurrent");
+        const userParse = JSON.parse(userJson);
+        if (userParse) setUser(userParse);
+      } catch (err) {
+        console.log(err);
+      }
+    })();
   }, []);
 
   // Animated for scan area
@@ -56,17 +70,37 @@ const QRScanScreen = ({ navigation }) => {
     ).start();
   }, []);
 
+  const handleScanQRCode = async (sessionId) => {
+    console.log(user);
+    try {
+      const res = await axiosConfig().post(
+        "/user-service/api/account/scan-qr",
+        {
+          sessionId: sessionId,
+          userId: Number(user.userID),
+        }
+      );
+      if (res.data.status == "OK")
+        navigation.navigate("ConfirmQRScan", { sessionId, user });
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
   return (
     <SafeAreaView style={StyleSheet.absoluteFillObject}>
       {Platform.OS === "android" ? <StatusBar hidden /> : null}
       <CameraView
         style={StyleSheet.absoluteFillObject}
+        barcodeScannerSettings={{
+          barcodeTypes: ["qr"],
+        }}
         facing="back"
-        // flash="on"
-        onBarcodeScanned={({ data }) => {
+        onBarcodeScanned={async ({ data }) => {
           if (data && !qrLock.current) {
             qrLock.current = true;
             console.log("Retrieved data: ", data);
+            await handleScanQRCode(data);
             setTimeout(async () => {
               await Linking.openURL(data);
             }, 300);
