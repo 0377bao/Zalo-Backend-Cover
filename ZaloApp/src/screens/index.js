@@ -32,6 +32,7 @@ import QRScanScreen from "./QRScan/QRScanScreen";
 import ConfirmQRScan from "./ConfirmQRScan/ConfirmQRScan";
 import Setting from "./Setting/Setting";
 import AccountAndSecurity from "./AccountAndSecurity/AccountAndSecurity";
+import ViewProfile from "./UpdateProfile/ViewProfile/ViewProfile";
 export {
   Contact,
   RequestFriend,
@@ -62,4 +63,5 @@ export {
   ConfirmQRScan,
   Setting,
   AccountAndSecurity,
+  ViewProfile,
 };

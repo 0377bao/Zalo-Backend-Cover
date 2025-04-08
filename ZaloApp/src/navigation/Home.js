@@ -34,6 +34,7 @@ import {
   ConfirmQRScan,
   Setting,
   AccountAndSecurity,
+  ViewProfile,
 } from "../screens";
 
 // Tab
@@ -108,6 +109,7 @@ const Home = () => {
           name="AccountAndSecurity"
           component={AccountAndSecurity}
         />
+        <Stack.Screen name="ViewProfile" component={ViewProfile} />
       </Stack.Navigator>
     </NavigationContainer>
   );

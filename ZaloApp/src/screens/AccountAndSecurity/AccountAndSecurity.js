@@ -40,7 +40,9 @@ const AccountSecurityScreen = ({navigation, route}) => {
       <View style={{ padding: 16 }}>
         <Text style={styles.sectionTitle}>Tài khoản</Text>
 
-        <TouchableOpacity style={styles.row}>
+        <TouchableOpacity style={styles.row}
+        onPress={() => navigation.navigate("ViewProfile", {userName, avatar})}
+        >
           <View style={[styles.rowContent, {flexDirection: "row", height: 80, borderWidth: 1, 
           borderColor: "#eee", borderRadius: 10
           }]}>
