@@ -30,6 +30,8 @@ import Login from "./Login/Login";
 import CreateGroup from "./CreateGroup/CreateGroup";
 import QRScanScreen from "./QRScan/QRScanScreen";
 import ConfirmQRScan from "./ConfirmQRScan/ConfirmQRScan";
+import Setting from "./Setting/Setting";
+import AccountAndSecurity from "./AccountAndSecurity/AccountAndSecurity";
 export {
   Contact,
   RequestFriend,
@@ -57,5 +59,7 @@ export {
   Login,
   CreateGroup,
   QRScanScreen,
-  ConfirmQRScan
+  ConfirmQRScan,
+  Setting,
+  AccountAndSecurity,
 };

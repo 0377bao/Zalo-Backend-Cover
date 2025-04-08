@@ -59,12 +59,11 @@ const Login = ({ navigation }) => {
   return (
     <View style={styles.container}>
       {/* <StatusBarIOS /> */}
-
       <View
         style={[
           styles.header,
           {
-            height: Platform.OS === "ios" ? 80 : 50,
+            height: Platform.OS === "ios" ? 90 : 50,
             alignItems: Platform.OS === "ios" ? "flex-end" : "center",
           },
         ]}
@@ -163,7 +162,7 @@ const Login = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "white",
+    backgroundColor: "#fff",
   },
   header: {
     backgroundColor: "#0099FF",

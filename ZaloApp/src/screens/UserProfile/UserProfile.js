@@ -9,7 +9,7 @@ import { RadioButton } from 'react-native-paper';
 import CustomDatePicker from '../../components/UserProfileTool/CustomDatePicker';
 
 const UserProfile = ({ navigation, route }) => {
-    const {userData = {}} = route.params;
+    const {userName} = route.params;
     
     const dataTool = [
         {
@@ -91,7 +91,7 @@ const UserProfile = ({ navigation, route }) => {
         <View style={style.imageBGHeader}>
           <TouchableOpacity style={{ width: "100%", height: "100%" }}>
             <Image
-              source={userData.bgImg}
+              source={{uri: "https://th.bing.com/th/id/OIP.Cdm86CJYnCUROjPy9iXs1AHaE8?rs=1&pid=ImgDetMain"}}
               style={{ width: "100%", height: "100%", objectFit: "cover" }}
             ></Image>
           </TouchableOpacity>
@@ -117,7 +117,7 @@ const UserProfile = ({ navigation, route }) => {
                     style={{ elevation: 2 }}
                   />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => navigation.navigate("UserProfileSetting", {userData})}>
+                <TouchableOpacity onPress={() => navigation.navigate("UserProfileSetting", {userName})}>
                   <MaterialCommunityIcons
                     name="dots-horizontal"
                     size={28}
@@ -133,7 +133,7 @@ const UserProfile = ({ navigation, route }) => {
         <View style={style.avatarContainer}>
           <TouchableOpacity style={style.avatarItem}>
             <Image
-              source={userData.img}
+              source={require("../../../assets/img/Profile/Default profile.jpg")}
               style={{ width: "100%", height: "100%", borderRadius: 75 }}
             ></Image>
           </TouchableOpacity>
@@ -141,7 +141,7 @@ const UserProfile = ({ navigation, route }) => {
 
         <View style={style.usernameContainer}>
           <Text style={{ fontSize: 18, fontWeight: "500" }}>
-            {userData.name}
+            {userName}
           </Text>
           <TouchableOpacity
             style={{
@@ -179,7 +179,7 @@ const UserProfile = ({ navigation, route }) => {
               style={style.image}
             />
           </View>
-          <Text style={style.title}>Hôm nay {userData.name} có gì vui?</Text>
+          <Text style={style.title}>Hôm nay {userName} có gì vui?</Text>
           <Text style={style.description}>
             Đây là Nhật ký của bạn - Hãy làm đầy nhật ký với những dấu ấn cuộc
             đời và kỷ niệm đáng nhớ nhé!

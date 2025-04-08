@@ -1,4 +1,4 @@
-import React from "react";
+import React, {useState, useRef, useEffect} from "react";
 import {
   View,
   Text,
@@ -9,14 +9,29 @@ import {
 } from "react-native";
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 import { GlobalHeader, StatusBarIOS } from "../../components";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const Profile = ({ navigation, route }) => {
-  // Only one user profile data
-  const userData = {
-    name: "Đồng Mạnh Dũng",
-    img: require("../../../assets/img/Profile/Default profile.jpg"),
-    bgImg: require("../../../assets/img/UserProfile/user_profile_bgExample.jpg"),
-  };
+
+  const [userName, setUsername] = useState('');
+
+  useEffect(() => {
+    const fetchUserName = async () => {
+      try {
+        const storedUser = await AsyncStorage.getItem('userCurrent');
+        if (storedUser !== null) {
+          const parsedUser = JSON.parse(storedUser);
+          setUsername(parsedUser);
+        }
+      } catch (error) {
+        console.log('Lỗi lấy userCurrent:', error);
+      }
+    };
+    
+  
+    fetchUserName();
+  }, []);
+  
 
   return (
     <>
@@ -31,8 +46,7 @@ const Profile = ({ navigation, route }) => {
         <View style={[style.componentStyle, { flex: 0.1 }]}>
           {/* 1.1 */}
           <TouchableOpacity style={[style.componentStyleItem, { flex: 1 }]}
-          onPress={() => navigation.navigate("UserProfile", {userData})}
-          >
+          onPress={() => navigation.navigate("UserProfile", {userName})}>
             <View
               style={[
                 style.iconBtn,
@@ -45,7 +59,7 @@ const Profile = ({ navigation, route }) => {
             >
               <Image
                 alt="Default Profile"
-                source={userData.img}
+                source={require("../../../assets/img/Profile/Default profile.jpg")}
                 style={{
                   width: 50,
                   height: 50,
@@ -57,7 +71,7 @@ const Profile = ({ navigation, route }) => {
             <View style={[style.content, { width: "60%" }]}>
               {/* Name Data Here */}
               <Text style={{ fontSize: 16, color: "black" }}>
-                {userData.name}
+                {userName}
               </Text>
               <Text style={{ color: "#747373", fontSize: 13 }}>Xem trang cá nhân</Text>
             </View>
