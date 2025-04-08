@@ -127,6 +127,7 @@ const Login = ({ navigation }) => {
           }}
           secureTextEntry
           numberOfLines={1}
+          onPress={() => navigation.navigate("ForgotPassword")}
         />
         <TouchableOpacity>
           <Text style={styles.forgotPassword}>Lấy lại mật khẩu</Text>
