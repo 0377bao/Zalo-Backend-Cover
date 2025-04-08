@@ -10,10 +10,12 @@ import {
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 import { GlobalHeader, StatusBarIOS } from "../../components";
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import axiosConfig from "../../utilities/axios";
 
 const Profile = ({ navigation, route }) => {
 
   const [userName, setUsername] = useState('');
+  const [avatar, setAvatar] = useState('');
 
   useEffect(() => {
     const fetchUserName = async () => {
@@ -21,14 +23,16 @@ const Profile = ({ navigation, route }) => {
         const storedUser = await AsyncStorage.getItem('userCurrent');
         if (storedUser !== null) {
           const parsedUser = JSON.parse(storedUser);
-          setUsername(parsedUser);
+          const userResponse = await axiosConfig().get(`/user-service/api/user/getDetailUser/${parsedUser.userID}`);
+          console.log(userResponse.data);
+          console.log("User avatar", userResponse.data.data.avatar);
+          setUsername(userResponse.data.data.name);
+          setAvatar(userResponse.data.data.avatar);
         }
       } catch (error) {
         console.log('Lỗi lấy userCurrent:', error);
       }
     };
-    
-  
     fetchUserName();
   }, []);
   
@@ -59,7 +63,9 @@ const Profile = ({ navigation, route }) => {
             >
               <Image
                 alt="Default Profile"
-                source={require("../../../assets/img/Profile/Default profile.jpg")}
+                source={
+                  avatar ? { uri: avatar } :
+                  require("../../../assets/img/Profile/Default profile.jpg")}
                 style={{
                   width: 50,
                   height: 50,
