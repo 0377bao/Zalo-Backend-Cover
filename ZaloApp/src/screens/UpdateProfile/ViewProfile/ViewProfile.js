@@ -4,6 +4,13 @@ import { MaterialIcons, Feather, FontAwesome } from '@expo/vector-icons';
 import AntDesign from "react-native-vector-icons/AntDesign";
 const ViewProfile = ({navigation, route}) => {
   const { userName, avatar, gender, dob } = route.params || {};
+
+  const formattedDob = new Date(dob).toLocaleDateString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+  
   return (
     <View style={styles.container}>
       <View
@@ -47,13 +54,13 @@ const ViewProfile = ({navigation, route}) => {
           <View style={styles.infoRow}>
             <Feather name="calendar" size={20} color="#666" />
             <Text style={styles.label}>Ngày sinh</Text>
-            <Text style={styles.value}>{dob ? dob : "Unknown"}</Text>
+            <Text style={styles.value}>{dob ? formattedDob : "Unknown"}</Text>
           </View>
 
           <View style={styles.infoRow}>
             <FontAwesome name="transgender" size={20} color="#666" />
             <Text style={styles.label}>Giới tính</Text>
-            <Text style={styles.value}>{gender ? gender : "Unknown"}</Text>
+            <Text style={styles.value}>{gender ? "Nam" : "Nữ"}</Text>
           </View>
 
           <TouchableOpacity style={styles.editButton}

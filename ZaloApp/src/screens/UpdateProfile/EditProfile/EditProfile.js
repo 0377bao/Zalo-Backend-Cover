@@ -15,13 +15,20 @@ import AntDesign from "react-native-vector-icons/AntDesign";
 const EditProfile = ({navigation, route}) => {
   const { userName, avatar, gender, dob } = route.params || {};
   const [name, setName] = useState(userName);
-  const [dobProfile, setDobProfile] = useState(dob);
+  const formattedDob = new Date(dob).toLocaleDateString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+  const [dobProfile, setDobProfile] = useState(formattedDob);
   const [genderProfile, setGenderProfile] = useState(gender);
   const [avatarProfile, setAvatarProfile] = useState(avatar);
   console.log("UserName:", userName);
   console.log("AvatarProfile:", avatarProfile);
   console.log("GenderProfile:", genderProfile);
   console.log("DOBProfile:", dobProfile);
+
+  
 
   const handleChoosePhoto = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -107,12 +114,12 @@ const EditProfile = ({navigation, route}) => {
             <View style={[styles.row, { justifyContent: "flex-start" }]}>
               <TouchableOpacity
                 style={styles.radioGroup}
-                onPress={() => setGenderProfile("Nam")}
+                onPress={() => setGenderProfile(true)}
               >
                 <View
                   style={[
                     styles.radioCircle,
-                    genderProfile === "Nam" && styles.radioSelected,
+                    genderProfile === true && styles.radioSelected,
                   ]}
                 />
                 <Text style={styles.radioLabel}>Nam</Text>
@@ -120,12 +127,12 @@ const EditProfile = ({navigation, route}) => {
 
               <TouchableOpacity
                 style={styles.radioGroup}
-                onPress={() => setGenderProfile("Nữ")}
+                onPress={() => setGenderProfile(false)}
               >
                 <View
                   style={[
                     styles.radioCircle,
-                    genderProfile === "Nữ" && styles.radioSelected,
+                    genderProfile === false && styles.radioSelected,
                   ]}
                 />
                 <Text style={styles.radioLabel}>Nữ</Text>
@@ -192,7 +199,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    width: "85%",
+    width: "95%",
     backgroundColor: "#fff",
     paddingVertical: 12,
     paddingHorizontal: 16,

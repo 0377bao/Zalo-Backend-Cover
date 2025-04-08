@@ -47,7 +47,7 @@ const AccountSecurityScreen = ({navigation, route}) => {
           borderColor: "#eee", borderRadius: 10
           }]}>
             <View style={[styles.rowLeft, {justifyContent: "center", alignItems: "center"}]}>
-                <Image source={require("../../../assets/img/Profile/Default profile.jpg")}
+                <Image source={avatar ? {uri: avatar} : require("../../../assets/img/Profile/Default profile.jpg")}
                 style={{height: 60, width: 60, borderRadius: 30}}
                 />
             </View>

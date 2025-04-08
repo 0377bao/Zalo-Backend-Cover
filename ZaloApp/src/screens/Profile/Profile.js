@@ -61,7 +61,7 @@ const Profile = ({ navigation, route }) => {
         <View style={[style.componentStyle, { flex: 0.1 }]}>
           {/* 1.1 */}
           <TouchableOpacity style={[style.componentStyleItem, { flex: 1 }]}
-          onPress={() => navigation.navigate("UserProfile", {userName})}>
+          onPress={() => navigation.navigate("UserProfile", {userName, avatar, phone, gender, dob})}>
             <View
               style={[
                 style.iconBtn,

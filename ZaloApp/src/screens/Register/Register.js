@@ -264,6 +264,7 @@ const Register = ({ navigation, route }) => {
                         inputValue
                       );
                       console.log(checkPhone);
+                      console.log(inputValue);
                       if (!checkPhone) {
                         // gửi mã xác thực
                         const sms = await axiosConfig().post(
