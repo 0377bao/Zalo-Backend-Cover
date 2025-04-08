@@ -35,6 +35,7 @@ const Login = ({ navigation }) => {
           Alert.alert("Thông báo", "Tài khoản hoặc khẩu không chính xác!");
           return;
         } else {
+          console.log(account.data.accessToken);
           const user = deEncodeUser(account.data.accessToken);
           await AsyncStorage.setItem(
             "userCurrent",

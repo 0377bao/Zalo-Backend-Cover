@@ -37,9 +37,10 @@ const VerifyAccount = ({ navigation, route }) => {
   const [isActiveButton, setIsActiveButton] = useState(false);
   const [second, setSecond] = useState(0);
   const [minutes, setMinutes] = useState(2); // tối đa 2p trên socket khi otp hết hạn
+  const timeRef = useRef();
 
   useEffect(() => {
-    const timeInterval = setInterval(() => {
+    timeRef.current = setInterval(() => {
       setSecond((prevSec) => {
         if (prevSec > 0) {
           return prevSec - 1;
@@ -52,14 +53,14 @@ const VerifyAccount = ({ navigation, route }) => {
               "Thông báo",
               "Mã xác thực đã hết hạn\nVui lòng nhập mã mới"
             );
-            clearInterval(timeInterval);
+            clearInterval(timeRef.current);
             return 0;
           }
         }
       });
     }, 1000);
 
-    return () => clearInterval(timeInterval);
+    return () => clearInterval(timeRef.current);
   }, [minutes]);
 
   // lắng nghe mã xác thực hết hạn trên socket
@@ -102,14 +103,14 @@ const VerifyAccount = ({ navigation, route }) => {
       inputPassCode.five +
       inputPassCode.six;
     try {
-      // const passCodeFromServer = await axiosConfig().post(
-      //   "/user-service/api/account/confirm-otp",
-      //   { phone: phoneNumber, otp: inputValuePassCode }
-      // );
-      // if (passCodeFromServer.data.status == "OK") {
-      //   navigation.navigate("UpdateAccount", { phone: phoneNumber });
-      // }
-      navigation.navigate("UpdateAccount", { phone: phoneNumber });
+      const passCodeFromServer = await axiosConfig().post(
+        "/user-service/api/account/confirm-otp",
+        { phone: phoneNumber, otp: inputValuePassCode }
+      );
+      if (passCodeFromServer.data.status == "OK") {
+        clearInterval(timeRef.current);
+        navigation.navigate("UpdateAccount", { phone: phoneNumber });
+      }
     } catch (err) {
       if (err.response) Alert.alert("Thông báo", err.response.data.message);
     }
