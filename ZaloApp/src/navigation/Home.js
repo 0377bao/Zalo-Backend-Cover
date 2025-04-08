@@ -32,11 +32,8 @@ import {
   CreateGroup,
   QRScanScreen,
   ConfirmQRScan,
-<<<<<<< HEAD
-=======
   Setting,
-  AccountAndSecurity
->>>>>>> 77d1456ce0aab63c50a6f9116e680ab4c2b6c6c6
+  AccountAndSecurity,
 } from "../screens";
 
 // Tab
@@ -50,11 +47,7 @@ const Home = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-<<<<<<< HEAD
         initialRouteName="VerifyAccount"
-=======
-        initialRouteName="OnBoarding"
->>>>>>> 77d1456ce0aab63c50a6f9116e680ab4c2b6c6c6
         screenOptions={{
           headerShown: false,
         }}
@@ -106,9 +99,15 @@ const Home = () => {
             animation: "slide_from_bottom",
           }}
         />
-        <Stack.Screen name="ConfirmQRScan" component={ConfirmQRScan}></Stack.Screen>
+        <Stack.Screen
+          name="ConfirmQRScan"
+          component={ConfirmQRScan}
+        ></Stack.Screen>
         <Stack.Screen name="Setting" component={Setting} />
-        <Stack.Screen name="AccountAndSecurity" component={AccountAndSecurity} />
+        <Stack.Screen
+          name="AccountAndSecurity"
+          component={AccountAndSecurity}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );
