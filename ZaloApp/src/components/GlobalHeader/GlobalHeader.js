@@ -101,10 +101,12 @@ const GlobalHeader = (props) => {
         );
       }
       case "profile": {
-        const { userName, avatar, phone  } = props.route || {};
+        const { userName, avatar, phone, gender, dob  } = props.route || {};
         console.log("Retrieved userName: ", userName);
         console.log("Retrieved avatar: ", avatar);
         console.log("Retrieved phone: ", phone);
+        console.log("Retrived gender:", gender);
+        console.log("Retrieved dob:", dob);
         return (
           <Pressable
             style={{
@@ -112,7 +114,7 @@ const GlobalHeader = (props) => {
               flexDirection: "row",
               justifyContent: "flex-end",
             }}
-            onPress={() => navigation.navigate("Setting", {userName, avatar, phone})}
+            onPress={() => navigation.navigate("Setting", {userName, avatar, phone, gender, dob})}
           >
             <Icon7 name="settings" size={22} color={"white"} />;
           </Pressable>

@@ -3,7 +3,7 @@ import { View, Text, Image, StyleSheet, TouchableOpacity, Platform } from 'react
 import { MaterialIcons, Feather, FontAwesome } from '@expo/vector-icons';
 import AntDesign from "react-native-vector-icons/AntDesign";
 const ViewProfile = ({navigation, route}) => {
-  const { userName, avatar } = route.params || {};
+  const { userName, avatar, gender, dob } = route.params || {};
   return (
     <View style={styles.container}>
       <View
@@ -47,16 +47,18 @@ const ViewProfile = ({navigation, route}) => {
           <View style={styles.infoRow}>
             <Feather name="calendar" size={20} color="#666" />
             <Text style={styles.label}>Ngày sinh</Text>
-            <Text style={styles.value}>04/07/2003</Text>
+            <Text style={styles.value}>{dob ? dob : "Unknown"}</Text>
           </View>
 
           <View style={styles.infoRow}>
             <FontAwesome name="transgender" size={20} color="#666" />
             <Text style={styles.label}>Giới tính</Text>
-            <Text style={styles.value}>Nam</Text>
+            <Text style={styles.value}>{gender ? gender : "Unknown"}</Text>
           </View>
 
-          <TouchableOpacity style={styles.editButton}>
+          <TouchableOpacity style={styles.editButton}
+          onPress={() => navigation.navigate("EditProfile", { userName, avatar, gender, dob })}>
+          
             <Feather name="edit-3" size={16} color="#000" />
             <Text style={styles.editText}>Chỉnh sửa</Text>
           </TouchableOpacity>

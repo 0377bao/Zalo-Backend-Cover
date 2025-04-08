@@ -13,7 +13,7 @@ import { Ionicons, Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import AntDesign from "react-native-vector-icons/AntDesign";
 const AccountSecurityScreen = ({navigation, route}) => {
 
-  const {userName, avatar, phone} = route.params || {};
+  const {userName, avatar, phone, gender, dob} = route.params || {};
 
   return (
     <ScrollView style={styles.container}>
@@ -41,7 +41,7 @@ const AccountSecurityScreen = ({navigation, route}) => {
         <Text style={styles.sectionTitle}>Tài khoản</Text>
 
         <TouchableOpacity style={styles.row}
-        onPress={() => navigation.navigate("ViewProfile", {userName, avatar})}
+        onPress={() => navigation.navigate("ViewProfile", {userName, avatar, gender, dob})}
         >
           <View style={[styles.rowContent, {flexDirection: "row", height: 80, borderWidth: 1, 
           borderColor: "#eee", borderRadius: 10
