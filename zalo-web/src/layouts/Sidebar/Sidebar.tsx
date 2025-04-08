@@ -7,19 +7,21 @@ import { Link } from "react-router-dom";
 import UserAvatarWithMenu from "components/UserAvatar/UserAvatarWithMenu";
 import { RootState } from "app/store";
 import IconWrapper from "../../components/icons/IconWrapper";
-import { menuBottom, menuTop, submenuSettingItems } from "data/data";
+import { menuBottom, menuTop, submenuSettingItems, UserProps } from "data/data";
 import {
-  GoDatabase,
-  HiOutlineUser,
   IoSettingsOutline,
   MdKeyboardArrowRight,
-  MdOutlineLanguage,
-  TbMessageCircleQuestion,
 } from "../../components/icons/icons";
 
 const cx = classNames.bind(styles);
 
 function Sidebar() {
+  // lấy user từ localstorage
+  const storedUser = localStorage.getItem("user");
+  const user: UserProps = storedUser ? JSON.parse(storedUser) : null;
+
+  console.log("user", user);
+  console.log("userimg", user?.avatar);
   const [activeTop, setActiveTop] = useState<number>(1);
   const [activeBottom, setActiveBottom] = useState<number | null>(1);
 
@@ -69,7 +71,7 @@ function Sidebar() {
   return (
     <div className={cx("sidebar")}>
       <div className={cx("sidebarTop")}>
-        <UserAvatarWithMenu imgUrl="https://cellphones.com.vn/sforum/wp-content/uploads/2023/12/anh-dai-dien-zalo-21.jpg" />
+        <UserAvatarWithMenu imgUrl={user?.avatar} user={user} />
 
         <ul className={cx("menu")}>
           {menuTop.map((item) => (
@@ -214,8 +216,12 @@ function Sidebar() {
                       ))}
 
                       <div className={cx("dropdown-divider")} />
-                      <Link to={"/login"}>
-                        <div className={cx("dropdown-item", "logout")}>
+                      <Link to={"/"}>
+                        <div className={cx("dropdown-item", "logout")} onClick={()=> {
+                          localStorage.removeItem("user");
+                          localStorage.removeItem("accessToken");
+                          // window.location.reload();
+                        }}>
                           <span>Đăng xuất</span>
                         </div>
                       </Link>

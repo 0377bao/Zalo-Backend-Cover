@@ -10,10 +10,12 @@ import {
 } from "../icons/icons";
 import UserAvatar from "components/UserAvatar/UserAvatar";
 import { useEffect, useMemo, useState } from "react";
+import { UserProps } from "data/data";
 
 const cx = classNames.bind(styles);
 
 type ProfileProps = {
+  user?: UserProps;
   isOpen: boolean;
   onClose: () => void;
 };
@@ -34,7 +36,7 @@ function Profile({ isOpen, onClose }: ProfileProps) {
   const [selectedMonth, setSelectedMonth] = useState<string>("03");
   const [selectedDay, setSelectedDay] = useState<number>(13);
   const [gender, setGender] = useState<string>("female");
-  const [name, setName] = useState<string>("Thúy Kiều");
+  const [name, setName] = useState<string>();
   const [isEditPhoto, setIsEditPhoto] = useState<boolean>(false);
 
   // tính số ngày trong tháng, năm đã chọn

@@ -6,6 +6,7 @@ import axios from "axios";
 import { io } from "socket.io-client";
 import { useNavigate } from "react-router-dom";
 import UserAvatar from "components/UserAvatar/UserAvatar";
+import { UserProps } from "data/data";
 
 const cx = classNames.bind(styles);
 
@@ -13,7 +14,7 @@ const Login: React.FC = () => {
   const [qrCodeValue, setQrCodeValue] = useState<string>("");
   const [socket, setSocket] = useState<any>(null);
   const navigate = useNavigate();
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<UserProps | null>(null);
   const [isTimeout, setIsTimeout] = useState(false);
 
   // Khởi tạo kết nối Socket.IO
@@ -39,6 +40,8 @@ const Login: React.FC = () => {
           `scan-success-${response.data.sessionId}`,
           (data: { user: any }) => {
             setUser(data.user); // Lưu thông tin người dùng vào state
+            // lưu vào localstorage
+            localStorage.setItem("user", JSON.stringify(data.user));
             console.log("User Data:", data.user);
           }
         );

@@ -5,15 +5,22 @@ import UserAvatar from "./UserAvatar";
 import { FiExternalLink } from "components/icons/icons";
 import IconWrapper from "components/icons/IconWrapper";
 import Profile from "components/Profile/Profile";
+import { UserProps } from "data/data";
 
 const cx = classNames.bind(styles);
 
-type AvatarWithMenuProps = React.ComponentProps<typeof UserAvatar>;
+type AvatarWithMenuProps = {
+  imgUrl: string;
+  size?: number;
+  borderColor?: string;
+  user?: UserProps;
+};
 
 const AvatarWithMenu: React.FC<AvatarWithMenuProps> = ({
   imgUrl,
   size = 50,
   borderColor = "#C5C7CA",
+  user,
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -52,7 +59,7 @@ const AvatarWithMenu: React.FC<AvatarWithMenuProps> = ({
 
       {isMenuOpen && (
         <div ref={menuRef} className={cx("dropdown-menu")}>
-          <div className={cx("dropdown-header")}>Thúy Kiều</div>
+          <div className={cx("dropdown-header")}>{user?.name}</div>
           <div className={cx("dropdown-divider")} />
 
           <div className={cx("dropdown-item")}>
@@ -72,7 +79,7 @@ const AvatarWithMenu: React.FC<AvatarWithMenuProps> = ({
         </div>
       )}
 
-      <Profile isOpen={isProfileOpen} onClose={handleClickProfile} />
+      <Profile isOpen={isProfileOpen} onClose={handleClickProfile} user={user}/>
     </div>
   );
 };

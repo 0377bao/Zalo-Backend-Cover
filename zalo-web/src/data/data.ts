@@ -16,6 +16,16 @@ import {
   TbMessageCircleQuestion,
 } from "components/icons/icons";
 
+export type UserProps = {
+  userID: number;
+  name: string;
+  dob: Date;
+  gender: boolean;
+  avatar: string;
+  background: string;
+  bio: string;
+};
+
 export type CartMessageItemProps = {
   id: string;
   imgUrl: string;
