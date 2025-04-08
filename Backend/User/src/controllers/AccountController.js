@@ -327,7 +327,7 @@ class AccountController {
                 message: "sessionId and token is require"
             });
             token = token.split(" ")[1];
-            jwt.verify(token, process.env.ACCESS_TOKEN, (err, user) => {
+            jwt.verify(token, process.env.ACCESS_TOKEN, async (err, user) => {
                 if (err) return res.status(403).json({ 
                     status: "ERR",
                     message: "Invalid token"
@@ -339,10 +339,12 @@ class AccountController {
                 });
 
                 sessions[sessionId] = { status: "authenticated", user };
+                const accessToken = await generateAccessToken({...user.payload});
+                const refreshToken = await generateRefreshToken({...user.payload});
 
                 req.io.emit(`login-success-${sessionId}`, { 
-                    accessToken: generateAccessToken({payload: {...user}}),
-                    refreshToken: generateRefreshToken({payload: {...user}}),
+                    accessToken,
+                    refreshToken,
                 });
 
                 res.json({ status: "OK", message: "Sign in successfully" });
