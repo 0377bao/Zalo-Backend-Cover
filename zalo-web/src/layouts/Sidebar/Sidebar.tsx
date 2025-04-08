@@ -70,7 +70,7 @@ function Sidebar() {
   return (
     <div className={cx("sidebar")}>
       <div className={cx("sidebarTop")}>
-        <UserAvatarWithMenu imgUrl={user?.avatar} user={user} />
+        <UserAvatarWithMenu imgUrl={user?.avatar} />
 
         <ul className={cx("menu")}>
           {menuTop.map((item) => (

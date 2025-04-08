@@ -13,15 +13,17 @@ type AvatarWithMenuProps = {
   imgUrl: string;
   size?: number;
   borderColor?: string;
-  user?: UserProps;
+
 };
 
 const AvatarWithMenu: React.FC<AvatarWithMenuProps> = ({
   imgUrl,
   size = 50,
   borderColor = "#C5C7CA",
-  user,
+
 }) => {
+  const storedUser = localStorage.getItem("user");
+  const user: UserProps = storedUser ? JSON.parse(storedUser) : null;
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLDivElement>(null);
@@ -79,7 +81,7 @@ const AvatarWithMenu: React.FC<AvatarWithMenuProps> = ({
         </div>
       )}
 
-      <Profile isOpen={isProfileOpen} onClose={handleClickProfile} user={user}/>
+      <Profile isOpen={isProfileOpen} onClose={handleClickProfile} userData={user}/>
     </div>
   );
 };

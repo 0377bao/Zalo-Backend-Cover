@@ -14,11 +14,12 @@ import { UserProps } from "data/data";
 import { formatDateToDDMMYYYY } from "utils";
 import { jwtDecode } from "jwt-decode";
 import axios from "axios";
+import api from "config/api";
 
 const cx = classNames.bind(styles);
 
 type ProfileProps = {
-  user?: UserProps;
+  userData?: UserProps;
   isOpen: boolean;
   onClose: () => void;
 };
@@ -45,7 +46,9 @@ function getDaysInMonth(month: number, year: number): number[] {
   return Array.from({ length: daysInMonth }, (_, i) => i + 1);
 }
 
-function Profile({ user, isOpen, onClose }: ProfileProps) {
+function Profile({ userData, isOpen, onClose }: ProfileProps) {
+  // lấy user từ localStorage
+  const [user,setUser] = useState<UserProps | null>(userData ?? null);
   // lấy accessToken từ localStorage
   const accessToken: any = localStorage.getItem("accessToken");
   const [phoneNumber, setPhoneNumber] = useState<string>("");
@@ -87,6 +90,34 @@ function Profile({ user, isOpen, onClose }: ProfileProps) {
     setIsEditPhoto(false);
     onClose();
   };
+  // cập nhật thông tin người dùng
+  const handleUpdateUser = async () => {
+    const data = {
+      userName: name,
+      gender: gender,
+      dob: new Date(
+        `${selectedYear}-${selectedMonth}-${selectedDay}`
+      ).toISOString(),
+    };
+    console.log(data);
+    try{
+    const res = await axios.post(`http://localhost:3000/user-service/api/user/update/${Number(user?.userID)}`, data, {
+      headers: {
+        token: `Bearer ${accessToken}`,
+      }});
+    }catch (error) {
+      console.log(error);
+    }
+    const userJson = localStorage.getItem("user");
+    const userData = userJson ? JSON.parse(userJson) : null;
+    userData.name = data.userName;
+    userData.gender = data.gender;
+    userData.dob = data.dob;
+    localStorage.setItem("user", JSON.stringify(userData));
+    setUser(userData);
+    setIsEditMode(false);
+    
+  }
 
   return (
     <div className={cx("profile-modal")} onClick={onClose}>
@@ -146,8 +177,8 @@ function Profile({ user, isOpen, onClose }: ProfileProps) {
                 <input
                   type="text"
                   value={name}
-                  onChange={() => {
-                    setName(name);
+                  onChange={(e) => {
+                    setName(e.target.value);
                   }}
                 />
               </div>
@@ -222,15 +253,7 @@ function Profile({ user, isOpen, onClose }: ProfileProps) {
               </button>
               <button
                 className={cx("update-btn")}
-                onClick={() => {
-                  const data = {
-                    name: name,
-                    gender: gender,
-                    dob: new Date(
-                      `${selectedYear}-${selectedMonth}-${selectedDay}`
-                    ).toISOString(),
-                  };
-                }}
+                onClick={handleUpdateUser}
               >
                 Cập nhật
               </button>

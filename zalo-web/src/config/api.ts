@@ -45,7 +45,7 @@ const processQueue = (error: any, token: string | null, originalRequest: CustomC
           ...originalRequest,
           headers: {
             ...originalRequest.headers,
-            Authorization: `Bearer ${token}`,
+            token: `Bearer ${token}`,
           },
         })
       );
