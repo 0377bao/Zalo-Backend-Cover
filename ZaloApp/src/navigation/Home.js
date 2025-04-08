@@ -33,6 +33,7 @@ import {
   QRScanScreen,
   ConfirmQRScan,
   Setting,
+  AccountAndSecurity
 } from "../screens";
 
 // Tab
@@ -99,6 +100,7 @@ const Home = () => {
         />
         <Stack.Screen name="ConfirmQRScan" component={ConfirmQRScan}></Stack.Screen>
         <Stack.Screen name="Setting" component={Setting} />
+        <Stack.Screen name="AccountAndSecurity" component={AccountAndSecurity} />
       </Stack.Navigator>
     </NavigationContainer>
   );

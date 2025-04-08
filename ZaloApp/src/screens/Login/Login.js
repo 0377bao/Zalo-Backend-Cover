@@ -29,16 +29,21 @@ const Login = ({ navigation }) => {
           }
         );
         if (account && account.data) {
-          const { status, message } = account.data;
+          const { status, message  } = account.data;
           if (status == "ERR") {
             Alert.alert("Thông báo", "Tài khoản hoặc khẩu không chính xác!");
             return;
           }
-          else{
+          else {
             // AsyncStorage.setItem("userCurrent", JSON.stringify(account.data));
-            Alert.alert("Thông báo", "Đăng nhập thành công!");
-            console.log("Login success", account.data);
-            navigation.navigate("Tab");
+            const userResponse = await axiosConfig().get(`/user-service/api/user/getDetailUser/${account.data.userID}`);
+            console.log(userResponse.data);
+             if(userResponse && userResponse.data) {
+              await AsyncStorage.setItem("userCurrent", JSON.stringify(userResponse.data.data.name));
+              Alert.alert("Thông báo", "Đăng nhập thành công!");
+              console.log("Login success", userResponse.data.data.name);
+              navigation.navigate("Tab");
+             };
           }
         }
       } catch (err) {

@@ -6,35 +6,35 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 const settingsSections = [
   {
     data: [
-      { icon: 'shield-checkmark-outline', title: 'Tài khoản và bảo mật' },
-      { icon: 'lock-closed-outline', title: 'Quyền riêng tư' },
+      { icon: 'shield-checkmark-outline', title: 'Tài khoản và bảo mật', navigation: "AccountAndSecurity" },
+      { icon: 'lock-closed-outline', title: 'Quyền riêng tư', navigation: 'AccountAndSecurity' },
     ],
   },
   {
     data: [
-      { icon: 'time-outline', title: 'Dữ liệu trên máy' },
-      { icon: 'sync-outline', title: 'Sao lưu và khôi phục' },
+      { icon: 'time-outline', title: 'Dữ liệu trên máy', navigation: 'AccountAndSecurity' },
+      { icon: 'sync-outline', title: 'Sao lưu và khôi phục', navigation: 'AccountAndSecurity' },
     ],
   },
   {
     data: [
-      { icon: 'notifications-outline', title: 'Thông báo' },
-      { icon: 'chatbubble-outline', title: 'Tin nhắn' },
-      { icon: 'call-outline', title: 'Cuộc gọi' },
-      { icon: 'document-text-outline', title: 'Nhật ký' },
-      { icon: 'person-outline', title: 'Danh bạ' },
+      { icon: 'notifications-outline', title: 'Thông báo', navigation: 'AccountAndSecurity' },
+      { icon: 'chatbubble-outline', title: 'Tin nhắn', navigation: 'AccountAndSecurity' },
+      { icon: 'call-outline', title: 'Cuộc gọi', navigation: 'AccountAndSecurity' },
+      { icon: 'document-text-outline', title: 'Nhật ký', navigation: 'AccountAndSecurity' },
+      { icon: 'person-outline', title: 'Danh bạ', navigation: 'AccountAndSecurity' },
     ],
   },
   {
     data: [
-      { icon: 'color-palette-outline', title: 'Giao diện và ngôn ngữ' },
-      { icon: 'information-circle-outline', title: 'Thông tin về Zalo' },
-      { icon: 'help-circle-outline', title: 'Liên hệ hỗ trợ' },
+      { icon: 'color-palette-outline', title: 'Giao diện và ngôn ngữ', navigation: 'AccountAndSecurity' },
+      { icon: 'information-circle-outline', title: 'Thông tin về Zalo', navigation: 'AccountAndSecurity' },
+      { icon: 'help-circle-outline', title: 'Liên hệ hỗ trợ', navigation: 'AccountAndSecurity' },
     ],
   },
   {
     data: [
-      { icon: 'repeat-outline', title: 'Chuyển tài khoản' },
+      { icon: 'repeat-outline', title: 'Chuyển tài khoản', navigation: 'AccountAndSecurity' },
     ],
   },
 ];
@@ -56,32 +56,34 @@ const SettingsScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-        <View
-                style={[
-                  styles.header,
-                  {
-                    height: Platform.OS === "ios" ? 90 : 50,
-                    alignItems: Platform.OS === "ios" ? "flex-end" : "center",
-                  },
-                ]}
-              >
-                <TouchableOpacity onPress={() => navigation.goBack()}>
-                  <AntDesign
-                    name="left"
-                    size={20}
-                    color="white"
-                    style={{ marginBottom: 2 }}
-                  />
-                </TouchableOpacity>
-                <Text style={styles.headerText}>Đăng nhập</Text>
-
-              </View>
+      <View
+        style={[
+          styles.header,
+          {
+            height: Platform.OS === "ios" ? 90 : 50,
+            alignItems: Platform.OS === "ios" ? "flex-end" : "center",
+          },
+        ]}
+      >
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <AntDesign
+            name="left"
+            size={20}
+            color="white"
+            style={{ marginBottom: 2 }}
+          />
+        </TouchableOpacity>
+        <Text style={styles.headerText}>Cài đặt</Text>
+      </View>
       <SectionList
         sections={settingsSections}
         keyExtractor={(item, index) => item.title + index}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
-          <TouchableOpacity style={styles.item}>
+          <TouchableOpacity
+            style={styles.item}
+            onPress={navigation.navigate(item.navigation)}
+          >
             <Ionicons
               name={item.icon}
               size={23}
@@ -105,7 +107,12 @@ const SettingsScreen = ({ navigation }) => {
               style={styles.logoutButton}
               onPress={handleLogout}
             >
-                <Ionicons name="log-out-outline" size={22} color="black" style={{marginRight: 3, transform: [{ scaleX: -1 }]}} />
+              <Ionicons
+                name="log-out-outline"
+                size={22}
+                color="black"
+                style={{ marginRight: 3, transform: [{ scaleX: -1 }] }}
+              />
               <Text style={styles.logoutText}>Đăng xuất</Text>
             </TouchableOpacity>
           </View>
@@ -114,24 +121,32 @@ const SettingsScreen = ({ navigation }) => {
       <Modal transparent visible={modalVisible} animationType="fade">
         <View style={styles.modalBackground}>
           <View style={styles.modalContainer}>
-            <Ionicons name="information-circle-outline" size={32} color="#007AFF" />
-            <Text style={styles.modalTitle}>Hãy sao lưu tin nhắn văn bản trước khi đăng xuất</Text>
-            <Text style={styles.modalText}>Khi đổi máy, bạn sẽ xem được đầy đủ tin nhắn văn bản</Text>
+            <Ionicons
+              name="information-circle-outline"
+              size={32}
+              color="#007AFF"
+            />
+            <Text style={styles.modalTitle}>
+              Hãy sao lưu tin nhắn văn bản trước khi đăng xuất
+            </Text>
+            <Text style={styles.modalText}>
+              Khi đổi máy, bạn sẽ xem được đầy đủ tin nhắn văn bản
+            </Text>
 
             <TouchableOpacity style={styles.backupButton}>
               <Text style={styles.backupText}>Sao lưu</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.logoutButtonConfirm} onPress={confirmLogout}>
+            <TouchableOpacity
+              style={styles.logoutButtonConfirm}
+              onPress={confirmLogout}
+            >
               <Text style={styles.logoutText}>Đăng xuất</Text>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
-
     </View>
-
-
   );
 };
 

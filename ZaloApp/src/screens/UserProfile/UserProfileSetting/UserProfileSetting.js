@@ -6,14 +6,14 @@ const UserSettingsScreen = ({navigation, route}) => {
   const [isNotificationEnabled, setIsNotificationEnabled] = React.useState(false);
   const [isHideMyDiary, setIsHideMyDiary] = React.useState(false);
   const [isHideUserDiary, setIsHideUserDiary] = React.useState(false);
-  const {userData} = route.params;
+  const {userName} = route.params;
   return (
     <ScrollView style={styles.container}>
       <View style={styles.userHeader}>
             <TouchableOpacity onPress={() => navigation.goBack()}>
                 <AntDesign name="left" size={18} color="#fff" style={{marginTop: 25}} />
             </TouchableOpacity>
-            <Text style={styles.header}>{userData.name}</Text>
+            <Text style={styles.header}>{userName}</Text>
       </View>
 
         <View style={styles.optionContainer}>
@@ -91,19 +91,19 @@ const styles = StyleSheet.create({
 
   userHeader: {
     width: "100%",
-    height: 70,
+    height: 90,
     backgroundColor: "#008efc",
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-end",
     paddingLeft: 16,
     gap: 16,
-    
+    paddingBottom: 15,
   },
   header: {
     fontSize: 17,
     fontWeight: "500",
     color: "#fff",
-    marginTop: 25,
+    marginTop: 29,
   },
   sectionHeader: {
     marginTop: 10,
