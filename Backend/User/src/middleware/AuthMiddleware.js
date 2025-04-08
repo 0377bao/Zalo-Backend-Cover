@@ -9,7 +9,12 @@ const authUser = async (req, res, next) => {
         if(token) {
             const accessToken = token.split(" ")[1];
             jwt.verify(accessToken, process.env.ACCESS_TOKEN, (err, user) => {
-                if(err || (userID != user.payload.userID)){
+                if(err) {
+                    return res.status(400).json({
+                        status: "ERR",
+                        message: err
+                    })
+                } else if(userID != user.payload.userID){
                     return res.status(400).json({
                         status: "ERR",
                         message: "Authentication failed"
@@ -21,7 +26,7 @@ const authUser = async (req, res, next) => {
         } else {
             return res.status(400).json({
                 status: "ERR",
-                message: "Authentication failed"
+                message: "Token is require"
             })
         }
     } catch {

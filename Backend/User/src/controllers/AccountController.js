@@ -1,7 +1,7 @@
 const AccountService = require("../services/AccountService");
 const validator = require('validator');
 const passwordValidator = require('password-validator');
-const { refreshToken, generateAccessToken } = require("../services/JwtService");
+const { refreshToken, generateAccessToken, generateRefreshToken } = require("../services/JwtService");
 const jwt = require("jsonwebtoken");
 const UserService = require("../services/UserService");
 const UploadService = require("../services/UploadService");
@@ -341,7 +341,10 @@ class AccountController {
 
                 sessions[sessionId] = { status: "authenticated", user };
 
-                req.io.emit(`login-success-${sessionId}`, { accessToken: generateAccessToken({payload: {...user}}) });
+                req.io.emit(`login-success-${sessionId}`, { 
+                    accessToken: generateAccessToken({payload: {...user}}),
+                    refreshToken: generateRefreshToken({payload: {...user}}),
+                });
 
                 res.json({ status: "OK", message: "Sign in successfully" });
             });
