@@ -47,7 +47,7 @@ const Home = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="VerifyAccount"
+        initialRouteName="OnBoarding"
         screenOptions={{
           headerShown: false,
         }}
