@@ -13,6 +13,7 @@ import { use, useEffect, useMemo, useState } from "react";
 import { UserProps } from "data/data";
 import { formatDateToDDMMYYYY } from "utils";
 import { jwtDecode } from "jwt-decode";
+import axios from "axios";
 
 const cx = classNames.bind(styles);
 
@@ -28,10 +29,13 @@ type TokenPayload = {
   payload: {
     phone: string;
     userID: number;
-  }
+  };
 };
 
-const years: number[] = Array.from({ length: 100 }, (_, i) => 2011 - i);
+const years: number[] = Array.from(
+  { length: new Date().getFullYear() - 1926 },
+  (_, i) => new Date().getFullYear() - i
+);
 const months: string[] = Array.from({ length: 12 }, (_, i) =>
   String(i + 1).padStart(2, "0")
 );
@@ -43,18 +47,22 @@ function getDaysInMonth(month: number, year: number): number[] {
 
 function Profile({ user, isOpen, onClose }: ProfileProps) {
   // lấy accessToken từ localStorage
-  const accessToken:any = localStorage.getItem("accessToken");
+  const accessToken: any = localStorage.getItem("accessToken");
   const [phoneNumber, setPhoneNumber] = useState<string>("");
 
   // giải mã accessToken để lấy thông tin người dùng
 
   const decodedToken = jwtDecode<TokenPayload>(accessToken);
+  const dob = new Date(user?.dob ?? "");
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
-  const [selectedYear, setSelectedYear] = useState<number>(2003);
-  const [selectedMonth, setSelectedMonth] = useState<string>("03");
-  const [selectedDay, setSelectedDay] = useState<number>(13);
-  const [gender, setGender] = useState<string>("female");
-  const [name, setName] = useState<string>();
+  const [selectedYear, setSelectedYear] = useState<number>(dob.getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState<string>(
+    dob.getMonth() + 1 < 10 ? `0${dob.getMonth() + 1}` : `${dob.getMonth() + 1}`
+  );
+  const [selectedDay, setSelectedDay] = useState<number>(dob.getDate());
+
+  const [gender, setGender] = useState<boolean>(user?.gender ?? false);
+  const [name, setName] = useState<string>(user?.name ?? "");
   const [isEditPhoto, setIsEditPhoto] = useState<boolean>(false);
 
   // tính số ngày trong tháng, năm đã chọn
@@ -151,8 +159,8 @@ function Profile({ user, isOpen, onClose }: ProfileProps) {
                       type="radio"
                       name="gender"
                       value="male"
-                      checked={gender === "male"}
-                      onChange={(e) => setGender(e.target.value)}
+                      checked={gender === true}
+                      onChange={(e) => setGender(e.target.value === "male")}
                     />
                     <span>Nam</span>
                   </label>
@@ -162,8 +170,8 @@ function Profile({ user, isOpen, onClose }: ProfileProps) {
                       type="radio"
                       name="gender"
                       value="female"
-                      checked={gender === "female"}
-                      onChange={(e) => setGender(e.target.value)}
+                      checked={gender === false}
+                      onChange={(e) => setGender(e.target.value === "male")}
                     />
                     <span>Nữ</span>
                   </label>
@@ -212,7 +220,20 @@ function Profile({ user, isOpen, onClose }: ProfileProps) {
               >
                 Hủy
               </button>
-              <button className={cx("update-btn")}>Cập nhật</button>
+              <button
+                className={cx("update-btn")}
+                onClick={() => {
+                  const data = {
+                    name: name,
+                    gender: gender,
+                    dob: new Date(
+                      `${selectedYear}-${selectedMonth}-${selectedDay}`
+                    ).toISOString(),
+                  };
+                }}
+              >
+                Cập nhật
+              </button>
             </div>
           </>
         ) : isEditPhoto ? (
