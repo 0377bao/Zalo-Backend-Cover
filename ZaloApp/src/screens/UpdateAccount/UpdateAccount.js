@@ -23,6 +23,7 @@ import * as ImagePicker from "expo-image-picker";
 import { ChooseDayOfBirth } from "../../components";
 import Checkbox from "expo-checkbox";
 import { deEncodeUser } from "../../utilities/jwt/jwt";
+import axios from "axios";
 
 const UpdateAccount = ({ navigation, route }) => {
   const [showPassWord, setShowPassWord] = useState({
@@ -66,7 +67,6 @@ const UpdateAccount = ({ navigation, route }) => {
       );
       return;
     } else {
-      console.log(urlImage);
       // tạo account
       const formData = new FormData();
       formData.append("image", urlImage);
@@ -74,7 +74,10 @@ const UpdateAccount = ({ navigation, route }) => {
       formData.append("confirmPassword", passwordAgain);
       formData.append("password", password);
       formData.append("userName", username);
-      formData.append("dob", new Date(dayOfBirth).toISOString());
+      formData.append(
+        "dob",
+        new Date(dayOfBirth.split("-").reverse().join("-")).toISOString()
+      );
       formData.append(
         "gender",
         gender.male == true ? gender.male : gender.female // nam : 1 - nữ 0
@@ -84,7 +87,8 @@ const UpdateAccount = ({ navigation, route }) => {
           "/user-service/api/account/sign-up",
           formData
         );
-        if (account.data.status == "OK") {
+        if (account.data.status === "OK") {
+          console.log("2");
           Alert.alert("Thông báo", "Tạo tài khoản thành công");
           navigation.navigate("Tab");
           const user = deEncodeUser(account.data.accessToken);
@@ -426,7 +430,9 @@ const UpdateAccount = ({ navigation, route }) => {
               <ChooseDayOfBirth
                 width={"100%"}
                 handleAcceptDayOfBirth={(day, month, year) => {
-                  setDayOfBirth(day + "-" + month + "-" + year);
+                  const dayFormat = day < 10 ? `0${day}` : day;
+                  const monthFormat = month < 10 ? `0${month}` : month;
+                  setDayOfBirth(dayFormat + "-" + monthFormat + "-" + year);
                   setOpenModalDayOfBirth(false);
                 }}
               />
