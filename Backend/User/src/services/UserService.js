@@ -43,7 +43,12 @@ class UserService {
                     if (bgrUrl) updateData.background = bgrUrl;
                     if (bio) updateData.bio = bio;
                     if (dob) updateData.dob = dob;
-                    if (gender) updateData.gender = gender;
+                    if (typeof gender === 'boolean'|| gender === "true" || gender === "false") updateData.gender = gender;
+                    console.log(typeof gender);
+                    
+                    
+                    console.log(updateData);
+                    
 
                     if (Object.keys(updateData).length === 0) {
                         resolve({
