@@ -208,6 +208,8 @@ class AccountController {
         try {
             const {toPhone} = req.body;
             const convertPhoneToVn = "+84" + toPhone.slice(1);
+            console.log(convertPhoneToVn);
+            
             
             
             if(!toPhone) {
@@ -239,7 +241,9 @@ class AccountController {
                 const command = new PublishCommand(params);
                 const message = await sns.send(command);
                 
-                return res.status(200).json({ status: "OK", message: "Send otp successfully" });
+                return res.status(200).json({ status: "OK", message: "Send otp successfully",
+                    message
+                 });
             }
         } catch(e) {
             console.log(e);
