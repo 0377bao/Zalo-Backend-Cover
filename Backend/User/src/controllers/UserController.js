@@ -32,8 +32,12 @@ class UserController {
             const {userName, gender, dob, bio} = req.body;
             let avtUrl;
             let bgrUrl;
-            const avatarFile = req.files['avatar']?.[0];
-            const backgroundFile = req.files['background']?.[0];
+            let avatarFile;
+            let backgroundFile;
+            if(req.files) {
+                avatarFile = req.files['avatar']?.[0];
+                backgroundFile = req.files['background']?.[0];
+            }
             if (!typeof gender === 'boolean' && !gender === "true" && !gender === "false") {
                 return res.status(400).json({
                     status: "ERR",
