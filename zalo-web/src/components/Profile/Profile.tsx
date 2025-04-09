@@ -71,6 +71,7 @@ function Profile({ isOpen, onClose }: ProfileProps) {
   const [name, setName] = useState<string>(user?.name ?? "");
   const [nameError, setNameError] = useState<string>("");
   const [isEditPhoto, setIsEditPhoto] = useState<boolean>(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   // tính số ngày trong tháng, năm đã chọn
   const days = useMemo(
@@ -105,44 +106,67 @@ function Profile({ isOpen, onClose }: ProfileProps) {
         : `${new Date(user?.dob).getMonth() + 1}`) ||
     selectedYear !== new Date(user?.dob).getFullYear();
 
+  // Kiểm tra dữ liệu đầu vào
+  const validateInput = () => {
+    if (name.length === 0) {
+      setNameError("Bạn chưa nhập tên");
+      return false;
+    }
+    if (/\d/.test(name)) {
+      setNameError("Tên không được chứa số");
+      return false;
+    }
+    if (!selectedDay || !selectedMonth || !selectedYear) {
+      setNameError("Bạn chưa chọn ngày sinh");
+      return false;
+    }
+    return true;
+  };
+
   // cập nhật thông tin người dùng
   const handleUpdateUser = async () => {
-    const data = {
-      userName: name,
-      gender: gender,
-      dob: new Date(
-        `${selectedYear}-${selectedMonth}-${selectedDay}`
-      ).toISOString(),
-    };
-    console.log(data);
+    if (!validateInput()) return;
+
+    const formData = new FormData();
+    formData.append("userName", name);
+    formData.append("gender", gender.toString());
+    formData.append(
+      "dob",
+      new Date(`${selectedYear}-${selectedMonth}-${selectedDay}`).toISOString()
+    );
+
+    if (selectedFile) {
+      formData.append("avatar", selectedFile);
+    }
+
+    console.log("dữ liệu gửi");
+    for (let [key, value] of formData.entries()) {
+      console.log(`${key}:`, value);
+    }
 
     try {
       const res = await axios.post(
         `http://localhost:3000/user-service/api/user/update/${Number(
           user?.userID
         )}`,
-        data,
+        formData,
         {
           headers: {
             token: `Bearer ${accessToken}`,
           },
         }
       );
+
+      if (res.status === 200 && res.data.status === "OK") {
+        const updatedUser = res.data.userNew;
+
+        // 👇 Cập nhật Redux store
+        dispatch(updateUser(updatedUser));
+        reset();
+      }
     } catch (error) {
       console.log(error);
     }
-
-    // cập nhật lại thông tin người dùng trong Redux store
-    dispatch(
-      updateUser({
-        ...user,
-        name: data.userName,
-        gender: data.gender,
-        dob: data.dob,
-      })
-    );
-
-    setIsEditMode(false);
   };
 
   // reset lại thông tin khi đóng modal
@@ -158,6 +182,7 @@ function Profile({ isOpen, onClose }: ProfileProps) {
     setSelectedDay(dob.getDate());
     setNameError("");
     setIsEditPhoto(false);
+    setSelectedFile(null);
     setIsEditMode(false);
   };
 
@@ -212,7 +237,7 @@ function Profile({ isOpen, onClose }: ProfileProps) {
         </div>
 
         {isEditMode ? (
-          <>
+          <div className={cx("edit-info")}>
             <div className={cx("modal-body")}>
               <div className={cx("name-info")}>
                 <p>Tên hiển thị</p>
@@ -220,9 +245,15 @@ function Profile({ isOpen, onClose }: ProfileProps) {
                   type="text"
                   value={name}
                   onChange={(e) => {
-                    setName(e.target.value);
-                    if (e.target.value.length === 0) {
+                    const value = e.target.value;
+                    setName(value);
+
+                    if (value.length === 0) {
                       setNameError("Bạn chưa nhập tên");
+                    } else if (/\d/.test(value)) {
+                      setNameError("Tên không được chứa số");
+                    } else {
+                      setNameError("");
                     }
                   }}
                 />
@@ -305,22 +336,45 @@ function Profile({ isOpen, onClose }: ProfileProps) {
                   !name ||
                   !selectedDay ||
                   !selectedMonth ||
-                  !selectedYear
+                  !selectedYear ||
+                  nameError.length > 0
                 }
               >
                 Cập nhật
               </button>
             </div>
-          </>
+          </div>
         ) : isEditPhoto ? (
           <div className={cx("edit-photo")}>
             <div className={cx("load-btn")}>
               <IconWrapper icon={IoImageOutline} color="#2F6AC0" />
               <label htmlFor="file-upload">
-                <input id="file-upload" type="file" hidden accept="image/*" />
+                <input
+                  id="file-upload"
+                  type="file"
+                  hidden
+                  accept="image/*"
+                  onChange={(e) => {
+                    if (e.target.files && e.target.files.length > 0) {
+                      setSelectedFile(e.target.files[0]);
+                    }
+                  }}
+                />
                 <p>Tải lên từ máy tính</p>
               </label>
             </div>
+
+            {selectedFile && (
+              <div className={cx("preview-img")}>
+                <UserAvatar
+                  imgUrl={URL.createObjectURL(selectedFile)}
+                  size={100}
+                />
+                <button className={cx("update-btn")} onClick={handleUpdateUser}>
+                  Cập nhật
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <>

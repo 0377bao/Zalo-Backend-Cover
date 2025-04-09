@@ -173,6 +173,7 @@
   margin: 13px 0;
   display: flex;
   justify-content: flex-end;
+  align-items: flex-end;
   gap: 10px;
   color: var(--text-primary);
 
@@ -225,6 +226,13 @@
 }
 
 // edit mode
+.edit-info {
+  height: 370px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+}
 .name-info {
   padding: 10px 15px;
   font-size: 14px;
@@ -296,7 +304,7 @@
 
 // edit phote
 .edit-photo {
-  height: 509px;
+  height: 370px;
   padding: 20px;
 
   .load-btn {
@@ -319,6 +327,34 @@
       font-size: 14px;
       font-weight: 500;
       cursor: pointer;
+    }
+  }
+}
+
+.preview-img {
+  margin-top: 30px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 30px;
+  flex-direction: column;
+
+  .update-btn {
+    background-color: var(--btn-main);
+    color: white;
+    padding: 7px 15px;
+    border-radius: 5px;
+    font-weight: 550;
+    font-size: 15px;
+
+    &:not(:disabled):hover {
+      background-color: var(--btn-main-hover);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
     }
   }
 }
