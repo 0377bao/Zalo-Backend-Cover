@@ -6,22 +6,26 @@ import axios from "axios";
 import { io } from "socket.io-client";
 import { useNavigate } from "react-router-dom";
 import UserAvatar from "components/UserAvatar/UserAvatar";
-import { UserProps } from "data/data";
+import { useDispatch } from "react-redux";
+import { setUser } from "features/user/userSlice";
+import { useSelector } from "react-redux";
+import { RootState } from "../../app/store";
 
 const cx = classNames.bind(styles);
 
 const Login: React.FC = () => {
+  const dispatch = useDispatch();
+  const user = useSelector((state: RootState) => state.user);
+
   const [qrCodeValue, setQrCodeValue] = useState<string>("");
   const [socket, setSocket] = useState<any>(null);
   const navigate = useNavigate();
-  const [user, setUser] = useState<UserProps | null>(null);
   const [isTimeout, setIsTimeout] = useState(false);
 
   // Khởi tạo kết nối Socket.IO
   useEffect(() => {
     const newSocket = io("http://localhost:3001");
     setSocket(newSocket);
-
     return () => {
       newSocket.disconnect();
     };
@@ -39,9 +43,10 @@ const Login: React.FC = () => {
         socket?.on(
           `scan-success-${response.data.sessionId}`,
           (data: { user: any }) => {
-            setUser(data.user); // Lưu thông tin người dùng vào state
-            // lưu vào localstorage
-            localStorage.setItem("user", JSON.stringify(data.user));
+            // Lưu thông tin người dùng vào localStorage
+            // localStorage.setItem("user", JSON.stringify(data.user));
+            // Lưu thông tin người dùng vào Redux store
+            dispatch(setUser(data.user));
             console.log("User Data:", data.user);
           }
         );
@@ -50,9 +55,8 @@ const Login: React.FC = () => {
         socket?.on(
           `session-expired-${response.data.sessionId}`,
           (data: { message: string }) => {
-              console.log("Session Expired:", data.message);
-              alert(data.message + ". Please generate a new QR code.");
-              setIsTimeout(true);
+            console.log("Session Expired:", data.message);
+            setIsTimeout(true);
           }
         );
         // Lắng nghe sự kiện đăng nhập thành công cho sessionId này
@@ -60,6 +64,7 @@ const Login: React.FC = () => {
           `login-success-${response.data.sessionId}`,
           (data: { accessToken: string }) => {
             console.log("Login Successful:", data);
+            // Lưu accessToken vào localStorage
             localStorage.setItem("accessToken", data.accessToken);
             console.log("Access Token:", data.accessToken);
             navigate("/home");
@@ -69,7 +74,6 @@ const Login: React.FC = () => {
     } catch (error) {
       console.error("Tạo mã QR không thành công:", error);
       setQrCodeValue("");
-      alert("Failed to generate QR code. Please try again.");
     }
   };
 
@@ -91,7 +95,7 @@ const Login: React.FC = () => {
   const handleGetNewQRCode = () => {
     setQrCodeValue("");
     setIsTimeout(false);
-    setUser(null);
+    // setUser(null);
     // Gọi lại hàm fetchQRCode để tạo mã QR mới
     fetchQRCode();
   };

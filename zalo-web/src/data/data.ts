@@ -16,7 +16,7 @@ import {
   TbMessageCircleQuestion,
 } from "components/icons/icons";
 
-export type UserProps = {
+export type UserProp = {
   userID: number;
   name: string;
   dob: string;

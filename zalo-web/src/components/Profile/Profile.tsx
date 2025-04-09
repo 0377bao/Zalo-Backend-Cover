@@ -9,17 +9,18 @@ import {
   SlArrowLeft,
 } from "../icons/icons";
 import UserAvatar from "components/UserAvatar/UserAvatar";
-import { use, useEffect, useMemo, useState } from "react";
-import { UserProps } from "data/data";
+import { useEffect, useMemo, useState } from "react";
 import { formatDateToDDMMYYYY } from "utils";
 import { jwtDecode } from "jwt-decode";
 import axios from "axios";
 import api from "config/api";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "app/store";
+import { updateUser } from "features/user/userSlice";
 
 const cx = classNames.bind(styles);
 
 type ProfileProps = {
-  userData?: UserProps;
   isOpen: boolean;
   onClose: () => void;
 };
@@ -34,30 +35,32 @@ type TokenPayload = {
 };
 
 const years: number[] = Array.from(
-  { length: new Date().getFullYear() - 1926 },
-  (_, i) => new Date().getFullYear() - i
+  { length: 100 },
+  (_, i) => new Date().getFullYear() - 14 - i
 );
 const months: string[] = Array.from({ length: 12 }, (_, i) =>
   String(i + 1).padStart(2, "0")
 );
-
 function getDaysInMonth(month: number, year: number): number[] {
   const daysInMonth = new Date(year, month, 0).getDate();
   return Array.from({ length: daysInMonth }, (_, i) => i + 1);
 }
 
-function Profile({ userData, isOpen, onClose }: ProfileProps) {
-  // lấy user từ localStorage
-  const [user,setUser] = useState<UserProps | null>(userData ?? null);
+function Profile({ isOpen, onClose }: ProfileProps) {
+  const dispatch = useDispatch();
+  const user = useSelector((state: RootState) => state.user);
+
   // lấy accessToken từ localStorage
   const accessToken: any = localStorage.getItem("accessToken");
-  const [phoneNumber, setPhoneNumber] = useState<string>("");
-
   // giải mã accessToken để lấy thông tin người dùng
+  let decodedToken;
+  if (accessToken) {
+    decodedToken = jwtDecode<TokenPayload>(accessToken);
+  }
 
-  const decodedToken = jwtDecode<TokenPayload>(accessToken);
-  const dob = new Date(user?.dob ?? "");
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
+
+  const dob = new Date(user?.dob ?? "");
   const [selectedYear, setSelectedYear] = useState<number>(dob.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState<string>(
     dob.getMonth() + 1 < 10 ? `0${dob.getMonth() + 1}` : `${dob.getMonth() + 1}`
@@ -66,6 +69,7 @@ function Profile({ userData, isOpen, onClose }: ProfileProps) {
 
   const [gender, setGender] = useState<boolean>(user?.gender ?? false);
   const [name, setName] = useState<string>(user?.name ?? "");
+  const [nameError, setNameError] = useState<string>("");
   const [isEditPhoto, setIsEditPhoto] = useState<boolean>(false);
 
   // tính số ngày trong tháng, năm đã chọn
@@ -86,10 +90,21 @@ function Profile({ userData, isOpen, onClose }: ProfileProps) {
 
   // đóng modal
   const handleClose = () => {
-    setIsEditMode(false);
-    setIsEditPhoto(false);
+    reset();
     onClose();
   };
+
+  // kiểm tra xem có thay đổi thông tin hay không
+  const isChanged =
+    name !== user?.name ||
+    gender !== user?.gender ||
+    selectedDay !== new Date(user?.dob).getDate() ||
+    selectedMonth !==
+      (new Date(user?.dob).getMonth() + 1 < 10
+        ? `0${new Date(user?.dob).getMonth() + 1}`
+        : `${new Date(user?.dob).getMonth() + 1}`) ||
+    selectedYear !== new Date(user?.dob).getFullYear();
+
   // cập nhật thông tin người dùng
   const handleUpdateUser = async () => {
     const data = {
@@ -100,27 +115,54 @@ function Profile({ userData, isOpen, onClose }: ProfileProps) {
       ).toISOString(),
     };
     console.log(data);
-    try{
-    const res = await axios.post(`http://localhost:3000/user-service/api/user/update/${Number(user?.userID)}`, data, {
-      headers: {
-        token: `Bearer ${accessToken}`,
-      }});
-    }catch (error) {
+
+    try {
+      const res = await axios.post(
+        `http://localhost:3000/user-service/api/user/update/${Number(
+          user?.userID
+        )}`,
+        data,
+        {
+          headers: {
+            token: `Bearer ${accessToken}`,
+          },
+        }
+      );
+    } catch (error) {
       console.log(error);
     }
-    const userJson = localStorage.getItem("user");
-    const userData = userJson ? JSON.parse(userJson) : null;
-    userData.name = data.userName;
-    userData.gender = data.gender;
-    userData.dob = data.dob;
-    localStorage.setItem("user", JSON.stringify(userData));
-    setUser(userData);
+
+    // cập nhật lại thông tin người dùng trong Redux store
+    dispatch(
+      updateUser({
+        ...user,
+        name: data.userName,
+        gender: data.gender,
+        dob: data.dob,
+      })
+    );
+
     setIsEditMode(false);
-    
-  }
+  };
+
+  // reset lại thông tin khi đóng modal
+  const reset = () => {
+    setName(user?.name ?? "");
+    setGender(user?.gender ?? false);
+    setSelectedYear(dob.getFullYear());
+    setSelectedMonth(
+      dob.getMonth() + 1 < 10
+        ? `0${dob.getMonth() + 1}`
+        : `${dob.getMonth() + 1}`
+    );
+    setSelectedDay(dob.getDate());
+    setNameError("");
+    setIsEditPhoto(false);
+    setIsEditMode(false);
+  };
 
   return (
-    <div className={cx("profile-modal")} onClick={onClose}>
+    <div className={cx("profile-modal")} onClick={handleClose}>
       <div className={cx("modal-content")} onClick={(e) => e.stopPropagation()}>
         <div className={cx("modal-header")}>
           {isEditMode ? (
@@ -179,8 +221,12 @@ function Profile({ userData, isOpen, onClose }: ProfileProps) {
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
+                    if (e.target.value.length === 0) {
+                      setNameError("Bạn chưa nhập tên");
+                    }
                   }}
                 />
+                {nameError && <p className={cx("input-error")}>{nameError}</p>}
               </div>
               <div className={cx("user-detail")}>
                 <h3>Thông tin cá nhân</h3>
@@ -254,6 +300,13 @@ function Profile({ userData, isOpen, onClose }: ProfileProps) {
               <button
                 className={cx("update-btn")}
                 onClick={handleUpdateUser}
+                disabled={
+                  !isChanged ||
+                  !name ||
+                  !selectedDay ||
+                  !selectedMonth ||
+                  !selectedYear
+                }
               >
                 Cập nhật
               </button>
@@ -264,7 +317,7 @@ function Profile({ userData, isOpen, onClose }: ProfileProps) {
             <div className={cx("load-btn")}>
               <IconWrapper icon={IoImageOutline} color="#2F6AC0" />
               <label htmlFor="file-upload">
-                <input id="file-upload" type="file" hidden />
+                <input id="file-upload" type="file" hidden accept="image/*" />
                 <p>Tải lên từ máy tính</p>
               </label>
             </div>

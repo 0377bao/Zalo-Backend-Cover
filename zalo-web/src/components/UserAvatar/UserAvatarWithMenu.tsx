@@ -5,7 +5,8 @@ import UserAvatar from "./UserAvatar";
 import { FiExternalLink } from "components/icons/icons";
 import IconWrapper from "components/icons/IconWrapper";
 import Profile from "components/Profile/Profile";
-import { UserProps } from "data/data";
+import { useSelector } from "react-redux";
+import { RootState } from "app/store";
 
 const cx = classNames.bind(styles);
 
@@ -13,17 +14,15 @@ type AvatarWithMenuProps = {
   imgUrl: string;
   size?: number;
   borderColor?: string;
-
 };
 
 const AvatarWithMenu: React.FC<AvatarWithMenuProps> = ({
   imgUrl,
   size = 50,
   borderColor = "#C5C7CA",
-
 }) => {
-  const storedUser = localStorage.getItem("user");
-  const user: UserProps = storedUser ? JSON.parse(storedUser) : null;
+  const user = useSelector((state: RootState) => state.user);
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLDivElement>(null);
@@ -81,7 +80,7 @@ const AvatarWithMenu: React.FC<AvatarWithMenuProps> = ({
         </div>
       )}
 
-      <Profile isOpen={isProfileOpen} onClose={handleClickProfile} userData={user}/>
+      <Profile isOpen={isProfileOpen} onClose={handleClickProfile} />
     </div>
   );
 };

@@ -1,26 +1,26 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import classNames from "classnames/bind";
 import { Tooltip } from "react-tooltip";
 import styles from "./Sidebar.module.scss";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import UserAvatarWithMenu from "components/UserAvatar/UserAvatarWithMenu";
-import { RootState } from "app/store";
+import { persistor, RootState } from "app/store";
 import IconWrapper from "../../components/icons/IconWrapper";
-import { menuBottom, menuTop, submenuSettingItems, UserProps } from "data/data";
+import { menuBottom, menuTop, submenuSettingItems, UserProp } from "data/data";
 import {
   IoSettingsOutline,
   MdKeyboardArrowRight,
 } from "../../components/icons/icons";
+import { clearUser } from "features/user/userSlice";
 
 const cx = classNames.bind(styles);
 
 function Sidebar() {
-  // lấy user từ localstorage
-  const storedUser = localStorage.getItem("user");
-  const user: UserProps = storedUser ? JSON.parse(storedUser) : null;
+  const dispatch = useDispatch();
+  const user = useSelector((state: RootState) => state.user) as UserProp;
+  const navigate = useNavigate();
 
-  console.log("user", user);
   const [activeTop, setActiveTop] = useState<number>(1);
   const [activeBottom, setActiveBottom] = useState<number | null>(1);
 
@@ -215,15 +215,19 @@ function Sidebar() {
                       ))}
 
                       <div className={cx("dropdown-divider")} />
-                      <Link to={"/"}>
-                        <div className={cx("dropdown-item", "logout")} onClick={()=> {
-                          localStorage.removeItem("user");
+                      {/* <Link to={"/"}> */}
+                      <div
+                        className={cx("dropdown-item", "logout")}
+                        onClick={() => {
                           localStorage.removeItem("accessToken");
-                          // window.location.reload();
-                        }}>
-                          <span>Đăng xuất</span>
-                        </div>
-                      </Link>
+                          dispatch(clearUser());
+                          persistor.purge();
+                          navigate("/");
+                        }}
+                      >
+                        <span>Đăng xuất</span>
+                      </div>
+                      {/* </Link> */}
                     </div>
                   )}
                 </div>

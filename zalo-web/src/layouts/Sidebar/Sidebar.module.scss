@@ -63,7 +63,7 @@
     position: absolute;
     top: -5px;
     right: -5px;
-    background-color: var(--text-error);
+    background-color: var(--color-error);
     color: white;
     font-size: 12px;
     font-weight: bold;
@@ -126,7 +126,7 @@
   }
 
   &.logout {
-    color: var(--text-error);
+    color: var(--color-error);
   }
 }
 

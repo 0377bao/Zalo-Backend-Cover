@@ -213,8 +213,13 @@
     background-color: var(--btn-main);
     color: white;
 
-    &:hover {
+    &:not(:disabled):hover {
       background-color: var(--btn-main-hover);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
     }
   }
 }
@@ -227,6 +232,12 @@
   p {
     margin-bottom: 7px;
   }
+}
+
+.input-error {
+  color: var(--color-error);
+  font-size: 12.5px;
+  margin-top: 5px;
 }
 
 .form-row {
