@@ -69,7 +69,7 @@ const Login = ({ navigation }) => {
           },
         ]}
       >
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity onPress={() => navigation.navigate("WelcomeCarousel")}>
           <AntDesign
             name="left"
             size={20}

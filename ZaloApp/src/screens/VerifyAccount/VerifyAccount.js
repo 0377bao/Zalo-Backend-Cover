@@ -111,6 +111,7 @@ const VerifyAccount = ({ navigation, route }) => {
         clearInterval(timeRef.current);
         navigation.navigate("UpdateAccount", { phone: phoneNumber });
       }
+      
     } catch (err) {
       if (err.response) Alert.alert("Thông báo", err.response.data.message);
     }
