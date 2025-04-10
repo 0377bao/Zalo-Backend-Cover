@@ -34,6 +34,8 @@ import Setting from "./Setting/Setting";
 import AccountAndSecurity from "./AccountAndSecurity/AccountAndSecurity";
 import ViewProfile from "./UpdateProfile/ViewProfile/ViewProfile";
 import EditProfile from "./UpdateProfile/EditProfile/EditProfile";
+import ForgotPassword from "./ForgotPassword/ForgotPassword";
+import UpdatePassword from "./UpdatePassword/UpdatePassword";
 export {
   Contact,
   RequestFriend,
@@ -66,4 +68,6 @@ export {
   AccountAndSecurity,
   ViewProfile,
   EditProfile,
+  ForgotPassword,
+  UpdatePassword,
 };

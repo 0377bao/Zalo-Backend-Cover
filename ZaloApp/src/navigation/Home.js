@@ -36,6 +36,8 @@ import {
   AccountAndSecurity,
   ViewProfile,
   EditProfile,
+  ForgotPassword,
+  UpdatePassword,
 } from "../screens";
 
 // Tab
@@ -49,7 +51,7 @@ const Home = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="OnBoarding"
+        initialRouteName="ForgotPassword"
         screenOptions={{
           headerShown: false,
         }}
@@ -112,6 +114,8 @@ const Home = () => {
         />
         <Stack.Screen name="ViewProfile" component={ViewProfile} />
         <Stack.Screen name="EditProfile" component={EditProfile} />
+        <Stack.Screen name="ForgotPassword" component={ForgotPassword} />
+        <Stack.Screen name="UpdatePassword" component={UpdatePassword} />
       </Stack.Navigator>
     </NavigationContainer>
   );

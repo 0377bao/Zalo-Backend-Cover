@@ -112,6 +112,17 @@ const VerifyAccount = ({ navigation, route }) => {
         navigation.navigate("UpdateAccount", { phone: phoneNumber });
       }
       
+      // const passCodeFromServer = await axiosConfig().post(
+      //   "/user-service/api/account/confirm-otp",
+      //   { phone: phoneNumber, otp: inputValuePassCode }
+      // );
+      // if (passCodeFromServer.data.status == "OK") {
+      //   clearInterval(timeRef.current);
+      //   navigation.navigate("UpdateAccount", { phone: phoneNumber });
+      // }
+      clearInterval(timeRef.current);
+      if (route?.params?.nameScreen) navigation.navigate("UpdatePassword");
+      else navigation.navigate("UpdateAccount", { phone: phoneNumber });
     } catch (err) {
       if (err.response) Alert.alert("Thông báo", err.response.data.message);
     }
