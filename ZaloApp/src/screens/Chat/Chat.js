@@ -752,6 +752,13 @@ const ChatScreen = ({ route, navigation }) => {
             style={[
               styles.messageContainer,
               item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              selectedMessage?.id === item.id && {
+                borderColor: "#0c84ff",
+                borderWidth: 1.5,
+                shadowColor: "#0c84ff",
+                shadowOpacity: 0.3,
+                shadowRadius: 4,
+              },
             ]}
           >
             {item.isRevoked ? (
@@ -774,6 +781,13 @@ const ChatScreen = ({ route, navigation }) => {
             style={[
               styles.imageMessageContainer,
               item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              selectedMessage?.id === item.id && {
+                borderColor: "#0c84ff",
+                borderWidth: 1.5,
+                shadowColor: "#0c84ff",
+                shadowOpacity: 0.3,
+                shadowRadius: 4,
+              },
             ]}
           >
             {item.isRevoked ? (
@@ -798,7 +812,14 @@ const ChatScreen = ({ route, navigation }) => {
             style={[
               styles.imageMessageContainer,
               item.sender === "me" ? styles.myMessage : styles.otherMessage,
-              {backgroundColor: item.isRevoked ? "#d2effd" : "transparent"}
+              {backgroundColor: item.isRevoked ? "#d2effd" : "transparent"},
+              selectedMessage?.id === item.id && {
+                borderColor: "#0c84ff",
+                borderWidth: 1.5,
+                shadowColor: "#0c84ff",
+                shadowOpacity: 0.3,
+                shadowRadius: 4,
+              },
             ]}
           >
             {item.isRevoked ? (
@@ -823,6 +844,13 @@ const ChatScreen = ({ route, navigation }) => {
             style={[
               styles.documentMessageContainer,
               item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              selectedMessage?.id === item.id && {
+                borderColor: "#0c84ff",
+                borderWidth: 1.5,
+                shadowColor: "#0c84ff",
+                shadowOpacity: 0.3,
+                shadowRadius: 4,
+              },
             ]}
           >
             {item.isRevoked ? (
@@ -879,6 +907,13 @@ const ChatScreen = ({ route, navigation }) => {
                 maxWidth: "80%",
               },
               item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              selectedMessage?.id === item.id && {
+                borderColor: "#0c84ff",
+                borderWidth: 1.5,
+                shadowColor: "#0c84ff",
+                shadowOpacity: 0.3,
+                shadowRadius: 4,
+              },
             ]}
           >
             {item.isRevoked ? (
@@ -1646,7 +1681,7 @@ const ChatScreen = ({ route, navigation }) => {
                   marginBottom: 10,
                 }}
               >
-                {["❤️", "👍", "😆", "🎁", "😡"].map((emoji) => (
+                {["❤️", "👍", "😆", "😮" , "😭", "😡"].map((emoji) => (
                   <TouchableOpacity
                     key={emoji}
                     onPress={() => {
