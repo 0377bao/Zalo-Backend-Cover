@@ -96,8 +96,18 @@ const UserProfile = ({ navigation, route }) => {
               source={
                 user.background ? { uri: user.background } : {
                 uri: "https://th.bing.com/th/id/OIP.Cdm86CJYnCUROjPy9iXs1AHaE8?rs=1&pid=ImgDetMain"}}
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              style={{ width: "100%", height: "100%", objectFit: "cover",
+               }}
             ></Image>
+            <View style={{ position: "absolute", 
+              top: 0, 
+              left: 0, 
+              right: 0, 
+              bottom: 0,
+              width: "100%",
+              height: "100%",
+              backgroundColor: "rgba(0, 0, 0, 0.18)",
+              }}/>rgba(0, 0, 0, 0.3)
           </TouchableOpacity>
           <View style={style.optionHeader}>
             <View style={style.optionFluid}>
@@ -138,7 +148,9 @@ const UserProfile = ({ navigation, route }) => {
           <TouchableOpacity style={style.avatarItem}>
             <Image
               source={user.avatar ? { uri: user.avatar } : require("../../../assets/img/Profile/Default profile.jpg")}
-              style={{ width: "100%", height: "100%", borderRadius: 75 }}
+              style={{ width: "100%", height: "100%", borderRadius: 75,
+                 objectFit: "cover",
+               }}
             ></Image>
           </TouchableOpacity>
         </View>
@@ -409,8 +421,9 @@ const style = StyleSheet.create({
       image: {
         width: 90,
         height: 90,
-        resizeMode: 'contain',
+        resizeMode: 'cover',
         borderRadius: 40,
+        
       },
       title: {
         fontSize: 15,

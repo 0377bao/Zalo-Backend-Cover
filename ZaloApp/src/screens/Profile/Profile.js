@@ -11,17 +11,35 @@ import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 import { GlobalHeader, StatusBarIOS } from "../../components";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axiosConfig from "../../utilities/axios";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { getUser } from "../../redux/slice/UserReducer";
 
 const Profile = ({ navigation, route }) => {
 
-  const [userName, setUsername] = useState('');
-  const [avatar, setAvatar] = useState('');
-  const [phone, setPhone] = useState('');
-  const [gender, setGender] = useState('');
-  const [dob, setDob] = useState('');
+
   const user = useSelector((state) => state.userSlice.value);
+  const dispatch = useDispatch();
   console.log("User: ", user);
+
+  useEffect(() => {
+    // khi web thay doi profile thi se cap nhat lai
+    (async () => {
+      try {
+        const userInfo = await axiosConfig().get(
+          `/user-service/api/user/getDetailUser/${user.userID}`
+        );
+        if(userInfo.data.status === "OK") {
+          // dùng redux lưu thông tin user
+          dispatch(getUser(userInfo.data.data));
+        }
+    }
+    catch (error) {
+      console.log("Error fetching user info: ", error);
+    }
+    })();
+    
+  }
+  , []);
 
 
   return (

@@ -6,6 +6,7 @@ import { useSelector } from 'react-redux';
 const ViewProfile = ({navigation, route}) => {
 
   const user = useSelector((state) => state.userSlice.value);
+  console.log("User:", user);
 
   const formattedDob = new Date(user.dob).toLocaleDateString('vi-VN', {
     day: '2-digit',

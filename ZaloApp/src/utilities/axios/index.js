@@ -18,7 +18,7 @@ const getInfoUser = async (userId, dispatch, getUser, phone) => {
 const axiosConfig = (accessToken = "") => {
   return axios.create({
     baseURL: "http://192.168.20.147:3000",
-    timeout: 5000,
+    timeout: 10000,
     headers: {
       token: `Bearer ${accessToken}`,
     },
