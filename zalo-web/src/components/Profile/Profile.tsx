@@ -17,6 +17,7 @@ import api from "config/api";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "app/store";
 import { updateUser } from "features/user/userSlice";
+import PopupNotification from "components/Popup/PopupNotification";
 
 const cx = classNames.bind(styles);
 
@@ -73,6 +74,13 @@ function Profile({ isOpen, onClose }: ProfileProps) {
   const [isEditPhoto, setIsEditPhoto] = useState<boolean>(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
+  // popup thông báo
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [popupMessage, setPopupMessage] = useState("");
+  const [popupType, setPopupType] = useState<
+    "success" | "error" | "info" | "confirm"
+  >("info");
+
   // tính số ngày trong tháng, năm đã chọn
   const days = useMemo(
     () => getDaysInMonth(Number(selectedMonth), selectedYear),
@@ -88,12 +96,6 @@ function Profile({ isOpen, onClose }: ProfileProps) {
   }, [selectedMonth, selectedYear]);
 
   if (!isOpen) return null;
-
-  // đóng modal
-  const handleClose = () => {
-    reset();
-    onClose();
-  };
 
   // kiểm tra xem có thay đổi thông tin hay không
   const isChanged =
@@ -160,13 +162,26 @@ function Profile({ isOpen, onClose }: ProfileProps) {
       if (res.status === 200 && res.data.status === "OK") {
         const updatedUser = res.data.userNew;
 
+        setPopupMessage("Cập nhật thông tin thành công");
+        setPopupType("success");
+        setIsPopupOpen(true);
+
         // 👇 Cập nhật Redux store
         dispatch(updateUser(updatedUser));
         reset();
       }
     } catch (error) {
       console.log(error);
+      setPopupMessage("Cập nhật thông tin thất bại");
+      setPopupType("error");
+      setIsPopupOpen(true);
     }
+  };
+
+  // đóng modal
+  const handleClose = () => {
+    reset();
+    onClose();
   };
 
   // reset lại thông tin khi đóng modal
@@ -194,10 +209,7 @@ function Profile({ isOpen, onClose }: ProfileProps) {
             <>
               <div className={cx("header-title")}>
                 <button
-                  onClick={() => {
-                    setIsEditMode(false);
-                    setIsEditPhoto(false);
-                  }}
+                  onClick={reset}
                   className={cx("icon-btn")}
                 >
                   <IconWrapper icon={SlArrowLeft} size={16} color="#000" />
@@ -212,10 +224,7 @@ function Profile({ isOpen, onClose }: ProfileProps) {
             <>
               <div className={cx("header-title")}>
                 <button
-                  onClick={() => {
-                    setIsEditMode(false);
-                    setIsEditPhoto(false);
-                  }}
+                  onClick={reset}
                   className={cx("icon-btn")}
                 >
                   <IconWrapper icon={SlArrowLeft} size={16} color="#000" />
@@ -322,12 +331,14 @@ function Profile({ isOpen, onClose }: ProfileProps) {
               </div>
             </div>
             <div className={cx("modal-footer")}>
-              <button
+              {/* <button
                 className={cx("cancel-btn")}
-                onClick={() => setIsEditMode(false)}
+                onClick={() => {
+                  setIsEditMode(false);
+                }}
               >
                 Hủy
-              </button>
+              </button> */}
               <button
                 className={cx("update-btn")}
                 onClick={handleUpdateUser}
@@ -440,6 +451,14 @@ function Profile({ isOpen, onClose }: ProfileProps) {
           </>
         )}
       </div>
+
+      {/* Hiển thị thông báo popup */}
+      <PopupNotification
+        message={popupMessage}
+        type={popupType}
+        isOpen={isPopupOpen}
+        onClose={() => setIsPopupOpen(false)}
+      />
     </div>
   );
 }

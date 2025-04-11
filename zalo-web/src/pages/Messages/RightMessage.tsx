@@ -6,7 +6,7 @@ import IconWrapper from "components/icons/IconWrapper";
 import {
   AiOutlineFontColors,
   AiOutlineUsergroupAdd,
-  BsCameraVideo,  
+  BsCameraVideo,
   FaRegAddressCard,
   GoSmiley,
   HiMiniEllipsisHorizontal,
@@ -29,8 +29,12 @@ function RightMessage() {
   const [isConversationVisible, setIsConversationVisible] =
     React.useState(true);
 
-  const selectedMessageId = useSelector((state: RootState) => state.cartMessage.selectedMessageId);
-  const messages = useSelector((state: RootState) => state.cartMessage.messages);
+  const selectedMessageId = useSelector(
+    (state: RootState) => state.cartMessage.selectedMessageId
+  );
+  const messages = useSelector(
+    (state: RootState) => state.cartMessage.messages
+  );
 
   const message = messages.find((msg) => msg.id === selectedMessageId);
 
@@ -94,9 +98,21 @@ function RightMessage() {
               <div className={cx("icon")}>
                 <IconWrapper icon={LuSticker} size={20} color="#000" />
               </div>
-              <div className={cx("icon")}>
-                <IconWrapper icon={IoImageOutline} size={20} color="#000" />
-              </div>
+
+              {/* image */}
+              <label htmlFor="file-input">
+                <div className={cx("icon")}>
+                  <IconWrapper icon={IoImageOutline} size={20} color="#000" />
+                  <input
+                    id="file-input"
+                    type="file"
+                    accept="image/*"
+                    style={{ display: "none" }}
+                  />
+                </div>
+              </label>
+
+              {/* file */}
               <div className={cx("icon")}>
                 <IconWrapper icon={SlPaperClip} size={20} color="#000" />
               </div>
