@@ -10,8 +10,18 @@ import { useDispatch } from "react-redux";
 import { setUser } from "features/user/userSlice";
 import { useSelector } from "react-redux";
 import { RootState } from "../../app/store";
+import { jwtDecode } from "jwt-decode";
 
 const cx = classNames.bind(styles);
+
+type TokenPayload = {
+  exp: number;
+  iat: number;
+  payload: {
+    phone: string;
+    userID: number;
+  };
+};
 
 const Login: React.FC = () => {
   const dispatch = useDispatch();
@@ -30,6 +40,47 @@ const Login: React.FC = () => {
       newSocket.disconnect();
     };
   }, []);
+  // Lấy accessToken từ localStorage
+  const accessToken = localStorage.getItem("accessToken");
+  // giải mã accessToken
+  let decodedToken;
+  if (accessToken) {
+    decodedToken = jwtDecode<TokenPayload>(accessToken);
+  }
+
+  useEffect(() => {
+    console.log(1);
+    const fetchUser = async () => {
+      try {
+        if (accessToken && decodedToken.payload.userID) {
+
+          const res = await axios.get(
+            `http://localhost:3000/user-service/api/user/getDetailUser/${decodedToken.payload.userID}`,
+            {
+              headers: {
+                token: `Bearer ${accessToken}`,
+              },
+            }
+          );
+
+          if (res.status === 200 && res.data.status === "OK") {
+            dispatch(setUser(res.data.data)); // cập nhật Redux
+          }
+        }
+      } catch (error) {
+        console.error("Lỗi khi đồng bộ user:", error);
+      }
+    };
+
+    fetchUser();
+  }, []);
+
+  // Nếu có accessToken, điều hướng đến trang home
+  useEffect(() => {
+    if (accessToken) {
+      navigate("/home");
+    }
+  }, [accessToken, navigate]);
 
   // Hàm gọi API để tạo mã QR
   const fetchQRCode = async () => {

@@ -12,7 +12,8 @@ import {
   IoSettingsOutline,
   MdKeyboardArrowRight,
 } from "../../components/icons/icons";
-import { clearUser } from "features/user/userSlice";
+import { clearUser, setUser, updateUser } from "features/user/userSlice";
+import axios from "axios";
 
 const cx = classNames.bind(styles);
 
@@ -20,6 +21,7 @@ function Sidebar() {
   const dispatch = useDispatch();
   const user = useSelector((state: RootState) => state.user) as UserProp;
   const navigate = useNavigate();
+  const accessToken: any = localStorage.getItem("accessToken");
 
   const [activeTop, setActiveTop] = useState<number>(1);
   const [activeBottom, setActiveBottom] = useState<number | null>(1);
@@ -32,6 +34,33 @@ function Sidebar() {
   const messageCount = useSelector((state: RootState) =>
     state.cartMessage.messages.reduce((total, item) => total + item.count, 0)
   );
+
+  // fetch lại dữ liệu khi mobile thay đổi thông tin
+  useEffect(() => {
+    console.log(1);
+    const fetchUser = async () => {
+      try {
+        if (accessToken && user?.userID) {
+          const res = await axios.get(
+            `http://localhost:3000/user-service/api/user/getDetailUser/${user.userID}`,
+            {
+              headers: {
+                token: `Bearer ${accessToken}`,
+              },
+            }
+          );
+
+          if (res.status === 200 && res.data.status === "OK") {
+            dispatch(setUser(res.data.data)); // cập nhật Redux
+          }
+        }
+      } catch (error) {
+        console.error("Lỗi khi đồng bộ user:", error);
+      }
+    };
+
+    fetchUser();
+  }, []);
 
   const handleActive = (id: number, isBottomMenu: boolean = false) => {
     if (id === 7) {
