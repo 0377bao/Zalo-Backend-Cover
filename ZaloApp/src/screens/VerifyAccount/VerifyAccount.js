@@ -102,6 +102,7 @@ const VerifyAccount = ({ navigation, route }) => {
       inputPassCode.four +
       inputPassCode.five +
       inputPassCode.six;
+    console.log("inputValuePasscode", inputValuePassCode);
     try {
       const passCodeFromServer = await axiosConfig().post(
         "/user-service/api/account/confirm-otp",

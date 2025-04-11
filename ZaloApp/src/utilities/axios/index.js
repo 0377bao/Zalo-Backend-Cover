@@ -9,7 +9,7 @@ const getInfoUser = async (userId, dispatch, getUser, phone) => {
     );
     // dùng redux lưu thông tin user
     if ((userInfo.data.status = "OK"))
-      dispatch(getUser({ ...userInfo.data.data, phone }));
+      dispatch(getUser({ ...userInfo.data.data, phone: phone }));
   } catch (err) {
     Alert.alert("Thông báo", err.response.data.message);
   }

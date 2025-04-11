@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -38,6 +38,7 @@ const UpdateAccount = ({ navigation, route }) => {
   const [passwordAgain, setPasswordAgain] = useState("");
 
   const inputPasswordRef = useRef();
+  const inputPasswordAgainRef = useRef();
 
   const [urlImage, setUrlImage] = useState("");
   const [dayOfBirth, setDayOfBirth] = useState("");
@@ -47,6 +48,7 @@ const UpdateAccount = ({ navigation, route }) => {
     female: false,
   });
   const [loading, setLoading] = useState(false);
+  const [statusTransferPage, setStatusTransferPage] = useState(false);
 
   const dispatch = useDispatch();
 
@@ -71,6 +73,7 @@ const UpdateAccount = ({ navigation, route }) => {
         "Thống báo",
         "Mật khẩu và xác nhận mật khẩu không khớp. Vui lòng kiểm tra lại!"
       );
+      inputPasswordAgainRef.current.focus();
       return;
     } else {
       // tạo account
@@ -86,7 +89,7 @@ const UpdateAccount = ({ navigation, route }) => {
       );
       formData.append(
         "gender",
-        gender.male == true ? gender.male : gender.female // nam : 1 - nữ 0
+        gender.male == true ? gender.male : false // nam : 1 - nữ 0
       );
       try {
         setLoading(true);
@@ -94,26 +97,28 @@ const UpdateAccount = ({ navigation, route }) => {
           "/user-service/api/account/sign-up",
           formData
         );
-        console.log(account);
+
         if (account.data.status === "OK") {
-          console.log("2");
-          Alert.alert("Thông báo", "Tạo tài khoản thành công");
-          navigation.navigate("Tab");
           const user = deEncodeUser(account.data.accessToken);
+          Alert.alert("Thông báo", "Tạo tài khoản thành công");
 
           // lưu dữ liệu vào redux và AsyncStorage
-          await Promise.all([
-            getInfoUser(user.payload.userID, dispatch, getUser),
-            AsyncStorage.setItem(
-              "userCurrent",
-              JSON.stringify({
-                userID: user.payload.userID,
-                phone: user.payload.phone,
-                accessToken: account.data.accessToken,
-                refreshToken: account.data.refreshToken,
-              })
-            ),
-          ]);
+          await getInfoUser(
+            user.payload.userID,
+            dispatch,
+            getUser,
+            user.payload.phone
+          );
+          await AsyncStorage.setItem(
+            "userCurrent",
+            JSON.stringify({
+              userID: user.payload.userID,
+              phone: user.payload.phone,
+              accessToken: account.data.accessToken,
+              refreshToken: account.data.refreshToken,
+            })
+          );
+          setStatusTransferPage(true);
         } else {
           Alert.alert(
             "Thông báo",
@@ -136,7 +141,14 @@ const UpdateAccount = ({ navigation, route }) => {
     }
   };
 
-  const handleVerifyPassword = () => {
+  useEffect(() => {
+    if (statusTransferPage) navigation.navigate("Tab");
+    return () => {
+      setLoading(false); // reset modal/loading khi rời trang
+    };
+  }, [statusTransferPage]);
+
+  const handleVerifyPassword = (password) => {
     const schemaPassword = new passwordValidator()
       .is()
       .min(8, "Mật khẩu phải tối thiểu 8 kí tự")
@@ -290,7 +302,7 @@ const UpdateAccount = ({ navigation, route }) => {
                   <Checkbox
                     value={gender.male}
                     onValueChange={() =>
-                      setGender((prev) => ({ male: !prev.male, female: false }))
+                      setGender((prev) => ({ male: true, female: false }))
                     }
                     style={{ borderRadius: 20 }}
                   />
@@ -302,7 +314,7 @@ const UpdateAccount = ({ navigation, route }) => {
                     onValueChange={() =>
                       setGender((prev) => ({
                         male: false,
-                        female: !prev.female,
+                        female: true,
                       }))
                     }
                     style={{ borderRadius: 20 }}
@@ -361,11 +373,15 @@ const UpdateAccount = ({ navigation, route }) => {
             <Text style={styles.textOfContentItem}>Xác nhận mật khẩu</Text>
             <View style={styles.groupInput}>
               <TextInput
+                ref={inputPasswordAgainRef}
                 style={styles.inputInContent}
                 numberOfLines={1}
                 secureTextEntry={!showPassWord.newPasswordAgain}
                 value={passwordAgain}
                 onChangeText={(text) => setPasswordAgain(text)}
+                onBlur={() => {
+                  handleVerifyPassword(passwordAgain);
+                }}
               />
               <Pressable
                 style={{
@@ -456,49 +472,51 @@ const UpdateAccount = ({ navigation, route }) => {
           </View>
         </Modal>
 
-        <Modal transparent={true} visible={loading} animationType="fade">
-          <View
-            style={{
-              width: "100%",
-              position: "absolute",
-              top: 0,
-              right: 0,
-              left: 0,
-              bottom: 0,
-              backgroundColor: "rgba(0,0,0,0.4)",
-            }}
-          >
+        {loading && (
+          <Modal transparent={true} visible={loading} animationType="fade">
             <View
               style={{
-                width: "80%",
-                height: 150,
-                alignSelf: "center",
-                top: "35%",
-                backgroundColor: "white",
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: 20,
+                width: "100%",
+                position: "absolute",
+                top: 0,
+                right: 0,
+                left: 0,
+                bottom: 0,
+                backgroundColor: "rgba(0,0,0,0.4)",
               }}
             >
-              {loading ? (
-                <View>
-                  <Text
-                    style={{
-                      fontSize: 25,
-                      fontWeight: "500",
-                      marginBottom: 12,
-                    }}
-                  >
-                    Đang tạo tài khoản...
-                  </Text>
-                  <ActivityIndicator size={30} />
-                </View>
-              ) : (
-                <></>
-              )}
+              <View
+                style={{
+                  width: "80%",
+                  height: 150,
+                  alignSelf: "center",
+                  top: "35%",
+                  backgroundColor: "white",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: 20,
+                }}
+              >
+                {loading ? (
+                  <View>
+                    <Text
+                      style={{
+                        fontSize: 25,
+                        fontWeight: "500",
+                        marginBottom: 12,
+                      }}
+                    >
+                      Đang tạo tài khoản...
+                    </Text>
+                    <ActivityIndicator size={30} />
+                  </View>
+                ) : (
+                  <></>
+                )}
+              </View>
             </View>
-          </View>
-        </Modal>
+          </Modal>
+        )}
         <StatusBar style="auto" />
       </ScrollView>
     </KeyboardAvoidingView>

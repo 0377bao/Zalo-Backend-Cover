@@ -8,6 +8,8 @@ import {
   TextInput,
   TouchableOpacity,
   Alert,
+  Modal,
+  ActivityIndicator,
 } from "react-native";
 import FontAwesome6Icon from "react-native-vector-icons/FontAwesome6";
 import passwordValidator from "password-validator";
@@ -26,7 +28,8 @@ const UpdatePassword = ({ navigation, route }) => {
   });
   const inputPasswordRef = useRef();
   const dispatch = useDispatch();
-  console.log(route.params);
+  const { otp, phone } = route?.params;
+  const [loading, setLoading] = useState(false);
 
   const handleVerifyPassword = () => {
     const schemaPassword = new passwordValidator()
@@ -62,42 +65,45 @@ const UpdatePassword = ({ navigation, route }) => {
   const handleUpdatePassword = async () => {
     // api find user by phone number
     try {
+      setLoading(true);
       // cập nhật hoàn tất
       const res = await axiosConfig().post(
         "/user-service/api/account/change-password",
         {
-          phone: route?.params?.phone,
+          phone: phone,
           password: password,
           confirmPassword: passwordAgain,
-          otp: route?.params?.otp,
+          otp: otp,
         }
       );
+
       if (res.data.status == "OK") {
         const user = deEncodeUser(res.data.accessToken);
         // lưu trữ dữ liệu khi lấy lại mật khẩu
-        await Promise.all([
-          getInfoUser(
-            user.payload.userID,
-            dispatch,
-            getUser,
-            user.payload.phone
-          ),
-          AsyncStorage.setItem(
-            "userCurrent",
-            JSON.stringify({
-              userID: user.payload.userID,
-              phone: user.payload.phone,
-              accessToken: res.data.accessToken,
-              refreshToken: res.data.refreshToken,
-            })
-          ),
-        ]);
         Alert.alert("Thông báo", "Khôi phục mật khẩu thành công");
         navigation.navigate("Tab");
+        await getInfoUser(
+          user.payload.userID,
+          dispatch,
+          getUser,
+          user.payload.phone
+        );
+        await AsyncStorage.setItem(
+          "userCurrent",
+          JSON.stringify({
+            userID: user.payload.userID,
+            phone: user.payload.phone,
+            accessToken: res.data.accessToken,
+            refreshToken: res.data.refreshToken,
+          })
+        );
       }
     } catch (err) {
+      setLoading(false);
       Alert.alert("Thông báo", err.response.data.message);
       console.log(err.response.data.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -220,6 +226,50 @@ const UpdatePassword = ({ navigation, route }) => {
           </Text>
         </TouchableOpacity>
       </View>
+
+      <Modal transparent={true} visible={loading} animationType="fade">
+        <View
+          style={{
+            width: "100%",
+            position: "absolute",
+            top: 0,
+            right: 0,
+            left: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0,0,0,0.4)",
+          }}
+        >
+          <View
+            style={{
+              width: "80%",
+              height: 150,
+              alignSelf: "center",
+              top: "35%",
+              backgroundColor: "white",
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: 20,
+            }}
+          >
+            {loading ? (
+              <View>
+                <Text
+                  style={{
+                    fontSize: 25,
+                    fontWeight: "500",
+                    marginBottom: 12,
+                  }}
+                >
+                  Đang khôi phục mật khẩu...
+                </Text>
+                <ActivityIndicator size={30} />
+              </View>
+            ) : (
+              <></>
+            )}
+          </View>
+        </View>
+      </Modal>
       <StatusBar style="auto" />
     </SafeAreaView>
   );
