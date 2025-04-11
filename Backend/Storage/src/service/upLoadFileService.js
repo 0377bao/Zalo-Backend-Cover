@@ -2,7 +2,8 @@ const { s3 } = require("../utils/aws.helper");
 const FILE_TYPE_MATCH = [
     "image/png",
     "image/jpeg",
-    "image/jpg"
+    "image/jpg",
+    "image/webp"
 ]
 
 class UpLoadFileService {

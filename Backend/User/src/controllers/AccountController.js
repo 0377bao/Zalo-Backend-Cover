@@ -302,10 +302,10 @@ class AccountController {
                         req.io.emit(`otp-expired-${toPhone}`, { message: "otp expired" });
                     }
                 }, 5 * 60 * 1000);
-                // const command = new PublishCommand(params);
-                // const message = await sns.send(command);
+                const command = new PublishCommand(params);
+                const message = await sns.send(command);
                 
-                return res.status(200).json({ status: "OK", message: "Send otp successfully", otp});
+                return res.status(200).json({ status: "OK", message: "Send otp successfully", message});
             }
         } catch(e) {
             console.log(e);

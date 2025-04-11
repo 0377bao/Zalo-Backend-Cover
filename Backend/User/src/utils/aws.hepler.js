@@ -7,4 +7,12 @@ const sns = new SNSClient({
         secretAccessKey: "iA2VmllWwlx14RrrUPxOx+Fre5OfhR/NkJOJ7kcF"
     }
 })
+
+// const sns = new SNSClient({
+//     region:"us-east-1",
+//     credentials: {
+//         accessKeyId: "AKIATNVEVXGVZT7JFDR3",
+//         secretAccessKey: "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"
+//     }
+// })
 module.exports = {sns}
