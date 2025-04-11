@@ -44,11 +44,6 @@ class UserService {
                     if (bio) updateData.bio = bio;
                     if (dob) updateData.dob = dob;
                     if (typeof gender === 'boolean'|| gender === "true" || gender === "false") updateData.gender = gender;
-                    console.log(typeof gender);
-                    
-                    
-                    console.log(updateData);
-                    
 
                     if (Object.keys(updateData).length === 0) {
                         resolve({
@@ -56,7 +51,6 @@ class UserService {
                             message: "Nothing to update",
                         })
                     }
-                    console.log(updateData);
                     
                     // Cập nhật
                     await User.update(updateData, { where: { userID } });

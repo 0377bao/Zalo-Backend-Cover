@@ -103,12 +103,12 @@ class AccountService {
                     const hash = bcrypt.hashSync(password, 10);
 
                     const accessToken = await generateAccessToken({
-                        userID: accountFind.userID,
+                        userID: accountFind[0].userID,
                         phone
                     })
 
                     const refreshToken = await generateRefreshToken({
-                        userID: accountFind.userID,
+                        userID: accountFind[0].userID,
                         phone,
                     })
                     

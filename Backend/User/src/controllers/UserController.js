@@ -40,7 +40,7 @@ class UserController {
             }
             if (!typeof gender === 'boolean' && !gender === "true" && !gender === "false") {
                 return res.status(400).json({
-                    status: "ERR",
+                    status: "ERR", 
                     message: "Gender is not boolean"
                 })
             }
