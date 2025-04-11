@@ -18,5 +18,6 @@ router.get("/generate-qr", AccountController.generateQR);
 router.post("/scan-qr", AccountController.scanQR);
 router.post("/login-scan-qr", AccountController.loginScanQR);
 router.post("/change-password", AccountController.changePassword)
+router.post("/change-password-token/:id", authUser, AccountController.changePasswordToken)
 
 module.exports = router;

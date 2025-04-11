@@ -153,7 +153,7 @@ class AccountController {
             res.status(404).json(e)
         }
     }
-    // post /change-password/:id
+    // post /change-password
     async changePassword(req, res) {
         try {
             const {phone, password, confirmPassword, otp} = req.body;
@@ -170,6 +170,59 @@ class AccountController {
                     message: "Wrong otp change password"
                 })
             }
+            // schema cho mật khẩu
+            var schema = new passwordValidator();
+            schema
+                .is().min(8, "Mật khẩu phải tối thiểu 8 kí tự")                               
+                .is().max(32, "Mật khẩu tối đa thiểu 32 kí tự")                                  
+                .has().lowercase(1, "Mật khẩu phải chứa kí tự viết thường")                             
+                .has().uppercase(1, "Mật khẩu phải chứa kí tự viết hoa")                              
+                .has().digits(1, "Mật khẩu phải chứa kí tự số")
+                .has().symbols(1, "Mật khẩu phải chứa kí tự đặc biệt")                           
+                .has().not().spaces(1, "Mật khẩu không được chứa khoảng trắng")                           
+                .is().not().oneOf(['Passw0rd', 'Password123', "12345678"], "Mật khẩu quá yếu"); 
+            if(!phone) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Phone is require"
+                })
+            }
+            if(!password) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Password is require"
+                })
+            }
+            if(!confirmPassword) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "ConfirmPassword is require"
+                })
+            }
+            const checkPassword = schema.validate(password, {details: true});
+            if(checkPassword[0]) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: checkPassword[0].message
+                })
+            }
+            if(password !== confirmPassword) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Xác nhận mật khẩu không khớp"
+                })
+            }
+            const response = await AccountService.changePassword({...req.body});
+            return res.status(200).json(response)
+        } catch(e) {
+            console.log(e);
+            res.status(404).json(e)
+        }
+    }
+    // post /change-password-token/:id
+    async changePasswordToken(req, res) {
+        try {
+            const {phone, password, confirmPassword} = req.body;
             // schema cho mật khẩu
             var schema = new passwordValidator();
             schema
