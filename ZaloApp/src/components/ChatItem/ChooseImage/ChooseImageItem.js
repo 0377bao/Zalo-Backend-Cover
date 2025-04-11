@@ -25,6 +25,7 @@ const ChooseImageItem = ({ item, selectedImages, setSelectedImages }) => {
   return (
     <TouchableOpacity style={styles.imageItem}>
       <Image source={{ uri: item.image }} style={styles.image} />
+      <View style={[styles.image, {position: "absolute", backgroundColor: "rgba(0, 0, 0, 0.2)"}]}></View>
       
       {isSelected && <View style={styles.overlay} />}
 
@@ -70,7 +71,7 @@ const styles = StyleSheet.create({
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0, 0, 0, 0.4)",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
     borderRadius: 8,
   },
   checkBox: {

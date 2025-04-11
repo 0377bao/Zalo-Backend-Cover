@@ -168,8 +168,6 @@ const UserProfile = ({ navigation, route }) => {
     return `${day}/${month}/${year}`;
   };
 
-  const formattedDate = formatDate(selectedDate);
-
   const ListItem = ({ item }) => (
     <TouchableOpacity style={style.listItem}>
       <FontAwesome6 name={item.iconName} color={item.color} size={17} />
