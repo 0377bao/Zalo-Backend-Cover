@@ -1,6 +1,7 @@
 const db = require("../../models/index")
 const bcrypt = require("bcrypt")
 const { generateAccessToken, generateRefreshToken } = require("./JwtService")
+const UserService = require("./UserService")
 const Account = db.Account
 const User = db.User
 
@@ -73,6 +74,51 @@ class AccountService {
                     resolve({
                         status: "OK",
                         message: "Create account successfully",
+                        accessToken,
+                        refreshToken
+                    })
+                }
+            } catch(e) {
+                console.log(e);
+                reject(e)
+            }
+        })
+    }
+    changePassword(data) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const {phone, password} = data;
+                
+                const accountFind = await Account.findAll({
+                    where: {
+                        phone,
+                    },
+                });
+                if(accountFind.length === 0) {
+                    resolve({
+                        status: "ERR",
+                        message: "Phone number doesn't exists",
+                    })
+                } else {
+                    const hash = bcrypt.hashSync(password, 10);
+
+                    const accessToken = await generateAccessToken({
+                        userID: accountFind.userID,
+                        phone
+                    })
+
+                    const refreshToken = await generateRefreshToken({
+                        userID: accountFind.userID,
+                        phone,
+                    })
+                    
+                    await Account.update({ password: hash }, {
+                        where: { phone }
+                    });
+
+                    resolve({
+                        status: "OK",
+                        message: "Change password for account successfully",
                         accessToken,
                         refreshToken
                     })
