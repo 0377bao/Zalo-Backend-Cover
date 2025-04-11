@@ -7,10 +7,12 @@ import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityI
 const { height } = Dimensions.get('window');
 import { RadioButton } from 'react-native-paper';
 import CustomDatePicker from '../../components/UserProfileTool/CustomDatePicker';
+const {useSelector} = require('react-redux');
 
 const UserProfile = ({ navigation, route }) => {
-    const {userName, avatar, phone, gender, dob} = route.params;
     
+    const user = useSelector((state) => state.userSlice.value);
+
     const dataTool = [
         {
             id: 1,
@@ -91,7 +93,9 @@ const UserProfile = ({ navigation, route }) => {
         <View style={style.imageBGHeader}>
           <TouchableOpacity style={{ width: "100%", height: "100%" }}>
             <Image
-              source={{uri: "https://th.bing.com/th/id/OIP.Cdm86CJYnCUROjPy9iXs1AHaE8?rs=1&pid=ImgDetMain"}}
+              source={
+                user.background ? { uri: user.background } : {
+                uri: "https://th.bing.com/th/id/OIP.Cdm86CJYnCUROjPy9iXs1AHaE8?rs=1&pid=ImgDetMain"}}
               style={{ width: "100%", height: "100%", objectFit: "cover" }}
             ></Image>
           </TouchableOpacity>
@@ -117,7 +121,7 @@ const UserProfile = ({ navigation, route }) => {
                     style={{ elevation: 2 }}
                   />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => navigation.navigate("UserProfileSetting", {userName})}>
+                <TouchableOpacity onPress={() => navigation.navigate("UserProfileSetting")}>
                   <MaterialCommunityIcons
                     name="dots-horizontal"
                     size={28}
@@ -133,7 +137,7 @@ const UserProfile = ({ navigation, route }) => {
         <View style={style.avatarContainer}>
           <TouchableOpacity style={style.avatarItem}>
             <Image
-              source={avatar ? { uri: avatar } : require("../../../assets/img/Profile/Default profile.jpg")}
+              source={user.avatar ? { uri: user.avatar } : require("../../../assets/img/Profile/Default profile.jpg")}
               style={{ width: "100%", height: "100%", borderRadius: 75 }}
             ></Image>
           </TouchableOpacity>
@@ -141,7 +145,7 @@ const UserProfile = ({ navigation, route }) => {
 
         <View style={style.usernameContainer}>
           <Text style={{ fontSize: 18, fontWeight: "500" }}>
-            {userName}
+            {user.name}
           </Text>
           <TouchableOpacity
             style={{
@@ -175,11 +179,11 @@ const UserProfile = ({ navigation, route }) => {
         <View style={style.diaryEntryContainer}>
           <View style={style.imageContainer}>
             <Image
-              source={avatar ? { uri: avatar } : require("../../../assets/img/Profile/Default profile.jpg")}
+              source={user.avatar ? { uri: user.avatar } : require("../../../assets/img/Profile/Default profile.jpg")}
               style={style.image}
             />
           </View>
-          <Text style={style.title}>Hôm nay {userName} có gì vui?</Text>
+          <Text style={style.title}>Hôm nay {user.name} có gì vui?</Text>
           <Text style={style.description}>
             Đây là Nhật ký của bạn - Hãy làm đầy nhật ký với những dấu ấn cuộc
             đời và kỷ niệm đáng nhớ nhé!

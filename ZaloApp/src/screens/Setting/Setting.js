@@ -38,7 +38,6 @@ const flatListData = [
 
 const SettingsScreen = ({ navigation, route }) => {
   const [modalVisible, setModalVisible] = useState(false);
-  const { userName, avatar, phone, gender, dob } = route.params || {};
 
   const handleLogout = () => {
     setModalVisible(true);
@@ -51,6 +50,7 @@ const SettingsScreen = ({ navigation, route }) => {
       routes: [{ name: "Login" }],
     });
   };
+
 
   return (
     <View style={styles.container}>
@@ -88,7 +88,7 @@ const SettingsScreen = ({ navigation, route }) => {
             <TouchableOpacity
               style={styles.item}
               onPress={() => {
-                if (item.navigation) navigation.navigate(item.navigation, {userName, avatar, phone, gender, dob});
+                if (item.navigation) navigation.navigate(item.navigation);
               }}
             >
               <Ionicons

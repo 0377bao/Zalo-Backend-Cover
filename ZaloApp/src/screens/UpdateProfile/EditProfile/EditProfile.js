@@ -11,19 +11,22 @@ import {
 import { Feather, Entypo } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import AntDesign from "react-native-vector-icons/AntDesign";
+import { useSelector } from "react-redux";
 
 const EditProfile = ({navigation, route}) => {
-  const { userName, avatar, gender, dob } = route.params || {};
-  const [name, setName] = useState(userName);
-  const formattedDob = new Date(dob).toLocaleDateString('vi-VN', {
+  const user = useSelector((state) => state.userSlice.value);
+  
+  const formattedDob = new Date(user.dob).toLocaleDateString('vi-VN', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
   });
+  
   const [dobProfile, setDobProfile] = useState(formattedDob);
-  const [genderProfile, setGenderProfile] = useState(gender);
-  const [avatarProfile, setAvatarProfile] = useState(avatar);
-  console.log("UserName:", userName);
+  const [genderProfile, setGenderProfile] = useState(user.gender);
+  const [avatarProfile, setAvatarProfile] = useState(user.avatar);
+  const [name, setName] = useState(user.name);
+  console.log("UserName:", user.name);
   console.log("AvatarProfile:", avatarProfile);
   console.log("GenderProfile:", genderProfile);
   console.log("DOBProfile:", dobProfile);

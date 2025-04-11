@@ -11,6 +11,7 @@ import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 import { GlobalHeader, StatusBarIOS } from "../../components";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axiosConfig from "../../utilities/axios";
+import { useSelector } from "react-redux";
 
 const Profile = ({ navigation, route }) => {
 
@@ -19,39 +20,14 @@ const Profile = ({ navigation, route }) => {
   const [phone, setPhone] = useState('');
   const [gender, setGender] = useState('');
   const [dob, setDob] = useState('');
+  const user = useSelector((state) => state.userSlice.value);
+  console.log("User: ", user);
 
-  useEffect(() => {
-    const fetchUserName = async () => {
-      try {
-        const storedUser = await AsyncStorage.getItem('userCurrent');
-        if (storedUser !== null) {
-          const parsedUser = JSON.parse(storedUser);
-          const userResponse = await axiosConfig().get(`/user-service/api/user/getDetailUser/${parsedUser.userID}`);
-          const userPhone = parsedUser.phone;        
-          console.log("User data:",userResponse.data);
-          console.log("User information:");
-          console.log("User avatar:", userResponse.data.data.avatar);
-          console.log("User phone:", userPhone);
-          console.log("Gender:", userResponse.data.data.gender);
-          console.log("Date of Birth:", userResponse.data.data.dob);
-          setUsername(userResponse.data.data.name);
-          setAvatar(userResponse.data.data.avatar);
-          setPhone(userPhone);
-          setGender(userResponse.data.data.gender);
-          setDob(userResponse.data.data.dob);
-        }
-      } catch (error) {
-        console.log('Lỗi lấy userCurrent:', error);
-      }
-    };
-    fetchUserName();
-  }, []);
-  
 
   return (
     <>
       <StatusBarIOS />
-      <GlobalHeader route={{ name: "profile", userName, avatar, phone, gender, dob }} navigation={navigation} />
+      <GlobalHeader route={{ name: "profile"}} navigation={navigation} />
       <ScrollView
         contentContainerStyle={style.container}
         showsHorizontalScrollIndicator={false}
@@ -61,7 +37,7 @@ const Profile = ({ navigation, route }) => {
         <View style={[style.componentStyle, { flex: 0.1 }]}>
           {/* 1.1 */}
           <TouchableOpacity style={[style.componentStyleItem, { flex: 1 }]}
-          onPress={() => navigation.navigate("UserProfile", {userName, avatar, phone, gender, dob})}>
+          onPress={() => navigation.navigate("UserProfile")}>
             <View
               style={[
                 style.iconBtn,
@@ -75,7 +51,7 @@ const Profile = ({ navigation, route }) => {
               <Image
                 alt="Default Profile"
                 source={
-                  avatar ? { uri: avatar } :
+                  user.avatar ? { uri: user.avatar } :
                   require("../../../assets/img/Profile/Default profile.jpg")}
                 style={{
                   width: 50,
@@ -88,7 +64,7 @@ const Profile = ({ navigation, route }) => {
             <View style={[style.content, { width: "60%" }]}>
               {/* Name Data Here */}
               <Text style={{ fontSize: 16, color: "black" }}>
-                {userName}
+                {user.name}
               </Text>
               <Text style={{ color: "#747373", fontSize: 13 }}>Xem trang cá nhân</Text>
             </View>

@@ -1,19 +1,22 @@
 import React from 'react';
 import { View, Text, Switch, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+const { useSelector } = require("react-redux");
+
 const UserSettingsScreen = ({navigation, route}) => {
   const [isFriendMarked, setIsFriendMarked] = React.useState(false);
   const [isNotificationEnabled, setIsNotificationEnabled] = React.useState(false);
   const [isHideMyDiary, setIsHideMyDiary] = React.useState(false);
   const [isHideUserDiary, setIsHideUserDiary] = React.useState(false);
-  const {userName} = route.params;
+  
+  const user = useSelector((state) => state.userSlice.value);
   return (
     <ScrollView style={styles.container}>
       <View style={styles.userHeader}>
             <TouchableOpacity onPress={() => navigation.goBack()}>
                 <AntDesign name="left" size={18} color="#fff" style={{marginTop: 25}} />
             </TouchableOpacity>
-            <Text style={styles.header}>{userName}</Text>
+            <Text style={styles.header}>{user.name}</Text>
       </View>
 
         <View style={styles.optionContainer}>

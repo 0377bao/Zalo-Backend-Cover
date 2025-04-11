@@ -2,10 +2,12 @@ import React from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { MaterialIcons, Feather, FontAwesome } from '@expo/vector-icons';
 import AntDesign from "react-native-vector-icons/AntDesign";
+import { useSelector } from 'react-redux';
 const ViewProfile = ({navigation, route}) => {
-  const { userName, avatar, gender, dob } = route.params || {};
 
-  const formattedDob = new Date(dob).toLocaleDateString('vi-VN', {
+  const user = useSelector((state) => state.userSlice.value);
+
+  const formattedDob = new Date(user.dob).toLocaleDateString('vi-VN', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -38,8 +40,8 @@ const ViewProfile = ({navigation, route}) => {
       }}>
           <Image
             source={
-              avatar
-                ? { uri: avatar }
+              user.avatar
+                ? { uri: user.avatar }
                 : require("../../../../assets/img/Profile/Default profile.jpg")
             }
             style={styles.avatar}
@@ -48,23 +50,23 @@ const ViewProfile = ({navigation, route}) => {
           <View style={styles.infoRow}>
             <MaterialIcons name="person-outline" size={20} color="#666" />
             <Text style={styles.label}>Tên Zalo</Text>
-            <Text style={styles.value}>{userName}</Text>
+            <Text style={styles.value}>{user.name}</Text>
           </View>
 
           <View style={styles.infoRow}>
             <Feather name="calendar" size={20} color="#666" />
             <Text style={styles.label}>Ngày sinh</Text>
-            <Text style={styles.value}>{dob ? formattedDob : "Unknown"}</Text>
+            <Text style={styles.value}>{user.dob ? formattedDob : "Unknown"}</Text>
           </View>
 
           <View style={styles.infoRow}>
             <FontAwesome name="transgender" size={20} color="#666" />
             <Text style={styles.label}>Giới tính</Text>
-            <Text style={styles.value}>{gender ? "Nam" : "Nữ"}</Text>
+            <Text style={styles.value}>{user.gender ? "Nam" : "Nữ"}</Text>
           </View>
 
           <TouchableOpacity style={styles.editButton}
-          onPress={() => navigation.navigate("EditProfile", { userName, avatar, gender, dob })}>
+          onPress={() => navigation.navigate("EditProfile")}>
           
             <Feather name="edit-3" size={16} color="#000" />
             <Text style={styles.editText}>Chỉnh sửa</Text>
