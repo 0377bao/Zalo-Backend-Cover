@@ -9,33 +9,29 @@ import { getUser, updateUser } from "../../../redux/slice/UserReducer";
 const ViewProfile = ({navigation, route}) => {
 
   const user = useSelector((state) => state.userSlice.value);
-  console.log("User:", user);
-
-  const dispatch = useDispatch();
   const [currentUser, setCurrentUser] = useState(user);
+  // const dispatch = useDispatch();
   
-    useEffect(() => {
-      // khi web thay doi profile thi se cap nhat lai
-      (async () => {
-        try {
-          const userInfo = await axiosConfig().get(
-            `/user-service/api/user/getDetailUser/${user.userID}`
-          );
-          if(userInfo.data.status === "OK") {
-            // dùng redux lưu thông tin user
-            setCurrentUser(userInfo.data.data);
-          }
-      }
-      catch (error) {
-        console.log("Error fetching user info: ", error);
-      }
-      })();
-      
-    });
+  //   useEffect(() => {
+  //     (async () => {
+  //       try {
+  //         const userInfo = await axiosConfig().get(
+  //           `/user-service/api/user/getDetailUser/${user.userID}`
+  //         );
+  //         if(userInfo.data.status === "OK") {
+  //           // dùng redux lưu thông tin user
+  //           setCurrentUser(userInfo.data.data);
+  //         }
+  //     }
+  //     catch (error) {
+  //       console.log("Error fetching user info: ", error);
+  //     }
+  //     })();
+  //   });
   
-    useEffect(() => {
-      dispatch(getUser(currentUser));
-    }, [currentUser])
+  //   useEffect(() => {
+  //     dispatch(getUser(currentUser));
+  //   }, [currentUser])
 
   const formattedDob = new Date(user.dob).toLocaleDateString('vi-VN', {
     day: '2-digit',
