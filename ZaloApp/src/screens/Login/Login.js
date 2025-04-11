@@ -42,7 +42,12 @@ const Login = ({ navigation }) => {
           return;
         } else {
           const user = deEncodeUser(account.data.accessToken);
-          await getInfoUser(user.payload.userID, dispatch, getUser);
+          await getInfoUser(
+            user.payload.userID,
+            dispatch,
+            getUser,
+            user.payload.phone
+          );
           // lưu token vào AsyncStorage
           await AsyncStorage.setItem(
             "userCurrent",
@@ -127,9 +132,8 @@ const Login = ({ navigation }) => {
           }}
           secureTextEntry
           numberOfLines={1}
-          onPress={() => navigation.navigate("ForgotPassword")}
         />
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate("ForgotPassword")}>
           <Text style={styles.forgotPassword}>Lấy lại mật khẩu</Text>
         </TouchableOpacity>
       </View>

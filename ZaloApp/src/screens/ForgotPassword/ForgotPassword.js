@@ -49,8 +49,10 @@ const ForgotPassword = ({ navigation, route }) => {
       const { message } = response.data;
       if (message == "Phone number does not exist") return false;
       else if (message == "Phone number already exists") return true;
+      console.log("pass");
     } catch (err) {
       console.log(err);
+      console.log("failed");
     }
   };
 
@@ -215,14 +217,14 @@ const ForgotPassword = ({ navigation, route }) => {
                       console.log(checkPhone);
                       console.log(inputValue);
                       if (checkPhone) {
-                        // gửi mã xác thực
-                        // const sms = await axiosConfig().post(
-                        //   "/user-service/api/account/send-otp",
-                        //   {
-                        //     toPhone: inputValue,
-                        //   }
-                        // );
-                        // console.log(sms.data);
+                        //gửi mã xác thực
+                        const sms = await axiosConfig().post(
+                          "/user-service/api/account/send-otp",
+                          {
+                            toPhone: inputValue,
+                          }
+                        );
+                        console.log(sms.data);
                         navigation.navigate("VerifyAccount", {
                           phoneNumber: inputValue,
                           nameScreen: "ForgotPassword",

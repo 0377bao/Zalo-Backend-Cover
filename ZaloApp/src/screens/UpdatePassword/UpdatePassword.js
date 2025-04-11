@@ -12,6 +12,10 @@ import {
 import FontAwesome6Icon from "react-native-vector-icons/FontAwesome6";
 import passwordValidator from "password-validator";
 import { SafeAreaView } from "react-native-safe-area-context";
+import axiosConfig, { getInfoUser } from "../../utilities/axios";
+import { deEncodeUser } from "../../utilities/jwt/jwt";
+import { getUser } from "../../redux/slice/UserReducer";
+import { useDispatch } from "react-redux";
 
 const UpdatePassword = ({ navigation, route }) => {
   const [password, setPassword] = useState("");
@@ -21,6 +25,8 @@ const UpdatePassword = ({ navigation, route }) => {
     againPassword: false,
   });
   const inputPasswordRef = useRef();
+  const dispatch = useDispatch();
+  console.log(route.params);
 
   const handleVerifyPassword = () => {
     const schemaPassword = new passwordValidator()
@@ -57,8 +63,40 @@ const UpdatePassword = ({ navigation, route }) => {
     // api find user by phone number
     try {
       // cập nhật hoàn tất
-      navigation.navigate("Login");
+      const res = await axiosConfig().post(
+        "/user-service/api/account/change-password",
+        {
+          phone: route?.params?.phone,
+          password: password,
+          confirmPassword: passwordAgain,
+          otp: route?.params?.otp,
+        }
+      );
+      if (res.data.status == "OK") {
+        const user = deEncodeUser(res.data.accessToken);
+        // lưu trữ dữ liệu khi lấy lại mật khẩu
+        await Promise.all([
+          getInfoUser(
+            user.payload.userID,
+            dispatch,
+            getUser,
+            user.payload.phone
+          ),
+          AsyncStorage.setItem(
+            "userCurrent",
+            JSON.stringify({
+              userID: user.payload.userID,
+              phone: user.payload.phone,
+              accessToken: res.data.accessToken,
+              refreshToken: res.data.refreshToken,
+            })
+          ),
+        ]);
+        Alert.alert("Thông báo", "Khôi phục mật khẩu thành công");
+        navigation.navigate("Tab");
+      }
     } catch (err) {
+      Alert.alert("Thông báo", err.response.data.message);
       console.log(err.response.data.message);
     }
   };

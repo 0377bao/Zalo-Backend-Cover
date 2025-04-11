@@ -14,6 +14,7 @@ import {
   Modal,
   KeyboardAvoidingView,
   ScrollView,
+  ActivityIndicator,
 } from "react-native";
 import FontAwesome6Icon from "react-native-vector-icons/FontAwesome6";
 import passwordValidator from "password-validator";
@@ -45,6 +46,7 @@ const UpdateAccount = ({ navigation, route }) => {
     male: false,
     female: false,
   });
+  const [loading, setLoading] = useState(false);
 
   const dispatch = useDispatch();
 
@@ -87,10 +89,12 @@ const UpdateAccount = ({ navigation, route }) => {
         gender.male == true ? gender.male : gender.female // nam : 1 - nữ 0
       );
       try {
+        setLoading(true);
         const account = await axiosConfig().post(
           "/user-service/api/account/sign-up",
           formData
         );
+        console.log(account);
         if (account.data.status === "OK") {
           console.log("2");
           Alert.alert("Thông báo", "Tạo tài khoản thành công");
@@ -117,6 +121,7 @@ const UpdateAccount = ({ navigation, route }) => {
           );
         }
       } catch (err) {
+        setLoading(false);
         if (err.response) {
           const { message, status } = err.response.data;
           Alert.alert(
@@ -125,6 +130,8 @@ const UpdateAccount = ({ navigation, route }) => {
           );
           return;
         }
+      } finally {
+        setLoading(false);
       }
     }
   };
@@ -445,6 +452,50 @@ const UpdateAccount = ({ navigation, route }) => {
                   setOpenModalDayOfBirth(false);
                 }}
               />
+            </View>
+          </View>
+        </Modal>
+
+        <Modal transparent={true} visible={loading} animationType="fade">
+          <View
+            style={{
+              width: "100%",
+              position: "absolute",
+              top: 0,
+              right: 0,
+              left: 0,
+              bottom: 0,
+              backgroundColor: "rgba(0,0,0,0.4)",
+            }}
+          >
+            <View
+              style={{
+                width: "80%",
+                height: 150,
+                alignSelf: "center",
+                top: "35%",
+                backgroundColor: "white",
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: 20,
+              }}
+            >
+              {loading ? (
+                <View>
+                  <Text
+                    style={{
+                      fontSize: 25,
+                      fontWeight: "500",
+                      marginBottom: 12,
+                    }}
+                  >
+                    Đang tạo tài khoản...
+                  </Text>
+                  <ActivityIndicator size={30} />
+                </View>
+              ) : (
+                <></>
+              )}
             </View>
           </View>
         </Modal>

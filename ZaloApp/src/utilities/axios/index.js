@@ -1,14 +1,15 @@
 import axios from "axios";
 import { Alert } from "react-native";
 
-const getInfoUser = async (userId, dispatch, getUser) => {
+const getInfoUser = async (userId, dispatch, getUser, phone) => {
   // lấy user từ db
   try {
     const userInfo = await axiosConfig().get(
       `/user-service/api/user/getDetailUser/${userId}`
     );
     // dùng redux lưu thông tin user
-    if ((userInfo.data.status = "OK")) dispatch(getUser(userInfo.data.data));
+    if ((userInfo.data.status = "OK"))
+      dispatch(getUser({ ...userInfo.data.data, phone }));
   } catch (err) {
     Alert.alert("Thông báo", err.response.data.message);
   }
@@ -17,7 +18,7 @@ const getInfoUser = async (userId, dispatch, getUser) => {
 // Tạo instance Axios với cấu hình mặc định
 const axiosConfig = (accessToken = "") => {
   return axios.create({
-    baseURL: "http://192.168.0.101:3000",
+    baseURL: "http://172.20.67.183:3000",
     timeout: 5000,
     headers: {
       token: `Bearer ${accessToken}`,

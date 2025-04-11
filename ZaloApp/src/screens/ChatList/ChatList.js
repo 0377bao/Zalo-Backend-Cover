@@ -16,7 +16,6 @@ import { OtherItem } from "../../components";
 
 const ChatList = ({ navigation }) => {
   const [activeTab, setActiveTab] = useState("Ưu tiên");
-
   return (
     <>
       <StatusBarIOS />
