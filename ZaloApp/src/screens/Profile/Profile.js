@@ -19,7 +19,7 @@ const Profile = ({ navigation, route }) => {
 
   const user = useSelector((state) => state.userSlice.value);
   const dispatch = useDispatch();
-  console.log("User: ", user);
+  const [currentUser, setCurrentUser] = useState(user);
 
   useEffect(() => {
     // khi web thay doi profile thi se cap nhat lai
@@ -30,16 +30,18 @@ const Profile = ({ navigation, route }) => {
         );
         if(userInfo.data.status === "OK") {
           // dùng redux lưu thông tin user
-          dispatch(getUser(userInfo.data.data));
+          setCurrentUser(userInfo.data.data);
         }
     }
     catch (error) {
-      console.log("Error fetching user info: ", error);
+      // console.log("Error fetching user info: ", error);
     }
     })();
-    
-  }
-  , []);
+  });
+
+  useEffect(() => {
+    dispatch(getUser(currentUser));
+  }, [currentUser])
 
 
   return (
