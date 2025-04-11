@@ -36,6 +36,7 @@ import ViewProfile from "./UpdateProfile/ViewProfile/ViewProfile";
 import EditProfile from "./UpdateProfile/EditProfile/EditProfile";
 import ForgotPassword from "./ForgotPassword/ForgotPassword";
 import UpdatePassword from "./UpdatePassword/UpdatePassword";
+import ChangePassword from "./ChangePassword/ChangePassword";
 export {
   Contact,
   RequestFriend,
@@ -70,4 +71,5 @@ export {
   EditProfile,
   ForgotPassword,
   UpdatePassword,
+  ChangePassword,
 };

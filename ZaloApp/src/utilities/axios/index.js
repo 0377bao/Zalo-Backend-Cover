@@ -9,7 +9,7 @@ const getInfoUser = async (userId, dispatch, getUser, phone) => {
     );
     // dùng redux lưu thông tin user
     if ((userInfo.data.status = "OK"))
-      dispatch(getUser({ ...userInfo.data.data, phone }));
+      dispatch(getUser({ ...userInfo.data.data, phone: phone }));
   } catch (err) {
     Alert.alert("Thông báo", err.response.data.message);
   }
@@ -18,7 +18,7 @@ const getInfoUser = async (userId, dispatch, getUser, phone) => {
 // Tạo instance Axios với cấu hình mặc định
 const axiosConfig = (accessToken = "") => {
   return axios.create({
-    baseURL: "http://172.20.67.183:3000",
+    baseURL: "http://192.168.0.108:3000",
     timeout: 5000,
     headers: {
       token: `Bearer ${accessToken}`,

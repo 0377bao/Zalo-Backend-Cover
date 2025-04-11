@@ -38,6 +38,7 @@ import {
   EditProfile,
   ForgotPassword,
   UpdatePassword,
+  ChangePassword,
 } from "../screens";
 
 // Tab
@@ -116,6 +117,7 @@ const Home = () => {
         <Stack.Screen name="EditProfile" component={EditProfile} />
         <Stack.Screen name="ForgotPassword" component={ForgotPassword} />
         <Stack.Screen name="UpdatePassword" component={UpdatePassword} />
+        <Stack.Screen name="ChangePassword" component={ChangePassword} />
       </Stack.Navigator>
     </NavigationContainer>
   );
