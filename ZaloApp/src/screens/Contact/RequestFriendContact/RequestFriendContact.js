@@ -14,7 +14,7 @@ import {
   ReceivedFriendItem,
   RequestFriendItem,
   StatusBarIOS,
-} from "../../components";
+} from "../../../components";
 
 const RequestFriend = ({ navigation }) => {
   const [activeTab, setActiveTab] = useState({

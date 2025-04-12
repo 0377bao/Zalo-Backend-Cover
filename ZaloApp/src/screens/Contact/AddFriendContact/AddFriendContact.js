@@ -9,10 +9,10 @@ import {
   Image,
   Platform,
 } from "react-native";
-import { StatusBarIOS } from "../../components";
+import { StatusBarIOS } from "../../../components";
 import Icon from "react-native-vector-icons/FontAwesome6";
 import { LinearGradient } from "expo-linear-gradient";
-import SuggestItem from "../../components/Suggest/SuggestItem/SuggestItem";
+import SuggestItem from "../../../components/Suggest/SuggestItem/SuggestItem";
 
 const AddFriend = ({ navigation }) => {
   const [inputNumber, setInputNumber] = useState("");
