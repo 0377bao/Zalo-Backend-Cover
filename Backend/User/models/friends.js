@@ -1,5 +1,10 @@
 module.exports = (sequelize, Sequelize) => {
   const Friends = sequelize.define('friends', {
+    id: {
+      type: Sequelize.INTEGER,
+      primaryKey: true,
+      autoIncrement: true
+    },
     userId: {
       type: Sequelize.INTEGER,
       allowNull: false,
@@ -18,7 +23,7 @@ module.exports = (sequelize, Sequelize) => {
     }
   }, {
     tableName: 'Friends',
-    timestamps: false
+    timestamps: false,
   });
 
   return Friends;
