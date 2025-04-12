@@ -29,11 +29,11 @@ const EditProfile = ({navigation, route}) => {
   const [avatarProfile, setAvatarProfile] = useState(user.avatar);
   const [accessToken, setAccessToken] = useState("");
   const [name, setName] = useState(user.name);
-  console.log("UserName:", user.name);
-  console.log("AvatarProfile:", avatarProfile);
-  console.log("GenderProfile:", genderProfile);
-  console.log("DOBProfile:", dobProfile);
-  console.log("UserID:", user.userID);
+  // console.log("UserName:", user.name);
+  // console.log("AvatarProfile:", avatarProfile);
+  // console.log("GenderProfile:", genderProfile);
+  // console.log("DOBProfile:", dobProfile);
+  // console.log("UserID:", user.userID);
   
   const formattedDob = dobProfile.toLocaleDateString('vi-VN', {
     day: '2-digit',

@@ -1,12 +1,37 @@
-import React from 'react';
+import React, {useState, useEffect} from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { MaterialIcons, Feather, FontAwesome } from '@expo/vector-icons';
 import AntDesign from "react-native-vector-icons/AntDesign";
-import { useSelector } from 'react-redux';
+import { useSelector } from "react-redux";
+import axiosConfig from "../../../utilities/axios";
+import { useDispatch } from "react-redux";
+import { getUser, updateUser } from "../../../redux/slice/UserReducer";
 const ViewProfile = ({navigation, route}) => {
 
   const user = useSelector((state) => state.userSlice.value);
-  console.log("User:", user);
+  const [currentUser, setCurrentUser] = useState(user);
+  // const dispatch = useDispatch();
+  
+  //   useEffect(() => {
+  //     (async () => {
+  //       try {
+  //         const userInfo = await axiosConfig().get(
+  //           `/user-service/api/user/getDetailUser/${user.userID}`
+  //         );
+  //         if(userInfo.data.status === "OK") {
+  //           // dùng redux lưu thông tin user
+  //           setCurrentUser(userInfo.data.data);
+  //         }
+  //     }
+  //     catch (error) {
+  //       console.log("Error fetching user info: ", error);
+  //     }
+  //     })();
+  //   });
+  
+  //   useEffect(() => {
+  //     dispatch(getUser(currentUser));
+  //   }, [currentUser])
 
   const formattedDob = new Date(user.dob).toLocaleDateString('vi-VN', {
     day: '2-digit',
