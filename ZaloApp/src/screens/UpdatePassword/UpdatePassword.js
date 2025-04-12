@@ -76,7 +76,7 @@ const UpdatePassword = ({ navigation, route }) => {
           otp: otp,
         }
       );
-
+      
       if (res.data.status == "OK") {
         const user = deEncodeUser(res.data.accessToken);
         // lưu trữ dữ liệu khi lấy lại mật khẩu
