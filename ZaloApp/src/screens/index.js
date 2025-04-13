@@ -1,7 +1,6 @@
 import ChatList from "./ChatList/ChatList";
 
 import Contact from "./Contact/Contact";
-import RequestFriendContact from "./Contact/RequestFriendContact/RequestFriendContact";
 
 import Explore from "./Explore/Explore";
 import Profile from "./Profile/Profile";
@@ -38,6 +37,8 @@ import ForgotPassword from "./ForgotPassword/ForgotPassword";
 import UpdatePassword from "./UpdatePassword/UpdatePassword";
 import ChangePassword from "./ChangePassword/ChangePassword";
 import BaseProfile from "./BaseProfile/BaseProfile";
+import RequestFriendOnChat from "./Chat/RequestFriendOnChat/RequestFriendOnChat";
+import RequestFriendContact from "./Contact/RequestFriendContact/RequestFriendContact";
 export {
   Contact,
   RequestFriendContact,
@@ -74,4 +75,5 @@ export {
   UpdatePassword,
   ChangePassword,
   BaseProfile,
+  RequestFriendOnChat,
 };

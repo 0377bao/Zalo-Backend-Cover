@@ -95,6 +95,9 @@ const ChangePassword = ({ navigation, route }) => {
     }
   };
 
+  console.log("token", token);
+  console.log("userRedux", userRedux);
+
   const handleUpdatePassword = async () => {
     // api find user by phone number
     if (!oldPassword || !password || !passwordAgain) {
@@ -105,14 +108,14 @@ const ChangePassword = ({ navigation, route }) => {
       setLoading(true);
       // cập nhật hoàn tất
       const res = await axiosConfig(token.accessToken).post(
-        `/user-service/api/account/change-password-token/${userRedux.userID}`,
+        `/user-service/api/account/change-password-token/${Number(userRedux.userID)}`,
         {
           phone: token.phone,
           password: password,
           confirmPassword: passwordAgain,
         }
       );
-
+      console.log("Status:", res.data.status)
       if (res.data.status == "OK") {
         // lưu trữ dữ liệu khi lấy lại mật khẩu
         Alert.alert("Thông báo", "Cập nhật mật khẩu thành công");
@@ -143,12 +146,12 @@ const ChangePassword = ({ navigation, route }) => {
             }
           }
         } catch (err) {
-          console.log(err.response.data.message);
+          console.log(err);
         }
       }
 
       Alert.alert("Thông báo", err.response.data.message);
-      console.log(err.response.data.message);
+      console.log(err);
     } finally {
       setLoading(false);
     }

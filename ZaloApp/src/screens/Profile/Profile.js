@@ -21,27 +21,27 @@ const Profile = ({ navigation, route }) => {
   const dispatch = useDispatch();
   const [currentUser, setCurrentUser] = useState(user);
 
-  useEffect(() => {
-    // khi web thay doi profile thi se cap nhat lai
-    (async () => {
-      try {
-        const userInfo = await axiosConfig().get(
-          `/user-service/api/user/getDetailUser/${user.userID}`
-        );
-        if(userInfo.data.status === "OK") {
-          // dùng redux lưu thông tin user
-          setCurrentUser(userInfo.data.data);
-        }
-    }
-    catch (error) {
-      // console.log("Error fetching user info: ", error);
-    }
-    })();
-  });
+  // useEffect(() => {
+  //   // khi web thay doi profile thi se cap nhat lai
+  //   (async () => {
+  //     try {
+  //       const userInfo = await axiosConfig().get(
+  //         `/user-service/api/user/getDetailUser/${user.userID}`
+  //       );
+  //       if(userInfo.data.status === "OK") {
+  //         // dùng redux lưu thông tin user
+  //         setCurrentUser(userInfo.data.data);
+  //       }
+  //   }
+  //   catch (error) {
+  //     // console.log("Error fetching user info: ", error);
+  //   }
+  //   })();
+  // });
 
-  useEffect(() => {
-    dispatch(getUser(currentUser));
-  }, [currentUser])
+  // useEffect(() => {
+  //   dispatch(getUser(currentUser));
+  // }, [currentUser])
 
 
   return (

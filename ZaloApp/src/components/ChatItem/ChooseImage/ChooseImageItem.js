@@ -27,11 +27,13 @@ const ChooseImageItem = ({ item, selectedImages, setSelectedImages }) => {
       <Image source={{ uri: item.image }} style={styles.image} />
       <View style={[styles.image, {position: "absolute", backgroundColor: "rgba(0, 0, 0, 0.2)"}]}></View>
       
-      {isSelected && <View style={styles.overlay} />}
+      
 
       <TouchableOpacity style={[styles.checkBox, isSelected && styles.checked]} onPress={handleSelect}>
         {isSelected && <Text style={styles.selectedText}>{index}</Text>}
       </TouchableOpacity>
+
+      {isSelected && <View style={styles.overlay} />}
     </TouchableOpacity>
   );
 };
@@ -58,21 +60,24 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   imageItem: {
-    width: 120,
-    height: 120,
+    width: 125,
+    height: 125,
     justifyContent: "center",
     alignItems: "center",
     position: "relative",
     pointerEvents: "box-none",
+    margin: 3
   },
   image: {
     width: "100%",
     height: "100%",
+    zIndex:0
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(0, 0, 0, 0.5)",
     borderRadius: 8,
+    zIndex: 1
   },
   checkBox: {
     width: 24,
@@ -86,7 +91,7 @@ const styles = StyleSheet.create({
     borderColor: "white",
     justifyContent: "center",
     alignItems: "center",
-    zIndex: 1,
+    zIndex: 2,
   },
   checked: {
     backgroundColor: "#008efc",
