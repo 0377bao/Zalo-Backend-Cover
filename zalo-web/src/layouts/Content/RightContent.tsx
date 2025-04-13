@@ -13,8 +13,10 @@ const RightContent = () => {
   );
   const location = useLocation();
 
-  const selectedMessageId = useSelector((state: RootState) => state.cartMessage.selectedMessageId);
-
+  const selectedMessageId = useSelector(
+    (state: RootState) => state.cartMessage.selectedMessageId
+  );
+  console.log("selectedMessageId", selectedMessageId);
   useEffect(() => {
     if (selectedMessageId) {
       setSelectedMessage(`Chi tiết tin nhắn với ID: ${selectedMessageId}`);
@@ -44,15 +46,7 @@ const RightContent = () => {
   }
 
   if (location.pathname === "/home") {
-    return (
-      <>
-        {selectedMessage ? (
-          <RightMessage />
-        ) : (
-          <Onboard />
-        )}
-      </>
-    );
+    return <>{selectedMessageId ? <RightMessage /> : <Onboard />}</>;
   }
 
   return null;

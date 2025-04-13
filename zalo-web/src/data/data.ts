@@ -17,13 +17,14 @@ import {
 } from "components/icons/icons";
 
 export type UserProp = {
-  userID: number;
-  name: string;
+  userID?: number;
+  name?: string;
   dob: string;
-  gender: boolean;
+  gender?: boolean;
   avatar: string;
-  background: string;
-  bio: string;
+  background?: string;
+  bio?: string;
+  phone?:string;
 };
 
 export type CartMessageItemProps = {
@@ -35,7 +36,18 @@ export type CartMessageItemProps = {
   count: number;
   onClick?: () => void;
 };
-
+export type ChatItem={
+  chatID: number;
+  typeChat: string;
+  type: string;
+  member : string[];
+  nameChat: string;
+  avata:string;
+}
+export type DataNotFriend={
+  nameChat:string;
+  avata:string;
+}
 export const cartMessages: CartMessageItemProps[] = [
   {
     id: "1",

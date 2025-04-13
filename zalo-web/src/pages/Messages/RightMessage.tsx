@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import classNames from "classnames/bind";
 import styles from "./RightMessage.module.scss";
 import UserAvatar from "components/UserAvatar/UserAvatar";
@@ -22,6 +22,8 @@ import Conversation from "./Conversation";
 import Onboard from "./Onboard";
 import { useSelector } from "react-redux";
 import { RootState } from "app/store";
+import { CartMessageItemProps, DataNotFriend, UserProp } from "data/data";
+import axiosInstance from "config/api";
 
 const cx = classNames.bind(styles);
 
@@ -35,13 +37,35 @@ function RightMessage() {
   const messages = useSelector(
     (state: RootState) => state.cartMessage.messages
   );
-
   const message = messages.find((msg) => msg.id === selectedMessageId);
+  console.log("1" + message);
+  let [dataNotFriend, setDataNotFriend] = React.useState<UserProp>({
+    avatar: "",
+    name: "123",
+    phone: "",
+    userID: 0,
+    dob: "",
+  });
+  const handleClick = async () => {
+    try {
+      const res = await axiosInstance.get(
+        `/user-service/api/user/getDetailUserByPhone/${selectedMessageId}`
+      );
+      const data = res.data;
+      console.log("data", data);
+      setDataNotFriend(data.data);
+      console.log(dataNotFriend);
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
-  if (!message) {
-    return <Onboard />;
-  }
-
+  useEffect(() => {
+    if (!message) {
+      handleClick();
+    }
+  }, [selectedMessageId]);
+  console.log(dataNotFriend + "aaa");
   const handleConversationVisible: () => void = () => {
     setIsConversationVisible(!isConversationVisible);
   };
@@ -55,10 +79,18 @@ function RightMessage() {
       >
         <div className={cx("header")}>
           <div className={cx("infor")}>
-            <UserAvatar imgUrl={message.imgUrl} />
+            <UserAvatar
+              imgUrl={message ? message.imgUrl : dataNotFriend.avatar + ""}
+            />
             <div className={cx("name-status")}>
-              <p className={cx("name")}>{message.name}</p>
-              <p className={cx("status")}>Last seen {message.time} ago</p>
+              <p className={cx("name")}>
+                {message ? message.name : dataNotFriend?.name}
+              </p>
+              {message ? (
+                <p className={cx("status")}>Last seen {message.time} ago</p>
+              ) : (
+                <p></p>
+              )}
             </div>
           </div>
           <div className={cx("function")}>
@@ -89,6 +121,13 @@ function RightMessage() {
             </div>
           </div>
         </div>
+
+        {!message && (
+          <div className={cx("not-friend")}>
+            <p>Gửi yêu cầu tới người này</p>
+            <button>Gửi kết bạn</button>
+          </div>
+        )}
 
         <div className={cx("message-view")}></div>
 
@@ -165,7 +204,11 @@ function RightMessage() {
         </div>
       </div>
 
-      {isConversationVisible && <Conversation messageId={message.id} />}
+      {isConversationVisible && !dataNotFriend ? (
+        <Conversation messageId={message?.id} />
+      ) : (
+        <Conversation dataNotFriend={dataNotFriend} />
+      )}
     </div>
   );
 }

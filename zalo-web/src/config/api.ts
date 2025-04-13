@@ -1,105 +1,78 @@
-// src/api.ts
-import axios, {
-  AxiosError,
-  AxiosInstance,
-  AxiosRequestConfig,
-  AxiosResponse,
-  InternalAxiosRequestConfig,
-} from 'axios';
+import axios from 'axios';
 
-type CustomConfig = InternalAxiosRequestConfig & {
-  skipAuth?: boolean;
-  _retry?: boolean;
-};
-
-// 👉 Tạo instance chính
-const api: AxiosInstance = axios.create({
-  baseURL: 'http://localhost:4000', // thay đổi tùy dự án
-  withCredentials: true, // để gửi cookie nếu dùng HttpOnly refresh token
+const axiosInstance = axios.create({
+  baseURL: 'http://localhost:3000',
+  headers: { 'Content-Type': 'application/json' },
 });
 
-// 👉 Request interceptor: gắn accessToken nếu không skipAuth
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('accessToken');
-  const customConfig = config as CustomConfig;
-
-  if (!customConfig.skipAuth && token) {
-    customConfig.headers.set('Authorization', `Bearer ${token}`);
+// Gán access token trước mỗi request
+axiosInstance.interceptors.request.use((config) => {
+  const accessToken = localStorage.getItem('accessToken');
+  if (accessToken) {
+    config.headers['Authorization'] = `Bearer ${accessToken}`;
   }
-
-  return customConfig;
+  return config;
 });
 
+// Xử lý token hết hạn
 let isRefreshing = false;
-let failedQueue: {
-  resolve: (value: AxiosResponse) => void;
-  reject: (reason?: any) => void;
-}[] = [];
+let failedQueue: any[] = [];
 
-const processQueue = (error: any, token: string | null, originalRequest: CustomConfig) => {
-  failedQueue.forEach(async ({ resolve, reject }) => {
-    if (token) {
-      // resolve lại từng request trong queue bằng cách gọi lại nó sau khi token được cập nhật
-      resolve(
-        await api({
-          ...originalRequest,
-          headers: {
-            ...originalRequest.headers,
-            token: `Bearer ${token}`,
-          },
-        })
-      );
-    } else {
-      reject(error);
-    }
+const processQueue = (error: any, token: string | null = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) prom.reject(error);
+    else prom.resolve(token);
   });
   failedQueue = [];
 };
 
-// 👉 Response interceptor: tự động refresh khi 401
-api.interceptors.response.use(
+axiosInstance.interceptors.response.use(
   (response) => response,
-  async (error: AxiosError) => {
-    const originalRequest = error.config as CustomConfig;
+  async (error) => {
+    const originalRequest = error.config;
 
-    if (
-      error.response?.status === 401 &&
-      !originalRequest._retry &&
-      !originalRequest.skipAuth
-    ) {
-      originalRequest._retry = true;
+    const isTokenExpired =
+      error.response?.status === 400 &&
+      error.response?.data?.message === 'TokenExpired';
 
+    if (isTokenExpired && !originalRequest._retry) {
       if (isRefreshing) {
+        // Nếu đang refresh, xếp hàng đợi
         return new Promise((resolve, reject) => {
-          failedQueue.push({
-            resolve: (res: AxiosResponse) => resolve(res),
-            reject,
-          });
+          failedQueue.push({ resolve, reject });
+        }).then((token) => {
+          originalRequest.headers['Authorization'] = `Bearer ${token}`;
+          return axiosInstance(originalRequest);
         });
       }
 
+      originalRequest._retry = true;
       isRefreshing = true;
 
       try {
-        const res = await api.post(
-          '/auth/refresh',
+        const refreshToken = localStorage.getItem('refreshToken');
+
+        const res = await axios.post(
+          'http://localhost:3000/user-service/api/account/refreshToken',
           {},
           {
-            headers: {},
-            // cần ép kiểu để cho phép skipAuth
-          } as AxiosRequestConfig & { skipAuth?: boolean }
+            headers: {
+              token: `bearer ${refreshToken}`,
+            },
+          }
         );
 
-        const newAccessToken = (res.data as { accessToken: string }).accessToken;
+        const newAccessToken = res.data.accessToken;
         localStorage.setItem('accessToken', newAccessToken);
 
-        processQueue(null, newAccessToken, originalRequest);
-
-        originalRequest.headers.set('Authorization', `Bearer ${newAccessToken}`);
-
-        return await api(originalRequest);
+        processQueue(null, newAccessToken);
+        originalRequest.headers['Authorization'] = `Bearer ${newAccessToken}`;
+        return axiosInstance(originalRequest);
       } catch (err) {
-        processQueue(err, null, originalRequest);
+        processQueue(err, null);
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        window.location.href = '/login';
         return Promise.reject(err);
       } finally {
         isRefreshing = false;
@@ -110,4 +83,4 @@ api.interceptors.response.use(
   }
 );
 
-export default api;
+export default axiosInstance;

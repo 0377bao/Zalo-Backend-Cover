@@ -208,10 +208,7 @@ function Profile({ isOpen, onClose }: ProfileProps) {
           {isEditMode ? (
             <>
               <div className={cx("header-title")}>
-                <button
-                  onClick={reset}
-                  className={cx("icon-btn")}
-                >
+                <button onClick={reset} className={cx("icon-btn")}>
                   <IconWrapper icon={SlArrowLeft} size={16} color="#000" />
                 </button>
                 <h3>Cập nhật thông tin cá nhân</h3>
@@ -223,10 +220,7 @@ function Profile({ isOpen, onClose }: ProfileProps) {
           ) : isEditPhoto ? (
             <>
               <div className={cx("header-title")}>
-                <button
-                  onClick={reset}
-                  className={cx("icon-btn")}
-                >
+                <button onClick={reset} className={cx("icon-btn")}>
                   <IconWrapper icon={SlArrowLeft} size={16} color="#000" />
                 </button>
                 <h3>Cập nhật ảnh đại diện</h3>

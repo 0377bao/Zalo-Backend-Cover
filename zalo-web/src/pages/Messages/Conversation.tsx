@@ -18,20 +18,20 @@ import {
   MdOutlineReportProblem,
   PiToggleRightFill,
 } from "components/icons/icons";
-import { cartMessages, sharedMedia } from "data/data";
+import { cartMessages, DataNotFriend, sharedMedia, UserProp } from "data/data";
 import CollapsibleSection from "components/CollapsibleSection/CollapsibleSection";
 
 const cx = classNames.bind(styles);
 
 type ConversationProps = {
-  messageId: string | null;
+  messageId?: string | null;
+  dataNotFriend?: UserProp;
 };
 
-function Conversation({ messageId }: ConversationProps) {
-  const message = cartMessages.find((msg) => msg.id === messageId);
-
-  if (!message) {
-    return <div>No message selected.</div>;
+function Conversation({ messageId, dataNotFriend }: ConversationProps) {
+  let message;
+  if (messageId) {
+    message = cartMessages.find((msg) => msg.id === messageId);
   }
 
   const handleViewAll = (id: number) => {
@@ -46,9 +46,11 @@ function Conversation({ messageId }: ConversationProps) {
 
       <div className={cx("main")}>
         <div className={cx("header-info")}>
-          <UserAvatar imgUrl={message.imgUrl} />
+          <UserAvatar
+            imgUrl={message ? message.imgUrl : dataNotFriend?.avatar}
+          />
           <div className={cx("name")}>
-            <p>{message.name}</p>
+            <p>{message ? message.name : dataNotFriend?.name}</p>
             <div className={cx("icon")}>
               <IconWrapper icon={AiOutlineEdit} size={16} color="#000" />
             </div>

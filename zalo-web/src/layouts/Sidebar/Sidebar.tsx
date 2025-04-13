@@ -13,7 +13,7 @@ import {
   MdKeyboardArrowRight,
 } from "../../components/icons/icons";
 import { clearUser, setUser, updateUser } from "features/user/userSlice";
-import axios from "axios";
+import axiosInstance from "config/api";
 
 const cx = classNames.bind(styles);
 
@@ -37,17 +37,19 @@ function Sidebar() {
 
   // fetch lại dữ liệu khi mobile thay đổi thông tin
   useEffect(() => {
-    console.log(1);
     const fetchUser = async () => {
       try {
         if (accessToken && user?.userID) {
-          const res = await axios.get(
-            `http://localhost:3000/user-service/api/user/getDetailUser/${user.userID}`,
-            {
-              headers: {
-                token: `Bearer ${accessToken}`,
-              },
-            }
+          // const res = await axios.get(
+          //   `http://localhost:3000/user-service/api/user/getDetailUser/${user.userID}`,
+          //   {
+          //     headers: {
+          //       token: `Bearer ${accessToken}`,
+          //     },
+          //   }
+          // );
+          const res = await axiosInstance.get(
+            `/user-service/api/user/getDetailUser/${user.userID}`
           );
 
           if (res.status === 200 && res.data.status === "OK") {

@@ -1,9 +1,15 @@
 import Sidebar from "../Sidebar/Sidebar";
 import RightContent from "layouts/Content/RightContent";
 import LeftContent from "layouts/Content/LeftContent";
+import { useSocketRegister } from "hook/useSocket";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "app/store";
+import { UserProp } from "data/data";
+import { use } from "react";
 
 function MainLayout() {
-
+  const user = useSelector((state: RootState) => state.user) as UserProp;
+  useSocketRegister(user.userID as Number);
   return (
     <div style={{ display: "flex" }}>
       <Sidebar />

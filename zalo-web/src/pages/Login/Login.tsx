@@ -35,7 +35,9 @@ const Login: React.FC = () => {
   // Khởi tạo kết nối Socket.IO
   useEffect(() => {
     const newSocket = io("http://localhost:3001");
+
     setSocket(newSocket);
+
     return () => {
       newSocket.disconnect();
     };
@@ -49,11 +51,9 @@ const Login: React.FC = () => {
   }
 
   useEffect(() => {
-    console.log(1);
     const fetchUser = async () => {
       try {
         if (accessToken && decodedToken.payload.userID) {
-
           const res = await axios.get(
             `http://localhost:3000/user-service/api/user/getDetailUser/${decodedToken.payload.userID}`,
             {
@@ -65,6 +65,7 @@ const Login: React.FC = () => {
 
           if (res.status === 200 && res.data.status === "OK") {
             dispatch(setUser(res.data.data)); // cập nhật Redux
+            navigate("/home");
           }
         }
       } catch (error) {
@@ -74,13 +75,6 @@ const Login: React.FC = () => {
 
     fetchUser();
   }, []);
-
-  // Nếu có accessToken, điều hướng đến trang home
-  useEffect(() => {
-    if (accessToken) {
-      navigate("/home");
-    }
-  }, [accessToken, navigate]);
 
   // Hàm gọi API để tạo mã QR
   const fetchQRCode = async () => {
@@ -113,10 +107,12 @@ const Login: React.FC = () => {
         // Lắng nghe sự kiện đăng nhập thành công cho sessionId này
         socket?.on(
           `login-success-${response.data.sessionId}`,
-          (data: { accessToken: string }) => {
+          (data: { accessToken: string; refreshToken: string }) => {
             console.log("Login Successful:", data);
             // Lưu accessToken vào localStorage
             localStorage.setItem("accessToken", data.accessToken);
+            // Lưu refreshToken vào localStorage
+            localStorage.setItem("refreshToken", data.refreshToken);
             console.log("Access Token:", data.accessToken);
             navigate("/home");
           }

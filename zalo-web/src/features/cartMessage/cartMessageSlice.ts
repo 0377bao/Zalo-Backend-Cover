@@ -2,11 +2,11 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 export type CartMessage = {
   id: string;
-  imgUrl: string;
-  name: string;
+  imgUrl: string; // avata
+  name: string; 
   content: string;
-  time: string;
-  count: number;
+  time: string; // thời gian 
+  count: number; // số tin nhắn chưa đọc
 };
 
 type CartMessageState = {
@@ -36,6 +36,7 @@ const cartMessageSlice = createSlice({
       state.tempUnreadMessages = state.messages.filter((msg) => msg.count > 0);
     },
     selectMessage: (state, action: PayloadAction<string>) => {
+      console.log("axv",action.payload)
       state.selectedMessageId = action.payload;
       const message = state.messages.find((msg) => msg.id === action.payload);
       if (message) {

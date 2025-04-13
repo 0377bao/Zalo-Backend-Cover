@@ -8,24 +8,76 @@ import {
 } from "components/icons/icons";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  selectMessage,
   setInputFocused,
   setSearchFocused,
 } from "features/cartMessage/cartMessageSlice";
 import { RootState } from "app/store";
+import { useState } from "react";
+import axiosInstance from "config/api";
+import RightMessage from "pages/Messages/RightMessage";
+import { DataNotFriend } from "data/data";
 
 const cx = classNames.bind(styles);
 
+const mockUsers = [
+  {
+    name: "Võ Thị Thu Sen",
+    phone: "0934707414",
+    initials: "VS",
+  },
+  // thêm người khác nếu cần
+];
+let ItemNotFriend: DataNotFriend = {
+  avata: "",
+  nameChat: "",
+};
+
 function SearchBar() {
   const dispatch = useDispatch();
-
   const isSearchFocused = useSelector(
     (state: RootState) => state.cartMessage.isSearchFocused
   );
-
   const isInputFocused = useSelector(
     (state: RootState) => state.cartMessage.isInputFocused
   );
 
+  const [searchText, setSearchText] = useState("");
+  const [userFound, setUserFound] = useState<any | null>(null);
+
+  const handleSearch = async (text: string) => {
+    setSearchText(text);
+    if (!text) {
+      setUserFound(null);
+      return;
+    }
+    if (text.length < 9) {
+      setUserFound(null);
+      return;
+    }
+    const userFound = await axiosInstance
+      .get(`/user-service/api/user/getDetailUserByPhone/${text}`)
+      .then((res) => {
+        if (res.status === 200 && res.data.status === "OK") {
+          return res.data.data;
+        } else {
+          return null;
+        }
+      });
+    setUserFound(userFound);
+  };
+
+  const handleClear = () => {
+    setSearchText("");
+    setUserFound(null);
+  };
+  const getInitials = (name: string) => {
+    return name
+      .split(" ")
+      .map((word) => word[0])
+      .join("")
+      .toUpperCase();
+  };
   return (
     <div className={cx("search-bar-container")}>
       <div className={cx("search-bar-wrapper")}>
@@ -34,6 +86,8 @@ function SearchBar() {
           <input
             type="search"
             placeholder="Tìm kiếm"
+            value={searchText}
+            onChange={(e) => handleSearch(e.target.value)}
             onFocus={() => {
               dispatch(setInputFocused(true));
               dispatch(setSearchFocused(true));
@@ -41,6 +95,7 @@ function SearchBar() {
             onBlur={() => dispatch(setInputFocused(false))}
           />
         </div>
+
         {!isSearchFocused ? (
           <>
             <div className={cx("add-user")}>
@@ -57,12 +112,50 @@ function SearchBar() {
         ) : (
           <div
             className={cx("btn-close")}
-            onClick={() => dispatch(setSearchFocused(false))}
+            onClick={() => {
+              dispatch(setSearchFocused(false));
+              handleClear();
+            }}
           >
             <p>Đóng</p>
           </div>
         )}
       </div>
+
+      {searchText && (
+        <div className={cx("search-result")}>
+          <p className={cx("label")}>Tìm bạn qua số điện thoại:</p>
+          {userFound ? (
+            <div
+              className={cx("user-card")}
+              onClick={() => {
+                console.log("userFound", userFound);
+                ItemNotFriend.avata = userFound.avatar;
+                ItemNotFriend.nameChat = userFound.name;
+                dispatch(selectMessage(searchText));
+                // return <RightMessage dataNotFriend={ItemNotFriend} />;
+              }}
+            >
+              <div className={cx("avatar")}>
+                {userFound.avatar ? (
+                  <img src={userFound.avatar} alt="avatar" />
+                ) : (
+                  <span>{getInitials(userFound.name)}</span>
+                )}
+              </div>
+              <div className={cx("info")}>
+                <p className={cx("name")}>{userFound.name}</p>
+                <p>
+                  số điện thoại :
+                  <span className={cx("phone")}>{searchText}</span>
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className={cx("not-found")}>Không tìm thấy người dùng.</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
