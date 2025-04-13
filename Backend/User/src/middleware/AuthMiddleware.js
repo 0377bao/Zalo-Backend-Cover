@@ -12,7 +12,7 @@ const authUser = async (req, res, next) => {
                 if(err) {
                     return res.status(400).json({
                         status: "ERR",
-                        message: err
+                        message: "TokenExpired"
                     })
                 } else if(userID != user.payload.userID){
                     return res.status(400).json({
