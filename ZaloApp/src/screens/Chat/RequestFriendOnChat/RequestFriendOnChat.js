@@ -12,6 +12,7 @@ import {
   TextInput,
   Switch,
 } from "react-native";
+import { Alert } from "react-native";
 
 const RequestFriendOnChat = ({ navigation, route }) => {
     const { item } = route.params;
@@ -79,7 +80,21 @@ const RequestFriendOnChat = ({ navigation, route }) => {
       </View>
 
       {/* Send Request Button */}
-      <TouchableOpacity style={styles.button}>
+      <TouchableOpacity style={styles.button}
+      onPress={() => {
+        if (route.params?.onRequestSent) {
+          route.params.onRequestSent();
+        }
+        Alert.alert(
+          "Thành công",
+          "Đã gửi yêu cầu kết bạn thành công",
+          [
+            { text: "OK"},
+          ]
+        );
+        navigation.goBack(); 
+      }}
+      >
         <Text style={styles.buttonText}>Gửi yêu cầu</Text>
       </TouchableOpacity>
     </View>

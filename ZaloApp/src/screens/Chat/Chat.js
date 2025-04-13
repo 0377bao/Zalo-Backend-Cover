@@ -1018,6 +1018,9 @@ const ChatScreen = ({ route, navigation }) => {
     }
   };
 
+  // Sent request friends
+  const [isFriendRequestSent, setIsFriendRequestSent] = useState(false);
+
   return (
     <View style={styles.container}>
       <KeyboardAvoidingView
@@ -1037,7 +1040,7 @@ const ChatScreen = ({ route, navigation }) => {
                 />
               </TouchableOpacity>
 
-              <View style={{flexDirection: 'column', top: 10}}>
+              <View style={{ flexDirection: "column", top: 10 }}>
                 <TouchableOpacity>
                   <Text
                     style={{
@@ -1051,13 +1054,17 @@ const ChatScreen = ({ route, navigation }) => {
                   </Text>
                 </TouchableOpacity>
                 {/* Status when add user */}
-                <View style={{padding: 3, 
-                  width: 80, 
-                  borderRadius: 10,
-                   backgroundColor: "rgba(0, 0, 0, 0.2)",
-                   justifyContent: 'center',
-                   alignItems: 'center',}}>
-                 <Text style={{color: "#fff", fontSize: 12}}>NGƯỜI LẠ</Text>
+                <View
+                  style={{
+                    padding: 3,
+                    width: 80,
+                    borderRadius: 10,
+                    backgroundColor: "rgba(0, 0, 0, 0.2)",
+                    justifyContent: "center",
+                    alignItems: "center",
+                  }}
+                >
+                  <Text style={{ color: "#fff", fontSize: 12 }}>NGƯỜI LẠ</Text>
                 </View>
               </View>
             </View>
@@ -1096,62 +1103,91 @@ const ChatScreen = ({ route, navigation }) => {
           />
         ) : (
           <>
-          <View style={[styles.emptyContainer]}>
-            <View
-              style={{
-                width: "100%",
-                justifyContent: "center",
-                alignItems: "center",
-              }}
-            >
-              <View style={styles.defaultMessage}>
-                {/* Image Top */}
-                <View style={{ width: "100%", height: 100 }}>
-                  <Image source={item.coverImage} style={styles.defaultImage} />
-                </View>
-
-                {/* User Detail Bottom */}
-                <View style={{ width: "100%", flexDirection: "row" }}>
-                  {/* Avatar Left. OnPress = Full Profile */}
-                  <TouchableOpacity
-                    onPress={() =>
-                      navigation.navigate("OtherUserProfile", {
-                        otherData: item,
-                      })
-                    }
-                    style={{
-                      width: "25%",
-                      justifyContent: "flex-start",
-                      alignItems: "center",
-                      paddingVertical: 5,
-                    }}
-                  >
+            <View style={[styles.emptyContainer]}>
+              <View
+                style={{
+                  width: "100%",
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              >
+                <View style={styles.defaultMessage}>
+                  {/* Image Top */}
+                  <View style={{ width: "100%", height: 100 }}>
                     <Image
-                      source={item.image}
-                      style={{ width: 40, height: 40, borderRadius: 50 }}
+                      source={item.coverImage}
+                      style={styles.defaultImage}
                     />
-                  </TouchableOpacity>
+                  </View>
 
-                  {/* User Detail Right */}
-                  <View style={{ width: "65%", height: "100%" }}>
-                    <Text style={styles.userName}>{item.name}</Text>
-                    <Text style={styles.subMessage}>
-                      Let start this conversations with great stories!
-                    </Text>
+                  {/* User Detail Bottom */}
+                  <View style={{ width: "100%", flexDirection: "row" }}>
+                    {/* Avatar Left. OnPress = Full Profile */}
+                    <TouchableOpacity
+                      onPress={() =>
+                        navigation.navigate("OtherUserProfile", {
+                          otherData: item,
+                        })
+                      }
+                      style={{
+                        width: "25%",
+                        justifyContent: "flex-start",
+                        alignItems: "center",
+                        paddingVertical: 5,
+                      }}
+                    >
+                      <Image
+                        source={item.image}
+                        style={{ width: 40, height: 40, borderRadius: 50 }}
+                      />
+                    </TouchableOpacity>
+
+                    {/* User Detail Right */}
+                    <View style={{ width: "65%", height: "100%" }}>
+                      <Text style={styles.userName}>{item.name}</Text>
+                      <Text style={styles.subMessage}>
+                        Let start this conversations with great stories!
+                      </Text>
+                    </View>
                   </View>
                 </View>
               </View>
             </View>
-          </View>
-          {/* Sent request friends */}
-          <TouchableOpacity style={styles.requestContainer}
-          onPress={() => navigation.navigate("RequestFriendOnChat", {item})}
-          >
-                <Feather name="user-plus"
+            {/* Sent request friends */}
+            <TouchableOpacity
+              style={[
+                styles.requestContainer,
+                isFriendRequestSent && {
+                  backgroundColor: "#f2f2f2",
+                  opacity: 0.5,
+                },
+              ]}
+              onPress={
+                isFriendRequestSent
+                  ? null
+                  : () =>
+                      navigation.navigate("RequestFriendOnChat", {
+                        item,
+                        onRequestSent: () => setIsFriendRequestSent(true),
+                      })
+              }
+              activeOpacity={isFriendRequestSent ? 1 : 0.7} // Không hiệu ứng khi nhấn
+              disabled={isFriendRequestSent} // Ngăn click luôn
+            >
+              <Feather
+                name={isFriendRequestSent ? "" : "user-plus"}
                 size={20}
-                ></Feather>    
-                <Text style={{fontSize: 16}}>Kết bạn</Text>
-          </TouchableOpacity>
+                color={isFriendRequestSent ? "#888" : "#000"}
+              />
+              <Text
+                style={{
+                  fontSize: 16,
+                  color: isFriendRequestSent ? "#888" : "#000",
+                }}
+              >
+                {isFriendRequestSent ? "Đã gửi yêu cầu kết bạn" : "Kết bạn"}
+              </Text>
+            </TouchableOpacity>
           </>
         )}
 
