@@ -7,7 +7,7 @@ import { io } from "socket.io-client";
 import { useNavigate } from "react-router-dom";
 import UserAvatar from "components/UserAvatar/UserAvatar";
 import { useDispatch } from "react-redux";
-import { setUser } from "features/user/userSlice";
+import { clearUser, setUser } from "features/user/userSlice";
 import { useSelector } from "react-redux";
 import { RootState } from "../../app/store";
 import { jwtDecode } from "jwt-decode";
@@ -40,6 +40,7 @@ const Login: React.FC = () => {
       newSocket.disconnect();
     };
   }, []);
+
   // Lấy accessToken từ localStorage
   const accessToken = localStorage.getItem("accessToken");
   // giải mã accessToken
@@ -48,12 +49,12 @@ const Login: React.FC = () => {
     decodedToken = jwtDecode<TokenPayload>(accessToken);
   }
 
+  // Nếu có accessToken, gọi API để lấy thông tin người dùng và điều hướng đến trang home
   useEffect(() => {
     console.log(1);
     const fetchUser = async () => {
       try {
         if (accessToken && decodedToken.payload.userID) {
-
           const res = await axios.get(
             `http://localhost:3000/user-service/api/user/getDetailUser/${decodedToken.payload.userID}`,
             {
@@ -65,6 +66,7 @@ const Login: React.FC = () => {
 
           if (res.status === 200 && res.data.status === "OK") {
             dispatch(setUser(res.data.data)); // cập nhật Redux
+            navigate("/home");
           }
         }
       } catch (error) {
@@ -74,13 +76,6 @@ const Login: React.FC = () => {
 
     fetchUser();
   }, []);
-
-  // Nếu có accessToken, điều hướng đến trang home
-  useEffect(() => {
-    if (accessToken) {
-      navigate("/home");
-    }
-  }, [accessToken, navigate]);
 
   // Hàm gọi API để tạo mã QR
   const fetchQRCode = async () => {
@@ -94,8 +89,6 @@ const Login: React.FC = () => {
         socket?.on(
           `scan-success-${response.data.sessionId}`,
           (data: { user: any }) => {
-            // Lưu thông tin người dùng vào localStorage
-            // localStorage.setItem("user", JSON.stringify(data.user));
             // Lưu thông tin người dùng vào Redux store
             dispatch(setUser(data.user));
             console.log("User Data:", data.user);
@@ -108,6 +101,7 @@ const Login: React.FC = () => {
           (data: { message: string }) => {
             console.log("Session Expired:", data.message);
             setIsTimeout(true);
+            dispatch(clearUser());
           }
         );
         // Lắng nghe sự kiện đăng nhập thành công cho sessionId này

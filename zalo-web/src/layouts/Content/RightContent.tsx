@@ -46,7 +46,7 @@ const RightContent = () => {
   if (location.pathname === "/home") {
     return (
       <>
-        {selectedMessage ? (
+        {selectedMessageId ? (
           <RightMessage />
         ) : (
           <Onboard />

@@ -208,10 +208,7 @@ function Profile({ isOpen, onClose }: ProfileProps) {
           {isEditMode ? (
             <>
               <div className={cx("header-title")}>
-                <button
-                  onClick={reset}
-                  className={cx("icon-btn")}
-                >
+                <button onClick={reset} className={cx("icon-btn")}>
                   <IconWrapper icon={SlArrowLeft} size={16} color="#000" />
                 </button>
                 <h3>Cập nhật thông tin cá nhân</h3>
@@ -223,10 +220,7 @@ function Profile({ isOpen, onClose }: ProfileProps) {
           ) : isEditPhoto ? (
             <>
               <div className={cx("header-title")}>
-                <button
-                  onClick={reset}
-                  className={cx("icon-btn")}
-                >
+                <button onClick={reset} className={cx("icon-btn")}>
                   <IconWrapper icon={SlArrowLeft} size={16} color="#000" />
                 </button>
                 <h3>Cập nhật ảnh đại diện</h3>
@@ -391,7 +385,13 @@ function Profile({ isOpen, onClose }: ProfileProps) {
           <>
             <div className={cx("modal-body")}>
               <div className={cx("header-info")}>
-                <img src="https://res-zalo.zadn.vn/upload/media/2019/9/18/28_1568803270858_25195.jpg" />
+                <img
+                  src={
+                    user?.background
+                      ? user.background
+                      : "https://res-zalo.zadn.vn/upload/media/2019/9/18/28_1568803270858_25195.jpg"
+                  }
+                />
                 <div className={cx("user-info")}>
                   <div className={cx("user-avatar")}>
                     <UserAvatar imgUrl={user?.avatar ?? ""} size={80} />

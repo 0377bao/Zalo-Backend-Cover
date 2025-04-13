@@ -35,7 +35,7 @@
 
 .custom-indicators {
   color: var(--text-secondary);
-  
+
   .btn-carousel-indicators {
     background-color: var(--color-main) !important;
     border-radius: 50%;
@@ -51,9 +51,9 @@
 
 .custom-item {
   height: 100% !important;
-  
+
   img {
-    display: flex !important; 
+    display: flex !important;
     justify-self: center;
     width: 380px;
     object-fit: cover;
@@ -74,8 +74,8 @@
 }
 
 .custom-btn {
-  background-color: #C7E0FF;
-  color: #0045AD;
+  background-color: var(--btn-second);
+  color: var(--btn-main-hover);
   font-weight: 500;
   border: none;
   border-radius: 5px;
@@ -86,6 +86,6 @@
   margin-top: 1rem;
 
   &:hover {
-    background-color: #bad9ff;
+    background-color: var(--btn-second-hover);
   }
 }
