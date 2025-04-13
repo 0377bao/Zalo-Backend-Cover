@@ -41,7 +41,8 @@ function SearchBar() {
   const isInputFocused = useSelector(
     (state: RootState) => state.cartMessage.isInputFocused
   );
-
+  console.log(isInputFocused, "isInputFocused");
+  console.log(isSearchFocused, "isSearchFocused");
   const [searchText, setSearchText] = useState("");
   const [userFound, setUserFound] = useState<any | null>(null);
 

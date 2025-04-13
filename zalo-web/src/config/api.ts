@@ -9,7 +9,7 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.request.use((config) => {
   const accessToken = localStorage.getItem('accessToken');
   if (accessToken) {
-    config.headers['Authorization'] = `Bearer ${accessToken}`;
+    config.headers['token'] = `Bearer ${accessToken}`;
   }
   return config;
 });
@@ -27,10 +27,9 @@ const processQueue = (error: any, token: string | null = null) => {
 };
 
 axiosInstance.interceptors.response.use(
-  (response) => response,
+  (response) =>  response,
   async (error) => {
     const originalRequest = error.config;
-
     const isTokenExpired =
       error.response?.status === 400 &&
       error.response?.data?.message === 'TokenExpired';
@@ -41,7 +40,7 @@ axiosInstance.interceptors.response.use(
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
         }).then((token) => {
-          originalRequest.headers['Authorization'] = `Bearer ${token}`;
+          originalRequest.headers['token'] = `Bearer ${token}`;
           return axiosInstance(originalRequest);
         });
       }
@@ -57,7 +56,7 @@ axiosInstance.interceptors.response.use(
           {},
           {
             headers: {
-              token: `bearer ${refreshToken}`,
+              token: `beare ${refreshToken}`,
             },
           }
         );
@@ -66,7 +65,7 @@ axiosInstance.interceptors.response.use(
         localStorage.setItem('accessToken', newAccessToken);
 
         processQueue(null, newAccessToken);
-        originalRequest.headers['Authorization'] = `Bearer ${newAccessToken}`;
+        originalRequest.headers['token'] = `Bearer ${newAccessToken}`;
         return axiosInstance(originalRequest);
       } catch (err) {
         processQueue(err, null);

@@ -1,16 +1,21 @@
-// useSocket.ts hoặc ngay trong App.tsx / AuthContext.tsx
 import { useEffect } from 'react';
 import { socketNotification } from 'config/socketNotification';
 
-export function useSocketRegister(userId: Number) {
+export function useSocketRegister(userId: string | number | undefined) {
   useEffect(() => {
-    if (userId) {
-        socketNotification.connect();
-        socketNotification.emit('register', userId);
-        console.log("ket noi socket thanh cong :" ,userId)
-      return () => {
-        socketNotification.disconnect();
-      };
-    }
+    if (!userId) return;
+
+    socketNotification.connect();
+
+    // Sau khi kết nối, mới đăng ký userId
+    socketNotification.on('connect', () => {
+      socketNotification.emit('register', userId);
+      console.log('✅ Socket connected & registered:', userId);
+    });
+
+    return () => {
+      socketNotification.disconnect();
+      console.log('🛑 Socket disconnected for user:', userId);
+    };
   }, [userId]);
 }

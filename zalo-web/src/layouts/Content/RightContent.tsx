@@ -16,6 +16,9 @@ const RightContent = () => {
   const selectedMessageId = useSelector(
     (state: RootState) => state.cartMessage.selectedMessageId
   );
+  const isSearchFocused = useSelector(
+    (state: RootState) => state.cartMessage.isSearchFocused
+  );
   console.log("selectedMessageId", selectedMessageId);
   useEffect(() => {
     if (selectedMessageId) {
@@ -42,6 +45,9 @@ const RightContent = () => {
   }
 
   if (location.pathname === "/home/contact") {
+    if (selectedMessageId && isSearchFocused) {
+      return <RightMessage />;
+    }
     return <RightContact />;
   }
 

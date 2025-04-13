@@ -24,13 +24,14 @@ import { useSelector } from "react-redux";
 import { RootState } from "app/store";
 import { CartMessageItemProps, DataNotFriend, UserProp } from "data/data";
 import axiosInstance from "config/api";
+import { socketNotification } from "config/socketNotification";
 
 const cx = classNames.bind(styles);
 
 function RightMessage() {
   const [isConversationVisible, setIsConversationVisible] =
     React.useState(true);
-
+  const currentUser = useSelector((state: RootState) => state.user) as UserProp;
   const selectedMessageId = useSelector(
     (state: RootState) => state.cartMessage.selectedMessageId
   );
@@ -70,6 +71,27 @@ function RightMessage() {
     setIsConversationVisible(!isConversationVisible);
   };
 
+  const handleRequestFriend = async () => {
+    console.log("Gửi yêu cầu kết bạn");
+    // Gửi yêu cầu kết bạn đến server hoặc thực hiện hành động khác ở đây
+    if (!currentUser || !dataNotFriend.userID) return;
+
+    console.log("📩 Gửi yêu cầu kết bạn đến:", dataNotFriend.userID);
+
+    socketNotification.emit("send friend request", {
+      senderID: currentUser.userID,
+      receiverID: dataNotFriend.userID,
+    });
+    const res = await axiosInstance
+      .post(`/user-service/api/friend/requestFriend/${currentUser.userID}`, {
+        receiverID: dataNotFriend.userID,
+      })
+      .catch((err) => {
+        console.error("Lỗi khi gửi yêu cầu kết bạn:", err);
+      });
+    // Optional: Thông báo UI
+    alert(`Đã gửi lời mời kết bạn đến ${dataNotFriend.name}`);
+  };
   return (
     <div className={cx("wrapper")}>
       <div
@@ -125,7 +147,7 @@ function RightMessage() {
         {!message && (
           <div className={cx("not-friend")}>
             <p>Gửi yêu cầu tới người này</p>
-            <button>Gửi kết bạn</button>
+            <button onClick={handleRequestFriend}>Gửi kết bạn</button>
           </div>
         )}
 
