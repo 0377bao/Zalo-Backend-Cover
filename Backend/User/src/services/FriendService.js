@@ -88,6 +88,30 @@ class FriendService {
             }
         })
     }
+    getAllRequestSent({userID}) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const requestList = await RequestFriends.findAll({
+                    where: {
+                        senderID: userID,
+                        status: "pending"
+                    }
+                })
+                const listConvert = await Promise.all(requestList.map(async (item, index) => {
+                    const response = await UserService.getDetailUser(item.receiverID);
+                    return {receiver: response.data, dateSend: item.createdAt, requestId: item.id};
+                }));
+                resolve({
+                    status: "OK",
+                    message: "Get requests friend successfully",
+                    listRequest: listConvert
+                })
+            } catch (e) {
+                console.log(e);
+                reject(e)
+            }
+        })
+    }
     acceptFriend({userID, requestId}) {
         return new Promise(async (resolve, reject) => {
             try {
