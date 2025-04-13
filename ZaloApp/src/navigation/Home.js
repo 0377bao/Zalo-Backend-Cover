@@ -39,6 +39,7 @@ import {
   ForgotPassword,
   UpdatePassword,
   ChangePassword,
+  RequestFriendOnChat,
 } from "../screens";
 
 // Tab
@@ -118,6 +119,10 @@ const Home = () => {
         <Stack.Screen name="ForgotPassword" component={ForgotPassword} />
         <Stack.Screen name="UpdatePassword" component={UpdatePassword} />
         <Stack.Screen name="ChangePassword" component={ChangePassword} />
+        <Stack.Screen
+          name="RequestFriendOnChat"
+          component={RequestFriendOnChat}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

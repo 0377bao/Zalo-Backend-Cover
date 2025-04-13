@@ -1144,7 +1144,9 @@ const ChatScreen = ({ route, navigation }) => {
             </View>
           </View>
           {/* Sent request friends */}
-          <TouchableOpacity style={styles.requestContainer}>
+          <TouchableOpacity style={styles.requestContainer}
+          onPress={() => navigation.navigate("RequestFriendOnChat", {item})}
+          >
                 <Feather name="user-plus"
                 size={20}
                 ></Feather>    

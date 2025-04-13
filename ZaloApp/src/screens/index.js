@@ -37,6 +37,7 @@ import EditProfile from "./UpdateProfile/EditProfile/EditProfile";
 import ForgotPassword from "./ForgotPassword/ForgotPassword";
 import UpdatePassword from "./UpdatePassword/UpdatePassword";
 import ChangePassword from "./ChangePassword/ChangePassword";
+import RequestFriendOnChat from "./Chat/RequestFriendOnChat/RequestFriendOnChat";
 export {
   Contact,
   RequestFriend,
@@ -72,4 +73,5 @@ export {
   ForgotPassword,
   UpdatePassword,
   ChangePassword,
+  RequestFriendOnChat,
 };
