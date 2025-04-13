@@ -10,7 +10,7 @@ const Suggest = ({ navigation }) => {
       description: null,
       amountOfSuggestFriend: 0,
       icon: "user-group",
-      linkScreen: "RequestFriend",
+      linkScreen: "RequestFriendContact",
     },
     {
       id: 2,
@@ -32,8 +32,8 @@ const Suggest = ({ navigation }) => {
 
   const handleTransferScreen = (name) => {
     switch (name.toLowerCase()) {
-      case "requestfriend": {
-        return navigation.navigate("RequestFriend");
+      case "requestfriendcontact": {
+        return navigation.navigate("RequestFriendContact");
       }
       // case "phonecontact": {
       //   return navigation.navigate("PhoneContact");

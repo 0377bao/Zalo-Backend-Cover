@@ -19,7 +19,7 @@ const GlobalHeader = (props) => {
   const [showIcon, setShowIcon] = useState(false);
   const [input, setInput] = useState("");
   const inputRef = useRef();
- 
+
   const renderRightIconByRouteName = (route, navigation, showIcon) => {
     switch (route.name.toLowerCase()) {
       case "chatlist": {
@@ -32,9 +32,7 @@ const GlobalHeader = (props) => {
               width: "100%",
             }}
           >
-            <Pressable
-            onPress={() => navigation.navigate("QRScanScreen")}
-            >
+            <Pressable onPress={() => navigation.navigate("QRScanScreen")}>
               <Icon5 name="qrcode-scan" size={22} color={"white"} />
             </Pressable>
             {!showIcon ? (
@@ -55,7 +53,7 @@ const GlobalHeader = (props) => {
               flexDirection: "row",
               justifyContent: "flex-end",
             }}
-            onPress={() => navigation.navigate("AddFriend")}
+            onPress={() => navigation.navigate("AddFriendContact")}
           >
             <Icon name="user-plus" size={22} color={"white"} />
           </Pressable>

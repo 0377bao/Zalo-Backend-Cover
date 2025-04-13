@@ -15,8 +15,8 @@ import {
   Profile,
   ChangeAccount,
   Contact,
-  RequestFriend,
-  AddFriend,
+  RequestFriendContact,
+  AddFriendContact,
   PostDetail,
   Post,
   UserProfile,
@@ -39,6 +39,7 @@ import {
   ForgotPassword,
   UpdatePassword,
   ChangePassword,
+  BaseProfile,
 } from "../screens";
 
 // Tab
@@ -52,7 +53,7 @@ const Home = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="OnBoarding"
+        initialRouteName="BaseProfile"
         screenOptions={{
           headerShown: false,
         }}
@@ -63,8 +64,11 @@ const Home = () => {
         <Stack.Screen name="Explore" component={Explore} />
         <Stack.Screen name="Profile" component={Profile} />
         <Stack.Screen name="ChangeAccount" component={ChangeAccount} />
-        <Stack.Screen name="RequestFriend" component={RequestFriend} />
-        <Stack.Screen name="AddFriend" component={AddFriend} />
+        <Stack.Screen
+          name="RequestFriendContact"
+          component={RequestFriendContact}
+        />
+        <Stack.Screen name="AddFriendContact" component={AddFriendContact} />
         <Stack.Screen
           name="Chat"
           component={Chat}
@@ -118,6 +122,7 @@ const Home = () => {
         <Stack.Screen name="ForgotPassword" component={ForgotPassword} />
         <Stack.Screen name="UpdatePassword" component={UpdatePassword} />
         <Stack.Screen name="ChangePassword" component={ChangePassword} />
+        <Stack.Screen name="BaseProfile" component={BaseProfile} />
       </Stack.Navigator>
     </NavigationContainer>
   );

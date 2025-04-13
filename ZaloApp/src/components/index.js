@@ -16,7 +16,7 @@ import TagItem from "./TagItem/TagItem";
 import NotificationItem from "./NotificationItem/NotificationItem";
 import FriendItem from "./FriendItem/FriendItem";
 import ChooseDayOfBirth from "./ChooseDayOfBirth/ChooseDayOfBirth";
-import EmojiPopup from "./EmojiPopup/EmojiPopup ";
+// import EmojiPopup from "./EmojiPopup/EmojiPopup ";
 export {
   GlobalHeader,
   Suggest,
@@ -36,5 +36,5 @@ export {
   NotificationItem,
   FriendItem,
   ChooseDayOfBirth,
-  EmojiPopup,
+  // EmojiPopup,
 };

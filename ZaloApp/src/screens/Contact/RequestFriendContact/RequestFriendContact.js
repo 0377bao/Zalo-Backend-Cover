@@ -16,7 +16,7 @@ import {
   StatusBarIOS,
 } from "../../../components";
 
-const RequestFriend = ({ navigation }) => {
+const RequestFriendContact = ({ navigation }) => {
   const [activeTab, setActiveTab] = useState({
     received: true,
     requested: false,
@@ -162,4 +162,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default RequestFriend;
+export default RequestFriendContact;

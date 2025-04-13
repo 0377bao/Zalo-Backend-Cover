@@ -14,7 +14,7 @@ import Icon from "react-native-vector-icons/FontAwesome6";
 import { LinearGradient } from "expo-linear-gradient";
 import SuggestItem from "../../../components/Suggest/SuggestItem/SuggestItem";
 
-const AddFriend = ({ navigation }) => {
+const AddFriendContact = ({ navigation }) => {
   const [inputNumber, setInputNumber] = useState("");
   const dataSuggest = [
     {
@@ -240,4 +240,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default AddFriend;
+export default AddFriendContact;
