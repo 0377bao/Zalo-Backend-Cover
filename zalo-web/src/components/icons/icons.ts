@@ -18,6 +18,7 @@ import {
   IoSettings,
   IoSearchOutline,
   IoImageOutline,
+  IoWarningOutline
 } from "react-icons/io5";
 import {
   MdOutlineCloudQueue,
@@ -32,6 +33,7 @@ import {
   MdCheckBoxOutlineBlank,
   MdCheckBox,
   MdLabel,
+  MdBlock,
 } from "react-icons/md";
 import {
   IoIosCloudOutline,
@@ -71,6 +73,8 @@ import { HiOutlineUser } from "react-icons/hi";
 import { BiSolidFileDoc } from "react-icons/bi";
 
 export {
+  IoWarningOutline,
+  MdBlock,
   PiUserList,
   AiOutlineCamera,
   SlArrowLeft,

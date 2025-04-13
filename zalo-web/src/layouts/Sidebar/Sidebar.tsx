@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import classNames from "classnames/bind";
 import { Tooltip } from "react-tooltip";
@@ -12,8 +12,10 @@ import {
   IoSettingsOutline,
   MdKeyboardArrowRight,
 } from "../../components/icons/icons";
-import { clearUser, setUser, updateUser } from "features/user/userSlice";
+import { clearUser, setUser } from "features/user/userSlice";
 import axiosInstance from "config/api";
+import { useSocketRegister } from "hook/useSocket";
+import { socketNotification } from "config/socketNotification";
 
 const cx = classNames.bind(styles);
 
@@ -64,6 +66,7 @@ function Sidebar() {
     fetchUser();
   }, []);
 
+  // xử lý active menu
   const handleActive = (id: number, isBottomMenu: boolean = false) => {
     if (id === 7) {
       setIsSettingOpen((prev) => !prev);
@@ -253,6 +256,7 @@ function Sidebar() {
                           localStorage.removeItem("accessToken");
                           dispatch(clearUser());
                           persistor.purge();
+                          socketNotification.disconnect();
                           navigate("/");
                         }}
                       >

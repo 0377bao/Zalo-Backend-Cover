@@ -5,11 +5,14 @@ import { useSocketRegister } from "hook/useSocket";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "app/store";
 import { UserProp } from "data/data";
-import { use } from "react";
+import { use, useEffect } from "react";
+import { useNavigate } from "react-router";
 
 function MainLayout() {
   const user = useSelector((state: RootState) => state.user) as UserProp;
-  useSocketRegister(user.userID);
+
+  useSocketRegister(user ? user.userID : undefined);
+
   return (
     <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
       <Sidebar />

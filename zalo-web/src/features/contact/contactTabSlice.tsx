@@ -5,7 +5,7 @@ interface ContactTabState {
 }
 
 const initialState: ContactTabState = {
-  selectedTab: "friend-list",
+  selectedTab: "friend-request",
 };
 
 const contactTabSlice = createSlice({
