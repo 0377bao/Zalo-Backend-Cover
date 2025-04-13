@@ -32,6 +32,28 @@ class ChatController {
             })
         }
     }
+    // get /get-group-chat
+    async getGroupChat(req, res) {
+        try {
+            const {phone} = req.params;
+            
+            if(!phone) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "phone is require"
+                })
+            } else {
+                const response = await ChatService.getGroupChat(phone);
+                return res.status(200).json(response)
+            }
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
 }
 
 module.exports = new ChatController();

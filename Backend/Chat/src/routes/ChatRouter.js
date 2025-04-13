@@ -7,5 +7,6 @@ router.get("/", (req, res) => {
 })
 
 router.post("/create-group-chat", ChatController.createGroupChat)
+router.get("/get-group-chat/:phone", ChatController.getGroupChat)
 
 module.exports = router;

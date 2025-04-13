@@ -6,7 +6,7 @@ const USER_SERVICE = process.env.USER_SERVICE;
 
 const initSocket = (io) => {
     io.on('connection', (socket) => {
-        console.log('🟢 New socket connected:', socket.id);
+        console.log('New socket connected:', socket.id);
       
         // Lưu thông tin người dùng khi họ đăng nhập vào hệ thống
         socket.on('register', (userId) => {
@@ -62,7 +62,7 @@ const initSocket = (io) => {
         });
       
         socket.on('disconnect', () => {
-          console.log('🔴 Socket disconnected:', socket.id);
+          console.log('Socket disconnected:', socket.id);
           // Xóa user nào đang dùng socket này
           for (let userId in users) {
             if (users[userId] === socket.id) {
