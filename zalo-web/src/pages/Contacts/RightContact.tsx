@@ -15,6 +15,7 @@ import { UserProp } from "data/data";
 import { f } from "react-router/dist/development/fog-of-war-DLtn2OLr";
 import { formatDateToDDMMYYYY } from "utils";
 import InfoAccount from "components/Profile/InfoAccount";
+import { socketNotification } from "config/socketNotification";
 
 const cx = classNames.bind(styles);
 
@@ -22,6 +23,7 @@ type FriendRequest = {
   sender: UserProp;
   message?: string;
   dateSend?: string;
+  requestId?: number;
 };
 
 function RightContact() {
@@ -33,9 +35,15 @@ function RightContact() {
   const [friendList, setFriendList] = useState<UserProp[]>([]);
   const [friendRequest, setFriendRequest] = useState<FriendRequest[]>([]);
   const [openInforAccount, setOpenInforAccount] = useState(false);
-
+  const notificationRequest = useSelector(
+    (state: RootState) => state.notification.isNotificationRequest
+  );
+  const notificationAccept = useSelector(
+    (state: RootState) => state.notification.isNotificationAccept
+  );
   // gọi api lấy danh sách bạn bè
-  const getFriends = async (userId: number) => {
+  const getFriends = async (userId: number | undefined) => {
+    if (!userId) return; // Kiểm tra nếu userId không tồn tại
     try {
       const response = await axiosInstance.get(
         `/user-service/api/friend/getFriends/${userId}`
@@ -58,10 +66,11 @@ function RightContact() {
           console.error("Error fetching friends:", error);
         });
     }
-  }, []);
+  }, [notificationAccept]);
 
   // lấy danh sách lời mời kết bạn
-  const getFriendRequest = async (userId: number) => {
+  const getFriendRequest = async (userId: number | undefined) => {
+    if (!userId) return; // Kiểm tra nếu userId không tồn tại
     try {
       const response = await axiosInstance.get(
         `/user-service/api/friend/getAllRequest/${userId}`
@@ -84,10 +93,38 @@ function RightContact() {
           console.error("Error fetching friend requests:", error);
         });
     }
-  }, []);
+  }, [notificationRequest]);
 
   console.log("friendRequest", friendRequest);
-
+  // ham xử lý khi nhấn nút đồng ý lời mời kết bạn
+  const handleAcceptFriendRequest = async (
+    requestId: number | undefined,
+    senderId: number | undefined
+  ) => {
+    try {
+      console.log(user?.userID, requestId, "requestId");
+      const response = await axiosInstance.post(
+        `/user-service/api/friend/acceptFriend/${user?.userID}`,
+        { requestId: requestId }
+      );
+      console.log("Đã chấp nhận lời mời kết bạn:", response.data);
+      if (user?.userID && requestId) {
+        socketNotification.emit("accept friend request", {
+          senderID: user?.userID,
+          receiverID: senderId,
+        });
+      }
+      // Cập nhật lại danh sách bạn bè và lời mời kết bạn sau khi chấp nhận
+      getFriends(user?.userID).then((data) => {
+        setFriendList(data.friends);
+      });
+      getFriendRequest(user?.userID).then((data) => {
+        setFriendRequest(data.listRequest);
+      });
+    } catch (error) {
+      console.error("Lỗi khi chấp nhận lời mời kết bạn:", error);
+    }
+  };
   return (
     <div className={cx("right-contact-container")}>
       {/* header */}
@@ -179,7 +216,17 @@ function RightContact() {
 
                     <div className={cx("actions")}>
                       <button className={cx("decline-button")}>Từ chối</button>
-                      <button className={cx("accept-button")}>Đồng ý</button>
+                      <button
+                        className={cx("accept-button")}
+                        onClick={() => {
+                          handleAcceptFriendRequest(
+                            request.requestId,
+                            request.sender.userID
+                          );
+                        }}
+                      >
+                        Đồng ý
+                      </button>
                     </div>
                   </div>
                 ))

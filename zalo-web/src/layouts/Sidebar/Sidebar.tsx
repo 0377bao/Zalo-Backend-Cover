@@ -16,6 +16,10 @@ import { clearUser, setUser } from "features/user/userSlice";
 import axiosInstance from "config/api";
 import { useSocketRegister } from "hook/useSocket";
 import { socketNotification } from "config/socketNotification";
+import {
+  setNotificationAccept,
+  setNotificationRequest,
+} from "features/notification/notificationSlice";
 
 const cx = classNames.bind(styles);
 
@@ -32,9 +36,15 @@ function Sidebar() {
   const menuSettingRef = useRef<HTMLDivElement>(null);
 
   const [openSubmenu, setOpenSubmenu] = useState<number | null>(null);
-
+  const [isNotification, setIsNotification] = useState(false);
   const messageCount = useSelector((state: RootState) =>
     state.cartMessage.messages.reduce((total, item) => total + item.count, 0)
+  );
+  const notificationRequest = useSelector(
+    (state: RootState) => state.notification.isNotificationRequest
+  );
+  const notificationAccept = useSelector(
+    (state: RootState) => state.notification.isNotificationAccept
   );
 
   // fetch lại dữ liệu khi mobile thay đổi thông tin
@@ -100,7 +110,22 @@ function Sidebar() {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+  socketNotification.on(`friend request received`, (data: any) => {
+    console.log(data);
+    console.log("Nhận được lời mời kết bạn từ:", data.sender.userID);
+    setIsNotification(true); // de lam cham do
+    // capaj nhap redux notification
+    dispatch(setNotificationRequest(!notificationRequest));
+  });
+  console.log(user.name, "user.name");
+  socketNotification.on(
+    `Your friend request to ${user.name} is accepted`,
 
+    (data: any) => {
+      console.log("Lời mời kết bạn của bạn đã được chấp nhận");
+      dispatch(setNotificationAccept(!notificationAccept));
+    }
+  );
   return (
     <div className={cx("sidebar")}>
       <div className={cx("sidebarTop")}>
