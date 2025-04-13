@@ -1,0 +1,64 @@
+const users = {}; // userId -> socket.id mapping
+const dotenv = require("dotenv");
+const axios = require("axios");
+dotenv.config();
+const USER_SERVICE = process.env.USER_SERVICE;
+
+const initSocket = (io) => {
+    io.on('connection', (socket) => {
+        console.log('🟢 New socket connected:', socket.id);
+      
+        // Lưu thông tin người dùng khi họ đăng nhập vào hệ thống
+        socket.on('register', (userId) => {
+          users[userId] = socket.id;
+          console.log(`User ${userId} registered with socket ${socket.id}`);
+        });
+      
+        // Gửi lời mời kết bạn
+        socket.on('send friend request', async ({ senderID, receiverID }) => {
+          const targetSocketId = users[receiverID];
+          try {
+            const response = await axios.get(`${USER_SERVICE}user/getDetailUser/${senderID}`);
+            if (response.data.data && targetSocketId) {
+              io.to(targetSocketId).emit('friend request received', { sender: response.data.data });
+            } else {
+              console.log(`Friend request from ${senderID} to ${receiverID} saved for later.`);
+            }
+          } catch (error) {
+            console.error(`Error fetching user data for ${senderID}:`, error.message);
+          }
+        });
+        // Chấp nhận lời mời kết bạn
+        socket.on('accept friend request', async ({ senderID, receiverID }) => {
+          const targetSocketId = users[senderID];
+          try {
+            const responseSender = await axios.get(`${USER_SERVICE}user/getDetailUser/${senderID}`);
+            const responseReceiver = await axios.get(`${USER_SERVICE}user/getDetailUser/${receiverID}`);
+            if (responseSender.data.data && responseReceiver.data.data && targetSocketId) {
+              // Thông báo cho người gửi lời mời biết rằng đã được chấp nhận
+              io.to(targetSocketId).emit(`Your friend request to ${responseReceiver.data.data.name} is accepted`, {
+                // Người mà bạn gửi lời mời kết bạn
+                receiver: responseReceiver.data.data
+               });
+            } else {
+              console.log(`not found sender or receiver`);
+            }
+          } catch (error) {
+            console.error(`Error fetching user data for ${senderID}:`, error.message);
+          }
+        });
+      
+        socket.on('disconnect', () => {
+          console.log('🔴 Socket disconnected:', socket.id);
+          // Xóa user nào đang dùng socket này
+          for (let userId in users) {
+            if (users[userId] === socket.id) {
+              delete users[userId];
+              break;
+            }
+          }
+        });
+    });
+}
+
+module.exports = initSocket

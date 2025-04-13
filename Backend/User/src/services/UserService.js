@@ -1,5 +1,7 @@
+const { where } = require("sequelize");
 const db = require("../../models/index")
 const User = db.User
+const Account = db.Account
 
 class UserService {
     getDetailUser(userId) {
@@ -16,6 +18,39 @@ class UserService {
                     resolve({
                         status: "ERR",
                         message: "User does not exist",
+                    })
+                }
+            } catch (e) {
+                console.log(e);
+                reject(e)
+            }
+        })
+    }
+    getDetailUserByPhone(phone) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const accountFind = await Account.findAll({
+                    where: {
+                        phone
+                    }
+                });
+                
+                
+                if(accountFind.length === 0) {
+                    return resolve({
+                        status: "ERR",
+                        message: "Phone doesn't exists",
+                    })
+                } else {
+                    const userFind = await User.findAll({
+                        where: {
+                            userID: accountFind[0].userID
+                        }
+                    })
+                    resolve({
+                        status: "OK",
+                        message: "Find user successfully",
+                        data: userFind[0]
                     })
                 }
             } catch (e) {

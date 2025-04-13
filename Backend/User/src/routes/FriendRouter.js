@@ -8,4 +8,5 @@ router.get("/", (req, res) => {
 router.post("/requestFriend/:id", authUser, FriendController.requestFriend)
 router.post("/acceptFriend/:id", authUser, FriendController.acceptFriend)
 router.get("/getFriends/:id", FriendController.getFriends)
+router.get("/getAllRequest/:id", FriendController.getAllRequest)
 module.exports = router;

@@ -25,6 +25,28 @@ class UserController {
             })
         }
     }
+    // get /getDetailUserByPhone/:phone
+    async getDetailUserByPhone(req, res) {
+        try {
+            const {phone} = req.params;
+            
+            if(!phone) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "phone is require"
+                })
+            } else {
+                const response = await UserService.getDetailUserByPhone(phone);
+                return res.status(200).json(response)
+            }
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
     // post /update
     async updateUser(req, res) {
         try {

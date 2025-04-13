@@ -7,5 +7,6 @@ router.get("/", (req, res) => {
     return res.send("User")
 })
 router.get("/getDetailUser/:userId", UserController.getDetailUser);
+router.get("/getDetailUserByPhone/:phone", UserController.getDetailUserByPhone);
 router.post("/update/:id",authUser, uploadUpdateUser, UserController.updateUser)
 module.exports = router;

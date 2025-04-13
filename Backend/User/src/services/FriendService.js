@@ -29,7 +29,8 @@ class FriendService {
                 resolve({
                     status: "OK",
                     message: "Create request friend",
-                    request: response
+                    senderID,
+                    receiverID
                 })
             } catch (e) {
                 console.log(e);
@@ -56,6 +57,30 @@ class FriendService {
                     status: "OK",
                     message: "Get friends successfully",
                     friends: friendsConvert
+                })
+            } catch (e) {
+                console.log(e);
+                reject(e)
+            }
+        })
+    }
+    getAllRequest({userID}) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const requestList = await RequestFriends.findAll({
+                    where: {
+                        receiverID: userID,
+                        status: "pending"
+                    }
+                })
+                const listConvert = await Promise.all(requestList.map(async (item, index) => {
+                    const response = await UserService.getDetailUser(item.senderID);
+                    return {sender: response.data};
+                }));
+                resolve({
+                    status: "OK",
+                    message: "Get requests friend successfully",
+                    listRequest: listConvert
                 })
             } catch (e) {
                 console.log(e);

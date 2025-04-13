@@ -69,6 +69,27 @@ class FriendController {
             })
         }
     }
+    // get /getAllRequest
+    async getAllRequest(req, res) {
+        try {
+            const userID = req.params.id;
+            if(!userID) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "userID is require"
+                })
+            } else {
+                const response = await FriendService.getAllRequest({userID});
+                return res.status(200).json(response)
+            }
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
 }
 
 module.exports = new FriendController();
