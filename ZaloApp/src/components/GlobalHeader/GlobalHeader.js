@@ -55,7 +55,7 @@ const GlobalHeader = (props) => {
               flexDirection: "row",
               justifyContent: "flex-end",
             }}
-            onPress={() => navigation.navigate("AddFriend")}
+            onPress={() => navigation.navigate("AddFriendContact")}
           >
             <Icon name="user-plus" size={22} color={"white"} />
           </Pressable>

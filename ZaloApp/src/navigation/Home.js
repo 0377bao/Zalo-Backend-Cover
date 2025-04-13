@@ -15,8 +15,8 @@ import {
   Profile,
   ChangeAccount,
   Contact,
-  RequestFriend,
-  AddFriend,
+  RequestFriendContact,
+  AddFriendContact,
   PostDetail,
   Post,
   UserProfile,
@@ -64,8 +64,8 @@ const Home = () => {
         <Stack.Screen name="Explore" component={Explore} />
         <Stack.Screen name="Profile" component={Profile} />
         <Stack.Screen name="ChangeAccount" component={ChangeAccount} />
-        <Stack.Screen name="RequestFriend" component={RequestFriend} />
-        <Stack.Screen name="AddFriend" component={AddFriend} />
+        <Stack.Screen name="RequestFriendContact" component={RequestFriendContact} />
+        <Stack.Screen name="AddFriendContact" component={AddFriendContact} />
         <Stack.Screen
           name="Chat"
           component={Chat}
