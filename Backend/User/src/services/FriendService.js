@@ -75,7 +75,7 @@ class FriendService {
                 })
                 const listConvert = await Promise.all(requestList.map(async (item, index) => {
                     const response = await UserService.getDetailUser(item.senderID);
-                    return {sender: response.data};
+                    return {sender: response.data, dateSend: item.createdAt};
                 }));
                 resolve({
                     status: "OK",
