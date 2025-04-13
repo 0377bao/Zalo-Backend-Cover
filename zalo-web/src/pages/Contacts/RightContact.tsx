@@ -12,14 +12,14 @@ import {
 import axiosInstance from "config/api";
 import { useEffect, useState } from "react";
 import { UserProp } from "data/data";
-import { f } from "react-router/dist/development/fog-of-war-DLtn2OLr";
 import { formatDateToDDMMYYYY } from "utils";
 import InfoAccount from "components/Profile/InfoAccount";
 
 const cx = classNames.bind(styles);
 
 type FriendRequest = {
-  sender: UserProp;
+  receiver?: UserProp;
+  sender?: UserProp;
   message?: string;
   dateSend?: string;
 };
@@ -32,7 +32,11 @@ function RightContact() {
 
   const [friendList, setFriendList] = useState<UserProp[]>([]);
   const [friendRequest, setFriendRequest] = useState<FriendRequest[]>([]);
+  const [friendRequestSent, setFriendRequestSent] = useState<FriendRequest[]>(
+    []
+  );
   const [openInforAccount, setOpenInforAccount] = useState(false);
+  const [phoneAccount, setPhoneAccount] = useState<string>("");
 
   // gọi api lấy danh sách bạn bè
   const getFriends = async (userId: number) => {
@@ -60,7 +64,7 @@ function RightContact() {
     }
   }, []);
 
-  // lấy danh sách lời mời kết bạn
+  // lấy danh sách lời mời đã nhận
   const getFriendRequest = async (userId: number) => {
     try {
       const response = await axiosInstance.get(
@@ -86,7 +90,33 @@ function RightContact() {
     }
   }, []);
 
-  console.log("friendRequest", friendRequest);
+  // lấy danh sách lời mời đã gửi
+  const getFriendRequestSent = async (userId: number) => {
+    try {
+      const response = await axiosInstance.get(
+        `/user-service/api/friend/getAllRequestSent/${userId}`
+      );
+      console.log("Danh sách lời mời đã gửi:", response.data);
+      return response.data;
+    } catch (error) {
+      console.error("Lỗi khi lấy danh sách lời mời đã gửi:", error);
+      throw error;
+    }
+  };
+
+  useEffect(() => {
+    if (user?.userID) {
+      getFriendRequestSent(user.userID)
+        .then((data) => {
+          setFriendRequestSent(data.listRequest);
+        })
+        .catch((error) => {
+          console.error("Error fetching friend requests:", error);
+        });
+    }
+  }, []);
+
+  console.log("Danh sách lời mời đã gửi:", friendRequestSent);
 
   return (
     <div className={cx("right-contact-container")}>
@@ -155,15 +185,18 @@ function RightContact() {
                       className={cx("header-item")}
                       onClick={() => {
                         setOpenInforAccount(true);
+                        setPhoneAccount(
+                          request.sender?.phone ? request.sender.phone : ""
+                        );
                       }}
                     >
                       <UserAvatar
                         imgUrl={
-                          request.sender.avatar ? request.sender.avatar : ""
+                          request.sender?.avatar ? request.sender.avatar : ""
                         }
                       />
                       <div className={cx("info")}>
-                        <p className={cx("name")}>{request.sender.name}</p>
+                        <p className={cx("name")}>{request.sender?.name}</p>
                         <p className={cx("time")}>
                           {request.dateSend &&
                             formatDateToDDMMYYYY(request.dateSend)}{" "}
@@ -189,20 +222,35 @@ function RightContact() {
             </div>
 
             <h4>Lời mời đã gửi</h4>
-            <div className={cx("friend-request-item")}>
-              <div className={cx("header-item")}>
-                <UserAvatar imgUrl="" />
-                <div className={cx("info")}>
-                  <p className={cx("name")}>Thầy Vương Dạy Lái Xe</p>
-                  <p className={cx("time")}>Bạn đã gửi lời mời</p>
-                </div>
-              </div>
 
-              <div className={cx("actions")}>
-                <button className={cx("decline-button")}>
-                  Thu hồi lời mời
-                </button>
-              </div>
+            <div className={cx("friend-request-list")}>
+              {friendRequestSent && friendRequestSent.length > 0 ? (
+                friendRequestSent.map((request, index) => (
+                  <div className={cx("friend-request-item")}>
+                    <div className={cx("header-item")}>
+                      <UserAvatar
+                        imgUrl={
+                          request.receiver?.avatar
+                            ? request.receiver.avatar
+                            : ""
+                        }
+                      />
+                      <div className={cx("info")}>
+                        <p className={cx("name")}>{request.receiver?.name}</p>
+                        <p className={cx("time")}>Bạn đã gửi lời mời</p>
+                      </div>
+                    </div>
+
+                    <div className={cx("actions")}>
+                      <button className={cx("decline-button")}>
+                        Thu hồi lời mời
+                      </button>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div></div>
+              )}
             </div>
           </div>
         )}
@@ -214,7 +262,7 @@ function RightContact() {
             onClose={() => {
               setOpenInforAccount(false);
             }}
-            phoneNumber={user?.phone}
+            phoneNumber={phoneAccount}
           />
         )}
       </div>
