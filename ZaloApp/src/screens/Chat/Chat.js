@@ -457,6 +457,7 @@ const ChatScreen = ({ route, navigation }) => {
     const diffInMinutes = Math.floor((now - sentTime) / (1000 * 60));
     return diffInMinutes === 0 ? "Vừa xong" : `${diffInMinutes} phút trước`;
   };
+  // Download image
   const handleDownloadImage = async () => {
     try {
       const { status } = await MediaLibrary.requestPermissionsAsync();
@@ -498,6 +499,48 @@ const ChatScreen = ({ route, navigation }) => {
     } catch (error) {
       console.error("Lỗi khi tải ảnh:", error);
       alert("Tải ảnh thất bại.");
+    }
+  };
+  // Download video
+  const handleDownloadVideo = async () => {
+    try {
+      const { status } = await MediaLibrary.requestPermissionsAsync();
+      if (status !== "granted") {
+        alert("Bạn cần cấp quyền truy cập thư viện để lưu video.");
+        return;
+      }
+  
+      const videoUri = previewVideo.uri;
+      console.log("🔻 Đang tải video:", videoUri);
+  
+      if (!videoUri || typeof videoUri !== "string") {
+        alert("Video không hợp lệ.");
+        return;
+      }
+  
+      let localUri = videoUri;
+  
+      // Nếu URI không nằm trong app storage, tải về
+      if (!videoUri.startsWith(FileSystem.documentDirectory)) {
+        const fileName = videoUri.split("/").pop();
+        const downloadPath = FileSystem.documentDirectory + fileName;
+  
+        const downloadResumable = FileSystem.createDownloadResumable(
+          videoUri,
+          downloadPath
+        );
+  
+        const { uri } = await downloadResumable.downloadAsync();
+        if (!uri) throw new Error("Tải video thất bại.");
+  
+        localUri = uri;
+      }
+  
+      await MediaLibrary.createAssetAsync(localUri);
+      alert("🎉 Đã lưu video vào thư viện!");
+    } catch (err) {
+      console.error("❌ Lỗi tải video:", err);
+      alert("Tải video thất bại.");
     }
   };
 
@@ -1822,12 +1865,13 @@ const ChatScreen = ({ route, navigation }) => {
                   {/* Tải xuống */}
                   <TouchableOpacity
                     style={styles.downloadButton}
-                    onPress={handleDownloadImage}
+                    onPress={handleDownloadVideo}
                   >
                     <AntDesign name="download" size={22} color="#fff" />
                   </TouchableOpacity>
 
-                  <TouchableOpacity style={styles.downloadButton}>
+                  <TouchableOpacity style={styles.downloadButton}
+                  >
                     <MaterialCommunityIcons
                       name="dots-vertical"
                       size={25}
