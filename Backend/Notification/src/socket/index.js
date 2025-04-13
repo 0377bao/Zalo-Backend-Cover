@@ -28,6 +28,7 @@ const initSocket = (io) => {
             console.error(`Error fetching user data for ${senderID}:`, error.message);
           }
         });
+        
         // Chấp nhận lời mời kết bạn
         socket.on('accept friend request', async ({ senderID, receiverID }) => {
           const targetSocketId = users[senderID];
@@ -35,6 +36,18 @@ const initSocket = (io) => {
             const responseSender = await axios.get(`${USER_SERVICE}user/getDetailUser/${senderID}`);
             const responseReceiver = await axios.get(`${USER_SERVICE}user/getDetailUser/${receiverID}`);
             if (responseSender.data.data && responseReceiver.data.data && targetSocketId) {
+              //them group chat
+              const dataGroupChat = await axios.post(`${CHAT_SERVICE}chat/create-group-chat`, {
+                member: [responseSender.data.data.phone, responseReceiver.data.data.phone]
+              });
+              await axios.post(`${CHAT_SERVICE}userEffectChat/create-usereffect-chat`, {
+                chatID: dataGroupChat.data.newChat.chatID,
+                phone: responseSender.data.data.phone
+              });
+              await axios.post(`${CHAT_SERVICE}userEffectChat/create-usereffect-chat`, {
+                chatID: dataGroupChat.data.newChat.chatID,
+                phone: responseReceiver.data.data.phone
+              });
               // Thông báo cho người gửi lời mời biết rằng đã được chấp nhận
               io.to(targetSocketId).emit(`Your friend request to ${responseReceiver.data.data.name} is accepted`, {
                 // Người mà bạn gửi lời mời kết bạn

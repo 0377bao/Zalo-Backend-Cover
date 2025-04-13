@@ -8,11 +8,16 @@ class UserService {
         return new Promise(async (resolve, reject) => {
             try {
                 const userFind = await User.findByPk(userId);
+                const accountFind = await Account.findAll({
+                    where: {
+                        userID: userFind.userID
+                    }
+                });
                 if(userFind) {
                     resolve({
                         status: "OK",
                         message: "Find user successfully",
-                        data: userFind
+                        data: {...userFind.dataValues, phone: accountFind[0].phone}
                     })
                 } else {
                     resolve({
