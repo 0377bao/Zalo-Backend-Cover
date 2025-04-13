@@ -46,11 +46,32 @@ import {
 // Tab
 import Tab from "./Tab";
 
+import { Socket } from "socket.io-client";
+import { useEffect } from "react";
+import { initSocket } from "../redux/slice/SocketReducer";
+import { useDispatch } from "react-redux";
+
+const URL = "http://localhost:3004";
+
 LogBox.ignoreAllLogs();
 
 const Stack = createNativeStackNavigator();
 
 const Home = () => {
+  let socket = null;
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    socket = new Socket(URL);
+    if (socket) {
+      dispatch(initSocket({ payload: socket }));
+      console.log("Init socket success!!!");
+    }
+    return () => {
+      socket.disconnect();
+      console.log("Disconnect socket success!!!");
+    };
+  }, []);
   return (
     <NavigationContainer>
       <Stack.Navigator
