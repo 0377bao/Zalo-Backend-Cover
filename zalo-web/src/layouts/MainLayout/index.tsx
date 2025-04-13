@@ -11,7 +11,7 @@ function MainLayout() {
   const user = useSelector((state: RootState) => state.user) as UserProp;
   useSocketRegister(user.userID as Number);
   return (
-    <div style={{ display: "flex" }}>
+    <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
       <Sidebar />
       <LeftContent />
       <RightContent />

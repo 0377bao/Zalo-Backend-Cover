@@ -7,7 +7,7 @@ import { io } from "socket.io-client";
 import { useNavigate } from "react-router-dom";
 import UserAvatar from "components/UserAvatar/UserAvatar";
 import { useDispatch } from "react-redux";
-import { setUser } from "features/user/userSlice";
+import { clearUser, setUser } from "features/user/userSlice";
 import { useSelector } from "react-redux";
 import { RootState } from "../../app/store";
 import { jwtDecode } from "jwt-decode";
@@ -42,6 +42,7 @@ const Login: React.FC = () => {
       newSocket.disconnect();
     };
   }, []);
+
   // Lấy accessToken từ localStorage
   const accessToken = localStorage.getItem("accessToken");
   // giải mã accessToken
@@ -50,6 +51,7 @@ const Login: React.FC = () => {
     decodedToken = jwtDecode<TokenPayload>(accessToken);
   }
 
+  // Nếu có accessToken, gọi API để lấy thông tin người dùng và điều hướng đến trang home
   useEffect(() => {
     const fetchUser = async () => {
       try {
@@ -88,8 +90,6 @@ const Login: React.FC = () => {
         socket?.on(
           `scan-success-${response.data.sessionId}`,
           (data: { user: any }) => {
-            // Lưu thông tin người dùng vào localStorage
-            // localStorage.setItem("user", JSON.stringify(data.user));
             // Lưu thông tin người dùng vào Redux store
             dispatch(setUser(data.user));
             console.log("User Data:", data.user);
@@ -102,6 +102,7 @@ const Login: React.FC = () => {
           (data: { message: string }) => {
             console.log("Session Expired:", data.message);
             setIsTimeout(true);
+            dispatch(clearUser());
           }
         );
         // Lắng nghe sự kiện đăng nhập thành công cho sessionId này

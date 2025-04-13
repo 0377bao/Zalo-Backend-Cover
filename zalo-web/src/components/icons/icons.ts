@@ -52,6 +52,7 @@ import {
   PiToolbox,
   PiToggleLeftFill,
   PiToggleRightFill,
+  PiUserList,
 } from "react-icons/pi";
 import { HiMiniEllipsisHorizontal, HiOutlineUsers } from "react-icons/hi2";
 import { GoSmiley, GoDatabase, GoLink, GoQuestion } from "react-icons/go";
@@ -70,6 +71,7 @@ import { HiOutlineUser } from "react-icons/hi";
 import { BiSolidFileDoc } from "react-icons/bi";
 
 export {
+  PiUserList,
   AiOutlineCamera,
   SlArrowLeft,
   CiEdit,
