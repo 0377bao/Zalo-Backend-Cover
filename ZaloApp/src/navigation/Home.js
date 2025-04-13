@@ -122,6 +122,9 @@ const Home = () => {
         <Stack.Screen
           name="RequestFriendOnChat"
           component={RequestFriendOnChat}
+          options={{
+            animation: "slide_from_bottom",
+          }}
         />
       </Stack.Navigator>
     </NavigationContainer>
