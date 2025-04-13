@@ -37,7 +37,7 @@ type TokenPayload = {
 
 const years: number[] = Array.from(
   { length: 100 },
-  (_, i) => new Date().getFullYear() - 14 - i
+  (_, i) => new Date().getFullYear() - i
 );
 const months: string[] = Array.from({ length: 12 }, (_, i) =>
   String(i + 1).padStart(2, "0")

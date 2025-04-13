@@ -14,32 +14,37 @@ function Contacts() {
   const selectedTab = useSelector(
     (state: RootState) => state.contactTab.selectedTab
   );
+  const isSearchFocused = useSelector(
+    (state: RootState) => state.cartMessage.isSearchFocused
+  );
 
   return (
     <div className={cx("contact-container")}>
       <div className={cx("search-bar")}>
         <SearchBar />
       </div>
-      <div className={cx("contact-list")}>
-        <div
-          className={cx("contact-item", {
-            active: selectedTab === "friend-list",
-          })}
-          onClick={() => dispatch(setContactTab("friend-list"))}
-        >
-          <IconWrapper icon={PiUserList} color="#000" />
-          <p className={cx("title")}>Danh sách bạn bè</p>
+      {!isSearchFocused && (
+        <div className={cx("contact-list")}>
+          <div
+            className={cx("contact-item", {
+              active: selectedTab === "friend-list",
+            })}
+            onClick={() => dispatch(setContactTab("friend-list"))}
+          >
+            <IconWrapper icon={PiUserList} color="#000" />
+            <p className={cx("title")}>Danh sách bạn bè</p>
+          </div>
+          <div
+            className={cx("contact-item", {
+              active: selectedTab === "friend-request",
+            })}
+            onClick={() => dispatch(setContactTab("friend-request"))}
+          >
+            <IconWrapper icon={AiOutlineUserAdd} color="#000" />
+            <p className={cx("title")}>Lời mời kết bạn</p>
+          </div>
         </div>
-        <div
-          className={cx("contact-item", {
-            active: selectedTab === "friend-request",
-          })}
-          onClick={() => dispatch(setContactTab("friend-request"))}
-        >
-          <IconWrapper icon={AiOutlineUserAdd} color="#000" />
-          <p className={cx("title")}>Lời mời kết bạn</p>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

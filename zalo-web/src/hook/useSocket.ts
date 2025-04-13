@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { socketNotification } from 'config/socketNotification';
 
-export function useSocketRegister(userId: Number) {
+export function useSocketRegister(userId: number | undefined | null) {
   useEffect(() => {
     if (userId) {
         socketNotification.connect();

@@ -4,16 +4,93 @@ import classNames from "classnames/bind";
 import styles from "./RightContact.module.scss";
 import UserAvatar from "components/UserAvatar/UserAvatar";
 import IconWrapper from "components/icons/IconWrapper";
-import { AiOutlineUserAdd, IoIosSearch, PiUserList } from "../../components/icons/icons";
+import {
+  AiOutlineUserAdd,
+  IoIosSearch,
+  PiUserList,
+} from "../../components/icons/icons";
+import axiosInstance from "config/api";
+import { useEffect, useState } from "react";
+import { UserProp } from "data/data";
+import { f } from "react-router/dist/development/fog-of-war-DLtn2OLr";
+import { formatDateToDDMMYYYY } from "utils";
+import InfoAccount from "components/Profile/InfoAccount";
 
 const cx = classNames.bind(styles);
+
+type FriendRequest = {
+  sender: UserProp;
+  message?: string;
+  dateSend?: string;
+};
 
 function RightContact() {
   const selectedTab = useSelector(
     (state: RootState) => state.contactTab.selectedTab
   );
+  const user = useSelector((state: RootState) => state.user);
+
+  const [friendList, setFriendList] = useState<UserProp[]>([]);
+  const [friendRequest, setFriendRequest] = useState<FriendRequest[]>([]);
+  const [openInforAccount, setOpenInforAccount] = useState(false);
+
+  // gọi api lấy danh sách bạn bè
+  const getFriends = async (userId: number) => {
+    try {
+      const response = await axiosInstance.get(
+        `/user-service/api/friend/getFriends/${userId}`
+      );
+      console.log("Danh sách bạn bè:", response.data);
+      return response.data;
+    } catch (error) {
+      console.error("Lỗi khi lấy danh sách bạn bè:", error);
+      throw error;
+    }
+  };
+
+  useEffect(() => {
+    if (user?.userID) {
+      getFriends(user.userID)
+        .then((data) => {
+          setFriendList(data.friends);
+        })
+        .catch((error) => {
+          console.error("Error fetching friends:", error);
+        });
+    }
+  }, []);
+
+  // lấy danh sách lời mời kết bạn
+  const getFriendRequest = async (userId: number) => {
+    try {
+      const response = await axiosInstance.get(
+        `/user-service/api/friend/getAllRequest/${userId}`
+      );
+      console.log("Danh sách lời mời kết bạn:", response.data);
+      return response.data;
+    } catch (error) {
+      console.error("Lỗi khi lấy danh sách lời mời kết bạn:", error);
+      throw error;
+    }
+  };
+
+  useEffect(() => {
+    if (user?.userID) {
+      getFriendRequest(user.userID)
+        .then((data) => {
+          setFriendRequest(data.listRequest);
+        })
+        .catch((error) => {
+          console.error("Error fetching friend requests:", error);
+        });
+    }
+  }, []);
+
+  console.log("friendRequest", friendRequest);
+
   return (
     <div className={cx("right-contact-container")}>
+      {/* header */}
       <div className={cx("header")}>
         {selectedTab === "friend-list" && (
           <div className={cx("contact-item")}>
@@ -28,12 +105,13 @@ function RightContact() {
           </div>
         )}
       </div>
-      
+
+      {/* content */}
       <div className={cx("content")}>
         {/* danh sách bạn bè */}
         {selectedTab === "friend-list" && (
           <div className={cx("friend-list-container")}>
-            <h4>Bạn bè (20)</h4>
+            <h4>Bạn bè ({friendList.length})</h4>
 
             <div className={cx("friend-list")}>
               <div className={cx("friend-search")}>
@@ -44,24 +122,22 @@ function RightContact() {
                   className={cx("search-input")}
                 />
               </div>
-              <div className={cx("friend-item")}>
-                <div className={cx("info")}>
-                  <UserAvatar imgUrl="https://via.placeholder.com/50" />
-                  <p className={cx("name")}>Thúy Kiều</p>
-                </div>
-                <div className={cx("function-btn")}>
-                  <span>⋯</span>
-                </div>
-              </div>
-              <div className={cx("friend-item")}>
-                <div className={cx("info")}>
-                  <UserAvatar imgUrl="https://via.placeholder.com/50" />
-                  <p className={cx("name")}>Thúy Kiều</p>
-                </div>
-                <div className={cx("function-btn")}>
-                  <span>⋯</span>
-                </div>
-              </div>
+
+              {friendList && friendList.length > 0 ? (
+                friendList.map((friend) => (
+                  <div className={cx("friend-item")} key={friend.userID}>
+                    <div className={cx("info")}>
+                      <UserAvatar imgUrl={friend.avatar} />
+                      <p className={cx("name")}>{friend.name}</p>
+                    </div>
+                    <div className={cx("function-btn")}>
+                      <span>⋯</span>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div></div>
+              )}
             </div>
           </div>
         )}
@@ -69,92 +145,53 @@ function RightContact() {
         {/* lời mời kết bạn */}
         {selectedTab === "friend-request" && (
           <div className={cx("friend-request-container")}>
-            <h4>Lời mời đã nhận (1)</h4>
+            <h4>Lời mời đã nhận ({friendRequest.length})</h4>
 
             <div className={cx("friend-request-list")}>
-              <div className={cx("friend-request-item")}>
-                <div className={cx("header-item")}>
-                  <UserAvatar imgUrl="https://via.placeholder.com/50" />
-                  <div className={cx("info")}>
-                    <p className={cx("name")}>Thầy Vương Dạy Lái Xe</p>
-                    <p className={cx("time")}>21/02 - Từ cửa sổ trò chuyện</p>
+              {friendRequest && friendRequest.length > 0 ? (
+                friendRequest.map((request, index) => (
+                  <div className={cx("friend-request-item")} key={index}>
+                    <div
+                      className={cx("header-item")}
+                      onClick={() => {
+                        setOpenInforAccount(true);
+                      }}
+                    >
+                      <UserAvatar
+                        imgUrl={
+                          request.sender.avatar ? request.sender.avatar : ""
+                        }
+                      />
+                      <div className={cx("info")}>
+                        <p className={cx("name")}>{request.sender.name}</p>
+                        <p className={cx("time")}>
+                          {request.dateSend &&
+                            formatDateToDDMMYYYY(request.dateSend)}{" "}
+                          - Từ cửa sổ trò chuyện
+                        </p>
+                      </div>
+                      <div className={cx("icon")}></div>
+                    </div>
+
+                    <div className={cx("message")}>
+                      <p>Xin chào! Kết bạn với mình nhé!</p>
+                    </div>
+
+                    <div className={cx("actions")}>
+                      <button className={cx("decline-button")}>Từ chối</button>
+                      <button className={cx("accept-button")}>Đồng ý</button>
+                    </div>
                   </div>
-                  <div className={cx("icon")}></div>
-                </div>
-
-                <div className={cx("message")}>
-                  <p>Xin chào! Kết bạn với mình nhé!</p>
-                </div>
-
-                <div className={cx("actions")}>
-                  <button className={cx("decline-button")}>Từ chối</button>
-                  <button className={cx("accept-button")}>Đồng ý</button>
-                </div>
-              </div>
-              <div className={cx("friend-request-item")}>
-                <div className={cx("header-item")}>
-                  <UserAvatar imgUrl="https://via.placeholder.com/50" />
-                  <div className={cx("info")}>
-                    <p className={cx("name")}>Thầy Vương Dạy Lái Xe</p>
-                    <p className={cx("time")}>21/02 - Từ cửa sổ trò chuyện</p>
-                  </div>
-                  <div className={cx("icon")}></div>
-                </div>
-
-                <div className={cx("message")}>
-                  <p>Xin chào! Kết bạn với mình nhé!</p>
-                </div>
-
-                <div className={cx("actions")}>
-                  <button className={cx("decline-button")}>Từ chối</button>
-                  <button className={cx("accept-button")}>Đồng ý</button>
-                </div>
-              </div>
-              <div className={cx("friend-request-item")}>
-                <div className={cx("header-item")}>
-                  <UserAvatar imgUrl="https://via.placeholder.com/50" />
-                  <div className={cx("info")}>
-                    <p className={cx("name")}>Thầy Vương Dạy Lái Xe</p>
-                    <p className={cx("time")}>21/02 - Từ cửa sổ trò chuyện</p>
-                  </div>
-                  <div className={cx("icon")}></div>
-                </div>
-
-                <div className={cx("message")}>
-                  <p>Xin chào! Kết bạn với mình nhé!</p>
-                </div>
-
-                <div className={cx("actions")}>
-                  <button className={cx("decline-button")}>Từ chối</button>
-                  <button className={cx("accept-button")}>Đồng ý</button>
-                </div>
-              </div>
-              <div className={cx("friend-request-item")}>
-                <div className={cx("header-item")}>
-                  <UserAvatar imgUrl="https://via.placeholder.com/50" />
-                  <div className={cx("info")}>
-                    <p className={cx("name")}>Thầy Vương Dạy Lái Xe</p>
-                    <p className={cx("time")}>21/02 - Từ cửa sổ trò chuyện</p>
-                  </div>
-                  <div className={cx("icon")}></div>
-                </div>
-
-                <div className={cx("message")}>
-                  <p>Xin chào! Kết bạn với mình nhé!</p>
-                </div>
-
-                <div className={cx("actions")}>
-                  <button className={cx("decline-button")}>Từ chối</button>
-                  <button className={cx("accept-button")}>Đồng ý</button>
-                </div>
-              </div>
+                ))
+              ) : (
+                <div></div>
+              )}
             </div>
 
             <h4>Lời mời đã gửi</h4>
-
             <div className={cx("friend-request-item")}>
               <div className={cx("header-item")}>
-                <UserAvatar imgUrl="https://via.placeholder.com/50" />
+                <UserAvatar imgUrl="" />
                 <div className={cx("info")}>
                   <p className={cx("name")}>Thầy Vương Dạy Lái Xe</p>
                   <p className={cx("time")}>Bạn đã gửi lời mời</p>
@@ -168,6 +205,17 @@ function RightContact() {
               </div>
             </div>
           </div>
+        )}
+
+        {/* thông tin tài khoản */}
+        {openInforAccount && (
+          <InfoAccount
+            isOpen={openInforAccount}
+            onClose={() => {
+              setOpenInforAccount(false);
+            }}
+            phoneNumber={user?.phone}
+          />
         )}
       </div>
     </div>
