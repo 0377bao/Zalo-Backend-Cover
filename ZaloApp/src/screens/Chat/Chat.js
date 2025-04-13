@@ -15,9 +15,7 @@ import {
   Keyboard,
   Switch,
   ScrollView,
-  PermissionsAndroid,
   Alert,
-  Linking,
   Animated,
   Easing,
 } from "react-native";
@@ -29,7 +27,6 @@ import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityI
 import Octicons from "react-native-vector-icons/Octicons";
 import { StatusBarIOS, ChooseImageItem } from "../../components";
 import * as MediaLibrary from "expo-media-library";
-import * as ImagePicker from "expo-image-picker";
 import { Audio } from "expo-av";
 import * as FileSystem from "expo-file-system";
 import * as Sharing from "expo-sharing";
@@ -43,6 +40,13 @@ const ChatScreen = ({ route, navigation }) => {
   const [isTyping, setIsTyping] = useState(false);
   const [messages, setMessages] = useState([]);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
+
+  const [option, setOption] = useState({
+    isMicActive: false,
+    isChooseStickerActive: false,
+    isChooseImageActive: false,
+    isEllipsisHorizontalActive: false,
+  });
 
   const scrollToBottom = () => {
     if (flatListRef.current) {
@@ -91,26 +95,29 @@ const ChatScreen = ({ route, navigation }) => {
   // Recording Modal ------------------------------------------------------------------
   const [isRecordingModalVisible, setRecordingModalVisible] = useState(false);
   const [isSpeechToText, setIsSpeechToText] = React.useState(false);
-  const [isMicActive, setMicActive] = useState(false);
   const toggleRecordingModal = () => {
     setRecordingModalVisible(!isRecordingModalVisible);
-    setMicActive(!isMicActive);
     setEllipsisHorizontalVisible(false);
     setChooseImageVisible(false);
     setChooseStickerVisible(false);
-    setChooseImageActive(false);
-    setChooseStickerActive(false);
-    setEllipsisHorizontalActive(false);
+    setOption((prev) => {
+      return {
+        ...prev,
+        isMicActive: !prev.isMicActive,
+        isChooseStickerActive: false,
+        isChooseImageActive: false,
+        isEllipsisHorizontalActive: false,
+      };
+    });
+    Keyboard.dismiss();
   };
   const [isRecording, setIsRecording] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [audioRef, setAudioRef] = useState(null);
   const [recording, setRecording] = useState(null);
   const [recordingStartTime, setRecordingStartTime] = useState(null);
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [playingMessageId, setPlayingMessageId] = useState(null);
   const recordingIntervalRef = useRef(null);
-  const [sound, setSound] = useState(null);
   const [listRecording, setListRecording] = useState([]);
 
   const formatDuration = (durationInSeconds) => {
@@ -293,17 +300,21 @@ const ChatScreen = ({ route, navigation }) => {
   // Modal Ellipsis-horizontal ---------------------------------------------------
   const [isEllipsisHorizontalVisible, setEllipsisHorizontalVisible] =
     useState(false);
-  const [isEllipsisHorizontalActive, setEllipsisHorizontalActive] =
-    useState(false);
   const toggleelElipsisHorizontalModal = () => {
     setEllipsisHorizontalVisible(!isEllipsisHorizontalVisible);
-    setEllipsisHorizontalActive(!isEllipsisHorizontalActive);
     setRecordingModalVisible(false);
     setChooseImageVisible(false);
     setChooseStickerVisible(false);
-    setChooseImageActive(false);
-    setChooseStickerActive(false);
-    setMicActive(false);
+    setOption((prev) => {
+      return {
+        ...prev,
+        isMicActive: false,
+        isChooseStickerActive: false,
+        isChooseImageActive: false,
+        isEllipsisHorizontalActive: !prev.isEllipsisHorizontalActive,
+      };
+    });
+    Keyboard.dismiss();
   };
   // ------------------------------------------------------------------
 
@@ -316,9 +327,16 @@ const ChatScreen = ({ route, navigation }) => {
     setEllipsisHorizontalVisible(false);
     setRecordingModalVisible(false);
     setChooseStickerVisible(false);
-    setMicActive(false);
-    setChooseStickerActive(false);
-    setEllipsisHorizontalActive(false);
+    setOption((prev) => {
+      return {
+        ...prev,
+        isMicActive: false,
+        isChooseStickerActive: false,
+        isChooseImageActive: !prev.isChooseImageActive,
+        isEllipsisHorizontalActive: false,
+      };
+    });
+    Keyboard.dismiss();
   };
 
   // Checkbox Choose Image
@@ -326,6 +344,8 @@ const ChatScreen = ({ route, navigation }) => {
   const [imageData, setImageData] = useState([]);
   const [isPreviewVisible, setPreviewVisible] = useState(false);
   const [previewImage, setPreviewImage] = useState("");
+  // Sent group images
+
   useEffect(() => {
     loadAllImages();
   }, []);
@@ -430,16 +450,21 @@ const ChatScreen = ({ route, navigation }) => {
   // ------------------------------------------------------------------
   // Choose Sticker Modal
   const [isChooseStickerVisible, setChooseStickerVisible] = useState(false);
-  const [isChooseStickerActive, setChooseStickerActive] = useState(false);
   const toggleChooseStickerModal = () => {
     setChooseStickerVisible(!isChooseStickerVisible);
-    setChooseStickerActive(!isChooseStickerActive);
     setEllipsisHorizontalVisible(false);
     setRecordingModalVisible(false);
     setChooseImageVisible(false);
-    setMicActive(false);
-    setEllipsisHorizontalActive(false);
-    setChooseImageActive(false);
+    setOption((prev) => {
+      return {
+        ...prev,
+        isMicActive: false,
+        isChooseStickerActive: !prev.isChooseStickerActive,
+        isChooseImageActive: false,
+        isEllipsisHorizontalActive: false,
+      };
+    });
+    Keyboard.dismiss();
   };
 
   const stickerCategories = [
@@ -637,7 +662,6 @@ const ChatScreen = ({ route, navigation }) => {
       return "file";
     }
   };
-
   const openDocumentPicker = async () => {
     console.log("Document Picker Started");
     try {
@@ -695,7 +719,6 @@ const ChatScreen = ({ route, navigation }) => {
       }
     }
   };
-
   // React emoji and options:
   const [selectedMessage, setSelectedMessage] = useState(null);
   const scaleAnim = useRef(new Animated.Value(0)).current;
@@ -812,7 +835,7 @@ const ChatScreen = ({ route, navigation }) => {
             style={[
               styles.imageMessageContainer,
               item.sender === "me" ? styles.myMessage : styles.otherMessage,
-              {backgroundColor: item.isRevoked ? "#d2effd" : "transparent"},
+              { backgroundColor: item.isRevoked ? "#d2effd" : "transparent" },
               selectedMessage?.id === item.id && {
                 borderColor: "#0c84ff",
                 borderWidth: 1.5,
@@ -997,51 +1020,62 @@ const ChatScreen = ({ route, navigation }) => {
 
   return (
     <View style={styles.container}>
-      <StatusBarIOS />
-
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
       >
-        <View style={styles.headerContainer}>
-          <View style={styles.headerLeftGroup}>
-            <TouchableOpacity>
-              <AntDesign
-                name="left"
-                size={20}
-                color="white"
-                onPress={() => navigation.goBack()}
-              />
-            </TouchableOpacity>
+        <View>
+          <View style={styles.headerContainer}>
+            <View style={styles.headerLeftGroup}>
+              <TouchableOpacity>
+                <AntDesign
+                  name="left"
+                  size={20}
+                  color="white"
+                  onPress={() => navigation.goBack()}
+                />
+              </TouchableOpacity>
 
-            <TouchableOpacity>
-              <Text
-                style={{
-                  fontSize: 17,
-                  color: "#fff",
-                  fontWeight: "600",
-                  letterSpacing: 0.25,
-                }}
+              <View style={{flexDirection: 'column', top: 10}}>
+                <TouchableOpacity>
+                  <Text
+                    style={{
+                      fontSize: 17,
+                      color: "#fff",
+                      fontWeight: "600",
+                      letterSpacing: 0.25,
+                    }}
+                  >
+                    {item.name}
+                  </Text>
+                </TouchableOpacity>
+                {/* Status when add user */}
+                <View style={{padding: 3, 
+                  width: 80, 
+                  borderRadius: 10,
+                   backgroundColor: "rgba(0, 0, 0, 0.2)",
+                   justifyContent: 'center',
+                   alignItems: 'center',}}>
+                 <Text style={{color: "#fff", fontSize: 12}}>NGƯỜI LẠ</Text>
+                </View>
+              </View>
+            </View>
+
+            <View style={styles.headerRightGroup}>
+              {/* Contain Call, Video Call and More */}
+              <TouchableOpacity
+                onPress={() => navigation.navigate("Calling", { item: item })}
               >
-                {item.name}
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.headerRightGroup}>
-            {/* Contain Call, Video Call and More */}
-            <TouchableOpacity
-              onPress={() => navigation.navigate("Calling", { item: item })}
-            >
-              <Feather name="phone" size={24} color="white" />
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <Feather name="video" size={24} color="white" />
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <Feather name="list" size={24} color="white" />
-            </TouchableOpacity>
+                <Feather name="phone" size={24} color="white" />
+              </TouchableOpacity>
+              <TouchableOpacity>
+                <Feather name="video" size={24} color="white" />
+              </TouchableOpacity>
+              <TouchableOpacity>
+                <Feather name="list" size={24} color="white" />
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
 
@@ -1061,6 +1095,7 @@ const ChatScreen = ({ route, navigation }) => {
             ]}
           />
         ) : (
+          <>
           <View style={[styles.emptyContainer]}>
             <View
               style={{
@@ -1108,6 +1143,14 @@ const ChatScreen = ({ route, navigation }) => {
               </View>
             </View>
           </View>
+          {/* Sent request friends */}
+          <TouchableOpacity style={styles.requestContainer}>
+                <Feather name="user-plus"
+                size={20}
+                ></Feather>    
+                <Text style={{fontSize: 16}}>Kết bạn</Text>
+          </TouchableOpacity>
+          </>
         )}
 
         {isTyping && (
@@ -1165,7 +1208,7 @@ const ChatScreen = ({ route, navigation }) => {
                 <Octicons
                   name="smiley"
                   size={23}
-                  color={isChooseStickerActive ? "#0c84ff" : "#666"}
+                  color={option.isChooseStickerActive ? "#0c84ff" : "#666"}
                   style={{ marginTop: 3 }}
                 />
               </TouchableOpacity>
@@ -1175,6 +1218,22 @@ const ChatScreen = ({ route, navigation }) => {
                 placeholderTextColor="#999"
                 value={newMessage}
                 onChangeText={handleTyping}
+                onFocus={() => {
+                  setKeyboardVisible(true);
+                  setChooseImageVisible(false);
+                  setChooseStickerVisible(false);
+                  setRecordingModalVisible(false);
+                  setEllipsisHorizontalVisible(false);
+                  setOption((prev) => {
+                    return {
+                      ...prev,
+                      isMicActive: false,
+                      isChooseStickerActive: false,
+                      isChooseImageActive: false,
+                      isEllipsisHorizontalActive: false,
+                    };
+                  });
+                }}
               />
 
               {newMessage.trim() === "" ? (
@@ -1184,7 +1243,9 @@ const ChatScreen = ({ route, navigation }) => {
                       name="ellipsis-horizontal"
                       size={23}
                       onPress={toggleelElipsisHorizontalModal}
-                      color={isEllipsisHorizontalActive ? "#0c84ff" : "#666"}
+                      color={
+                        option.isEllipsisHorizontalActive ? "#0c84ff" : "#666"
+                      }
                     />
                   </TouchableOpacity>
 
@@ -1195,7 +1256,7 @@ const ChatScreen = ({ route, navigation }) => {
                     <MaterialCommunityIcons
                       name="microphone-outline"
                       size={23}
-                      color={isMicActive ? "#0c84ff" : "#666"}
+                      color={option.isMicActive ? "#0c84ff" : "#666"}
                     />
                   </TouchableOpacity>
 
@@ -1206,7 +1267,7 @@ const ChatScreen = ({ route, navigation }) => {
                     <Icon
                       name="image"
                       size={23}
-                      color={isChooseImageActive ? "#0c84ff" : "#666"}
+                      color={option.isChooseImageActive ? "#0c84ff" : "#666"}
                     />
                   </TouchableOpacity>
                 </>
@@ -1432,13 +1493,12 @@ const ChatScreen = ({ route, navigation }) => {
                     keyExtractor={(item) => item.id.toString()}
                     numColumns={3}
                     scrollEnabled={false}
-                    columnWrapperStyle={{ gap: 5 }}
+                    // columnWrapperStyle={{ gap: 10 }}
                     contentContainerStyle={{
                       padding: 1,
-                      rowGap: 5,
                       flexGrow: 1,
                       width: "100%",
-                      justifyContent: "center",
+                      justifyContent: "space-between",
                       alignItems: "center",
                     }}
                   />
@@ -1681,7 +1741,7 @@ const ChatScreen = ({ route, navigation }) => {
                   marginBottom: 10,
                 }}
               >
-                {["❤️", "👍", "😆", "😮" , "😭", "😡"].map((emoji) => (
+                {["❤️", "👍", "😆", "😮", "😭", "😡"].map((emoji) => (
                   <TouchableOpacity
                     key={emoji}
                     onPress={() => {
@@ -1756,7 +1816,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#e4e8f3" },
   headerContainer: {
     width: "100%",
-    height: 60,
+    height: Platform.OS === "ios" ? 95 : 80,
     backgroundColor: "#008efc",
     justifyContent: "flex-end",
     padding: 10,
@@ -1828,6 +1888,17 @@ const styles = StyleSheet.create({
   subMessage: {
     fontSize: 13,
     color: "#666",
+  },
+  requestContainer: {
+    width: "100%",
+    height: 50,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#fff",
+    position: "absolute",
+    top: 95,
+    flexDirection: "row",
+    gap: 10,
   },
   selectedImageContainer: {
     flexDirection: "row",
@@ -1960,7 +2031,7 @@ const styles = StyleSheet.create({
   },
   imageModalContainer: {
     height: 300,
-    backgroundColor: "#fff",
+    backgroundColor: "#e7e7e7",
   },
   stickerContainer: {
     height: 300,
