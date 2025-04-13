@@ -1,10 +1,19 @@
 import classNames from "classnames/bind";
 import styles from "./InfoAccount.module.scss";
 import IconWrapper from "components/icons/IconWrapper";
-import { AiOutlineClose, CiEdit, IoWarningOutline, MdBlock } from "../icons/icons";
+import {
+  AiOutlineClose,
+  CiEdit,
+  IoWarningOutline,
+  MdBlock,
+} from "../icons/icons";
 import UserAvatar from "components/UserAvatar/UserAvatar";
 import { HiOutlineUsers } from "react-icons/hi";
 import { FaRegAddressCard } from "react-icons/fa";
+import axiosInstance from "config/api";
+import { useEffect, useState } from "react";
+import { UserProp } from "data/data";
+import { formatDateToDDMMYYYY } from "utils";
 
 const cx = classNames.bind(styles);
 
@@ -14,7 +23,37 @@ type InfoAccountProps = {
   phoneNumber?: string;
 };
 
-const InfoAccount = ({ isOpen, onClose }: InfoAccountProps) => {
+const InfoAccount = ({ isOpen, onClose, phoneNumber }: InfoAccountProps) => {
+  console.log(phoneNumber);
+  const [infoAccount, setInfoAccount] = useState<UserProp>();
+
+  const getUserInfo = async (phoneNumber: string) => {
+    try {
+      const response = await axiosInstance.get(
+        `/user-service/api/user/getDetailUserByPhone/${phoneNumber}`
+      );
+      console.log("Thông tin tài khoản:", response.data);
+      return response.data;
+    } catch (error) {
+      console.error("Lỗi khi lấy thông tin tài khoản:", error);
+      throw error;
+    }
+  };
+
+  useEffect(() => {
+    if (phoneNumber) {
+      getUserInfo(phoneNumber)
+        .then((data) => {
+          setInfoAccount(data.data);
+        })
+        .catch((error) => {
+          console.error("Error fetching user info:", error);
+        });
+    }
+  }, []);
+
+  console.log("Thông tin tài khoản:", infoAccount);
+
   if (!isOpen) return null;
   return (
     <div className={cx("info-account-modal")}>
@@ -29,18 +68,21 @@ const InfoAccount = ({ isOpen, onClose }: InfoAccountProps) => {
           <div className={cx("header-info")}>
             <img
               src={
-                "https://res-zalo.zadn.vn/upload/media/2019/9/18/28_1568803270858_25195.jpg"
+                infoAccount?.background
+                  ? infoAccount?.background
+                  : "https://res-zalo.zadn.vn/upload/media/2019/9/18/28_1568803270858_25195.jpg"
               }
+              alt="User Avatar"
             />
             <div className={cx("user-info")}>
               <div className={cx("user-avatar")}>
                 <UserAvatar
-                  imgUrl="https://res-zalo.zadn.vn/upload/media/2019/9/18/28_1568803270858_25195.jpg"
+                  imgUrl={infoAccount?.avatar ? infoAccount?.avatar : ""}
                   size={80}
                 />
               </div>
               <div className={cx("user-name")}>
-                {/* <h3>{user?.name}</h3> */}
+                <h3>{infoAccount?.name}</h3>
                 <button className={cx("icon-btn")}>
                   <IconWrapper icon={CiEdit} size={20} color="#000" />
                 </button>
@@ -63,11 +105,13 @@ const InfoAccount = ({ isOpen, onClose }: InfoAccountProps) => {
             <h3>Thông tin cá nhân</h3>
             <div className={cx("detail-item")}>
               <span>Giới tính</span>
-              <p></p>
+              <p>{infoAccount?.gender ? "Nam" : "Nữ"}</p>
             </div>
             <div className={cx("detail-item")}>
               <span>Ngày sinh</span>
-              <p></p>
+              <p>
+                {formatDateToDDMMYYYY(infoAccount?.dob ? infoAccount?.dob : "")}
+              </p>
             </div>
           </div>
 

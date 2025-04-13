@@ -20,21 +20,27 @@ import {
 } from "components/icons/icons";
 import Conversation from "./Conversation";
 import Onboard from "./Onboard";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "app/store";
 import { CartMessageItemProps, DataNotFriend, UserProp } from "data/data";
 import axiosInstance from "config/api";
 import { socketNotification } from "config/socketNotification";
+import {
+  setNotificationRequest,
+  setNotificationRequestSent,
+} from "features/notification/notificationSlice";
 
 const cx = classNames.bind(styles);
 
 function RightMessage() {
+  const dispatch = useDispatch();
   const [isConversationVisible, setIsConversationVisible] =
     React.useState(true);
   const currentUser = useSelector((state: RootState) => state.user) as UserProp;
   const selectedMessageId = useSelector(
     (state: RootState) => state.cartMessage.selectedMessageId
   );
+
   const messages = useSelector(
     (state: RootState) => state.cartMessage.messages
   );
@@ -47,6 +53,9 @@ function RightMessage() {
     userID: 0,
     dob: "",
   });
+  const notificationRequestSent = useSelector(
+    (state: RootState) => state.notification.isNotificationRequestSent
+  );
   const handleClick = async () => {
     try {
       const res = await axiosInstance.get(
@@ -89,6 +98,8 @@ function RightMessage() {
       .catch((err) => {
         console.error("Lỗi khi gửi yêu cầu kết bạn:", err);
       });
+    // cap nhap redux
+    dispatch(setNotificationRequestSent(!notificationRequestSent));
     // Optional: Thông báo UI
     alert(`Đã gửi lời mời kết bạn đến ${dataNotFriend.name}`);
   };

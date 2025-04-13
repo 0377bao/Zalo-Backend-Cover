@@ -12,7 +12,6 @@ import {
 import axiosInstance from "config/api";
 import { useEffect, useState } from "react";
 import { UserProp } from "data/data";
-import { f } from "react-router/dist/development/fog-of-war-DLtn2OLr";
 import { formatDateToDDMMYYYY } from "utils";
 import InfoAccount from "components/Profile/InfoAccount";
 import { socketNotification } from "config/socketNotification";
@@ -20,7 +19,8 @@ import { socketNotification } from "config/socketNotification";
 const cx = classNames.bind(styles);
 
 type FriendRequest = {
-  sender: UserProp;
+  receiver?: UserProp;
+  sender?: UserProp;
   message?: string;
   dateSend?: string;
   requestId?: number;
@@ -34,13 +34,22 @@ function RightContact() {
 
   const [friendList, setFriendList] = useState<UserProp[]>([]);
   const [friendRequest, setFriendRequest] = useState<FriendRequest[]>([]);
+  const [friendRequestSent, setFriendRequestSent] = useState<FriendRequest[]>(
+    []
+  );
   const [openInforAccount, setOpenInforAccount] = useState(false);
+
   const notificationRequest = useSelector(
     (state: RootState) => state.notification.isNotificationRequest
   );
   const notificationAccept = useSelector(
     (state: RootState) => state.notification.isNotificationAccept
   );
+  const notificationRequestSent = useSelector(
+    (state: RootState) => state.notification.isNotificationRequestSent
+  );
+  const [phoneAccount, setPhoneAccount] = useState<string>("");
+
   // gọi api lấy danh sách bạn bè
   const getFriends = async (userId: number | undefined) => {
     if (!userId) return; // Kiểm tra nếu userId không tồn tại
@@ -125,6 +134,35 @@ function RightContact() {
       console.error("Lỗi khi chấp nhận lời mời kết bạn:", error);
     }
   };
+
+  // lấy danh sách lời mời đã gửi
+  const getFriendRequestSent = async (userId: number) => {
+    try {
+      const response = await axiosInstance.get(
+        `/user-service/api/friend/getAllRequestSent/${userId}`
+      );
+      console.log("Danh sách lời mời đã gửi:", response.data);
+      return response.data;
+    } catch (error) {
+      console.error("Lỗi khi lấy danh sách lời mời đã gửi:", error);
+      throw error;
+    }
+  };
+
+  useEffect(() => {
+    if (user?.userID) {
+      getFriendRequestSent(user.userID)
+        .then((data) => {
+          setFriendRequestSent(data.listRequest);
+        })
+        .catch((error) => {
+          console.error("Error fetching friend requests:", error);
+        });
+    }
+  }, [notificationRequestSent]);
+
+  console.log("Danh sách lời mời đã gửi:", friendRequestSent);
+
   return (
     <div className={cx("right-contact-container")}>
       {/* header */}
@@ -192,15 +230,18 @@ function RightContact() {
                       className={cx("header-item")}
                       onClick={() => {
                         setOpenInforAccount(true);
+                        setPhoneAccount(
+                          request.sender?.phone ? request.sender.phone : ""
+                        );
                       }}
                     >
                       <UserAvatar
                         imgUrl={
-                          request.sender.avatar ? request.sender.avatar : ""
+                          request.sender?.avatar ? request.sender.avatar : ""
                         }
                       />
                       <div className={cx("info")}>
-                        <p className={cx("name")}>{request.sender.name}</p>
+                        <p className={cx("name")}>{request.sender?.name}</p>
                         <p className={cx("time")}>
                           {request.dateSend &&
                             formatDateToDDMMYYYY(request.dateSend)}{" "}
@@ -221,7 +262,7 @@ function RightContact() {
                         onClick={() => {
                           handleAcceptFriendRequest(
                             request.requestId,
-                            request.sender.userID
+                            request.sender?.userID
                           );
                         }}
                       >
@@ -236,20 +277,35 @@ function RightContact() {
             </div>
 
             <h4>Lời mời đã gửi</h4>
-            <div className={cx("friend-request-item")}>
-              <div className={cx("header-item")}>
-                <UserAvatar imgUrl="" />
-                <div className={cx("info")}>
-                  <p className={cx("name")}>Thầy Vương Dạy Lái Xe</p>
-                  <p className={cx("time")}>Bạn đã gửi lời mời</p>
-                </div>
-              </div>
 
-              <div className={cx("actions")}>
-                <button className={cx("decline-button")}>
-                  Thu hồi lời mời
-                </button>
-              </div>
+            <div className={cx("friend-request-list")}>
+              {friendRequestSent && friendRequestSent.length > 0 ? (
+                friendRequestSent.map((request, index) => (
+                  <div className={cx("friend-request-item")}>
+                    <div className={cx("header-item")}>
+                      <UserAvatar
+                        imgUrl={
+                          request.receiver?.avatar
+                            ? request.receiver.avatar
+                            : ""
+                        }
+                      />
+                      <div className={cx("info")}>
+                        <p className={cx("name")}>{request.receiver?.name}</p>
+                        <p className={cx("time")}>Bạn đã gửi lời mời</p>
+                      </div>
+                    </div>
+
+                    <div className={cx("actions")}>
+                      <button className={cx("decline-button")}>
+                        Thu hồi lời mời
+                      </button>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div></div>
+              )}
             </div>
           </div>
         )}
@@ -261,7 +317,7 @@ function RightContact() {
             onClose={() => {
               setOpenInforAccount(false);
             }}
-            phoneNumber={user?.phone}
+            phoneNumber={phoneAccount}
           />
         )}
       </div>

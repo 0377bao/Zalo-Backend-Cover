@@ -3,10 +3,12 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 type NotificationSocket = {
     isNotificationRequest : boolean;
     isNotificationAccept: boolean;
+    isNotificationRequestSent: boolean;
 }
 const initialState: NotificationSocket ={
     isNotificationRequest: false,
-    isNotificationAccept : false
+    isNotificationAccept : false,
+    isNotificationRequestSent:false,
 }
 const notificationSlice = createSlice({
     name: "notification",
@@ -24,7 +26,13 @@ const notificationSlice = createSlice({
       ) => {
         state.isNotificationRequest = action.payload;
       },
+      setNotificationRequestSent:(
+        state,
+        action: PayloadAction<boolean>
+      ) => {
+        state.isNotificationRequestSent = action.payload;
+      },
     },
   });
-export const { setNotificationAccept, setNotificationRequest } = notificationSlice.actions;
+export const { setNotificationAccept, setNotificationRequest,setNotificationRequestSent } = notificationSlice.actions;
 export default notificationSlice.reducer;

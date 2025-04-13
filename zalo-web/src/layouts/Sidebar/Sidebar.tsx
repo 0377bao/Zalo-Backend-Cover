@@ -120,7 +120,6 @@ function Sidebar() {
   console.log(user.name, "user.name");
   socketNotification.on(
     `Your friend request to ${user.name} is accepted`,
-
     (data: any) => {
       console.log("Lời mời kết bạn của bạn đã được chấp nhận");
       dispatch(setNotificationAccept(!notificationAccept));
