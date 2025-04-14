@@ -7493,6 +7493,7 @@ yocto-queue@^0.1.0:
     expo-permissions "^14.4.0"
     expo-sharing "^13.0.1"
     expo-status-bar "~2.0.0"
+    expo-video "^2.0.6"
     install "^0.13.0"
     jsqr "^1.4.0"
     jwt-decode "^4.0.0"

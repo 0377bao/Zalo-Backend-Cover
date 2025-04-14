@@ -20,8 +20,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const RequestFriendOnChat = ({ navigation, route }) => {
   const { item } = route.params;
+  const userRedux = useSelector((state) => state.userSlice.value);
   const [defaultMessage, setDefaultMessage] = useState(
-    `Xin chào, mình là ${item.name}. Kết bạn với mình nhé?`
+    `Xin chào, mình là ${userRedux.name}. Kết bạn với mình nhé?`
   );
   const [isPrivate, setIsPrivate] = useState(false);
   const socket = useSocket();
@@ -46,8 +47,6 @@ const RequestFriendOnChat = ({ navigation, route }) => {
 
   // send request friend
   const sendRequestFriend = async (accessToken) => {
-    console.log(userCurrent.userID);
-    console.log(item.userID);
     const res = await axiosConfig(accessToken).post(
       `/user-service/api/friend/requestFriend/${userCurrent.userID}`,
       { receiverID: item.userID }
@@ -57,10 +56,8 @@ const RequestFriendOnChat = ({ navigation, route }) => {
         senderID: userCurrent.userID,
         receiverID: item.userID,
       });
-      socket.on("friend request received", (sender) => {
-        console.log(sender);
-      });
       Alert.alert("Thông báo", "Gửi yêu cầu kết bạn thành công");
+      navigation.navigate("Tab");
     }
   };
 

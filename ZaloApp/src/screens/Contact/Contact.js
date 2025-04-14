@@ -7,6 +7,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  FlatList,
 } from "react-native";
 import {
   ContactItem,
@@ -14,21 +15,16 @@ import {
   OfficialItem,
   Suggest,
   StatusBarIOS,
+  NotifyAcceptedFriendItem,
 } from "../../components";
 import { useEffect, useState, useRef } from "react";
-import { useSocket } from "../../context/SocketProvider";
+import { useDispatch, useSelector } from "react-redux";
+import { removeAllFriendAccepted } from "../../redux/slice/NotifyAddFriendReducer";
 
 const Contact = ({ navigation, route }) => {
-  const socket = useSocket();
-
-  socket.on("friend request received", (sender) => {
-    console.log("sender request", sender);
-  });
-
-  socket.on("Your friend request is accepted", (receiver) => {
-    console.log("receiver accepted", receiver);
-  });
-
+  const arrAcceptedFriend = useSelector(
+    (state) => state.notifySlice.value.arrAcceptedFriend
+  );
   const [active, setActive] = useState({
     friend: true,
     group: false,
@@ -101,6 +97,17 @@ const Contact = ({ navigation, route }) => {
     });
   };
 
+  const dispatch = useDispatch();
+
+  // sau 1p xoá thông báo hiển thị tin nhắn kết bạn thành công
+  useEffect(() => {
+    if (arrAcceptedFriend.length > 0) {
+      setTimeout(() => {
+        dispatch(removeAllFriendAccepted());
+      }, 10000);
+    }
+  }, [arrAcceptedFriend]);
+
   return (
     <View style={styles.container}>
       <StatusBarIOS />
@@ -138,6 +145,21 @@ const Contact = ({ navigation, route }) => {
       <ScrollView style={{ backgroundColor: "white" }}>
         {active.friend == true && (
           <>
+            <View
+              style={{ height: 5, width: "100%", backgroundColor: "#f3f3f3" }}
+            ></View>
+            {/** Hiển thị thông báo chấp nhận kết bạn */}
+            {arrAcceptedFriend.length > 0 && (
+              <FlatList
+                data={arrAcceptedFriend}
+                renderItem={({ item }) => (
+                  <NotifyAcceptedFriendItem item={item} />
+                )}
+                keyExtractor={(item) => item.receiver.userID.toString()}
+                scrollEnabled={false}
+              />
+            )}
+
             <View
               style={{ height: 5, width: "100%", backgroundColor: "#f3f3f3" }}
             ></View>
