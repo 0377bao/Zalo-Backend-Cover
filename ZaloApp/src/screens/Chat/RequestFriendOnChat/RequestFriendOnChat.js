@@ -17,7 +17,6 @@ import { useSocket } from "../../../context/SocketProvider";
 import { useSelector } from "react-redux";
 import axiosConfig from "../../../utilities/axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Alert } from "react-native";
 
 const RequestFriendOnChat = ({ navigation, route }) => {
   const { item } = route.params;
