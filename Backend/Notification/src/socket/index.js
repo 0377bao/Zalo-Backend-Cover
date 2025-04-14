@@ -77,10 +77,29 @@ const initSocket = (io) => {
             // const responseSender = await axios.get(`${USER_SERVICE}user/getDetailUser/${senderID}`);
             const responseReceiver = await axios.get(`${USER_SERVICE}user/getDetailUser/${receiverID}`);
             if (responseReceiver.data.data && targetSocketId) {
-              // Thông báo cho người gửi lời mời biết rằng đã bị hũy
+              // Thông báo cho người gửi lời mời biết rằng đã bị từ chối
               io.to(targetSocketId).emit(`Your friend request is declined`, {
                 // Người mà bạn gửi lời mời kết bạn
                 receiver: responseReceiver.data.data
+               });
+            } else {
+              console.log(`not found sender or receiver`);
+            }
+          } catch (error) {
+            console.error(`Error fetching user data for ${receiverID}:`, error.message);
+          }
+        });
+        // Thu hồi lời mời kết bạn
+        socket.on('cancel friend request', async ({ senderID, receiverID }) => {
+          const targetSocketId = users[receiverID];
+          try {
+            const responseSender = await axios.get(`${USER_SERVICE}user/getDetailUser/${senderID}`);
+            // const responseReceiver = await axios.get(`${USER_SERVICE}user/getDetailUser/${receiverID}`);
+            if (responseSender.data.data && targetSocketId) {
+              // Thông báo cho người nhận biết rằng lời mời đã bị hủy
+              io.to(targetSocketId).emit(`Your friend request is declined`, {
+                // Người mà bạn gửi lời mời kết bạn
+                sender: responseSender.data.data
                });
             } else {
               console.log(`not found sender or receiver`);
