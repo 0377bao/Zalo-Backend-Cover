@@ -11,7 +11,7 @@ class FriendService {
             try {
                 const findRequest = await RequestFriends.findAll({
                     where: {
-                        senderID, receiverID
+                        senderID, receiverID, status: "pending"
                     }
                 })
                 

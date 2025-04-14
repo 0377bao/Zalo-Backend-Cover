@@ -6,7 +6,6 @@ class FriendController {
         try {
             const id = req.params.id;
             const {receiverID} = req.body;
-            console.log(receiverID);
             
             
             if(!receiverID) {
