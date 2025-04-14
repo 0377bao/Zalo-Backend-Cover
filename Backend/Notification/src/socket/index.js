@@ -70,6 +70,25 @@ const initSocket = (io) => {
             console.error(`Error fetching user data for ${senderID}:`, error.message);
           }
         });
+        // Từ chối lời mời kết bạn
+        socket.on('declined friend request', async ({ senderID, receiverID }) => {
+          const targetSocketId = users[senderID];
+          try {
+            // const responseSender = await axios.get(`${USER_SERVICE}user/getDetailUser/${senderID}`);
+            const responseReceiver = await axios.get(`${USER_SERVICE}user/getDetailUser/${receiverID}`);
+            if (responseReceiver.data.data && targetSocketId) {
+              // Thông báo cho người gửi lời mời biết rằng đã bị hũy
+              io.to(targetSocketId).emit(`Your friend request is declined`, {
+                // Người mà bạn gửi lời mời kết bạn
+                receiver: responseReceiver.data.data
+               });
+            } else {
+              console.log(`not found sender or receiver`);
+            }
+          } catch (error) {
+            console.error(`Error fetching user data for ${senderID}:`, error.message);
+          }
+        });
 
         // Gửi tin nhắn
         socket.on('sent message', async ({ 
