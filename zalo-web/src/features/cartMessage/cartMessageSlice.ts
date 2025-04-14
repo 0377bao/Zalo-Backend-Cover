@@ -1,25 +1,22 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { ChatItem } from "data/data";
 
-export type CartMessage = {
-  id: string;
-  imgUrl: string; // avata
-  name: string; 
-  content: string;
-  time: string; // thời gian 
+export type ChatItemCard = {
+  chatItem: ChatItem;
   count: number; // số tin nhắn chưa đọc
 };
 
-type CartMessageState = {
-  messages: CartMessage[];
+type ListChatState = {
+  listChat: ChatItemCard[];
   selectedMessageId: string | null;
-  tempUnreadMessages: CartMessage[];
+  tempUnreadMessages: ChatItemCard[];
   activeTab: "all" | "unread";
   isSearchFocused: boolean;
   isInputFocused?: boolean;
 };
 
-const initialState: CartMessageState = {
-  messages: [],
+const initialState: ListChatState = {
+  listChat: [],
   selectedMessageId: null,
   tempUnreadMessages: [],
   activeTab: "all",
@@ -31,22 +28,21 @@ const cartMessageSlice = createSlice({
   name: "cartMessage",
   initialState,
   reducers: {
-    setMessages: (state, action: PayloadAction<CartMessage[]>) => {
-      state.messages = action.payload;
-      state.tempUnreadMessages = state.messages.filter((msg) => msg.count > 0);
+    setMessages: (state, action: PayloadAction<ChatItemCard[]>) => {
+      state.listChat = action.payload;
+      state.tempUnreadMessages = state.listChat.filter((msg) => msg.count > 0);
     },
     selectMessage: (state, action: PayloadAction<string>) => {
-      console.log("axv",action.payload)
       state.selectedMessageId = action.payload;
-      const message = state.messages.find((msg) => msg.id === action.payload);
-      if (message) {
-        message.count = 0;
+      const chatItem = state.listChat.find((chat) => chat.chatItem.chatID === action.payload);
+      if (chatItem) {
+        chatItem.count = 0;
       }
     },
     setActiveTab: (state, action: PayloadAction<"all" | "unread">) => {
       state.activeTab = action.payload;
       if (action.payload === "unread") {
-        state.tempUnreadMessages = state.messages.filter(
+        state.tempUnreadMessages = state.listChat.filter(
           (msg) => msg.count > 0
         );
       }

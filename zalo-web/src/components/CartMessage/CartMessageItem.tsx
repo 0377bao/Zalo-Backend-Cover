@@ -8,14 +8,7 @@ import { CartMessageItemProps } from "data/data";
 
 const cx = classNames.bind(styles);
 
-function CartMessageItem({
-  id,
-  imgUrl,
-  name,
-  content,
-  time,
-  onClick,
-}: CartMessageItemProps) {
+function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
   const dispatch = useDispatch();
 
   const selectedMessageId = useSelector(
@@ -24,13 +17,15 @@ function CartMessageItem({
 
   const count = useSelector(
     (state: RootState) =>
-      state.cartMessage.messages.find((msg) => msg.id === id)?.count || 0
+      state.cartMessage.listChat.find(
+        (item) => item.chatItem.chatID === chatCard.chatItem.chatID
+      )?.count || 0
   );
 
-  const isSelected = selectedMessageId === id;
+  const isSelected = selectedMessageId === chatCard.chatItem.chatID;
 
   const handleClick: () => void = () => {
-    dispatch(selectMessage(id));
+    dispatch(selectMessage(chatCard.chatItem.chatID));
     if (onClick) onClick();
   };
 
@@ -39,13 +34,17 @@ function CartMessageItem({
       className={cx("cart-message-item-container", { selected: isSelected })}
       onClick={handleClick}
     >
-      <UserAvatar imgUrl={imgUrl} />
+      <UserAvatar imgUrl={chatCard.chatItem.avatar + ""} />
       <div className={cx("info", { highlighted: count > 0 })}>
-        <p className={cx("name")}>{name}</p>
-        <span className={cx("content")}>{content}</span>
+        <p className={cx("name")}>{chatCard.chatItem.nameChat}</p>
+        <span className={cx("content")}>
+          {chatCard.chatItem.listMessage.at(0)?.content}
+        </span>
       </div>
       <div className={cx("time-container", { highlighted: count > 0 })}>
-        <p className={cx("time")}>{time}</p>
+        <p className={cx("time")}>
+          {chatCard.chatItem.listMessage.at(0)?.time}
+        </p>
         {count > 0 && (
           <div className={cx("count")}>{count > 5 ? "5+" : count}</div>
         )}

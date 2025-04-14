@@ -119,8 +119,8 @@ function RightContact() {
       console.log("Đã chấp nhận lời mời kết bạn:", response.data);
       if (user?.userID && requestId) {
         socketNotification.emit("accept friend request", {
-          senderID: user?.userID,
-          receiverID: senderId,
+          senderID: senderId,
+          receiverID: user?.userID,
         });
       }
       // Cập nhật lại danh sách bạn bè và lời mời kết bạn sau khi chấp nhận

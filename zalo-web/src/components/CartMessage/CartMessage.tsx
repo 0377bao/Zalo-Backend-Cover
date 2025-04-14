@@ -1,38 +1,60 @@
 import { useEffect, useState } from "react";
 import CartMessageItem from "./CartMessageItem";
-import { cartMessages } from "data/data";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "app/store";
 import {
+  ChatItemCard,
   selectMessage,
   setMessages,
 } from "features/cartMessage/cartMessageSlice";
+import axiosInstance from "config/api";
+import { ChatItem } from "data/data";
 
 function CartMessage() {
   const dispatch = useDispatch<AppDispatch>();
 
-  const { messages, tempUnreadMessages, activeTab } = useSelector(
+  const { listChat, tempUnreadMessages, activeTab } = useSelector(
     (state: RootState) => state.cartMessage
   );
+  const user = useSelector((state: RootState) => state.user);
 
   const displayedMessages =
-    activeTab === "unread" ? tempUnreadMessages : messages;
+    activeTab === "unread" ? tempUnreadMessages : listChat;
 
   useEffect(() => {
-    dispatch(setMessages(cartMessages));
+    const fetchListChat = async () => {
+      const response = await axiosInstance.get(
+        `/chat-service/api/chat/get-group-chat/${user?.phone}`
+      );
+
+      const data: ChatItem[] = response.data.listChat;
+      if (!data) return;
+      const updatedListChat: ChatItemCard[] = data.map((chat) => {
+        const chatItem = listChat.find(
+          (item) => item.chatItem.chatID === chat.chatID
+        );
+        return {
+          chatItem: chat,
+          count: chatItem ? chatItem.count : 0,
+        };
+      });
+      console.log("updatedListChat", updatedListChat);
+      dispatch(setMessages(updatedListChat));
+    };
+    fetchListChat();
   }, [dispatch]);
 
-  const handleSelectMessage = (messageId: string) => {
-    dispatch(selectMessage(messageId));
+  const handleSelectMessage = (chatId: string) => {
+    dispatch(selectMessage(chatId));
   };
 
   return (
     <div>
-      {displayedMessages.map((message) => (
+      {displayedMessages.map((chat) => (
         <CartMessageItem
-          key={message.id}
-          {...message}
-          onClick={() => handleSelectMessage(message.id)}
+          key={chat.chatItem.chatID}
+          chatCard={chat}
+          onClick={() => handleSelectMessage(chat.chatItem.chatID)}
         />
       ))}
     </div>

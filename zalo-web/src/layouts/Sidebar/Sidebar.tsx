@@ -38,7 +38,7 @@ function Sidebar() {
   const [openSubmenu, setOpenSubmenu] = useState<number | null>(null);
   const [isNotification, setIsNotification] = useState(false);
   const messageCount = useSelector((state: RootState) =>
-    state.cartMessage.messages.reduce((total, item) => total + item.count, 0)
+    state.cartMessage.listChat.reduce((total, item) => total + item.count, 0)
   );
   const notificationRequest = useSelector(
     (state: RootState) => state.notification.isNotificationRequest
@@ -118,13 +118,11 @@ function Sidebar() {
     dispatch(setNotificationRequest(!notificationRequest));
   });
   console.log(user.name, "user.name");
-  socketNotification.on(
-    `Your friend request to ${user.name} is accepted`,
-    (data: any) => {
-      console.log("Lời mời kết bạn của bạn đã được chấp nhận");
-      dispatch(setNotificationAccept(!notificationAccept));
-    }
-  );
+
+  socketNotification.on(`Your friend request is accepted`, (data: any) => {
+    console.log("Lời mời kết bạn của bạn đã được chấp nhận");
+    dispatch(setNotificationAccept(!notificationAccept));
+  });
   return (
     <div className={cx("sidebar")}>
       <div className={cx("sidebarTop")}>

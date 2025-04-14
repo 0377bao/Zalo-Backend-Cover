@@ -41,11 +41,13 @@ function RightMessage() {
     (state: RootState) => state.cartMessage.selectedMessageId
   );
 
-  const messages = useSelector(
-    (state: RootState) => state.cartMessage.messages
+  const listChat = useSelector(
+    (state: RootState) => state.cartMessage.listChat
   );
-  const message = messages.find((msg) => msg.id === selectedMessageId);
-  console.log("1" + message);
+  const chatItem = listChat.find(
+    (chatItem) => chatItem.chatItem.chatID === selectedMessageId
+  );
+  console.log("1" + chatItem);
   let [dataNotFriend, setDataNotFriend] = React.useState<UserProp>({
     avatar: "",
     name: "123",
@@ -71,7 +73,7 @@ function RightMessage() {
   };
 
   useEffect(() => {
-    if (!message) {
+    if (!chatItem) {
       handleClick();
     }
   }, [selectedMessageId]);
@@ -113,14 +115,21 @@ function RightMessage() {
         <div className={cx("header")}>
           <div className={cx("infor")}>
             <UserAvatar
-              imgUrl={message ? message.imgUrl : dataNotFriend.avatar + ""}
+              imgUrl={
+                chatItem
+                  ? chatItem.chatItem.avatar + ""
+                  : dataNotFriend.avatar + ""
+              }
             />
             <div className={cx("name-status")}>
               <p className={cx("name")}>
-                {message ? message.name : dataNotFriend?.name}
+                {chatItem ? chatItem.chatItem.nameChat : dataNotFriend?.name}
               </p>
-              {message ? (
-                <p className={cx("status")}>Last seen {message.time} ago</p>
+              {chatItem ? (
+                // can xu ly thoi gian
+                <p className={cx("status")}>
+                  Last seen {chatItem.chatItem.listMessage.at(0)?.time} ago
+                </p>
               ) : (
                 <p></p>
               )}
@@ -155,7 +164,7 @@ function RightMessage() {
           </div>
         </div>
 
-        {!message && (
+        {!chatItem && (
           <div className={cx("not-friend")}>
             <p>Gửi yêu cầu tới người này</p>
             <button onClick={handleRequestFriend}>Gửi kết bạn</button>
@@ -238,7 +247,7 @@ function RightMessage() {
       </div>
 
       {isConversationVisible && !dataNotFriend ? (
-        <Conversation messageId={message?.id} />
+        <Conversation messageId={chatItem?.chatItem.chatID} />
       ) : (
         <Conversation dataNotFriend={dataNotFriend} />
       )}

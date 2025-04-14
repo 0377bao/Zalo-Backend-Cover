@@ -18,8 +18,10 @@ import {
   MdOutlineReportProblem,
   PiToggleRightFill,
 } from "components/icons/icons";
-import { cartMessages, DataNotFriend, sharedMedia, UserProp } from "data/data";
+import { DataNotFriend, sharedMedia, UserProp } from "data/data";
 import CollapsibleSection from "components/CollapsibleSection/CollapsibleSection";
+import { useSelector } from "react-redux";
+import { RootState } from "app/store";
 
 const cx = classNames.bind(styles);
 
@@ -29,9 +31,14 @@ type ConversationProps = {
 };
 
 function Conversation({ messageId, dataNotFriend }: ConversationProps) {
+  const listChat = useSelector(
+    (state: RootState) => state.cartMessage.listChat
+  );
   let message;
   if (messageId) {
-    message = cartMessages.find((msg) => msg.id === messageId);
+    message = listChat.find(
+      (chatItem) => chatItem.chatItem.chatID === messageId
+    );
   }
 
   const handleViewAll = (id: number) => {
