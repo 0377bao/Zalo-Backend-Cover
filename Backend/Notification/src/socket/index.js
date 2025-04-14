@@ -97,7 +97,7 @@ const initSocket = (io) => {
             // const responseReceiver = await axios.get(`${USER_SERVICE}user/getDetailUser/${receiverID}`);
             if (responseSender.data.data && targetSocketId) {
               // Thông báo cho người nhận biết rằng lời mời đã bị hủy
-              io.to(targetSocketId).emit(`Your friend request is declined`, {
+              io.to(targetSocketId).emit(`Your friend request is cancel`, {
                 // Người mà bạn gửi lời mời kết bạn
                 sender: responseSender.data.data
                });
