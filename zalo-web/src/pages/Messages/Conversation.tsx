@@ -34,6 +34,8 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
     message = cartMessages.find((msg) => msg.id === messageId);
   }
 
+  console.log(message, "message");
+
   const handleViewAll = (id: number) => {
     console.log(`View all clicked for ID: ${id}`);
   };

@@ -155,6 +155,12 @@ function Sidebar() {
                       {messageCount > 5 ? "5+" : messageCount}
                     </span>
                   )}
+
+                  {item.id === 2 && isNotification && (
+                    <span className={cx("badge")} style={{ color: "red" }}>
+                      ●
+                    </span>
+                  )}
                 </div>
                 <Tooltip
                   id={`tooltip-${item.id}`}

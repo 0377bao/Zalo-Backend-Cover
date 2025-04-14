@@ -2,7 +2,8 @@ import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import cartMessageReducer from "../features/cartMessage/cartMessageSlice";
 import userReducer from "../features/user/userSlice";
 import contactTabReducer from "../features/contact/contactTabSlice";
-import notificationReducer from "../features/notification/notificationSlice"
+import notificationReducer from "../features/notification/notificationSlice";
+import contactListReducer from "../features/contact/contactListSlice";
 import {
   persistStore,
   persistReducer,
@@ -20,7 +21,8 @@ const rootReducer = combineReducers({
   cartMessage: cartMessageReducer,
   user: userReducer,
   contactTab: contactTabReducer,
-  notification : notificationReducer,
+  notification: notificationReducer,
+  contactList: contactListReducer,
 });
 
 // Cấu hình redux-persist

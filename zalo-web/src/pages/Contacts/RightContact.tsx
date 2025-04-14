@@ -1,5 +1,5 @@
 import { RootState } from "app/store";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import classNames from "classnames/bind";
 import styles from "./RightContact.module.scss";
 import UserAvatar from "components/UserAvatar/UserAvatar";
@@ -15,6 +15,10 @@ import { UserProp } from "data/data";
 import { formatDateToDDMMYYYY } from "utils";
 import InfoAccount from "components/Profile/InfoAccount";
 import { socketNotification } from "config/socketNotification";
+import {
+  setListFriend,
+  setListFriendRequestSent,
+} from "features/contact/contactListSlice";
 
 const cx = classNames.bind(styles);
 
@@ -27,6 +31,7 @@ type FriendRequest = {
 };
 
 function RightContact() {
+  const dispatch = useDispatch();
   const selectedTab = useSelector(
     (state: RootState) => state.contactTab.selectedTab
   );
@@ -70,6 +75,7 @@ function RightContact() {
       getFriends(user.userID)
         .then((data) => {
           setFriendList(data.friends);
+          dispatch(setListFriend(data.friends));
         })
         .catch((error) => {
           console.error("Error fetching friends:", error);
@@ -77,7 +83,7 @@ function RightContact() {
     }
   }, [notificationAccept]);
 
-  // lấy danh sách lời mời kết bạn
+  // lấy danh sách lời mời kết bạn đã nhận
   const getFriendRequest = async (userId: number | undefined) => {
     if (!userId) return; // Kiểm tra nếu userId không tồn tại
     try {
@@ -104,8 +110,7 @@ function RightContact() {
     }
   }, [notificationRequest]);
 
-  console.log("friendRequest", friendRequest);
-  // ham xử lý khi nhấn nút đồng ý lời mời kết bạn
+  // xử lý khi nhấn nút đồng ý lời mời kết bạn
   const handleAcceptFriendRequest = async (
     requestId: number | undefined,
     senderId: number | undefined
@@ -154,14 +159,13 @@ function RightContact() {
       getFriendRequestSent(user.userID)
         .then((data) => {
           setFriendRequestSent(data.listRequest);
+          dispatch(setListFriendRequestSent(data.listRequest));
         })
         .catch((error) => {
           console.error("Error fetching friend requests:", error);
         });
     }
   }, [notificationRequestSent]);
-
-  console.log("Danh sách lời mời đã gửi:", friendRequestSent);
 
   return (
     <div className={cx("right-contact-container")}>
