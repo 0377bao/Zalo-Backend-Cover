@@ -47,6 +47,10 @@ const ReceivedFriendItem = ({ item }) => {
     );
     if (res.data.status == "OK") {
       dispatch(decrease());
+      socket.emit("declined friend request", {
+        senderID: user.userID,
+        receiverID: item.sender.userID,
+      });
       Alert.alert("Thông báo", "Huỷ yêu cầu kết bạn thành công");
     }
   };
@@ -110,7 +114,7 @@ const ReceivedFriendItem = ({ item }) => {
             "user-service/api/account/refreshToken"
           );
           if (res.data.status == "OK") {
-            // gửi lại accepted friend
+            // gửi lại decline friend
             await sendDeclinedFriend(res.data.accessToken, requestId);
             setShowRequest((prev) => false);
             dispatch(removeReceive(requestId));

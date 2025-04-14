@@ -25,6 +25,10 @@ const Contact = ({ navigation, route }) => {
   const arrAcceptedFriend = useSelector(
     (state) => state.notifySlice.value.arrAcceptedFriend
   );
+
+  useEffect(() => {
+    console.log("danh sách bạn bè được chấp nhận: ", arrAcceptedFriend);
+  }, [arrAcceptedFriend]);
   const [active, setActive] = useState({
     friend: true,
     group: false,
@@ -104,7 +108,7 @@ const Contact = ({ navigation, route }) => {
     if (arrAcceptedFriend.length > 0) {
       setTimeout(() => {
         dispatch(removeAllFriendAccepted());
-      }, 10000);
+      }, 20000);
     }
   }, [arrAcceptedFriend]);
 
@@ -155,7 +159,7 @@ const Contact = ({ navigation, route }) => {
                 renderItem={({ item }) => (
                   <NotifyAcceptedFriendItem item={item} />
                 )}
-                keyExtractor={(item) => item.receiver.userID.toString()}
+                keyExtractor={(item, index) => index}
                 scrollEnabled={false}
               />
             )}

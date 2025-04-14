@@ -26,8 +26,6 @@ const BaseProfile = ({ navigation, route }) => {
   const [token, setToken] = useState({});
   const { item } = route?.params;
 
-  console.log(item);
-
   // lấy thông tin user
   useEffect(() => {
     (async () => {
@@ -74,7 +72,7 @@ const BaseProfile = ({ navigation, route }) => {
     );
     if (res.data.status == "OK") {
       setMessageBtn("Gửi lời mời kết bạn");
-      socket.emit("declined friend request", {
+      socket.emit("cancel friend request", {
         senderID: userCurrent.userID,
         receiverID: item.userID,
       });

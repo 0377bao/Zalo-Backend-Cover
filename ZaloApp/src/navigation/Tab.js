@@ -12,6 +12,7 @@ import {
   removeFriendAccepted,
 } from "../redux/slice/NotifyAddFriendReducer";
 import { View } from "react-native";
+import { removeRequest } from "../redux/slice/FriendReducer";
 
 const TabNavigator = createBottomTabNavigator();
 
@@ -23,10 +24,6 @@ const Tab = () => {
   const countNotify = useSelector((state) => state.notifySlice.value.count);
   const dispatch = useDispatch();
 
-  console.log(
-    useSelector((state) => state.notifySlice.value.arrAcceptedFriend)
-  );
-
   // lắng nghe sự kiện nhận yêu cầu kết bạn phía người nhận
   socket.on("friend request received", (sender) => {
     console.log(user.userID + " received sender request", sender);
@@ -36,16 +33,24 @@ const Tab = () => {
   // lắng nghe sự kiện khi yêu cầu kết bạn được chấp nhận
   socket.on("Your friend request is accepted", (receiver) => {
     console.log(user.userID + "send request be receiver accepted", receiver);
+    console.log(receiver);
     socket.emit("register", user.userID);
     dispatch(decrease());
     dispatch(addFriendAccepted(receiver.receiver));
   });
 
-  // lắng nghe sự kiện từ chối kết bạn của người gửi
+  // lắng nghe sự kiện từ chối kết bạn của người nhận
   socket.on("Your friend request is declined", (receiver) => {
-    console.log(user.userID + "sender request be removed to", receiver);
+    console.log(user.userID + "sender request be removed by", receiver);
     dispatch(decrease());
-    dispatch(removeFriendAccepted(receiver.receiver.userID));
+    dispatch(removeFriendAccepted(receiver.receiver.id));
+  });
+
+  // lắng nghe sự kiện thu hồi lời mời kết bạn từ phía người gửi và hiển thị thông báo bên người nhận
+  socket.on("Your friend request is canceled", ({ sender }) => {
+    console.log(sender + "canceled request friend with " + `${user.userID}`);
+    console.log(sender);
+    dispatch(decrease());
   });
   return (
     <TabNavigator.Navigator screenOptions={{ headerShown: false }}>
