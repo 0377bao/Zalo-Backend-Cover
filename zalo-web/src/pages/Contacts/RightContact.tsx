@@ -171,7 +171,7 @@ function RightContact() {
   };
 
   // lấy danh sách lời mời đã gửi
-  const getFriendRequestSent = async (userId: number) => {
+  const getFriendRequestSent = async (userId: number | undefined) => {
     try {
       const response = await axiosInstance.get(
         `/user-service/api/friend/getAllRequestSent/${userId}`
@@ -196,6 +196,24 @@ function RightContact() {
         });
     }
   }, [notificationRequestSent, notificationAccept]);
+
+  // xử lý thu hồi lời mời kết bạn
+  const handleWithdrawFriendRequest = async (requestId: number | undefined) => {
+    try {
+      const response = await axiosInstance.post(
+        `/user-service/api/friend/cancleFriend/${user?.userID}`,
+        { requestId: requestId }
+      );
+      console.log("Đã thu hồi lời mời kết bạn:", response.data);
+
+      // Cập nhật lại danh sách lời mời đã gửi sau khi thu hồi
+      getFriendRequestSent(user?.userID).then((data) => {
+        setFriendRequestSent(data.listRequest);
+      });
+    } catch (error) {
+      console.error("Lỗi khi thu hồi lời mời kết bạn:", error);
+    }
+  };
 
   return (
     <div className={cx("right-contact-container")}>
@@ -341,7 +359,9 @@ function RightContact() {
                     </div>
 
                     <div className={cx("actions")}>
-                      <button className={cx("decline-button")}>
+                      <button className={cx("decline-button")} onClick={() => {
+                        handleWithdrawFriendRequest(request.requestId);
+                      }}>
                         Thu hồi lời mời
                       </button>
                     </div>
