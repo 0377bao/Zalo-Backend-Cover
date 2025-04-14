@@ -45,9 +45,9 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
       className={cx("cart-message-item-container", { selected: isSelected })}
       onClick={handleClick}
     >
-      <UserAvatar imgUrl={infoUser.avatar + ""} />
+      <UserAvatar imgUrl={infoUser?.avatar + ""} />
       <div className={cx("info", { highlighted: count > 0 })}>
-        <p className={cx("name")}>{infoUser.name}</p>
+        <p className={cx("name")}>{infoUser?.name}</p>
         <span className={cx("content")}>
           {chatCard.chatItem.listMessage.at(0)?.content}
         </span>
