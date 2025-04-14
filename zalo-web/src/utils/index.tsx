@@ -20,8 +20,12 @@ function calculateTimeDifference(inputTime: string): string {
   const timeDifference = currentTime.getTime() - inputTimeDate.getTime(); // Tính chênh lệch thời gian tính bằng mili giây
 
   const hoursDifference = timeDifference / (1000 * 60 * 60); // Chuyển đổi mili giây thành giờ
+  const minutesDifference = timeDifference / (1000 * 60); // Chuyển đổi mili giây thành phút
 
-  if (hoursDifference < 24) {
+  if (hoursDifference < 1) {
+    // Nếu dưới 1 giờ, trả về số phút đã qua
+    return `${Math.floor(minutesDifference)} minutes ago`;
+  } else if (hoursDifference < 24) {
     // Nếu dưới 24 giờ, trả về số giờ đã qua
     return `${Math.floor(hoursDifference)} hours ago`;
   } else {

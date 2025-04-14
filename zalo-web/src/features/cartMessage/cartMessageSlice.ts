@@ -32,7 +32,7 @@ const cartMessageSlice = createSlice({
       state.listChat = action.payload;
       state.tempUnreadMessages = state.listChat.filter((msg) => msg.count > 0);
     },
-    selectMessage: (state, action: PayloadAction<string>) => {
+    selectMessage: (state, action: PayloadAction<string|null>) => {
       state.selectedMessageId = action.payload;
       const chatItem = state.listChat.find((chat) => chat.chatItem.chatID === action.payload);
       if (chatItem) {
