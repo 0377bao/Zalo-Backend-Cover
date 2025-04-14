@@ -113,7 +113,7 @@ const initSocket = (io) => {
               })
             } else {
               io.to(chatID).emit("There's an incoming message", {
-                time, chatID, content, phoneSender, type
+                time, chatID, content, phoneSender, type, messageID: responseCreateMessage.data.newMessage.messageID
               });
             }
           } catch (error) {
