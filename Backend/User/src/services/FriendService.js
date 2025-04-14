@@ -50,7 +50,8 @@ class FriendService {
                     }
                 })
                 const friendsConvert = await Promise.all(friendList.map(async (item, index) => {
-                    const response = await UserService.getDetailUser(item.friendId);
+                    
+                    const response = await UserService.getDetailUser(userID == item.friendId ? item.userId : item.friendId);
                     return response.data;
                 }));
                 resolve({
@@ -128,7 +129,6 @@ class FriendService {
                     return resolve({
                         status: "ERR",
                         message: "UserId not match with receiverID",
-                        request: response
                     })
                 }
                 
@@ -160,6 +160,41 @@ class FriendService {
                 resolve({
                     status: "OK",
                     message: `${userID} accepted request of ${findRequest.senderID}`,
+                })
+            } catch (e) {
+                console.log(e);
+                reject(e)
+            }
+        })
+    }
+    declineFriend({userID, requestId}) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const findRequest = await RequestFriends.findByPk(requestId)
+                
+                if(!findRequest) {
+                    return resolve({
+                        status: "ERR",
+                        message: `Request doesn't exists`
+                    })
+                }
+                if(findRequest.receiverID != userID) {
+                    return resolve({
+                        status: "ERR",
+                        message: "UserId not match with receiverID",
+                    })
+                }
+                
+                const response = await RequestFriends.update({
+                    status: "declined"
+                }, {
+                    where: {
+                        id: requestId
+                    }
+                })
+                resolve({
+                    status: "OK",
+                    message: `${userID} declined request of ${findRequest.senderID}`,
                 })
             } catch (e) {
                 console.log(e);

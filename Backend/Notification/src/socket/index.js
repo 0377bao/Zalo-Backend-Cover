@@ -3,6 +3,7 @@ const dotenv = require("dotenv");
 const axios = require("axios");
 dotenv.config();
 const USER_SERVICE = process.env.USER_SERVICE;
+const CHAT_SERVICE = process.env.CHAT_SERVICE;
 
 const initSocket = (io) => {
     io.on('connection', (socket) => {
@@ -49,7 +50,7 @@ const initSocket = (io) => {
                 phone: responseReceiver.data.data.phone
               });
               // Thông báo cho người gửi lời mời biết rằng đã được chấp nhận
-              io.to(targetSocketId).emit(`Your friend request to ${responseReceiver.data.data.name} is accepted`, {
+              io.to(targetSocketId).emit(`Your friend request is accepted`, {
                 // Người mà bạn gửi lời mời kết bạn
                 receiver: responseReceiver.data.data
                });

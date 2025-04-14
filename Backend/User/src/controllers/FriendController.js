@@ -48,6 +48,28 @@ class FriendController {
             })
         }
     }
+    // post /declineFriend
+    async declineFriend(req, res) {
+        try {
+            const id = req.params.id;
+            const {requestId} = req.body;
+            if(!requestId) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "requestId is require"
+                })
+            } else {
+                const response = await FriendService.declineFriend({userID: id, requestId});
+                return res.status(200).json(response)
+            }
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
     // get /getFriends
     async getFriends(req, res) {
         try {
