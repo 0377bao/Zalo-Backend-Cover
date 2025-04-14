@@ -112,7 +112,7 @@ const initSocket = (io) => {
                 ...responseCreateMessage.data
               })
             } else {
-              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${phoneSender}`);
+              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
               io.to(chatID).emit("There's an incoming message", {
                 time, chatID, content, phoneSender: sender.data.data, type, messageID: responseCreateMessage.data.newMessage.messageID
               });
