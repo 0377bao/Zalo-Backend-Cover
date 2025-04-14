@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { use, useEffect, useRef, useState } from "react";
 import classNames from "classnames/bind";
 import styles from "./RightMessage.module.scss";
 import UserAvatar from "components/UserAvatar/UserAvatar";
@@ -23,7 +23,12 @@ import Conversation from "./Conversation";
 import Onboard from "./Onboard";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "app/store";
-import { CartMessageItemProps, DataNotFriend, UserProp } from "data/data";
+import {
+  CartMessageItemProps,
+  DataNotFriend,
+  MessageItem,
+  UserProp,
+} from "data/data";
 import axiosInstance from "config/api";
 import { socketNotification } from "config/socketNotification";
 import {
@@ -32,6 +37,7 @@ import {
 } from "features/notification/notificationSlice";
 import { i } from "react-router/dist/development/route-data-aSUFWnQ6";
 import { calculateTimeDifference } from "utils";
+import { addMessageToChat } from "features/cartMessage/cartMessageSlice";
 
 const cx = classNames.bind(styles);
 
@@ -39,6 +45,7 @@ function RightMessage() {
   const dispatch = useDispatch();
   const [isConversationVisible, setIsConversationVisible] = useState(true);
   const currentUser = useSelector((state: RootState) => state.user) as UserProp;
+  const token = localStorage.getItem("accessToken") || null;
   const selectedMessageId = useSelector(
     (state: RootState) => state.cartMessage.selectedMessageId
   );
@@ -124,31 +131,120 @@ function RightMessage() {
     (item) => item.phone !== currentUser?.phone
   );
   console.log("infoUser", infoUser);
-
+  // phần nhắn tin
   const [messageText, setMessageText] = useState<string>("");
+  const [listMesNew, setListMesNew] = useState<MessageItem[] | undefined>(
+    chatItem?.chatItem.listMessage
+  );
+  const bottomRef = useRef<HTMLDivElement | null>(null);
 
-  const [dataTest, setDataTest] = useState([
-    {
-      id: 1,
-      mesText: "Tôi",
-    },
-    {
-      id: 2,
-      mesText: "Bạn",
-    },
-    {
-      id: 2,
-      mesText: "Bạn",
-    },
-    {
-      id: 1,
-      mesText: "Tôi 2",
-    },
-    {
-      id: 2,
-      mesText: "Bạn 2",
-    },
-  ]);
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [listMesNew]);
+
+  useEffect(() => {
+    // Lắng nghe tin nhắn mới đến
+    socketNotification.on("There's an incoming message", (newMessage) => {
+      if (newMessage.chatID === selectedMessageId) {
+        const formattedMessage: MessageItem = {
+          chatID: newMessage.chatID,
+          content: newMessage.content,
+          phoneSender: newMessage.phoneSender,
+          time: newMessage.time,
+          type: newMessage.type,
+          isPinned: false,
+          messageID: newMessage.messageID,
+          isMessageRevoke: false,
+          phoneMemberDelete: [],
+          phoneMemberReact: [],
+        };
+        if (newMessage.phoneSender.phone !== currentUser?.phone) {
+          console.log("phoonnen", newMessage.phoneSender);
+          setListMesNew((prevList) => [...(prevList || []), formattedMessage]);
+        }
+        dispatch(
+          addMessageToChat({
+            chatID: selectedMessageId!,
+            message: formattedMessage,
+          })
+        );
+      }
+    });
+
+    // (Tùy chọn) Lắng nghe lỗi gửi tin nhắn
+    socketNotification.on("sent message fail", (errorData) => {
+      console.error("Gửi tin nhắn thất bại:", errorData);
+      // Hiển thị thông báo lỗi cho người dùng nếu cần
+    });
+
+    return () => {
+      socketNotification.off("There's an incoming message");
+      socketNotification.off("sent message fail");
+    };
+  }, [socketNotification, selectedMessageId, dispatch]);
+
+  // xử lý khi nhấn vào nút gửi tin nhắn
+  const handleSendMessage = async () => {
+    if (
+      messageText.trim() !== "" &&
+      selectedMessageId &&
+      currentUser?.userID &&
+      token
+    ) {
+      const newMessage = {
+        userID: currentUser.userID,
+        time: new Date().toISOString(),
+        chatID: selectedMessageId,
+        content: messageText,
+        replyMessageID: null,
+        phoneSender: {
+          phone: currentUser.phone,
+          name: currentUser.name,
+          avatar: currentUser.avatar,
+          userID: currentUser.userID,
+        },
+
+        type: "text", // Mặc định là tin nhắn văn bản
+        token: token,
+      };
+      console.log("abc", newMessage);
+      // Phát sự kiện 'sent message' lên server
+      socketNotification.emit("sent message", {
+        ...newMessage,
+        phoneSender: newMessage.phoneSender.phone,
+      });
+
+      // Hiển thị tin nhắn cục bộ (optimistic update)
+      setListMesNew((prevList) => [
+        ...(prevList || []),
+        {
+          ...newMessage,
+          isPinned: false,
+          messageID: undefined,
+          isMessageRevoke: false,
+          replyMessageID: undefined,
+          phoneMemberDelete: [],
+          phoneMemberReact: [],
+        },
+      ]);
+      dispatch(
+        addMessageToChat({
+          chatID: selectedMessageId,
+          message: {
+            ...newMessage,
+            isPinned: false,
+            messageID: undefined,
+            isMessageRevoke: false,
+            replyMessageID: undefined,
+            phoneMemberDelete: [],
+            phoneMemberReact: [],
+          },
+        })
+      );
+      setMessageText("");
+    }
+  };
+
   return (
     <div className={cx("wrapper")}>
       <div
@@ -223,18 +319,37 @@ function RightMessage() {
           </div>
         )}
 
-        <div className={cx("message-view")}>
-          {dataTest.map((item) => (
-            <div
-              key={item.id}
-              className={cx("message-item", {
-                "view-left": item.id === 2,
-                "view-right": item.id === 1,
-              })}
-            >
-              <div className={cx("message-text")}>{item.mesText}</div>
-            </div>
-          ))}
+        <div className={cx("container")}>
+          {listMesNew
+            ?.slice()
+            .reverse()
+            .map((msg, index) => {
+              const isMine = msg.phoneSender.phone === currentUser.phone;
+              return (
+                <div
+                  key={index}
+                  className={cx("message-wrapper", { mine: isMine })}
+                >
+                  {!isMine && (
+                    <img
+                      className={cx("avatar")}
+                      src={msg.phoneSender.avatar}
+                      alt={msg.phoneSender.name}
+                    />
+                  )}
+                  <div className={cx("bubble")}>
+                    <p className={cx("content")}>{msg.content}</p>
+                    <span className={cx("time")}>
+                      {new Date(msg.time).toLocaleTimeString("vi-VN", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          <div ref={bottomRef} />
         </div>
 
         <div className={cx("chat-container")}>
@@ -301,6 +416,16 @@ function RightMessage() {
               onChange={(e) => {
                 setMessageText(e.target.value);
               }}
+              onKeyDown={(event) => {
+                if (
+                  event.key === "Enter" &&
+                  !event.shiftKey &&
+                  messageText.trim() !== ""
+                ) {
+                  event.preventDefault(); // Ngăn xuống dòng khi nhấn Enter
+                  handleSendMessage();
+                }
+              }}
             />
             <div className={cx("icons")}>
               <div className={cx("icon")}>
@@ -308,12 +433,7 @@ function RightMessage() {
               </div>
               <div
                 className={cx("icon")}
-                onClick={() => {
-                  if (messageText.trim() !== "") {
-                    console.log("Sent message:", messageText);
-                    setMessageText("");
-                  }
-                }}
+                onClick={handleSendMessage} // Gọi hàm handleSendMessage khi click
               >
                 <IconWrapper icon={IoMdSend} size={24} color="#005AE0" />
               </div>

@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { ChatItem } from "data/data";
+import { ChatItem, MessageItem } from "data/data";
 
 export type ChatItemCard = {
   chatItem: ChatItem;
@@ -56,6 +56,33 @@ const cartMessageSlice = createSlice({
     setInputFocused: (state, action: PayloadAction<boolean>) => {
       state.isInputFocused = action.payload;
     },
+    addMessageToChat: (
+      state,
+      action: PayloadAction<{ chatID: string; message: MessageItem }>
+    ) => {
+      const { chatID, message } = action.payload;
+      const chatItemIndex = state.listChat.findIndex(
+        (chat) => chat.chatItem.chatID === chatID
+      );
+
+      if (chatItemIndex !== -1) {
+        // Tạo bản sao của listChat để đảm bảo tính bất biến
+        const newListChat = [...state.listChat];
+        const updatedChatItem = {
+          ...newListChat[chatItemIndex],
+          chatItem: {
+            ...newListChat[chatItemIndex].chatItem,
+            listMessage: [
+              ...(newListChat[chatItemIndex].chatItem.listMessage || []),
+              message,
+            ],
+          },
+        };
+        newListChat[chatItemIndex] = updatedChatItem;
+        state.listChat = newListChat;
+      }
+    },
+    
   },
 });
 
@@ -65,5 +92,6 @@ export const {
   setActiveTab,
   setSearchFocused,
   setInputFocused,
+  addMessageToChat,
 } = cartMessageSlice.actions;
 export default cartMessageSlice.reducer;

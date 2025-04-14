@@ -34,10 +34,10 @@ export type CartMessageItemProps = {
 };
 
 export type Member = {
-  userID: number;
-  name: string;
-  avatar: string;
-  phone: string;
+  userID?: number;
+  name?: string;
+  avatar?: string;
+  phone?: string;
 };
 
 export type ChatItem = {
@@ -63,12 +63,12 @@ export type MessageItem = {
   content: string;
   replyMessageID?: ReplyMessageID;
   isPinned: boolean;
-  messageID: boolean;
+  messageID?: string;
   isMessageRevoke: boolean;
   chatID: string;
   time: string;
-  phoneMemberDelete: string[];
-  phoneMemberReact: Member[];
+  phoneMemberDelete?: string[];
+  phoneMemberReact?: Member[];
   phoneSender: Member;
   type: string;
 };

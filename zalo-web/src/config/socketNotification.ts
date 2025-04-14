@@ -17,6 +17,9 @@ export const socketNotification = {
   on: (event: string, listener: (...args: any[]) => void) => {
     if (socket) socket.on(event, listener);
   },
+  off: (event: string, listener?: (...args: any[]) => void) => {
+    if (socket) socket.off(event, listener);
+  },
   disconnect: () => {
     if (socket) socket.disconnect();
   },
