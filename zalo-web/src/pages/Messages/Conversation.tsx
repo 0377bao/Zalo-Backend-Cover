@@ -41,6 +41,8 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
     );
   }
 
+  console.log(message, "message");
+
   const handleViewAll = (id: number) => {
     console.log(`View all clicked for ID: ${id}`);
   };

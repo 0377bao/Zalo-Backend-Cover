@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import classNames from "classnames/bind";
 import styles from "./RightMessage.module.scss";
 import UserAvatar from "components/UserAvatar/UserAvatar";
@@ -29,13 +29,13 @@ import {
   setNotificationRequest,
   setNotificationRequestSent,
 } from "features/notification/notificationSlice";
+import { i } from "react-router/dist/development/route-data-aSUFWnQ6";
 
 const cx = classNames.bind(styles);
 
 function RightMessage() {
   const dispatch = useDispatch();
-  const [isConversationVisible, setIsConversationVisible] =
-    React.useState(true);
+  const [isConversationVisible, setIsConversationVisible] = useState(true);
   const currentUser = useSelector((state: RootState) => state.user) as UserProp;
   const selectedMessageId = useSelector(
     (state: RootState) => state.cartMessage.selectedMessageId
@@ -44,6 +44,7 @@ function RightMessage() {
   const listChat = useSelector(
     (state: RootState) => state.cartMessage.listChat
   );
+
   const chatItem = listChat.find(
     (chatItem) => chatItem.chatItem.chatID === selectedMessageId
   );
@@ -55,9 +56,20 @@ function RightMessage() {
     userID: 0,
     dob: "",
   });
+
   const notificationRequestSent = useSelector(
     (state: RootState) => state.notification.isNotificationRequestSent
   );
+  const listFriendRequestSent = useSelector(
+    (state: RootState) => state.contactList.listFriendRequestSent
+  );
+  const listFriend = useSelector(
+    (state: RootState) => state.contactList.listFriend
+  );
+  console.log("listFriendRequestSent", listFriendRequestSent);
+  console.log("listFriend", listFriend);
+
+  // xử lý khi nhấn vào người dùng chưa kết bạn
   const handleClick = async () => {
     try {
       const res = await axiosInstance.get(
@@ -66,36 +78,33 @@ function RightMessage() {
       const data = res.data;
       console.log("data", data);
       setDataNotFriend(data.data);
-      console.log(dataNotFriend);
     } catch (err) {
       console.error(err);
     }
   };
-
   useEffect(() => {
     if (!chatItem) {
       handleClick();
     }
   }, [selectedMessageId]);
-  console.log(dataNotFriend + "aaa");
-  const handleConversationVisible: () => void = () => {
-    setIsConversationVisible(!isConversationVisible);
-  };
 
+  console.log("aaa", dataNotFriend);
+
+  // nhấn nút gửi yêu cầu kết bạn
   const handleRequestFriend = async () => {
     console.log("Gửi yêu cầu kết bạn");
     // Gửi yêu cầu kết bạn đến server hoặc thực hiện hành động khác ở đây
-    if (!currentUser || !dataNotFriend.userID) return;
+    if (!currentUser || !dataNotFriend?.userID) return;
 
-    console.log("📩 Gửi yêu cầu kết bạn đến:", dataNotFriend.userID);
+    console.log("📩 Gửi yêu cầu kết bạn đến:", dataNotFriend?.userID);
 
     socketNotification.emit("send friend request", {
       senderID: currentUser.userID,
-      receiverID: dataNotFriend.userID,
+      receiverID: dataNotFriend?.userID,
     });
     const res = await axiosInstance
       .post(`/user-service/api/friend/requestFriend/${currentUser.userID}`, {
-        receiverID: dataNotFriend.userID,
+        receiverID: dataNotFriend?.userID,
       })
       .catch((err) => {
         console.error("Lỗi khi gửi yêu cầu kết bạn:", err);
@@ -103,8 +112,19 @@ function RightMessage() {
     // cap nhap redux
     dispatch(setNotificationRequestSent(!notificationRequestSent));
     // Optional: Thông báo UI
-    alert(`Đã gửi lời mời kết bạn đến ${dataNotFriend.name}`);
+    alert(`Đã gửi lời mời kết bạn đến ${dataNotFriend?.name}`);
   };
+
+  // kiểm tra người dùng đã kết bạn hay chưa
+  const isFriend = listFriend.some(
+    (friend) => friend.userID === dataNotFriend?.userID
+  );
+
+  // kiểm tra người dùng đã gửi yêu cầu kết bạn hay chưa
+  const isRequestSent = listFriendRequestSent.some(
+    (request) => request.receiver?.userID === dataNotFriend?.userID
+  );
+
   return (
     <div className={cx("wrapper")}>
       <div
@@ -153,7 +173,9 @@ function RightMessage() {
               className={cx("icon", {
                 isConversationVisible: isConversationVisible ? "active" : "",
               })}
-              onClick={handleConversationVisible}
+              onClick={() => {
+                setIsConversationVisible(!isConversationVisible);
+              }}
             >
               <IconWrapper
                 icon={TbLayoutSidebarRightFilled}
@@ -164,10 +186,15 @@ function RightMessage() {
           </div>
         </div>
 
-        {!chatItem && (
+        {!chatItem && !isFriend && !isRequestSent && (
           <div className={cx("not-friend")}>
             <p>Gửi yêu cầu tới người này</p>
             <button onClick={handleRequestFriend}>Gửi kết bạn</button>
+          </div>
+        )}
+        {!chatItem && isRequestSent && (
+          <div className={cx("not-friend")}>
+            <p>Đã gửi yêu cầu tới người này</p>
           </div>
         )}
 
@@ -246,10 +273,11 @@ function RightMessage() {
         </div>
       </div>
 
-      {isConversationVisible && !dataNotFriend ? (
-        <Conversation messageId={chatItem?.chatItem.chatID} />
-      ) : (
+      {isConversationVisible && dataNotFriend && (
         <Conversation dataNotFriend={dataNotFriend} />
+      )}
+      {isConversationVisible && !dataNotFriend && (
+        <Conversation messageId={chatItem?.chatItem.chatID} />
       )}
     </div>
   );
