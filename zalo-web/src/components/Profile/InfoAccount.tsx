@@ -24,7 +24,6 @@ type InfoAccountProps = {
 };
 
 const InfoAccount = ({ isOpen, onClose, phoneNumber }: InfoAccountProps) => {
-  console.log(phoneNumber);
   const [infoAccount, setInfoAccount] = useState<UserProp>();
 
   const getUserInfo = async (phoneNumber: string) => {
@@ -32,7 +31,6 @@ const InfoAccount = ({ isOpen, onClose, phoneNumber }: InfoAccountProps) => {
       const response = await axiosInstance.get(
         `/user-service/api/user/getDetailUserByPhone/${phoneNumber}`
       );
-      console.log("Thông tin tài khoản:", response.data);
       return response.data;
     } catch (error) {
       console.error("Lỗi khi lấy thông tin tài khoản:", error);
@@ -52,7 +50,6 @@ const InfoAccount = ({ isOpen, onClose, phoneNumber }: InfoAccountProps) => {
     }
   }, []);
 
-  console.log("Thông tin tài khoản:", infoAccount);
 
   if (!isOpen) return null;
   return (

@@ -35,7 +35,6 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
   const listChat = useSelector(
     (state: RootState) => state.cartMessage.listChat
   );
-  console.log("listChat", listChat);
   let message;
   if (messageId) {
     message = listChat.find(
@@ -43,13 +42,10 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
     );
   }
 
-  console.log(message, "message");
-
   // so sánh để tìm người mình nhắn tin
   const infoUser = message?.chatItem.member.find(
     (item) => item.phone !== user?.phone
   );
-  console.log("infoUser", infoUser);
 
   const handleViewAll = (id: number) => {
     console.log(`View all clicked for ID: ${id}`);

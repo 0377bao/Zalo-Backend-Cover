@@ -17,6 +17,7 @@ import axiosInstance from "config/api";
 import { useSocketRegister } from "hook/useSocket";
 import { socketNotification } from "config/socketNotification";
 import {
+  setNotification,
   setNotificationAccept,
   setNotificationRequest,
 } from "features/notification/notificationSlice";
@@ -45,6 +46,9 @@ function Sidebar() {
   );
   const notificationAccept = useSelector(
     (state: RootState) => state.notification.isNotificationAccept
+  );
+  const notification = useSelector(
+    (state: RootState) => state.notification.isNotification
   );
 
   // fetch lại dữ liệu khi mobile thay đổi thông tin
@@ -110,14 +114,19 @@ function Sidebar() {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
   socketNotification.on(`friend request received`, (data: any) => {
-    console.log(data);
     console.log("Nhận được lời mời kết bạn từ:", data.sender.userID);
     setIsNotification(true); // de lam cham do
+    dispatch(setNotification(true)); // cap nhap redux notification
     // capaj nhap redux notification
     dispatch(setNotificationRequest(!notificationRequest));
   });
-  console.log(user.name, "user.name");
+  
+  socketNotification.on(`Your friend request is declined`, (data: any) => {
+    console.log("Lời mời kết bạn của bạn đã bị hủy");
+    dispatch(setNotificationAccept(!notificationAccept));
+  });
 
   socketNotification.on(`Your friend request is accepted`, (data: any) => {
     console.log("Lời mời kết bạn của bạn đã được chấp nhận");
@@ -154,7 +163,7 @@ function Sidebar() {
                     </span>
                   )}
 
-                  {item.id === 2 && isNotification && (
+                  {item.id === 2 && notification && (
                     <span className={cx("badge")} style={{ color: "red" }}>
                       ●
                     </span>

@@ -92,7 +92,6 @@ const Login: React.FC = () => {
           (data: { user: any }) => {
             // Lưu thông tin người dùng vào Redux store
             dispatch(setUser(data.user));
-            console.log("User Data:", data.user);
           }
         );
 

@@ -20,7 +20,9 @@ function CartMessage() {
 
   const displayedMessages =
     activeTab === "unread" ? tempUnreadMessages : listChat;
-
+  const seletectedMessageId = useSelector(
+    (state: RootState) => state.cartMessage.selectedMessageId
+  );
   // lấy danh sách chat từ api
   useEffect(() => {
     const fetchListChat = async () => {
@@ -39,12 +41,10 @@ function CartMessage() {
           count: chatItem ? chatItem.count : 0,
         };
       });
-      console.log("updatedListChat", updatedListChat);
       dispatch(setMessages(updatedListChat));
     };
     fetchListChat();
-  }, [dispatch]);
-
+  }, [dispatch, seletectedMessageId]);
   const handleSelectMessage = (chatId: string) => {
     dispatch(selectMessage(chatId));
   };

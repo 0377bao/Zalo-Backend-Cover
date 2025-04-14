@@ -12,7 +12,6 @@ function MainLayout() {
   const user = useSelector((state: RootState) => state.user) as UserProp;
 
   useSocketRegister(user ? user.userID : undefined);
-
   return (
     <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
       <Sidebar />

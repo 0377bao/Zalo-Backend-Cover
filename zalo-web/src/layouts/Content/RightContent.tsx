@@ -19,24 +19,9 @@ const RightContent = () => {
   const isSearchFocused = useSelector(
     (state: RootState) => state.cartMessage.isSearchFocused
   );
-  console.log("selectedMessageId", selectedMessageId);
-  useEffect(() => {
-    if (selectedMessageId) {
-      setSelectedMessage(`Chi tiết tin nhắn với ID: ${selectedMessageId}`);
-    } else {
-      setSelectedMessage(null);
-    }
-  }, [selectedMessageId]);
-
   useEffect(() => {
     if (location.pathname === "/home/todo") {
       return;
-    }
-
-    if (location.pathname === "/home/contact") {
-      setPreviousSidebar(<RightContact />);
-    } else if (location.pathname === "/home") {
-      setPreviousSidebar(<RightMessage />);
     }
   }, [location.pathname]);
 
@@ -50,8 +35,8 @@ const RightContent = () => {
     }
     return <RightContact />;
   }
-
   if (location.pathname === "/home") {
+    console.log("selectedMessageId", selectedMessageId);
     return <>{selectedMessageId ? <RightMessage /> : <Onboard />}</>;
   }
 

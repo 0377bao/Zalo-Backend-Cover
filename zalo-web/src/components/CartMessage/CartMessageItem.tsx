@@ -32,14 +32,10 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
     if (onClick) onClick();
   };
 
-  console.log(chatCard);
-
   // so sánh để tìm người mình nhắn tin
   const infoUser = chatCard.chatItem.member.find(
     (item) => item.phone !== user?.phone
   );
-  console.log("infoUser", infoUser);
-
   return (
     <div
       className={cx("cart-message-item-container", { selected: isSelected })}

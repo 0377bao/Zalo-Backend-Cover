@@ -140,12 +140,6 @@ function Profile({ isOpen, onClose }: ProfileProps) {
     if (selectedFile) {
       formData.append("avatar", selectedFile);
     }
-
-    console.log("dữ liệu gửi");
-    for (let [key, value] of formData.entries()) {
-      console.log(`${key}:`, value);
-    }
-
     try {
       const res = await axios.post(
         `http://localhost:3000/user-service/api/user/update/${Number(

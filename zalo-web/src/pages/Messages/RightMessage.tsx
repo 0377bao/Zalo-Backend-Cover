@@ -44,6 +44,7 @@ const cx = classNames.bind(styles);
 function RightMessage() {
   const dispatch = useDispatch();
   const [isConversationVisible, setIsConversationVisible] = useState(true);
+  const [isAddFriend, setIsAddFriend] = useState(false);
   const currentUser = useSelector((state: RootState) => state.user) as UserProp;
   const token = localStorage.getItem("accessToken") || null;
   const selectedMessageId = useSelector(
@@ -77,7 +78,6 @@ function RightMessage() {
         `/user-service/api/user/getDetailUserByPhone/${selectedMessageId}`
       );
       const data = res.data;
-      console.log("data", data);
       setDataNotFriend(data.data);
     } catch (err) {
       console.error(err);
@@ -89,10 +89,9 @@ function RightMessage() {
     }
   }, [selectedMessageId]);
 
-  console.log("aaa", dataNotFriend);
-
   // nhấn nút gửi yêu cầu kết bạn
   const handleRequestFriend = async () => {
+    setIsAddFriend(true);
     console.log("Gửi yêu cầu kết bạn");
     // Gửi yêu cầu kết bạn đến server hoặc thực hiện hành động khác ở đây
     if (!currentUser || !dataNotFriend?.userID) return;
@@ -130,18 +129,20 @@ function RightMessage() {
   const infoUser = chatItem?.chatItem.member.find(
     (item) => item.phone !== currentUser?.phone
   );
-  console.log("infoUser", infoUser);
   // phần nhắn tin
   const [messageText, setMessageText] = useState<string>("");
   const [listMesNew, setListMesNew] = useState<MessageItem[] | undefined>(
     chatItem?.chatItem.listMessage
   );
   const bottomRef = useRef<HTMLDivElement | null>(null);
-
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [listMesNew]);
-
+  useEffect(() => {
+    if (chatItem) {
+      setListMesNew(chatItem.chatItem.listMessage);
+    }
+  }, [selectedMessageId]);
   useEffect(() => {
     // Lắng nghe tin nhắn mới đến
     socketNotification.on("There's an incoming message", (newMessage) => {
@@ -159,8 +160,7 @@ function RightMessage() {
           phoneMemberReact: [],
         };
         if (newMessage.phoneSender.phone !== currentUser?.phone) {
-          console.log("phoonnen", newMessage.phoneSender);
-          setListMesNew((prevList) => [...(prevList || []), formattedMessage]);
+          setListMesNew((prevList) => [formattedMessage, ...(prevList || [])]);
         }
         dispatch(
           addMessageToChat({
@@ -191,32 +191,46 @@ function RightMessage() {
       currentUser?.userID &&
       token
     ) {
-      const newMessage = {
+      const newMessage: {
+        userID?: number;
+        time: string;
+        chatID: string;
+        content: string;
+        phoneSender: {
+          phone?: string;
+          name?: string;
+          avatar: string;
+          userID?: number;
+        };
+        type: string;
+        token?: string;
+      } = {
         userID: currentUser.userID,
         time: new Date().toISOString(),
         chatID: selectedMessageId,
         content: messageText,
-        replyMessageID: null,
         phoneSender: {
           phone: currentUser.phone,
           name: currentUser.name,
           avatar: currentUser.avatar,
           userID: currentUser.userID,
         },
-
         type: "text", // Mặc định là tin nhắn văn bản
         token: token,
       };
-      console.log("abc", newMessage);
       // Phát sự kiện 'sent message' lên server
       socketNotification.emit("sent message", {
         ...newMessage,
         phoneSender: newMessage.phoneSender.phone,
       });
-
+      if ("token" in newMessage) {
+        delete newMessage.token; // Xóa token trước khi gửi đến server
+      }
+      if ("userID" in newMessage) {
+        delete newMessage.userID; // Xóa userID trước khi gửi đến server
+      }
       // Hiển thị tin nhắn cục bộ (optimistic update)
       setListMesNew((prevList) => [
-        ...(prevList || []),
         {
           ...newMessage,
           isPinned: false,
@@ -226,6 +240,7 @@ function RightMessage() {
           phoneMemberDelete: [],
           phoneMemberReact: [],
         },
+        ...(prevList || []),
       ]);
       dispatch(
         addMessageToChat({
@@ -319,36 +334,40 @@ function RightMessage() {
           </div>
         )}
 
-        <div className={cx("container")}>
-          {listMesNew
-            ?.slice()
-            .reverse()
-            .map((msg, index) => {
-              const isMine = msg.phoneSender.phone === currentUser.phone;
-              return (
-                <div
-                  key={index}
-                  className={cx("message-wrapper", { mine: isMine })}
-                >
-                  {!isMine && (
-                    <img
-                      className={cx("avatar")}
-                      src={msg.phoneSender.avatar}
-                      alt={msg.phoneSender.name}
-                    />
-                  )}
-                  <div className={cx("bubble")}>
-                    <p className={cx("content")}>{msg.content}</p>
-                    <span className={cx("time")}>
-                      {new Date(msg.time).toLocaleTimeString("vi-VN", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </span>
+        <div className={cx("container")} key={selectedMessageId}>
+          {listMesNew?.length === 0 ? (
+            <div></div>
+          ) : (
+            listMesNew
+              ?.slice()
+              .reverse()
+              .map((msg, index) => {
+                const isMine = msg.phoneSender.phone === currentUser.phone;
+                return (
+                  <div
+                    key={index}
+                    className={cx("message-wrapper", { mine: isMine })}
+                  >
+                    {!isMine && (
+                      <img
+                        className={cx("avatar")}
+                        src={msg.phoneSender.avatar}
+                        alt={msg.phoneSender.name}
+                      />
+                    )}
+                    <div className={cx("bubble")}>
+                      <p className={cx("content")}>{msg.content}</p>
+                      <span className={cx("time")}>
+                        {new Date(msg.time).toLocaleTimeString("vi-VN", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+          )}
           <div ref={bottomRef} />
         </div>
 

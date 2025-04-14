@@ -64,7 +64,6 @@ const cartMessageSlice = createSlice({
       const chatItemIndex = state.listChat.findIndex(
         (chat) => chat.chatItem.chatID === chatID
       );
-
       if (chatItemIndex !== -1) {
         // Tạo bản sao của listChat để đảm bảo tính bất biến
         const newListChat = [...state.listChat];
@@ -72,9 +71,8 @@ const cartMessageSlice = createSlice({
           ...newListChat[chatItemIndex],
           chatItem: {
             ...newListChat[chatItemIndex].chatItem,
-            listMessage: [
+            listMessage: [message,
               ...(newListChat[chatItemIndex].chatItem.listMessage || []),
-              message,
             ],
           },
         };

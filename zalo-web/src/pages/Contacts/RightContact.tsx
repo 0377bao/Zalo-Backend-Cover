@@ -19,6 +19,7 @@ import {
   setListFriend,
   setListFriendRequestSent,
 } from "features/contact/contactListSlice";
+import { setNotification } from "features/notification/notificationSlice";
 
 const cx = classNames.bind(styles);
 
@@ -115,8 +116,8 @@ function RightContact() {
     requestId: number | undefined,
     senderId: number | undefined
   ) => {
+    dispatch(setNotification(false));
     try {
-      console.log(user?.userID, requestId, "requestId");
       const response = await axiosInstance.post(
         `/user-service/api/friend/acceptFriend/${user?.userID}`,
         { requestId: requestId }
@@ -140,8 +141,36 @@ function RightContact() {
     }
   };
 
+  // xử lý khi nhấn nút từ chối lời mời kết bạn
+  const handleDeclineFriendRequest = async (
+    requestId: number | undefined,
+    senderId: number | undefined
+  ) => {
+    dispatch(setNotification(false));
+    try {
+      const response = await axiosInstance.post(
+        `/user-service/api/friend/declineFriend/${user?.userID}`,
+        { requestId: requestId }
+      );
+      console.log("Đã từ chối lời mời kết bạn:", response.data);
+      // Gửi thông báo từ chối lời mời kết bạn qua socket
+      if (user?.userID && requestId) {
+        socketNotification.emit("declined friend request", {
+          senderID: senderId,
+          receiverID: user?.userID,
+        });
+      }
+      // Cập nhật lại danh sách lời mời kết bạn sau khi từ chối
+      getFriendRequest(user?.userID).then((data) => {
+        setFriendRequest(data.listRequest);
+      });
+    } catch (error) {
+      console.error("Lỗi khi từ chối lời mời kết bạn:", error);
+    }
+  };
+
   // lấy danh sách lời mời đã gửi
-  const getFriendRequestSent = async (userId: number) => {
+  const getFriendRequestSent = async (userId: number | undefined) => {
     try {
       const response = await axiosInstance.get(
         `/user-service/api/friend/getAllRequestSent/${userId}`
@@ -165,7 +194,25 @@ function RightContact() {
           console.error("Error fetching friend requests:", error);
         });
     }
-  }, [notificationRequestSent]);
+  }, [notificationRequestSent, notificationAccept]);
+
+  // xử lý thu hồi lời mời kết bạn
+  const handleWithdrawFriendRequest = async (requestId: number | undefined) => {
+    try {
+      const response = await axiosInstance.post(
+        `/user-service/api/friend/cancleFriend/${user?.userID}`,
+        { requestId: requestId }
+      );
+      console.log("Đã thu hồi lời mời kết bạn:", response.data);
+
+      // Cập nhật lại danh sách lời mời đã gửi sau khi thu hồi
+      getFriendRequestSent(user?.userID).then((data) => {
+        setFriendRequestSent(data.listRequest);
+      });
+    } catch (error) {
+      console.error("Lỗi khi thu hồi lời mời kết bạn:", error);
+    }
+  };
 
   return (
     <div className={cx("right-contact-container")}>
@@ -260,7 +307,17 @@ function RightContact() {
                     </div>
 
                     <div className={cx("actions")}>
-                      <button className={cx("decline-button")}>Từ chối</button>
+                      <button
+                        className={cx("decline-button")}
+                        onClick={() => {
+                          handleDeclineFriendRequest(
+                            request.requestId,
+                            request.sender?.userID
+                          );
+                        }}
+                      >
+                        Từ chối
+                      </button>
                       <button
                         className={cx("accept-button")}
                         onClick={() => {
@@ -301,7 +358,9 @@ function RightContact() {
                     </div>
 
                     <div className={cx("actions")}>
-                      <button className={cx("decline-button")}>
+                      <button className={cx("decline-button")} onClick={() => {
+                        handleWithdrawFriendRequest(request.requestId);
+                      }}>
                         Thu hồi lời mời
                       </button>
                     </div>
