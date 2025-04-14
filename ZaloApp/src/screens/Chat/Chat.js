@@ -34,6 +34,8 @@ import * as Sharing from "expo-sharing";
 import Entypo from "react-native-vector-icons/Entypo";
 import * as DocumentPicker from "expo-document-picker";
 
+import { useSocket } from "../../context/SocketProvider";
+
 const ChatScreen = ({ route, navigation }) => {
   const { item } = route.params;
   const flatListRef = useRef(null);
@@ -54,6 +56,73 @@ const ChatScreen = ({ route, navigation }) => {
       flatListRef.current.scrollToEnd({ animated: true });
     }
   };
+
+  // init socket
+  const socket = useSocket();
+
+  // Kiểm tra trạng thái socket
+  useEffect(() => {
+    if (!socket) return;
+    console.log("✅ Socket tồn tại:", socket.connected);
+  
+    socket.on("connect", () => {
+      console.log("🔥 Socket connected!!!");
+    });
+  
+    socket.on("connect_error", (err) => {
+      console.log("❌ Socket connect error:", err);
+    });
+  }, [socket]);
+
+  // Đăng ký userId và nhận tin nhắn
+  useEffect(() => {
+    const currentUserId = item.currentUserId;
+    const recipientId = item.recipientId;
+  
+    // Check if socket exists and is connected
+    if (socket) {
+      // Register the current user only once
+      socket.emit("register", currentUserId);
+  
+      // Listen for incoming private messages
+      socket.on("private message", ({ fromUserId, message }) => {
+        setMessages((prev) => [...prev, { ...message, sender: "user" }]);
+      });
+  
+      return () => {
+        socket.off("private message");
+      };
+    }
+  }, [socket, item.currentUserId]);
+
+  // 4. Hàm gửi mọi loại tin nhắn
+  const sendMessageViaSocket = (messageContent) => {
+    const message = {
+      ...messageContent,
+      id: Date.now().toString(),
+      time: new Date().toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    };
+
+    setMessages((prev) => [...prev, { ...message, sender: "me" }]);
+
+    if (socket && socket.connected) {
+      socket.emit("private message", {
+        toUserId: item.recipientId,
+        fromUserId: item.currentUserId,
+        message,
+      });
+    } else {
+      console.log("Socket chưa kết nối");
+    }
+  };
+
+  useEffect(() => {
+    console.log("🤖 My ID:", item.currentUserId);
+    console.log("👤 Chat with:", item.recipientId);
+  }, []);
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
@@ -235,20 +304,11 @@ const ChatScreen = ({ route, navigation }) => {
             ...prev,
             { messageId: uri, soundItem: newSound },
           ]);
-          setMessages((prevMessages) => [
-            ...prevMessages,
-            {
-              id: uri,
-              sender: "me",
-              type: "audio",
-              uri: uri,
-              time: new Date().toLocaleTimeString("en-GB", {
-                hour: "2-digit",
-                minute: "2-digit",
-              }),
-              duration: formattedDuration,
-            },
-          ]);
+          sendMessageViaSocket({
+            type: "audio",
+            uri,
+            duration: formattedDuration,
+          });
         }
       }
     } catch (err) {
@@ -349,7 +409,7 @@ const ChatScreen = ({ route, navigation }) => {
   // Preview video
   const [previewVideo, setPreviewVideo] = useState(null);
   const [isVideoPreviewVisible, setVideoPreviewVisible] = useState(false);
-    // Thêm chức năng xem ảnh nhóm, vuốt qua lại
+  // Thêm chức năng xem ảnh nhóm, vuốt qua lại
   const [groupPreviewVisible, setGroupPreviewVisible] = useState(false);
   const [groupPreviewImages, setGroupPreviewImages] = useState([]);
   const [groupPreviewIndex, setGroupPreviewIndex] = useState(0);
@@ -422,38 +482,24 @@ const ChatScreen = ({ route, navigation }) => {
     // });
     if (isSelectedImage.length === 1) {
       const item = isSelectedImage[0];
-      const newMessage = {
-        id: Date.now().toString(),
-        type: item.type === "photo" ? "image" : "video",
-        imageUri: item.type === "photo" ? item.uri : undefined,
-        uri: item.type === "video" ? item.uri : undefined,
+      const type = item.type === "photo" ? "image" : "video";
+
+      sendMessageViaSocket({
+        type,
+        imageUri: type === "image" ? item.uri : undefined,
+        uri: type === "video" ? item.uri : undefined,
         duration: item.duration || 0,
-        sender: "me",
-        time: new Date().toLocaleTimeString("en-GB", {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-        timestamp: new Date().toISOString(),
-      };
-      setMessages((prevMessages) => [...prevMessages, newMessage]);
+      });
     } else if (isSelectedImage.length > 1) {
       const mediaList = isSelectedImage.map((item) => ({
         uri: item.uri,
         type: item.type,
         duration: item.duration || 0,
       }));
-      const groupMessage = {
-        id: Date.now().toString(),
+      sendMessageViaSocket({
         type: "groupMedia",
         mediaList,
-        sender: "me",
-        time: new Date().toLocaleTimeString("en-GB", {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-        timestamp: new Date().toISOString(),
-      };
-      setMessages((prevMessages) => [...prevMessages, groupMessage]);
+      });
     }
     setSelectedImage([]);
   };
@@ -588,8 +634,6 @@ const ChatScreen = ({ route, navigation }) => {
     };
     stopOtherVideos();
   }, [groupPreviewIndex]);
-
-
 
   // ------------------------------------------------------------------
   // Choose Sticker Modal
@@ -771,17 +815,10 @@ const ChatScreen = ({ route, navigation }) => {
   };
 
   const sentSticker = (item) => {
-    const newStickerMessage = {
-      id: Date.now().toString(),
+    sendMessageViaSocket({
       type: "sticker",
       imageUri: item.image.uri,
-      sender: "me",
-      time: new Date().toLocaleTimeString("en-GB", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    };
-    setMessages((prevMessages) => [...prevMessages, newStickerMessage]);
+    });
   };
   // ------------------------------------------------------------------
   // Choose Document model
@@ -832,24 +869,14 @@ const ChatScreen = ({ route, navigation }) => {
               text: "Gửi",
               onPress: () => {
                 const newDocumentMessage = {
-                  id: Date.now().toString(),
                   type: "document",
                   uri: file.uri,
                   name: file.name,
-                  sender: "me",
                   mimeType: file.mimeType,
                   icon: getFileTypeIcon(file.mimeType),
-                  time: new Date().toLocaleTimeString("en-GB", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }),
                 };
 
-                setMessages((prevMessages) => {
-                  const updatedMessages = [...prevMessages, newDocumentMessage];
-                  console.log("Updated messages:", updatedMessages);
-                  return updatedMessages;
-                });
+                sendMessageViaSocket(newDocumentMessage);
               },
             },
           ]
@@ -935,7 +962,14 @@ const ChatScreen = ({ route, navigation }) => {
             ) : (
               <>
                 <Text>{item.text}</Text>
-                <Text style={{ fontSize: 12, color: "gray", marginTop: 7, marginLeft: 3 }}>
+                <Text
+                  style={{
+                    fontSize: 12,
+                    color: "gray",
+                    marginTop: 7,
+                    marginLeft: 3,
+                  }}
+                >
                   {item.time}
                 </Text>
               </>
@@ -984,7 +1018,8 @@ const ChatScreen = ({ route, navigation }) => {
                 shadowOpacity: 0.3,
                 shadowRadius: 4,
               },
-              { alignItems: "flex-start", marginVertical: 5, }]}
+              { alignItems: "flex-start", marginVertical: 5 },
+            ]}
             onPress={() => {
               setPreviewVideo(item);
               setVideoPreviewVisible(true);
@@ -1036,7 +1071,7 @@ const ChatScreen = ({ route, navigation }) => {
                 maxWidth: 230,
                 padding: 5,
                 gap: 5,
-                backgroundColor: "cyan"
+                backgroundColor: "cyan",
               }}
             >
               {item.mediaList.map((media, index) => (
@@ -1044,11 +1079,15 @@ const ChatScreen = ({ route, navigation }) => {
                   key={index}
                   onPress={() => {
                     const allMedia = item.mediaList;
-                    const currentIndex = allMedia.findIndex((m) => m.uri === media.uri);
-                    setGroupPreviewImages(allMedia.map(photo => ({
-                      ...photo,
-                      timestamp: photo.timestamp || new Date().toISOString() 
-                    })));
+                    const currentIndex = allMedia.findIndex(
+                      (m) => m.uri === media.uri
+                    );
+                    setGroupPreviewImages(
+                      allMedia.map((photo) => ({
+                        ...photo,
+                        timestamp: photo.timestamp || new Date().toISOString(),
+                      }))
+                    );
                     setGroupPreviewIndex(currentIndex >= 0 ? currentIndex : 0);
                     setGroupPreviewVisible(true);
                   }}
@@ -1089,7 +1128,9 @@ const ChatScreen = ({ route, navigation }) => {
                 </TouchableOpacity>
               ))}
             </View>
-            <Text style={{ fontSize: 12, color: "gray", marginTop: 5, left: 15 }}>
+            <Text
+              style={{ fontSize: 12, color: "gray", marginTop: 5, left: 15 }}
+            >
               {item.time}
             </Text>
           </TouchableOpacity>
@@ -1263,19 +1304,13 @@ const ChatScreen = ({ route, navigation }) => {
     </View>
   );
 
+  // Send text message
   const sendMessage = () => {
     if (newMessage.trim()) {
-      const newMsg = {
-        id: Date.now().toString(),
-        sender: "me",
+      sendMessageViaSocket({
         type: "text",
         text: newMessage,
-        time: new Date().toLocaleTimeString("en-GB", {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      };
-      setMessages((prevMessages) => [...prevMessages, newMsg]);
+      });
       setNewMessage("");
       setTimeout(() => {
         flatListRef.current.scrollToIndex({
@@ -1285,9 +1320,6 @@ const ChatScreen = ({ route, navigation }) => {
       }, 100);
     }
   };
-
-  // Sent request friends
-  const [isFriendRequestSent, setIsFriendRequestSent] = useState(false);
 
   return (
     <View style={styles.container}>
@@ -2376,10 +2408,16 @@ const ChatScreen = ({ route, navigation }) => {
                           }
                         }}
                         onError={(e) =>
-                          console.log("❌ Lỗi khi phát video trong groupPreview:", e)
+                          console.log(
+                            "❌ Lỗi khi phát video trong groupPreview:",
+                            e
+                          )
                         }
                         onLoad={(status) =>
-                          console.log("✅ Đã load video trong groupPreview:", status)
+                          console.log(
+                            "✅ Đã load video trong groupPreview:",
+                            status
+                          )
                         }
                       />
                     )}

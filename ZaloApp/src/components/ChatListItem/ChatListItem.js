@@ -205,18 +205,30 @@ const ChatListItem = ({navigation}) => {
     );
   };
 
+  
+
   const renderItem = ({ item, navigation }) => {
     const isSpecialItem = item.key === "cloud";
     return (
       <TouchableOpacity
-        onPress={() => {
-          setData((prev) =>
-            prev.map((d) =>
-              d.key === item.key ? { ...d, unread: 0, autoUnread: false } : d
-            )
-          );
-          navigation.navigate("Chat", { item });
-        }}
+      onPress={async () => {
+        setData((prev) =>
+          prev.map((d) =>
+            d.key === item.key ? { ...d, unread: 0, autoUnread: false } : d
+          )
+        );
+      
+        const userJson = await AsyncStorage.getItem("userCurrent");
+        const user = JSON.parse(userJson);
+      
+        navigation.navigate("Chat", {
+          item: {
+            ...item,
+            currentUserId: user.userID,     
+            recipientId: item.userID,     
+          },
+        });
+      }}
         ref={(ref) => (rowRefs.current[item.key] = ref)}
         style={[
           style.chatListItem,
