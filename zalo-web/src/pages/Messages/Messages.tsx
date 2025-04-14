@@ -38,7 +38,6 @@ function Messages() {
   const isSearchFocused = useSelector(
     (state: RootState) => state.cartMessage.isSearchFocused
   );
-
   const [isOpenLabel, setIsOpenLabel] = useState(false);
   const labelRef = useRef<HTMLDivElement>(null);
   const [isLabelChecked, setIsLabelChecked] = useState(false);
@@ -70,9 +69,10 @@ function Messages() {
   socketNotification.on("There's an incoming message", (newMessage) => {
     setNotification(!notification);
   });
-  // lấy danh sách chat từ api
+ // lấy danh sách chat từ api
   useEffect(() => {
     const fetchListChat = async () => {
+      
       const response = await axiosInstance.get(
         `/chat-service/api/chat/get-group-chat/${user?.phone}`
       );
@@ -90,9 +90,9 @@ function Messages() {
       });
       dispatch(setMessages(updatedListChat));
     };
-    console.log("fetchListChat");
+    // console.log("fetchListChat");
     fetchListChat();
-  }, [dispatch, seletectedMessageId, notification]);
+  }, [notification]);
   return (
     <div className={cx("messages-container")}>
       <SearchBar />

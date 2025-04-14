@@ -15,7 +15,6 @@ function LeftContent() {
   }
 
   if (location.pathname === "/home") {
-    console.log("location.pathname", location.pathname);
     return <Messages />;
   }
 

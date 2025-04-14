@@ -144,7 +144,17 @@ function SearchBar() {
               onClick={() => {
                 ItemNotFriend.avata = userFound.avatar;
                 ItemNotFriend.nameChat = userFound.name;
-                dispatch(selectMessage(searchText));
+                const chat = listChat.find(
+                  (chat) =>
+                    chat.chatItem.member.find(
+                      (member) => member.phone === searchText
+                    )
+                );
+                if (chat) {
+                  dispatch(selectMessage(chat.chatItem.chatID));
+                } else {
+                  dispatch(selectMessage(searchText));
+                }                
                 // return <RightMessage dataNotFriend={ItemNotFriend} />;
               }}
             >

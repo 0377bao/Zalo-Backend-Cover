@@ -36,7 +36,6 @@ const RightContent = () => {
     return <RightContact />;
   }
   if (location.pathname === "/home") {
-    console.log("selectedMessageId", selectedMessageId);
     return <>{selectedMessageId ? <RightMessage /> : <Onboard />}</>;
   }
 

@@ -36,6 +36,7 @@ import { calculateTimeDifference } from "utils";
 import { addMessageToChat } from "features/cartMessage/cartMessageSlice";
 import PopupNotification from "components/Popup/PopupNotification";
 import { FriendRequest } from "pages/Contacts/RightContact";
+import { l } from "react-router/dist/development/fog-of-war-DLtn2OLr";
 
 const cx = classNames.bind(styles);
 
@@ -111,7 +112,6 @@ function RightMessage() {
       },
     ]);
   }, [isClickAddFriend]);
-  console.log(notificationRequestCancel);
   useEffect(() => {
     if (isAddFriendFail) {
       setFriendRequestSents(
@@ -128,6 +128,7 @@ function RightMessage() {
       setIsAddFriendFail(true);
     }
   }, [notificationRequestCancel]);
+
   // nhấn nút gửi yêu cầu kết bạn
   const handleRequestFriend = async () => {
     setIsClickAddFriend(!isClickAddFriend);
@@ -190,7 +191,7 @@ function RightMessage() {
     }
   }, [selectedMessageId, dataNotFriend]);
   useEffect(() => {
-    // Lắng nghe tin nhắn mới đến
+   // Lắng nghe tin nhắn mới đến
     socketNotification.on("There's an incoming message", (newMessage) => {
       if (newMessage.chatID === selectedMessageId) {
         const formattedMessage: MessageItem = {
@@ -206,9 +207,14 @@ function RightMessage() {
           phoneMemberReact: [],
         };
         if (newMessage.phoneSender.phone !== currentUser?.phone) {
-          setListMesNew((prevList) => [formattedMessage, ...(prevList || [])]);
+          if(formattedMessage.messageID !== listMesNew?.at(0)?.messageID)
+          {
+          setListMesNew((prevList) => [
+            formattedMessage,
+            ...(prevList || []),
+          ]);
         }
-
+        }
         dispatch(
           addMessageToChat({
             chatID: selectedMessageId!,
@@ -218,7 +224,7 @@ function RightMessage() {
       }
     });
 
-    // (Tùy chọn) Lắng nghe lỗi gửi tin nhắn
+    //(Tùy chọn) Lắng nghe lỗi gửi tin nhắn
     socketNotification.on("sent message fail", (errorData) => {
       console.error("Gửi tin nhắn thất bại:", errorData);
       // Hiển thị thông báo lỗi cho người dùng nếu cần
@@ -228,7 +234,7 @@ function RightMessage() {
       socketNotification.off("There's an incoming message");
       socketNotification.off("sent message fail");
     };
-  }, [socketNotification, selectedMessageId, dispatch]);
+  }, [ selectedMessageId, dispatch]);
 
   // xử lý khi nhấn vào nút gửi tin nhắn
   const handleSendMessage = async () => {
@@ -289,20 +295,6 @@ function RightMessage() {
         },
         ...(prevList || []),
       ]);
-      dispatch(
-        addMessageToChat({
-          chatID: selectedMessageId,
-          message: {
-            ...newMessage,
-            isPinned: false,
-            messageID: undefined,
-            isMessageRevoke: false,
-            replyMessageID: undefined,
-            phoneMemberDelete: [],
-            phoneMemberReact: [],
-          },
-        })
-      );
       setMessageText("");
     }
   };
@@ -382,40 +374,42 @@ function RightMessage() {
         )}
 
         <div className={cx("container")} key={selectedMessageId}>
-          {listMesNew?.length === 0 ? (
-            <div></div>
-          ) : (
-            listMesNew
-              ?.slice()
-              .reverse()
-              .map((msg, index) => {
-                const isMine = msg.phoneSender.phone === currentUser.phone;
-                return (
-                  <div
-                    key={index}
-                    className={cx("message-wrapper", { mine: isMine })}
-                  >
-                    {!isMine && (
-                      <img
-                        className={cx("avatar")}
-                        src={msg.phoneSender.avatar}
-                        alt={msg.phoneSender.name}
-                      />
-                    )}
-                    <div className={cx("bubble")}>
-                      <p className={cx("content")}>{msg.content}</p>
-                      <span className={cx("time")}>
-                        {new Date(msg.time).toLocaleTimeString("vi-VN", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
+          <div className={cx("message-list")}>
+            {listMesNew?.length === 0 ? (
+              <div></div>
+            ) : (
+              listMesNew
+                ?.slice()
+                .reverse()
+                .map((msg, index) => {
+                  const isMine = msg.phoneSender.phone === currentUser.phone;
+                  return (
+                    <div
+                      key={index}
+                      className={cx("message-wrapper", { mine: isMine })}
+                    >
+                      {!isMine && (
+                        <img
+                          className={cx("avatar")}
+                          src={msg.phoneSender.avatar}
+                          alt={msg.phoneSender.name}
+                        />
+                      )}
+                      <div className={cx("bubble")}>
+                        <p className={cx("content")}>{msg.content}</p>
+                        <span className={cx("time")}>
+                          {new Date(msg.time).toLocaleTimeString("vi-VN", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                );
-              })
-          )}
-          <div ref={bottomRef} />
+                  );
+                })
+            )}
+            <div ref={bottomRef} />
+          </div>
         </div>
 
         <div className={cx("chat-container")}>

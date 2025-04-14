@@ -67,6 +67,9 @@ const cartMessageSlice = createSlice({
       if (chatItemIndex !== -1) {
         // Tạo bản sao của listChat để đảm bảo tính bất biến
         const newListChat = [...state.listChat];
+        console.log("newListChat", message);
+        if(newListChat[chatItemIndex].chatItem.listMessage.at(0)?.messageID!==message.messageID)
+        {
         const updatedChatItem = {
           ...newListChat[chatItemIndex],
           chatItem: {
@@ -78,6 +81,8 @@ const cartMessageSlice = createSlice({
         };
         newListChat[chatItemIndex] = updatedChatItem;
         state.listChat = newListChat;
+        console.log("updatedChatItem", updatedChatItem);
+      }
       }
     },
     

@@ -181,14 +181,32 @@
   padding: 16px;
   display: flex;
   flex-direction: column;
+
+  &::-webkit-scrollbar {
+    width: 7px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #dadada;
+    border-radius: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: #aeafb1;
+  }
+}
+
+.message-list {
+  display: flex;
+  flex-direction: column;
   justify-content: flex-end;
+  flex-grow: 1;
 }
 
 .message-wrapper {
   display: flex;
   align-items: flex-end;
   margin-bottom: 10px;
-  
 
   &.mine {
     justify-content: flex-end;
