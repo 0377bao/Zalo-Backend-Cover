@@ -16,8 +16,19 @@ import {
   StatusBarIOS,
 } from "../../components";
 import { useEffect, useState, useRef } from "react";
+import { useSocket } from "../../context/SocketProvider";
 
 const Contact = ({ navigation, route }) => {
+  const socket = useSocket();
+
+  socket.on("friend request received", (sender) => {
+    console.log("sender request", sender);
+  });
+
+  socket.on("Your friend request is accepted", (receiver) => {
+    console.log("receiver accepted", receiver);
+  });
+
   const [active, setActive] = useState({
     friend: true,
     group: false,

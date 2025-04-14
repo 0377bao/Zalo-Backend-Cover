@@ -13,13 +13,17 @@ import FontAwesome6Icon from "react-native-vector-icons/FontAwesome6";
 import AntDesign from "react-native-vector-icons/AntDesign";
 
 const BaseProfile = ({ navigation, route }) => {
+  const { item } = route?.params;
   return (
     <View style={styles.container}>
       {/** header */}
       <View style={styles.header}>
         <Image
           source={{
-            uri: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhvrFmJQjUrw9g4pNvkq4JWmLElgNjnAafNA&s",
+            uri:
+              item.background != null
+                ? `${item.background}`
+                : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhvrFmJQjUrw9g4pNvkq4JWmLElgNjnAafNA&s",
           }}
           style={{
             width: "100%",
@@ -29,7 +33,10 @@ const BaseProfile = ({ navigation, route }) => {
         />
         <View style={styles.option_header}>
           <View style={styles.left_option_header}>
-            <Pressable style={styles.button}>
+            <Pressable
+              style={styles.button}
+              onPress={() => navigation.goBack("")}
+            >
               <FontAwesome6Icon name="chevron-left" size={20} color={"white"} />
             </Pressable>
           </View>
@@ -49,7 +56,10 @@ const BaseProfile = ({ navigation, route }) => {
       <View style={styles.avatar}>
         <Image
           source={{
-            uri: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhvrFmJQjUrw9g4pNvkq4JWmLElgNjnAafNA&s",
+            uri:
+              item.avatar != null
+                ? `${item.avatar}`
+                : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhvrFmJQjUrw9g4pNvkq4JWmLElgNjnAafNA&s",
           }}
           style={{
             width: 120,
@@ -66,7 +76,7 @@ const BaseProfile = ({ navigation, route }) => {
         <View style={{ height: 50, width: "100%" }} />
         <View style={styles.description}>
           <Text style={{ fontSize: 18, fontWeight: "bold", marginVertical: 8 }}>
-            Minh Tâm
+            {item.name}
           </Text>
           <Text
             style={{
@@ -75,7 +85,9 @@ const BaseProfile = ({ navigation, route }) => {
               marginBottom: 10,
             }}
           >
-            Tự tin và chiến thắng, Tự tin và chiến thắng, Tự tin và chiến thắng
+            {item.bio != null
+              ? item.bio
+              : `Tự tin và chiến thắng, Tự tin và chiến thắng, Tự tin và chiến thắng`}
           </Text>
         </View>
         <View style={styles.option_content}>
@@ -111,6 +123,7 @@ const BaseProfile = ({ navigation, route }) => {
               gap: 5,
               backgroundColor: "#0069ff",
             }}
+            onPress={() => navigation.navigate("RequestFriendOnChat", { item })}
           >
             <FontAwesome6Icon name="user-plus" size={18} color={"white"} />
             <Text style={{ color: "white", fontSize: 16, textAlign: "center" }}>

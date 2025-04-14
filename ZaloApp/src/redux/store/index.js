@@ -1,11 +1,11 @@
 import { configureStore } from "@reduxjs/toolkit";
 import UserReducer from "../slice/UserReducer";
-import SocketReducer from "../slice/SocketReducer";
+import RequestFriendReducer from "../slice/FriendReducer";
 
 const store = configureStore({
   reducer: {
     userSlice: UserReducer,
-    socketSlice: SocketReducer,
+    friendSlice: RequestFriendReducer,
   },
 });
 

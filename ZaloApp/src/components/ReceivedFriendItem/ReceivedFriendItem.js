@@ -1,32 +1,121 @@
-import React, { useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import React, { useState, useEffect } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  Alert,
+} from "react-native";
+import { useSocket } from "../../context/SocketProvider";
+import axios from "axios";
+import axiosConfig from "../../utilities/axios";
+import { useDispatch, useSelector } from "react-redux";
+import { removeReceive, removeRequest } from "../../redux/slice/FriendReducer";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const ReceivedFriendItem = ({
-  item = {
-    avatar:
-      "https://inkythuatso.com/uploads/thumbnails/800/2023/03/1-hinh-anh-ngay-moi-hanh-phuc-sieu-cute-inkythuatso-09-13-35-50.jpg",
-    name: "Hương Khai Minh",
-    time: "1 ngày trước",
-    message: "Xin chào, mình là Hương Khai Minh. Mình có số điện thoại của bạn",
-    date: "Tháng 1, 2025",
-  },
-}) => {
-  const [accepted, setAccepted] = useState(false);
+const ReceivedFriendItem = ({ item }) => {
+  const socket = useSocket();
+  const user = useSelector((state) => state.userSlice.value);
+  // const [accepted, setAccepted] = useState(false);
   const [showRequest, setShowRequest] = useState(true);
-  const handleAcceptedFriend = () => {
-    setAccepted(true);
-    setShowRequest(false);
+  const [token, setToken] = useState({});
+  const dispatch = useDispatch();
+
+  const sendAcceptedFriend = async (accessToken, requestId) => {
+    const res = await axiosConfig(accessToken).post(
+      `/user-service/api/friend/acceptFriend/${user.userID}`,
+      { requestId }
+    );
+    if (res.data.status == "OK") {
+      // // phát sự kiện chấp nhận kết bạn lên socket
+      socket.emit("accept friend request", {
+        senderID: item.sender.userID,
+        receiverID: user.userID,
+      });
+      Alert.alert("Thông báo", "Chấp nhận yêu cầu kết bạn thành công");
+    }
+  };
+
+  const handleAcceptedFriend = async (requestId) => {
+    try {
+      await sendAcceptedFriend(token.accessToken, requestId);
+      setShowRequest((prev) => false);
+      dispatch(removeReceive(requestId));
+    } catch (err) {
+      if (
+        err.response.data.status == "ERR" &&
+        err.response.data.message == "TokenExpired"
+      ) {
+        try {
+          const res = await axiosConfig(token.freshToken).get(
+            "user-service/api/account/refreshToken"
+          );
+          if (res.data.status == "OK") {
+            // gửi lại accepted friend
+            await sendAcceptedFriend(res.data.accessToken, requestId);
+            setShowRequest((prev) => false);
+            dispatch(removeReceive(requestId));
+            // lưu lại access token mới cho user
+            const userJson = await AsyncStorage.getItem("userCurrent");
+            const user = JSON.parse(userJson);
+            const updateUser = {
+              ...user,
+              accessToken: res.data.accessToken,
+              refreshToken: res.data.refreshToken,
+            };
+            await AsyncStorage.setItem(
+              "userCurrent",
+              JSON.stringify(updateUser)
+            );
+            Alert.alert("Thông báo", "Chấp nhận yêu cầu kết bạn thành công");
+          }
+        } catch (err) {
+          Alert.alert("Thông báo", err.message);
+          console.log(err.response);
+        }
+      } else {
+        Alert.alert("Thông báo", "Kết bạn không thành công");
+        console.log(err.response.data);
+      }
+    }
+    // setAccepted((prev) => true);
   };
   const handleDeclineFriend = () => {
     setAccepted(false);
     setShowRequest(false);
   };
+
+  // lấy thông tin user
+  useEffect(() => {
+    (async () => {
+      try {
+        const userJson = await AsyncStorage.getItem("userCurrent");
+        const user = JSON.parse(userJson);
+        setToken({
+          accessToken: user.accessToken,
+          refreshToken: user.refreshToken,
+        });
+      } catch (err) {
+        console.log(err);
+      }
+    })();
+  }, []);
+
   return (
     <>
       {showRequest == true && (
         <View style={styles.container}>
           <View style={{ marginVertical: 10 }}>
-            <Text>{item.date}</Text>
+            <Text>
+              {item.dateSend
+                .toString()
+                .split("T")[0]
+                .split("-")
+                .reverse()
+                .join("-")}{" "}
+              - {item.dateSend.toString().split("T")[1].slice(0, 5)}
+            </Text>
           </View>
           <View
             style={{
@@ -39,15 +128,17 @@ const ReceivedFriendItem = ({
             <View style={{ width: 50, height: 50, borderRadius: 25 }}>
               <Image
                 source={{
-                  uri: `${item.avatar}`,
+                  uri: `${item.sender.avatar}`,
                 }}
                 style={{ width: "100%", height: "100%", borderRadius: 25 }}
               />
             </View>
             <View style={{ width: "80%" }}>
-              <Text style={{ fontSize: 17, marginBottom: 5 }}>{item.name}</Text>
+              <Text style={{ fontSize: 17, marginBottom: 5 }}>
+                {item.sender.name}
+              </Text>
               <Text style={{ fontSize: 15, color: "#757a7e" }}>
-                {item.time} - Từ tìm kiếm số điện thoại
+                Từ tìm kiếm số điện thoại
               </Text>
               <View
                 style={{
@@ -58,7 +149,11 @@ const ReceivedFriendItem = ({
                   marginVertical: 10,
                 }}
               >
-                <Text>{item.message}</Text>
+                <Text>
+                  {" "}
+                  Xin chào mình là {item.sender.name}. Đồng ý kết bạn với mình
+                  nhé
+                </Text>
               </View>
               <View
                 style={{
@@ -75,7 +170,7 @@ const ReceivedFriendItem = ({
                       backgroundColor: "#f4f3f8",
                     },
                   ]}
-                  onPress={() => handleDeclineFriend()}
+                  onPress={() => handleDeclineFriend(item.requestId)}
                 >
                   <Text style={{ fontSize: 15 }}>Từ chối</Text>
                 </TouchableOpacity>
@@ -86,7 +181,7 @@ const ReceivedFriendItem = ({
                       backgroundColor: "#ebf5ff",
                     },
                   ]}
-                  onPress={() => handleAcceptedFriend()}
+                  onPress={() => handleAcceptedFriend(item.requestId)}
                 >
                   <Text style={{ fontSize: 15, color: "#258bf0" }}>Đồng ý</Text>
                 </TouchableOpacity>

@@ -8,14 +8,18 @@ import {
   TouchableOpacity,
   Image,
   Platform,
+  Alert,
 } from "react-native";
 import { StatusBarIOS } from "../../../components";
 import Icon from "react-native-vector-icons/FontAwesome6";
 import { LinearGradient } from "expo-linear-gradient";
 import SuggestItem from "../../../components/Suggest/SuggestItem/SuggestItem";
+import axiosConfig from "../../../utilities/axios";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const AddFriendContact = ({ navigation }) => {
   const [inputNumber, setInputNumber] = useState("");
+  const [phoneUserCurrent, setPhoneUserCurrent] = useState("");
   const dataSuggest = [
     {
       id: "1",
@@ -34,8 +38,43 @@ const AddFriendContact = ({ navigation }) => {
     },
   ];
 
+  // lấy số điện thoại user hiện tại
+  useEffect(() => {
+    (async () => {
+      try {
+        const userJson = await AsyncStorage.getItem("userCurrent");
+        const user = JSON.parse(userJson);
+        setPhoneUserCurrent(user.phone);
+      } catch (err) {
+        console.log(err);
+      }
+    })();
+  }, []);
+
   // xử lý chuyển đến trang profile user friend
-  const handleFindPhoneNumber = () => {};
+  const handleFindPhoneNumber = async () => {
+    const regexPhone = /^(09|03|07|08|05)\d{8}$/;
+    if (regexPhone.test(inputNumber) && phoneUserCurrent != inputNumber) {
+      try {
+        const res = await axiosConfig().get(
+          `user-service/api/user/getDetailUserByPhone/${inputNumber}`
+        );
+        console.log(res.data);
+        if (res.data.status == "OK") {
+          navigation.navigate("BaseProfile", { item: res.data.data });
+        }
+      } catch (err) {
+        Alert.alert("Thông báo", "Số điện thoại không tồn tại");
+        return;
+      }
+    } else {
+      Alert.alert(
+        "Thông báo",
+        "Định dạng số điện thoại không hợp lệ\n (Số điện thoại phải bắt đầu bằng 09,03,07,08,05 và độ dài tối đa 10 chữ số) và số điện thoại không được trùng với người dùng đang đăng nhập hiện tại"
+      );
+      return;
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -53,7 +92,7 @@ const AddFriendContact = ({ navigation }) => {
             alignItems: "flex-start",
             padding: 5,
           }}
-          onPress={() => navigation.goBack()}
+          onPress={() => navigation.goBack("")}
         >
           <Icon name="chevron-left" size={20} />
         </TouchableOpacity>

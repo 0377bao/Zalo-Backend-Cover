@@ -17,13 +17,14 @@ import { deEncodeUser } from "../../utilities/jwt/jwt";
 import { useDispatch, useSelector } from "react-redux";
 import { getUser } from "../../redux/slice/UserReducer";
 import { getInfoUser } from "../../utilities/axios";
-import { on } from "../../redux/slice/SocketReducer";
+import { useSocket } from "../../context/SocketProvider";
 
 const Login = ({ navigation }) => {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [isActiveButtonLogin, setIsActiveButtonLogin] = useState(false);
-  const socket = useSelector((state) => state.socketSlice.value);
+  const socket = useSocket();
+  console.log(socket);
 
   // khởi tạo dispatcher
   const dispatch = useDispatch();
@@ -37,6 +38,7 @@ const Login = ({ navigation }) => {
           password: password,
         }
       );
+      console.log(account.data);
       if (account && account.data) {
         const { status, message } = account.data;
         if (status == "ERR") {
@@ -45,11 +47,7 @@ const Login = ({ navigation }) => {
         } else {
           const user = deEncodeUser(account.data.accessToken);
           // đăng ký user lên socket khi đăng nhập thành công
-          dispatch(
-            on({
-              payload: { event: "register", data: { userId: user.userID } },
-            })
-          );
+          socket.emit("register", user.payload.userID);
           await getInfoUser(
             user.payload.userID,
             dispatch,

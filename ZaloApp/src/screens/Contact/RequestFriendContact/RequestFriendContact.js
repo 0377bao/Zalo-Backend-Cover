@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Pressable,
   ScrollView,
+  FlatList,
 } from "react-native";
 import Icon from "react-native-vector-icons/FontAwesome6";
 import Icon2 from "react-native-vector-icons/AntDesign";
@@ -15,12 +16,31 @@ import {
   RequestFriendItem,
   StatusBarIOS,
 } from "../../../components";
+import { useSelector, useDispatch } from "react-redux";
+import axiosConfig from "../../../utilities/axios";
+import {
+  getListReceive,
+  getListRequest,
+  removeRequest,
+} from "../../../redux/slice/FriendReducer";
 
 const RequestFriendContact = ({ navigation }) => {
   const [activeTab, setActiveTab] = useState({
     received: true,
     requested: false,
   });
+
+  const listRequestFriend = useSelector(
+    (state) => state.friendSlice.value.requestList
+  );
+
+  const listReceiveFriend = useSelector(
+    (state) => state.friendSlice.value.receiveList
+  );
+
+  const userRedux = useSelector((state) => state.userSlice.value);
+
+  const dispatch = useDispatch();
 
   const [tabs, setTabs] = useState([
     { name: "Đã nhận", active: "received", amount: 0 },
@@ -33,6 +53,24 @@ const RequestFriendContact = ({ navigation }) => {
       requested: name === "requested",
     });
   };
+
+  // lấy danh sách list request friend
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await axiosConfig().get(
+          `/user-service/api/friend/getAllRequest/${userRedux.userID}`
+        );
+        console.log(res.data.listRequest);
+        if (res.data.status == "OK") {
+          dispatch(getListReceive(res.data.listRequest));
+        }
+      } catch (err) {
+        console.log(err);
+      }
+    })();
+  }, []);
+
   return (
     <View style={styles.container}>
       {Platform.OS == "ios" ? (
@@ -120,16 +158,52 @@ const RequestFriendContact = ({ navigation }) => {
       {/**List request friend */}
       <ScrollView>
         {activeTab.received && (
-          <>
-            <ReceivedFriendItem />
-            <ReceivedFriendItem />
-          </>
+          <View>
+            {activeTab.received && listReceiveFriend.length > 0 ? (
+              <FlatList
+                data={listReceiveFriend}
+                renderItem={({ item }) => <ReceivedFriendItem item={item} />}
+                keyExtractor={(item) => item.sender.userID.toString()}
+                scrollEnabled={false}
+              />
+            ) : (
+              <View style={{ width: "100%", marginTop: 40 }}>
+                <Text
+                  style={{
+                    textAlign: "center",
+                    fontSize: 18,
+                    fontWeight: "500",
+                  }}
+                >
+                  Không có lời mời kết bạn nào!
+                </Text>
+              </View>
+            )}
+          </View>
         )}
         {activeTab.requested && (
-          <>
-            <RequestFriendItem />
-            <RequestFriendItem />
-          </>
+          <View>
+            {activeTab.requested && listRequestFriend.length > 0 ? (
+              <FlatList
+                data={listRequestFriend}
+                renderItem={({ item }) => <ReceivedFriendItem item={item} />}
+                keyExtractor={(item) => item.sender.userID.toString()}
+                scrollEnabled={false}
+              />
+            ) : (
+              <View style={{ width: "100%", marginTop: 40 }}>
+                <Text
+                  style={{
+                    textAlign: "center",
+                    fontSize: 18,
+                    fontWeight: "500",
+                  }}
+                >
+                  Không có yêu cầu kết bạn nào!
+                </Text>
+              </View>
+            )}
+          </View>
         )}
       </ScrollView>
     </View>

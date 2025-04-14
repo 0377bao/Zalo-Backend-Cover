@@ -18,7 +18,7 @@ const getInfoUser = async (userId, dispatch, getUser, phone) => {
 // Tạo instance Axios với cấu hình mặc định
 const axiosConfig = (accessToken = "") => {
   return axios.create({
-    baseURL: "http://192.168.40.84:3000",
+    baseURL: "http://192.168.40.96:3000",
     timeout: 10000,
     headers: {
       token: `Bearer ${accessToken}`,
