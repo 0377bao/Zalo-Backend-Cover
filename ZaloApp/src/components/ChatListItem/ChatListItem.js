@@ -22,7 +22,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSocket } from "../../context/SocketProvider";
 import { useFocusEffect } from "@react-navigation/native";
 
-const ChatListItem = ({navigation}) => {
+const ChatListItem = ({ navigation }) => {
   const rowRefs = useRef({});
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -60,34 +60,33 @@ const ChatListItem = ({navigation}) => {
 
   const socket = useSocket();
 
-
   const fetchFriends = useCallback(async () => {
     try {
       const userJson = await AsyncStorage.getItem("userCurrent");
       const user = JSON.parse(userJson);
       // console.log("User:", user);
-  
+
       const res = await axiosConfig(user.accessToken).get(
         `/chat-service/api/chat/get-group-chat/${user.phone}`
       );
-  
+
       if (res.data.status === "OK" && Array.isArray(res.data.listChat)) {
         // console.log("Danh sách group chat:", res.data.listChat);
-  
-        const friendList = res.data.listChat.map((friend, index) => {
 
+        const friendList = res.data.listChat.map((friend, index) => {
           const isCurrentUserSender = friend.member?.[0]?.phone === user.phone;
 
           const friendInfo = isCurrentUserSender
-            ? friend.member?.[1] 
+            ? friend.member?.[1]
             : friend.member?.[0];
-          
-            // console.log("ChatID:", friend.chatID);
+
+          // console.log("ChatID:", friend.chatID);
 
           return {
             key: index + 1,
             name: friendInfo?.name,
-            lastMessage: friend.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
+            lastMessage:
+              friend.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
             time: friend.listMessage?.[0]?.time || "Vừa xong",
             unread: 0,
             pinned: false,
@@ -95,12 +94,12 @@ const ChatListItem = ({navigation}) => {
             coverImage: require("../../../assets/img/UserProfile/user_profile_bgExample.jpg"),
             autoUnread: false,
             isSender: isCurrentUserSender,
-            userID: user.userID, 
+            userID: user.userID,
             chatID: friend.chatID,
             listMessage: friend.listMessage,
           };
         });
-  
+
         setData([cloudItem, ...friendList]);
       }
     } catch (err) {
@@ -113,7 +112,7 @@ const ChatListItem = ({navigation}) => {
       fetchFriends();
     }, [fetchFriends])
   );
-  
+
   useEffect(() => {
     if (socket) {
       socket.on("accept friend request", () => {
@@ -125,7 +124,7 @@ const ChatListItem = ({navigation}) => {
         fetchFriends();
       });
     }
-  
+
     // return () => {
     //   if (socket) socket.off("accept friend request");
     // };
@@ -141,7 +140,6 @@ const ChatListItem = ({navigation}) => {
     return `${hour}:${minutes > 10 ? minutes : "00"}`;
   };
 
-
   const handleMarkAsUnread = (itemKey) => {
     setData((prevData) =>
       prevData.map((item) =>
@@ -156,10 +154,16 @@ const ChatListItem = ({navigation}) => {
 
   const renderQuickActions = ({ item }) => {
     const isCloudItem = item.key === "cloud";
-  
+
     if (isCloudItem) {
       return (
-        <View style={{ flexDirection: "row", justifyContent: "flex-end", height: 80 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "flex-end",
+            height: 80,
+          }}
+        >
           <TouchableOpacity
             onPress={() => handlePinToggle(item.key)}
             style={{
@@ -181,10 +185,12 @@ const ChatListItem = ({navigation}) => {
         </View>
       );
     }
-  
+
     // Với các item bạn bè (không phải Cloud)
     return (
-      <View style={{ flexDirection: "row", justifyContent: "flex-end", height: 80 }}>
+      <View
+        style={{ flexDirection: "row", justifyContent: "flex-end", height: 80 }}
+      >
         <TouchableOpacity
           style={{
             backgroundColor: "#909398",
@@ -200,7 +206,7 @@ const ChatListItem = ({navigation}) => {
           <Feather name="more-horizontal" color="#fff" size={20} />
           <Text style={{ color: "white" }}>Thêm</Text>
         </TouchableOpacity>
-  
+
         <TouchableOpacity
           style={{
             backgroundColor: "#f40000",
@@ -212,7 +218,7 @@ const ChatListItem = ({navigation}) => {
           <Feather name="trash" color="#fff" size={20} />
           <Text style={{ color: "white" }}>Xóa</Text>
         </TouchableOpacity>
-  
+
         <TouchableOpacity
           onPress={() => handleMarkAsUnread(item.key)}
           style={{
@@ -238,66 +244,66 @@ const ChatListItem = ({navigation}) => {
     );
   };
 
-  
-
   const renderItem = ({ item, navigation }) => {
     const isSpecialItem = item.key === "cloud";
-
-    // console.log("Render item:", item);
-
+    const isUnread = item.unread >= 1 || item.autoUnread;
+  
     return (
       <TouchableOpacity
-      onPress={async () => {
-        setData((prev) =>
-          prev.map((d) =>
-            d.key === item.key ? { ...d, unread: 0, autoUnread: false } : d
-          )
-        );
-      
-        const userJson = await AsyncStorage.getItem("userCurrent");
-        const user = JSON.parse(userJson);
-        console.log("User:", user);
-        // console.log("User:", user.userID);
-
-      
-        navigation.navigate("Chat", {
-          item: {
-            ...item,  
-            currentUserId: user.userID,     
-            chatID: item.chatID, 
-            listMessage: item.listMessage,    
-          },
-        });
-      }}
+        onPress={async () => {
+          setData((prev) =>
+            prev.map((d) =>
+              d.key === item.key ? { ...d, unread: 0, autoUnread: false } : d
+            )
+          );
+  
+          const userJson = await AsyncStorage.getItem("userCurrent");
+          const user = JSON.parse(userJson);
+  
+          navigation.navigate("Chat", {
+            item: {
+              ...item,
+              currentUserId: user.userID,
+              chatID: item.chatID,
+              listMessage: item.listMessage,
+            },
+          });
+        }}
         ref={(ref) => (rowRefs.current[item.key] = ref)}
         style={[
           style.chatListItem,
           { backgroundColor: item.pinned ? "#f9f9f9" : "#fff" },
         ]}
       >
-        {/* Avatar Chat Here */}
+        {/* Avatar */}
         <View style={style.avatarContainer}>
           <Image style={style.avt} source={item.image}></Image>
         </View>
-
-        {/* Chat Info Here */}
-
+  
+        {/* Chat Info */}
         <View style={style.chatInfoContainer}>
-          <Text style={{ fontSize: 18 }}>{item.name}</Text>
-          {item.unread >= 1 ? (
-            <Text style={{ fontSize: 14, color: "#000" }}>
-              {item.lastMessage}
-            </Text>
-          ) : (
-            <Text style={{ fontSize: 14, color: "#747373" }}>
-              {item.lastMessage}
-            </Text>
-          )}
+          <Text
+            style={{
+              fontSize: 18,
+              fontWeight: !isSpecialItem && isUnread ? "bold" : "normal",
+            }}
+          >
+            {item.name}
+          </Text>
+          <Text
+            style={{
+              fontSize: 14,
+              color: !isSpecialItem && isUnread ? "#000" : "#747373",
+              fontWeight: !isSpecialItem && isUnread ? "bold" : "normal",
+            }}
+          >
+            {item.lastMessage}
+          </Text>
         </View>
-
-        {/* Status Here */}
+  
+        {/* Status */}
         <View style={style.statusContainer}>
-          {/* Pin Icon and Local Date Time Here */}
+          {/* Pin + Time */}
           <View style={style.pinIconAndTimeContainer}>
             <View
               style={{
@@ -307,14 +313,14 @@ const ChatListItem = ({navigation}) => {
                 alignItems: "flex-start",
               }}
             >
-              {item.pinned == true ? (
+              {item.pinned && (
                 <MaterialCommunityIcons
                   name="pin"
                   size={20}
                   color="#747373"
                   style={{ transform: [{ rotate: "45deg" }] }}
                 />
-              ) : null}
+              )}
             </View>
             <View
               style={{
@@ -327,25 +333,31 @@ const ChatListItem = ({navigation}) => {
               <Text style={{ color: "#747373" }}>{formatUTC7(item.time)}</Text>
             </View>
           </View>
-
-          {/* Number of unread messages here */}
+  
+          {/* Unread indicator */}
           <View style={style.nouContainer}>
-            {item.unread >= 1 && !item.autoUnread ? (
-              <View style={style.numberUnreadSymbol}>
-                <Text
-                  style={{ color: "white", fontSize: 15, fontWeight: "bold" }}
-                >
-                  1
-                </Text>
-              </View>
-            ) : item.autoUnread ? (
-              <View
-                style={[
-                  style.numberUnreadSymbol,
-                  { width: 10, height: 10, margin: 5 },
-                ]}
-              ></View>
-            ) : null}
+            {!isSpecialItem && isUnread && (
+              item.autoUnread ? (
+                <View
+                  style={[
+                    style.numberUnreadSymbol,
+                    { width: 10, height: 10, margin: 5, backgroundColor: "red" },
+                  ]}
+                />
+              ) : (
+                <View style={style.numberUnreadSymbol}>
+                  <Text
+                    style={{
+                      color: "white",
+                      fontSize: 15,
+                      fontWeight: "bold",
+                    }}
+                  >
+                    1
+                  </Text>
+                </View>
+              )
+            )}
           </View>
         </View>
       </TouchableOpacity>
