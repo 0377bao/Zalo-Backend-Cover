@@ -38,6 +38,9 @@ const RequestFriendContact = ({ navigation }) => {
     (state) => state.friendSlice.value.receiveList
   );
 
+  console.log("list request friend: ", listRequestFriend);
+  console.log("list receive friend: ", listReceiveFriend);
+
   const userRedux = useSelector((state) => state.userSlice.value);
 
   const dispatch = useDispatch();
@@ -61,9 +64,15 @@ const RequestFriendContact = ({ navigation }) => {
         const res = await axiosConfig().get(
           `/user-service/api/friend/getAllRequest/${userRedux.userID}`
         );
+        const res_send = await axiosConfig().get(
+          `user-service/api/friend/getAllRequestSent/${userRedux.userID}`
+        );
         console.log(res.data.listRequest);
         if (res.data.status == "OK") {
           dispatch(getListReceive(res.data.listRequest));
+        }
+        if (res_send.data.status == "OK") {
+          dispatch(getListRequest(res_send.data.listRequest));
         }
       } catch (err) {
         console.log(err);
@@ -163,7 +172,7 @@ const RequestFriendContact = ({ navigation }) => {
               <FlatList
                 data={listReceiveFriend}
                 renderItem={({ item }) => <ReceivedFriendItem item={item} />}
-                keyExtractor={(item) => item.sender.userID.toString()}
+                keyExtractor={(item, index) => index}
                 scrollEnabled={false}
               />
             ) : (
@@ -186,8 +195,8 @@ const RequestFriendContact = ({ navigation }) => {
             {activeTab.requested && listRequestFriend.length > 0 ? (
               <FlatList
                 data={listRequestFriend}
-                renderItem={({ item }) => <ReceivedFriendItem item={item} />}
-                keyExtractor={(item) => item.sender.userID.toString()}
+                renderItem={({ item }) => <RequestFriendItem item={item} />}
+                keyExtractor={(item, index) => index}
                 scrollEnabled={false}
               />
             ) : (

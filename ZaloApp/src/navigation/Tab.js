@@ -1,12 +1,53 @@
-import React from "react";
+import React, { useState } from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { ChatList, Profile, Contact, Explore, TimeLine } from "../screens";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import AntDesign from "react-native-vector-icons/AntDesign";
+import { useSocket } from "../context/SocketProvider";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  increase,
+  decrease,
+  addFriendAccepted,
+  removeFriendAccepted,
+} from "../redux/slice/NotifyAddFriendReducer";
+import { View } from "react-native";
 
 const TabNavigator = createBottomTabNavigator();
 
 const Tab = () => {
+  const socket = useSocket();
+  const user = useSelector((state) => state.userSlice.value);
+  console.log(`user ${user.userID}` + ` socket id: ${socket.id}`);
+
+  const countNotify = useSelector((state) => state.notifySlice.value.count);
+  const dispatch = useDispatch();
+
+  console.log(
+    useSelector((state) => state.notifySlice.value.arrAcceptedFriend)
+  );
+
+  // lắng nghe sự kiện nhận yêu cầu kết bạn phía người nhận
+  socket.on("friend request received", (sender) => {
+    console.log(user.userID + " received sender request", sender);
+    dispatch(increase());
+  });
+
+  // lắng nghe sự kiện khi yêu cầu kết bạn được chấp nhận
+  socket.on("Your friend request is accepted", (receiver) => {
+    console.log(user.userID + "send request be receiver accepted", receiver);
+    socket.emit("register", user.userID);
+    dispatch(decrease());
+    dispatch(addFriendAccepted(receiver.receiver));
+  });
+
+  // lắng nghe sự kiện từ chối kết bạn của người gửi
+  socket.on("Your friend request is declined", (receiver) => {
+    console.log(user.userID + "sender request be removed to", receiver);
+    dispatch(decrease());
+    dispatch(removeFriendAccepted(receiver.receiver.userID));
+  });
+  
   return (
     <TabNavigator.Navigator screenOptions={{ headerShown: false }}>
       <TabNavigator.Screen
@@ -26,7 +67,22 @@ const Tab = () => {
         options={{
           tabBarLabel: "Danh bạ",
           tabBarIcon: ({ color }) => (
-            <AntDesign name="contacts" color={color} size={23} />
+            <View style={{ alignItems: "center", position: "relative" }}>
+              <AntDesign name="contacts" color={color} size={23} />
+              {Number(countNotify) > 0 && (
+                <View
+                  style={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: 5,
+                    backgroundColor: "red", // màu chấm
+                    position: "absolute",
+                    top: 0,
+                    right: 0,
+                  }}
+                />
+              )}
+            </View>
           ),
         }}
       />

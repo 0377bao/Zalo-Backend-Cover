@@ -24,7 +24,7 @@ const Login = ({ navigation }) => {
   const [password, setPassword] = useState("");
   const [isActiveButtonLogin, setIsActiveButtonLogin] = useState(false);
   const socket = useSocket();
-  console.log(socket);
+  // console.log(socket);
 
   // khởi tạo dispatcher
   const dispatch = useDispatch();

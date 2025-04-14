@@ -13,6 +13,7 @@ import axiosConfig from "../../utilities/axios";
 import { useDispatch, useSelector } from "react-redux";
 import { removeReceive, removeRequest } from "../../redux/slice/FriendReducer";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { decrease } from "../../redux/slice/NotifyAddFriendReducer";
 
 const ReceivedFriendItem = ({ item }) => {
   const socket = useSocket();
@@ -33,7 +34,20 @@ const ReceivedFriendItem = ({ item }) => {
         senderID: item.sender.userID,
         receiverID: user.userID,
       });
+      socket.emit("register", user.userID);
+      dispatch(decrease());
       Alert.alert("Thông báo", "Chấp nhận yêu cầu kết bạn thành công");
+    }
+  };
+
+  const sendDeclinedFriend = async (accessToken, requestId) => {
+    const res = await axiosConfig(accessToken).post(
+      `/user-service/api/friend/declineFriend/${user.userID}`,
+      { requestId }
+    );
+    if (res.data.status == "OK") {
+      dispatch(decrease());
+      Alert.alert("Thông báo", "Huỷ yêu cầu kết bạn thành công");
     }
   };
 
@@ -81,9 +95,48 @@ const ReceivedFriendItem = ({ item }) => {
     }
     // setAccepted((prev) => true);
   };
-  const handleDeclineFriend = () => {
-    setAccepted(false);
-    setShowRequest(false);
+  const handleDeclineFriend = async (requestId) => {
+    try {
+      await sendDeclinedFriend(token.accessToken, requestId);
+      setShowRequest((prev) => false);
+      dispatch(removeReceive(requestId));
+    } catch (err) {
+      if (
+        err.response.data.status == "ERR" &&
+        err.response.data.message == "TokenExpired"
+      ) {
+        try {
+          const res = await axiosConfig(token.freshToken).get(
+            "user-service/api/account/refreshToken"
+          );
+          if (res.data.status == "OK") {
+            // gửi lại accepted friend
+            await sendDeclinedFriend(res.data.accessToken, requestId);
+            setShowRequest((prev) => false);
+            dispatch(removeReceive(requestId));
+            // lưu lại access token mới cho user
+            const userJson = await AsyncStorage.getItem("userCurrent");
+            const user = JSON.parse(userJson);
+            const updateUser = {
+              ...user,
+              accessToken: res.data.accessToken,
+              refreshToken: res.data.refreshToken,
+            };
+            await AsyncStorage.setItem(
+              "userCurrent",
+              JSON.stringify(updateUser)
+            );
+            Alert.alert("Thông báo", "Huỷ yêu cầu kết bạn thành công");
+          }
+        } catch (err) {
+          Alert.alert("Thông báo", err.message);
+          console.log(err.response);
+        }
+      } else {
+        Alert.alert("Thông báo", "Huỷ yêu cầu kết bạn không thành công");
+        console.log(err.response.data);
+      }
+    }
   };
 
   // lấy thông tin user

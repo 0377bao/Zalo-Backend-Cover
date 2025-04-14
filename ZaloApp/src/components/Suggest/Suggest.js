@@ -1,14 +1,18 @@
 import React from "react";
 import { View, Text, StyleSheet, FlatList } from "react-native";
 import SuggestItem from "./SuggestItem/SuggestItem";
+import { useSelector } from "react-redux";
 
 const Suggest = ({ navigation }) => {
+  const countNotifyRequestFriend = useSelector(
+    (state) => state.notifySlice.value.count
+  );
   const suggestList = [
     {
       id: 1,
       name: "Lời mời kết bạn",
       description: null,
-      amountOfSuggestFriend: 0,
+      amountOfSuggestFriend: countNotifyRequestFriend,
       icon: "user-group",
       linkScreen: "RequestFriendContact",
     },

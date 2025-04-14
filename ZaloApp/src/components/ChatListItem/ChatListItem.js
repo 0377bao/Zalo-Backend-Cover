@@ -60,28 +60,47 @@ const ChatListItem = ({navigation}) => {
 
   const socket = useSocket();
 
+
   const fetchFriends = useCallback(async () => {
     try {
       const userJson = await AsyncStorage.getItem("userCurrent");
       const user = JSON.parse(userJson);
-
+      // console.log("User:", user);
+  
       const res = await axiosConfig(user.accessToken).get(
-        `/user-service/api/friend/getFriends/${user.userID}`
+        `/chat-service/api/chat/get-group-chat/${user.phone}`
       );
+  
+      if (res.data.status === "OK" && Array.isArray(res.data.listChat)) {
+        // console.log("Danh sách group chat:", res.data.listChat);
+  
+        const friendList = res.data.listChat.map((friend, index) => {
 
-      if (res.data.status === "OK" && Array.isArray(res.data.friends)) {
-        const friendList = res.data.friends.map((friend, index) => ({
-          key: index + 1,
-          name: friend.name,
-          lastMessage: friend.lastMessage || "Hãy bắt đầu trò chuyện!",
-          time: friend.lastTime || "Vừa xong",
-          unread: 0,
-          pinned: false,
-          image: { uri: friend.avatar },
-          coverImage: require("../../../assets/img/UserProfile/user_profile_bgExample.jpg"),
-          autoUnread: false,
-          userID: friend.userID,
-        }));
+          const isCurrentUserSender = friend.member?.[0]?.phone === user.phone;
+
+          const friendInfo = isCurrentUserSender
+            ? friend.member?.[1] 
+            : friend.member?.[0];
+          
+            // console.log("ChatID:", friend.chatID);
+
+          return {
+            key: index + 1,
+            name: friendInfo?.name,
+            lastMessage: friend.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
+            time: friend.listMessage?.[0]?.time || "Vừa xong",
+            unread: 0,
+            pinned: false,
+            image: { uri: friendInfo?.avatar || "default_uri" },
+            coverImage: require("../../../assets/img/UserProfile/user_profile_bgExample.jpg"),
+            autoUnread: false,
+            isSender: isCurrentUserSender,
+            userID: user.userID, 
+            chatID: friend.chatID,
+            listMessage: friend.listMessage,
+          };
+        });
+  
         setData([cloudItem, ...friendList]);
       }
     } catch (err) {
@@ -94,19 +113,33 @@ const ChatListItem = ({navigation}) => {
       fetchFriends();
     }, [fetchFriends])
   );
-
+  
   useEffect(() => {
     if (socket) {
-      socket.on("friend accepted", () => {
+      socket.on("accept friend request", () => {
         console.log("Bạn bè mới được chấp nhận");
         fetchFriends();
       });
-    }
 
-    return () => {
-      if (socket) socket.off("friend accepted");
-    };
-  }, [socket, fetchFriends]);
+      socket.on("There's an incoming message", (message) => {
+        fetchFriends();
+      });
+    }
+  
+    // return () => {
+    //   if (socket) socket.off("accept friend request");
+    // };
+  }, [socket]);
+
+  const formatUTC7 = (time) => {
+    const temp = new Date(time)
+      .toLocaleString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+      })
+      .split(",")[0];
+    const [hour, minutes, second] = temp.split(":").map(Number);
+    return `${hour}:${minutes > 10 ? minutes : "00"}`;
+  };
 
 
   const handleMarkAsUnread = (itemKey) => {
@@ -209,6 +242,9 @@ const ChatListItem = ({navigation}) => {
 
   const renderItem = ({ item, navigation }) => {
     const isSpecialItem = item.key === "cloud";
+
+    // console.log("Render item:", item);
+
     return (
       <TouchableOpacity
       onPress={async () => {
@@ -220,12 +256,16 @@ const ChatListItem = ({navigation}) => {
       
         const userJson = await AsyncStorage.getItem("userCurrent");
         const user = JSON.parse(userJson);
+        console.log("User:", user);
+        // console.log("User:", user.userID);
+
       
         navigation.navigate("Chat", {
           item: {
-            ...item,
+            ...item,  
             currentUserId: user.userID,     
-            recipientId: item.userID,     
+            chatID: item.chatID, 
+            listMessage: item.listMessage,    
           },
         });
       }}
@@ -284,7 +324,7 @@ const ChatListItem = ({navigation}) => {
                 alignItems: "center",
               }}
             >
-              <Text style={{ color: "#747373" }}>{item.time}</Text>
+              <Text style={{ color: "#747373" }}>{formatUTC7(item.time)}</Text>
             </View>
           </View>
 

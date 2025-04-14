@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -8,12 +8,125 @@ import {
   Pressable,
   TouchableOpacity,
   Platform,
+  Alert,
 } from "react-native";
 import FontAwesome6Icon from "react-native-vector-icons/FontAwesome6";
 import AntDesign from "react-native-vector-icons/AntDesign";
+import axiosConfig from "../../utilities/axios";
+import { useSelector } from "react-redux";
+import { useSocket } from "../../context/SocketProvider";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const BaseProfile = ({ navigation, route }) => {
+  const socket = useSocket();
+  const [messageBtn, setMessageBtn] = useState("Gửi lời mời kết bạn");
+  const userCurrent = useSelector((state) => state.userSlice.value);
+  const [infoRequest, setInfoRequest] = useState({});
+
+  const [token, setToken] = useState({});
   const { item } = route?.params;
+
+  console.log(item);
+
+  // lấy thông tin user
+  useEffect(() => {
+    (async () => {
+      try {
+        const userJson = await AsyncStorage.getItem("userCurrent");
+        const user = JSON.parse(userJson);
+        setToken({
+          accessToken: user.accessToken,
+          refreshToken: user.refreshToken,
+        });
+      } catch (err) {
+        console.log(err);
+      }
+    })();
+  }, []);
+
+  // kiểm tra xem đã gửi lời mời chưa
+  useEffect(() => {
+    (async () => {
+      try {
+        console.log(userCurrent.userID);
+        console.log(item.userID);
+        const res = await axiosConfig().get(
+          `/user-service/api/friend/getRequestBySenderAndReceiver?user1=${userCurrent.userID}&user2=${item.userID}`
+        );
+
+        if (res.data.status == "OK") {
+          setInfoRequest(res.data.request);
+          setMessageBtn("Huỷ lời mời kết bạn");
+        }
+      } catch (err) {
+        Alert.alert("Thông báo", err.response);
+        console.log(err);
+      }
+    })();
+  }, []);
+
+  const sendCancelRequestFriend = async (accessToken, userId) => {
+    const res = await axiosConfig(accessToken).post(
+      `/user-service/api/friend/cancleFriend/${userId}`,
+      {
+        requestId: infoRequest.id,
+      }
+    );
+    if (res.data.status == "OK") {
+      setMessageBtn("Gửi lời mời kết bạn");
+      socket.emit("declined friend request", {
+        senderID: userCurrent.userID,
+        receiverID: item.userID,
+      });
+      Alert.alert("Huỷ yêu cầu kết bạn thành công");
+    }
+  };
+
+  const handleEventBtn = async () => {
+    if (messageBtn == "Gửi lời mời kết bạn")
+      navigation.navigate("RequestFriendOnChat", { item });
+    else if (messageBtn == "Huỷ lời mời kết bạn") {
+      try {
+        await sendCancelRequestFriend(token.accessToken, userCurrent.userID);
+      } catch (err) {
+        if (
+          err.response.data.status == "ERR" &&
+          err.response.data.message == "TokenExpired"
+        )
+          try {
+            const res = await axiosConfig(token.freshToken).get(
+              "user-service/api/account/refreshToken"
+            );
+            if (res.data.status == "OK") {
+              // gửi lại request friend
+              await sendCancelRequestFriend(
+                res.data.accessToken,
+                userCurrent.userID
+              );
+
+              // lưu lại access token mới cho user
+              const userJson = await AsyncStorage.getItem("userCurrent");
+              const user = JSON.parse(userJson);
+              const updateUser = {
+                ...user,
+                accessToken: res.data.accessToken,
+                refreshToken: res.data.refreshToken,
+              };
+              await AsyncStorage.setItem(
+                "userCurrent",
+                JSON.stringify(updateUser)
+              );
+              Alert.alert("Thông báo", "Huỷ yêu cầu kết bạn thành công");
+            }
+          } catch (err) {
+            Alert.alert("Thông báo", "Huỷ yêu cầu kết bạn không thành công");
+            console.log(err.message);
+          }
+        console.log(err);
+      }
+    }
+  };
+
   return (
     <View style={styles.container}>
       {/** header */}
@@ -123,11 +236,11 @@ const BaseProfile = ({ navigation, route }) => {
               gap: 5,
               backgroundColor: "#0069ff",
             }}
-            onPress={() => navigation.navigate("RequestFriendOnChat", { item })}
+            onPress={handleEventBtn}
           >
             <FontAwesome6Icon name="user-plus" size={18} color={"white"} />
             <Text style={{ color: "white", fontSize: 16, textAlign: "center" }}>
-              Gửi lời mời kết bạn
+              {messageBtn}
             </Text>
           </TouchableOpacity>
         </View>

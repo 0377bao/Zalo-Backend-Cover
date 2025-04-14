@@ -38,8 +38,8 @@ const SuggestItem = ({ item, onPress }) => {
         >
           <Text style={{ fontSize: 16 }}>{item.name}</Text>
           {item.amountOfSuggestFriend > 0 && (
-            <Text style={{ marginLeft: 5, fontSize: 16 }}>
-              {item.amountOfSuggestFriend}
+            <Text style={{ marginLeft: 5, fontSize: 16, color: "#ccc" }}>
+              ({item.amountOfSuggestFriend})
             </Text>
           )}
         </View>

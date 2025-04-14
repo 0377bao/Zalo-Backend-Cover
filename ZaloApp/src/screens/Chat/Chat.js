@@ -33,15 +33,21 @@ import * as FileSystem from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import Entypo from "react-native-vector-icons/Entypo";
 import * as DocumentPicker from "expo-document-picker";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import axiosConfig from "../../utilities/axios";
+import { useDispatch, useSelector } from "react-redux";
+import { getUser } from "../../redux/slice/UserReducer";
 
 import { useSocket } from "../../context/SocketProvider";
 
 const ChatScreen = ({ route, navigation }) => {
   const { item } = route.params;
+  // console.log("ChatScreen item:", item);
+  // console.log("Last message:", item.listMessage);
   const flatListRef = useRef(null);
   const [newMessage, setNewMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState(item.listMessage.map(item => item).reverse());
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   const [option, setOption] = useState({
@@ -57,72 +63,118 @@ const ChatScreen = ({ route, navigation }) => {
     }
   };
 
+  // Lấy dữ liệu người dùng từ Redux
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.userSlice.value);
+  // console.log("User:", user);
+  const [userParsed, setUserParsed] = useState(null);
+
+  // Lấy dữ liệu người dùng từ AsyncStorage
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const userData = await AsyncStorage.getItem("userCurrent");
+
+        if (userData) {
+          const parsedUserData = JSON.parse(userData);
+          // console.log("Parsed User Data:", parsedUserData);
+          // Dispatch action to set user data in Redux store
+          setUserParsed(parsedUserData);
+          dispatch(getUser(parsedUserData));
+        } else {
+          console.log("No user data found in AsyncStorage.");
+        }
+      } catch (error) {
+        console.error("Error fetching user data from AsyncStorage:", error);
+      }
+    };
+    fetchUserData();
+  }, []);
+
+  // Format time
+  const formatUTC7 = (time) => {
+    const temp = new Date(time)
+      .toLocaleString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+      })
+      .split(",")[0];
+    const [hour, minutes, second] = temp.split(":").map(Number);
+    return `${hour}:${minutes > 10 ? minutes : "00"}`;
+  };
+
   // init socket
   const socket = useSocket();
 
-  // Kiểm tra trạng thái socket
+  // Lắng nghe tin nhắn đến từ socket server
   useEffect(() => {
-    if (!socket) return;
-    console.log("✅ Socket tồn tại:", socket.connected);
+    // if (!socket || !user?.phone) return;
   
-    socket.on("connect", () => {
-      console.log("🔥 Socket connected!!!");
+    // Lắng nghe tin nhắn từ server
+    socket.on("There's an incoming message", (message) => {
+      console.log(`1`);
+      
+      if (
+        message.chatID === item.chatID &&
+        message.phoneSender?.phone !== user?.phone
+      ) {
+    
+        setMessages((prevMessages) => [
+          ...prevMessages,
+          {
+            ...message
+          },
+        ]);
+      }
     });
   
-    socket.on("connect_error", (err) => {
-      console.log("❌ Socket connect error:", err);
-    });
-  }, [socket]);
+    // Cleanup
+    // return () => {
+    //   socket.off("There's an incoming message");
+    // };
+  }, [socket, item.chatID, user?.phone]);
 
-  // Đăng ký userId và nhận tin nhắn
+  // Kiểm tra kết nối socket
   useEffect(() => {
-    const currentUserId = item.currentUserId;
-    const recipientId = item.recipientId;
-  
-    // Check if socket exists and is connected
     if (socket) {
-      // Register the current user only once
-      socket.emit("register", currentUserId);
-  
-      // Listen for incoming private messages
-      socket.on("private message", ({ fromUserId, message }) => {
-        setMessages((prev) => [...prev, { ...message, sender: "user" }]);
+      console.log("🔌 Socket ID:", socket.id);
+
+      socket.on("connect", () => {
+        console.log("✅ Connected with ID:", socket.id);
       });
-  
-      return () => {
-        socket.off("private message");
-      };
     }
-  }, [socket, item.currentUserId]);
+  }, [socket]);
 
   // 4. Hàm gửi mọi loại tin nhắn
   const sendMessageViaSocket = (messageContent) => {
-    const message = {
-      ...messageContent,
-      id: Date.now().toString(),
-      time: new Date().toLocaleTimeString("en-GB", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
+
+    const displayMessage = {
+      content: messageContent.text,
+      time: new Date().toISOString(),
+      phoneSender: {
+        userID : user.userID,
+        phone: user.phone,
+        name: user.name,
+        avatar: user.avatar,
+      },
+      type: "text",
     };
 
-    setMessages((prev) => [...prev, { ...message, sender: "me" }]);
+    setMessages((prev) => [...prev, displayMessage]);
 
     if (socket && socket.connected) {
-      socket.emit("private message", {
-        toUserId: item.recipientId,
-        fromUserId: item.currentUserId,
-        message,
+      socket.emit("sent message", {
+        userID: user.userID,
+        time: displayMessage.time,
+        chatID: item.chatID,
+        content: messageContent.text,
+        phoneSender: user.phone,
+        type: "text",
+        token: userParsed.accessToken,
       });
     } else {
-      console.log("Socket chưa kết nối");
+      console.log("⚠️ Socket chưa kết nối");
     }
   };
-
-  useEffect(() => {
-    console.log("🤖 My ID:", item.currentUserId);
-    console.log("👤 Chat with:", item.recipientId);
-  }, []);
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
@@ -934,7 +986,7 @@ const ChatScreen = ({ route, navigation }) => {
   const renderMessage = ({ item }) => (
     <View
       style={{
-        alignItems: item.sender === "me" ? "flex-end" : "flex-start",
+        alignItems: item.phoneSender.userID === user.userID ? "flex-end" : "flex-start",
         marginVertical: 5,
       }}
     >
@@ -945,8 +997,8 @@ const ChatScreen = ({ route, navigation }) => {
             onLongPress={() => openPopup(item)}
             style={[
               styles.messageContainer,
-              item.sender === "me" ? styles.myMessage : styles.otherMessage,
-              selectedMessage?.id === item.id && {
+              item.phoneSender.userID === user.userID ? styles.myMessage : styles.otherMessage,
+              selectedMessage?.id === item.messageID && {
                 borderColor: "#0c84ff",
                 borderWidth: 1.5,
                 shadowColor: "#0c84ff",
@@ -961,7 +1013,8 @@ const ChatScreen = ({ route, navigation }) => {
               </Text>
             ) : (
               <>
-                <Text>{item.text}</Text>
+                {/* Thêm image */}
+                <Text>{item.content}</Text>
                 <Text
                   style={{
                     fontSize: 12,
@@ -970,7 +1023,7 @@ const ChatScreen = ({ route, navigation }) => {
                     marginLeft: 3,
                   }}
                 >
-                  {item.time}
+                  {formatUTC7(item.time)}
                 </Text>
               </>
             )}
@@ -981,7 +1034,7 @@ const ChatScreen = ({ route, navigation }) => {
             onLongPress={() => openPopup(item)}
             style={[
               styles.imageMessageContainer,
-              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              item.phoneSender.userID === user.userID  ? styles.myMessage : styles.otherMessage,
               selectedMessage?.id === item.id && {
                 borderColor: "#0c84ff",
                 borderWidth: 1.5,
@@ -1010,7 +1063,7 @@ const ChatScreen = ({ route, navigation }) => {
         ) : item.type === "video" ? (
           <TouchableOpacity
             style={[
-              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              item.phoneSender.userID === user.userID  ? styles.myMessage : styles.otherMessage,
               selectedMessage?.id === item.id && {
                 borderColor: "#0c84ff",
                 borderWidth: 1.5,
@@ -1057,7 +1110,7 @@ const ChatScreen = ({ route, navigation }) => {
         ) : item.type === "groupMedia" ? (
           <TouchableOpacity
             style={{
-              alignItems: item.sender === "me" ? "flex-start" : "flex-end",
+              alignItems: item.phoneSender.userID === user.userID  ? "flex-start" : "flex-end",
               marginVertical: 5,
             }}
             onLongPress={() => openPopup(item)}
@@ -1143,7 +1196,7 @@ const ChatScreen = ({ route, navigation }) => {
             onLongPress={() => openPopup(item)}
             style={[
               styles.imageMessageContainer,
-              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              item.phoneSender.userID === user.userID  ? styles.myMessage : styles.otherMessage,
               { backgroundColor: item.isRevoked ? "#d2effd" : "transparent" },
               selectedMessage?.id === item.id && {
                 borderColor: "#0c84ff",
@@ -1175,7 +1228,7 @@ const ChatScreen = ({ route, navigation }) => {
             onLongPress={() => openPopup(item)}
             style={[
               styles.documentMessageContainer,
-              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              item.phoneSender.userID === user.userID  ? styles.myMessage : styles.otherMessage,
               selectedMessage?.id === item.id && {
                 borderColor: "#0c84ff",
                 borderWidth: 1.5,
@@ -1227,7 +1280,7 @@ const ChatScreen = ({ route, navigation }) => {
               </>
             )}
           </TouchableOpacity>
-        ) : (
+        ) : item.type == "audio" && (
           <TouchableOpacity
             onLongPress={() => openPopup(item)}
             style={[
@@ -1238,7 +1291,7 @@ const ChatScreen = ({ route, navigation }) => {
                 alignItems: "center",
                 maxWidth: "80%",
               },
-              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              item.phoneSender.userID === user.userID  ? styles.myMessage : styles.otherMessage,
               selectedMessage?.id === item.id && {
                 borderColor: "#0c84ff",
                 borderWidth: 1.5,
@@ -1308,18 +1361,20 @@ const ChatScreen = ({ route, navigation }) => {
   const sendMessage = () => {
     if (newMessage.trim()) {
       sendMessageViaSocket({
-        type: "text",
         text: newMessage,
       });
       setNewMessage("");
-      setTimeout(() => {
-        flatListRef.current.scrollToIndex({
-          index: messages.length,
-          animated: true,
-        });
-      }, 100);
+      // setTimeout(() => {
+      //   flatListRef.current.scrollToIndex({
+      //     index: messages.length,
+      //     animated: true,
+      //   });
+      // }, 100);
     }
   };
+
+  // Load 10 tin nhắn cũ từ db
+
 
   return (
     <View style={styles.container}>
