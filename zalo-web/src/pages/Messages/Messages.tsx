@@ -12,23 +12,29 @@ import {
 } from "components/icons/icons";
 import CartMessage from "components/CartMessage/CartMessage";
 import { useDispatch, useSelector } from "react-redux";
-import { setActiveTab } from "features/cartMessage/cartMessageSlice";
+import {
+  ChatItemCard,
+  setActiveTab,
+  setMessages,
+} from "features/cartMessage/cartMessageSlice";
 import { RootState } from "app/store";
 import { useEffect, useRef, useState } from "react";
+import axiosInstance from "config/api";
+import { ChatItem } from "data/data";
+import { socketNotification } from "config/socketNotification";
 
 const cx = classNames.bind(styles);
 
 function Messages() {
   const dispatch = useDispatch();
 
-  const activeTab = useSelector(
-    (state: RootState) => state.cartMessage.activeTab
-  );
-
   const handleTabChange = (tab: "all" | "unread") => {
     dispatch(setActiveTab(tab));
   };
-
+  const [notification, setNotification] = useState(false);
+  const { listChat, activeTab } = useSelector(
+    (state: RootState) => state.cartMessage
+  );
   const isSearchFocused = useSelector(
     (state: RootState) => state.cartMessage.isSearchFocused
   );
@@ -40,6 +46,11 @@ function Messages() {
   const toggleLabel = () => {
     setIsOpenLabel((prev) => !prev);
   };
+  const user = useSelector((state: RootState) => state.user);
+
+  const seletectedMessageId = useSelector(
+    (state: RootState) => state.cartMessage.selectedMessageId
+  );
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -56,7 +67,32 @@ function Messages() {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+  socketNotification.on("There's an incoming message", (newMessage) => {
+    setNotification(!notification);
+  });
+  // lấy danh sách chat từ api
+  useEffect(() => {
+    const fetchListChat = async () => {
+      const response = await axiosInstance.get(
+        `/chat-service/api/chat/get-group-chat/${user?.phone}`
+      );
 
+      const data: ChatItem[] = response.data.listChat;
+      if (!data) return;
+      const updatedListChat: ChatItemCard[] = data.map((chat) => {
+        const chatItem = listChat.find(
+          (item) => item.chatItem.chatID === chat.chatID
+        );
+        return {
+          chatItem: chat,
+          count: chatItem ? chatItem.count : 0,
+        };
+      });
+      dispatch(setMessages(updatedListChat));
+    };
+    console.log("fetchListChat");
+    fetchListChat();
+  }, [dispatch, seletectedMessageId, notification]);
   return (
     <div className={cx("messages-container")}>
       <SearchBar />

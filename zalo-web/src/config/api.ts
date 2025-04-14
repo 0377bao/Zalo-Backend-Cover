@@ -50,7 +50,6 @@ axiosInstance.interceptors.response.use(
 
       try {
         const refreshToken = localStorage.getItem('refreshToken');
-
         const res = await axios.post(
           'http://localhost:3000/user-service/api/account/refreshToken',
           {},

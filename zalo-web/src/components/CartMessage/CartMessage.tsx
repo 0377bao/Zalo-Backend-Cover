@@ -16,35 +16,9 @@ function CartMessage() {
   const { listChat, tempUnreadMessages, activeTab } = useSelector(
     (state: RootState) => state.cartMessage
   );
-  const user = useSelector((state: RootState) => state.user);
-
   const displayedMessages =
     activeTab === "unread" ? tempUnreadMessages : listChat;
-  const seletectedMessageId = useSelector(
-    (state: RootState) => state.cartMessage.selectedMessageId
-  );
-  // lấy danh sách chat từ api
-  useEffect(() => {
-    const fetchListChat = async () => {
-      const response = await axiosInstance.get(
-        `/chat-service/api/chat/get-group-chat/${user?.phone}`
-      );
 
-      const data: ChatItem[] = response.data.listChat;
-      if (!data) return;
-      const updatedListChat: ChatItemCard[] = data.map((chat) => {
-        const chatItem = listChat.find(
-          (item) => item.chatItem.chatID === chat.chatID
-        );
-        return {
-          chatItem: chat,
-          count: chatItem ? chatItem.count : 0,
-        };
-      });
-      dispatch(setMessages(updatedListChat));
-    };
-    fetchListChat();
-  }, [dispatch, seletectedMessageId]);
   const handleSelectMessage = (chatId: string) => {
     dispatch(selectMessage(chatId));
   };

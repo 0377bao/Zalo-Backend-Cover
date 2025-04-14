@@ -31,11 +31,7 @@ import {
 } from "data/data";
 import axiosInstance from "config/api";
 import { socketNotification } from "config/socketNotification";
-import {
-  setNotificationRequest,
-  setNotificationRequestSent,
-} from "features/notification/notificationSlice";
-import { i } from "react-router/dist/development/route-data-aSUFWnQ6";
+import { setNotificationRequestSent } from "features/notification/notificationSlice";
 import { calculateTimeDifference } from "utils";
 import { addMessageToChat } from "features/cartMessage/cartMessageSlice";
 
@@ -142,7 +138,10 @@ function RightMessage() {
     if (chatItem) {
       setListMesNew(chatItem.chatItem.listMessage);
     }
-  }, [selectedMessageId]);
+    if (dataNotFriend) {
+      setListMesNew([]);
+    }
+  }, [selectedMessageId, dataNotFriend]);
   useEffect(() => {
     // Lắng nghe tin nhắn mới đến
     socketNotification.on("There's an incoming message", (newMessage) => {
@@ -162,6 +161,7 @@ function RightMessage() {
         if (newMessage.phoneSender.phone !== currentUser?.phone) {
           setListMesNew((prevList) => [formattedMessage, ...(prevList || [])]);
         }
+
         dispatch(
           addMessageToChat({
             chatID: selectedMessageId!,
