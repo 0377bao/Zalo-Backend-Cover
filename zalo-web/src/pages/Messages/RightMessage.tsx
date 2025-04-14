@@ -38,6 +38,7 @@ const cx = classNames.bind(styles);
 function RightMessage() {
   const dispatch = useDispatch();
   const [isConversationVisible, setIsConversationVisible] = useState(true);
+  const [isAddFriend, setIsAddFriend] = useState(false);
   const currentUser = useSelector((state: RootState) => state.user) as UserProp;
   const selectedMessageId = useSelector(
     (state: RootState) => state.cartMessage.selectedMessageId
@@ -86,6 +87,7 @@ function RightMessage() {
 
   // nhấn nút gửi yêu cầu kết bạn
   const handleRequestFriend = async () => {
+    setIsAddFriend(true);
     console.log("Gửi yêu cầu kết bạn");
     // Gửi yêu cầu kết bạn đến server hoặc thực hiện hành động khác ở đây
     if (!currentUser || !dataNotFriend?.userID) return;
@@ -127,28 +129,6 @@ function RightMessage() {
 
   const [messageText, setMessageText] = useState<string>("");
 
-  const [dataTest, setDataTest] = useState([
-    {
-      id: 1,
-      mesText: "Tôi",
-    },
-    {
-      id: 2,
-      mesText: "Bạn",
-    },
-    {
-      id: 2,
-      mesText: "Bạn",
-    },
-    {
-      id: 1,
-      mesText: "Tôi 2",
-    },
-    {
-      id: 2,
-      mesText: "Bạn 2",
-    },
-  ]);
   return (
     <div className={cx("wrapper")}>
       <div
@@ -223,19 +203,7 @@ function RightMessage() {
           </div>
         )}
 
-        <div className={cx("message-view")}>
-          {dataTest.map((item) => (
-            <div
-              key={item.id}
-              className={cx("message-item", {
-                "view-left": item.id === 2,
-                "view-right": item.id === 1,
-              })}
-            >
-              <div className={cx("message-text")}>{item.mesText}</div>
-            </div>
-          ))}
-        </div>
+        <div className={cx("message-view")}></div>
 
         <div className={cx("chat-container")}>
           <div className={cx("chat-bar")}>

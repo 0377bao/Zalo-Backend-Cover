@@ -19,6 +19,7 @@ import {
   setListFriend,
   setListFriendRequestSent,
 } from "features/contact/contactListSlice";
+import { setNotification } from "features/notification/notificationSlice";
 
 const cx = classNames.bind(styles);
 
@@ -115,6 +116,7 @@ function RightContact() {
     requestId: number | undefined,
     senderId: number | undefined
   ) => {
+    dispatch(setNotification(false));
     try {
       console.log(user?.userID, requestId, "requestId");
       const response = await axiosInstance.post(
@@ -137,6 +139,34 @@ function RightContact() {
       });
     } catch (error) {
       console.error("Lỗi khi chấp nhận lời mời kết bạn:", error);
+    }
+  };
+
+  // xử lý khi nhấn nút từ chối lời mời kết bạn
+  const handleDeclineFriendRequest = async (
+    requestId: number | undefined,
+    senderId: number | undefined
+  ) => {
+    dispatch(setNotification(false));
+    try {
+      const response = await axiosInstance.post(
+        `/user-service/api/friend/declineFriend/${user?.userID}`,
+        { requestId: requestId }
+      );
+      console.log("Đã từ chối lời mời kết bạn:", response.data);
+      // Gửi thông báo từ chối lời mời kết bạn qua socket
+      if (user?.userID && requestId) {
+        socketNotification.emit("declined friend request", {
+          senderID: senderId,
+          receiverID: user?.userID,
+        });
+      }
+      // Cập nhật lại danh sách lời mời kết bạn sau khi từ chối
+      getFriendRequest(user?.userID).then((data) => {
+        setFriendRequest(data.listRequest);
+      });
+    } catch (error) {
+      console.error("Lỗi khi từ chối lời mời kết bạn:", error);
     }
   };
 
@@ -165,7 +195,7 @@ function RightContact() {
           console.error("Error fetching friend requests:", error);
         });
     }
-  }, [notificationRequestSent]);
+  }, [notificationRequestSent, notificationAccept]);
 
   return (
     <div className={cx("right-contact-container")}>
@@ -260,7 +290,17 @@ function RightContact() {
                     </div>
 
                     <div className={cx("actions")}>
-                      <button className={cx("decline-button")}>Từ chối</button>
+                      <button
+                        className={cx("decline-button")}
+                        onClick={() => {
+                          handleDeclineFriendRequest(
+                            request.requestId,
+                            request.sender?.userID
+                          );
+                        }}
+                      >
+                        Từ chối
+                      </button>
                       <button
                         className={cx("accept-button")}
                         onClick={() => {
