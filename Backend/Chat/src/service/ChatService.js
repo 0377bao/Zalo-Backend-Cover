@@ -90,7 +90,7 @@ class ChatService {
                               phone
                             }
                         };
-                          
+                        
                         const result = await docClient.get(paramsFindUserEffectChat).promise();
                         const {chatID, ...resultTemp} = result.Item;
                         

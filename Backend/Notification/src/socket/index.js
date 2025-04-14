@@ -112,12 +112,13 @@ const initSocket = (io) => {
                 ...responseCreateMessage.data
               })
             } else {
+              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${phoneSender}`);
               io.to(chatID).emit("There's an incoming message", {
-                time, chatID, content, phoneSender, type, messageID: responseCreateMessage.data.newMessage.messageID
+                time, chatID, content, phoneSender: sender.data.data, type, messageID: responseCreateMessage.data.newMessage.messageID
               });
             }
           } catch (error) {
-            console.error(`Error fetching user data for ${senderID}:`, error.message);
+            console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
       
