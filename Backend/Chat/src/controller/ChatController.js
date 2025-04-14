@@ -54,6 +54,28 @@ class ChatController {
             })
         }
     }
+    // get /getId-group-chat
+    async getIdGroupChat(req, res) {
+        try {
+            const {userId} = req.params;
+            
+            if(!userId) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "userId is require"
+                })
+            } else {
+                const response = await ChatService.getIdGroupChat(userId);
+                return res.status(200).json(response)
+            }
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
 }
 
 module.exports = new ChatController();

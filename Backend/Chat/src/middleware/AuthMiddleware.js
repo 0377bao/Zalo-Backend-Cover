@@ -5,6 +5,7 @@ dotenv.config();
 const authUser = async (req, res, next) => {
     try {
         const userID = req.params.id;
+        const {phoneSender} = req.body;
         const token = req.headers.token;
         if(token) {
             const accessToken = token.split(" ")[1];
@@ -19,6 +20,11 @@ const authUser = async (req, res, next) => {
                         status: "ERR",
                         message: "Authentication failed"
                     })
+                } else if(phoneSender != user.payload.phone) {
+                    return res.status(400).json({
+                        status: "ERR",
+                        message: "Phone sender not match with phone of token"
+                    })
                 } else {
                     next();
                 }
@@ -29,7 +35,7 @@ const authUser = async (req, res, next) => {
                 message: "Token is require"
             })
         }
-    } catch {
+    } catch(e) {
         console.log(e);
         return res.status(400).json({
             status: "ERR",

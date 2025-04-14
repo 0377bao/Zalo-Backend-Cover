@@ -10,9 +10,18 @@ const initSocket = (io) => {
         console.log('New socket connected:', socket.id);
       
         // Lưu thông tin người dùng khi họ đăng nhập vào hệ thống
-        socket.on('register', (userId) => {
+        socket.on('register', async (userId) => {
           users[userId] = socket.id;
           console.log(`User ${userId} registered with socket ${socket.id}`);
+          try {
+            const response = await axios.get(`${CHAT_SERVICE}chat/getId-group-chat/${userId}`);
+            const chatList = response.data.data;
+            chatList.forEach(room => {
+              socket.join(room)
+            });
+          } catch (error) {
+            console.error(`Error userID: ${userId} join room socket. Err: ${error}`);
+          }
         });
       
         // Gửi lời mời kết bạn
@@ -56,6 +65,37 @@ const initSocket = (io) => {
                });
             } else {
               console.log(`not found sender or receiver`);
+            }
+          } catch (error) {
+            console.error(`Error fetching user data for ${senderID}:`, error.message);
+          }
+        });
+
+        // Gửi tin nhắn
+        socket.on('sent message', async ({ 
+          userID, time, chatID, content, phoneSender, type, token
+         }) => {
+          try {
+            const responseCreateMessage = await axios.post(
+              `${CHAT_SERVICE}message/create-message/${userID}`,
+              {
+                time, chatID, content, phoneSender, type
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            if(responseCreateMessage.data.status == "ERR") {
+              socket.emit("sent message fail", {
+                ...responseCreateMessage.data
+              })
+            } else {
+              io.to(chatID).emit("There's an incoming message", {
+                time, chatID, content, phoneSender, type
+              });
             }
           } catch (error) {
             console.error(`Error fetching user data for ${senderID}:`, error.message);

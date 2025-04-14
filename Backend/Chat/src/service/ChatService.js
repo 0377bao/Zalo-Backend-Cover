@@ -1,10 +1,12 @@
 const { docClient } = require("../utils/aws.hepler");
 const { getUserDetailByPhone } = require("./CallApiService");
 const MessageService = require("./MessageService");
+const axios = require("axios")
 
 const CHAT_TABLE="Chat"
 const USER_EFFECT_CHAT="UserEffectChat"
 const MESSAGE_TABLE="Message"
+const USER_SERVICE = process.env.USER_SERVICE;
 
 class ChatService {
     createGroupChat(newChat) {
@@ -157,6 +159,70 @@ class ChatService {
             }
         })
     }
+    getIdGroupChat(userID) {
+            return new Promise(async (resolve, reject) => {
+                try {
+                    const findAccount = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+                    const phone = findAccount.data.data.phone;
+                    
+                    const params = {
+                        TableName: CHAT_TABLE,
+                        FilterExpression: "contains (#member, :phone)",
+                        ExpressionAttributeNames: {
+                        "#member": "member"
+                        },
+                        ExpressionAttributeValues: {
+                        ":phone": phone
+                        }
+                    };
+                    const result = await docClient.scan(params).promise();
+                    resolve({status: "OK",
+                        message: "Get id chat successfully",
+                        data: result.Items.map((item) => item.chatID)
+                    })
+                } catch (e) {
+                    console.log(e);
+                    reject(e)
+                }
+            })
+    }
+    getGroupChatById(chatID) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const paramsGetChat = {
+                    TableName: CHAT_TABLE,
+                    IndexName: "chatID-index",
+                    KeyConditionExpression: "#chatID = :cid",
+                    ExpressionAttributeNames: {
+                      "#chatID": "chatID"
+                    },
+                    ExpressionAttributeValues: {
+                      ":cid": chatID
+                    },
+                };
+
+                const result = await docClient.query(paramsGetChat).promise();
+                
+                if (result.Items.length == 0) {
+                    return reject({
+                        status: "ERR",
+                        message: "Group chat not found"
+                    });
+                }
+    
+                return resolve({
+                    status: "OK",
+                    chat: result.Items[0]
+                });
+            } catch (err) {
+                return reject({
+                    status: "ERR",
+                    message: err.message || "Lỗi không xác định"
+                });
+            }
+        });
+    }
+    
 }
 
 module.exports = new ChatService();

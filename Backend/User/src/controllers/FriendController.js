@@ -48,6 +48,28 @@ class FriendController {
             })
         }
     }
+    // post /cancleRequest
+    async cancleRequest(req, res) {
+        try {
+            const id = req.params.id;
+            const {requestId} = req.body;
+            if(!requestId) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "requestId is require"
+                })
+            } else {
+                const response = await FriendService.cancleRequest({userID: id, requestId});
+                return res.status(200).json(response)
+            }
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
     // post /declineFriend
     async declineFriend(req, res) {
         try {
@@ -102,6 +124,28 @@ class FriendController {
                 })
             } else {
                 const response = await FriendService.getAllRequest({userID});
+                return res.status(200).json(response)
+            }
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
+    // get /getAllRequest
+    async getRequestBySenderAndReceiver(req, res) {
+        try {
+            const {user1, user2} = req.query;
+            
+            if(!user1 || !user2) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "user1 and user2 is require"
+                })
+            } else {
+                const response = await FriendService.getRequestBySenderAndReceiver({user1, user2});
                 return res.status(200).json(response)
             }
         } catch(e) {

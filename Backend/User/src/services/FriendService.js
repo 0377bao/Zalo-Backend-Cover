@@ -89,6 +89,40 @@ class FriendService {
             }
         })
     }
+    getRequestBySenderAndReceiver({user1, user2}) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const requestList1 = await RequestFriends.findAll({
+                    where: {
+                        receiverID: user1,
+                        senderID: user2,
+                        status: "pending"
+                    }
+                })
+                const requestList2 = await RequestFriends.findAll({
+                    where: {
+                        receiverID: user2,
+                        senderID: user1,
+                        status: "pending"
+                    }
+                })
+                if(requestList1.length == 0 && requestList2.length == 0) {
+                    resolve({
+                        status: "ERR",
+                        message: "Not found request",
+                    })
+                }
+                resolve({
+                    status: "OK",
+                    message: "Get requests friend successfully",
+                    request: requestList1[0] || requestList2[0]
+                })
+            } catch (e) {
+                console.log(e);
+                reject(e)
+            }
+        })
+    }
     getAllRequestSent({userID}) {
         return new Promise(async (resolve, reject) => {
             try {
@@ -160,6 +194,42 @@ class FriendService {
                 resolve({
                     status: "OK",
                     message: `${userID} accepted request of ${findRequest.senderID}`,
+                })
+            } catch (e) {
+                console.log(e);
+                reject(e)
+            }
+        })
+    }
+    cancleRequest({userID, requestId}) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const findRequest = await RequestFriends.findByPk(requestId)
+                
+                
+                if(!findRequest) {
+                    return resolve({
+                        status: "ERR",
+                        message: `Request doesn't exists`
+                    })
+                }
+                if(findRequest.senderID != userID) {
+                    return resolve({
+                        status: "ERR",
+                        message: "UserId not match with senderID",
+                    })
+                }
+                
+                const response = await RequestFriends.update({
+                    status: "declined"
+                }, {
+                    where: {
+                        id: requestId
+                    }
+                })
+                resolve({
+                    status: "OK",
+                    message: `${userID} calcle request to ${findRequest.receiverID}`,
                 })
             } catch (e) {
                 console.log(e);
