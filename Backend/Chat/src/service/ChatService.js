@@ -1,4 +1,6 @@
 const { docClient } = require("../utils/aws.hepler");
+const { getUserDetailByPhone } = require("./CallApiService");
+const MessageService = require("./MessageService");
 
 const CHAT_TABLE="Chat"
 const USER_EFFECT_CHAT="UserEffectChat"
@@ -77,6 +79,7 @@ class ChatService {
                     const sortedItems = data.Items.sort((a, b) => {
                         return new Date(b.updateAt) - new Date(a.updateAt);
                       });
+                    //   ghép với useEffectChat
                     const listChatConvert = await Promise.all(sortedItems.map(async (item, index) => {
                         const paramsFindUserEffectChat = {
                             TableName: USER_EFFECT_CHAT,
@@ -91,7 +94,8 @@ class ChatService {
                         
                         return {...item, ...resultTemp};
                     }));
-                    const listChatAddMessageConvert = await Promise.all(listChatConvert.map(async (item, index) => {
+                    // ghép với massage
+                    let listChatAddMessageConvert = await Promise.all(listChatConvert.map(async (item, index) => {
                         const paramsAddMessage = {
                             TableName: MESSAGE_TABLE,
                             IndexName: "chatID-time-index",
@@ -109,7 +113,27 @@ class ChatService {
                         const resultAddMessage = await docClient.query(paramsAddMessage).promise();
                         return {...item, listMessage: resultAddMessage.Items};
                     }));
-                    
+                    // ghép thông tin của các member
+                    listChatAddMessageConvert = await Promise.all(listChatAddMessageConvert.map(async (item) => {
+                        item.member = await Promise.all(item.member.map(async (itemMember) => {
+                            return await getUserDetailByPhone(itemMember);
+                        }));
+                        item.memberWaitApproval = await Promise.all(item.memberWaitApproval.map(async (itemMemberWaitApproval) => {
+                            return await getUserDetailByPhone(itemMemberWaitApproval);
+                        }));
+                        item.listMessage = await Promise.all(item.listMessage.map(async (message) => {
+                            if(message.replyMessageID) {
+                                message.replyMessageID = await MessageService.findMessageById(message.replyMessageID);
+                            }
+                            message.phoneSender = await getUserDetailByPhone(message.phoneSender);
+                            const phoneMemberReactConvert = await Promise.all(message.phoneMemberReact.map(async (memberReact) => {
+                                return await getUserDetailByPhone(memberReact);
+                            }));
+                            message.phoneMemberReact = phoneMemberReactConvert;
+                            return message;
+                        }));
+                        return item;
+                    }));
                     return resolve({
                         status: "OK",
                         listChat: listChatAddMessageConvert

@@ -55,7 +55,7 @@ class UserService {
                     resolve({
                         status: "OK",
                         message: "Find user successfully",
-                        data: userFind[0]
+                        data: {...userFind[0].dataValues, phone}
                     })
                 }
             } catch (e) {
