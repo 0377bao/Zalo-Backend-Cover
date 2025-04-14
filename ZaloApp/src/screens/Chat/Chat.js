@@ -18,6 +18,7 @@ import {
   Alert,
   Animated,
   Easing,
+  Dimensions,
 } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import AntDesign from "react-native-vector-icons/AntDesign";
@@ -27,7 +28,7 @@ import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityI
 import Octicons from "react-native-vector-icons/Octicons";
 import { StatusBarIOS, ChooseImageItem } from "../../components";
 import * as MediaLibrary from "expo-media-library";
-import { Audio } from "expo-av";
+import { Audio, Video } from "expo-av";
 import * as FileSystem from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import Entypo from "react-native-vector-icons/Entypo";
@@ -342,67 +343,135 @@ const ChatScreen = ({ route, navigation }) => {
   // Checkbox Choose Image
   const [isSelectedImage, setSelectedImage] = useState([]);
   const [imageData, setImageData] = useState([]);
+  // Preview image
   const [isPreviewVisible, setPreviewVisible] = useState(false);
   const [previewImage, setPreviewImage] = useState("");
-  // Sent group images
+  // Preview video
+  const [previewVideo, setPreviewVideo] = useState(null);
+  const [isVideoPreviewVisible, setVideoPreviewVisible] = useState(false);
+    // Thêm chức năng xem ảnh nhóm, vuốt qua lại
+  const [groupPreviewVisible, setGroupPreviewVisible] = useState(false);
+  const [groupPreviewImages, setGroupPreviewImages] = useState([]);
+  const [groupPreviewIndex, setGroupPreviewIndex] = useState(0);
 
+  // Tự động load image khi bật modal chọn ảnh
   useEffect(() => {
-    loadAllImages();
-  }, []);
+    if (isChooseImageVisible) {
+      loadAllImages();
+    }
+  }, [isChooseImageVisible]);
+
   const loadAllImages = async () => {
     const { status } = await MediaLibrary.requestPermissionsAsync();
     if (status !== "granted") {
-      alert("Bạn cần cấp quyền truy cập ảnh để tiếp tục.");
+      alert("Bạn cần cấp quyền truy cập ảnh & video để tiếp tục.");
       return;
     }
 
     const media = await MediaLibrary.getAssetsAsync({
-      mediaType: "photo",
-      first: 100, // Lấy tối đa 100 ảnh
+      mediaType: ["photo", "video"],
+      first: 500,
       sortBy: MediaLibrary.SortBy.creationTime,
     });
 
-    if (media.assets.length > 0) {
-      const images = await Promise.all(
-        media.assets.map(async (asset) => {
+    const files = await Promise.all(
+      media.assets.map(async (asset) => {
+        try {
           const assetInfo = await MediaLibrary.getAssetInfoAsync(asset.id);
+          let uri = assetInfo.localUri;
+
+          if (!uri || !uri.startsWith("file://")) {
+            const assetExport = await MediaLibrary.createAssetAsync(asset.uri);
+            uri = assetExport.uri;
+          }
+
+          // ✅ Copy video về thư mục app để đảm bảo quyền truy cập
+          let usableUri = uri;
+          if (asset.mediaType === "video") {
+            const fileName = uri.split("/").pop();
+            const targetUri = FileSystem.documentDirectory + fileName;
+            await FileSystem.copyAsync({
+              from: uri,
+              to: targetUri,
+            });
+            usableUri = targetUri;
+          }
+
           return {
             id: asset.id,
-            image: assetInfo.localUri || asset.uri,
+            uri: usableUri,
+            image: usableUri,
+            type: asset.mediaType,
+            duration: asset.duration || 0,
           };
-        })
-      );
-      setImageData(images);
-    }
+        } catch (err) {
+          console.error("❌ Lỗi khi xử lý media:", err);
+          return null;
+        }
+      })
+    );
+
+    const filtered = files.filter((item) => item && item.uri);
+    console.log("✅ Loaded media:", filtered);
+    setImageData(filtered);
   };
 
   const sendSelectedImages = () => {
-    const newMessages = isSelectedImage.map((image) => ({
-      id: Date.now().toString() + Math.random(),
-      type: "image",
-      imageUri: image.image,
-      sender: "me",
-      time: new Date().toLocaleTimeString("en-GB", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      timestamp: new Date().toISOString(),
-    }));
-
-    setMessages((prevMessages) => [...prevMessages, ...newMessages]);
+    // isSelectedImage.forEach((media) => {
+    //   console.log(`[Selected] ${media.type}: ${media.uri}`);
+    // });
+    if (isSelectedImage.length === 1) {
+      const item = isSelectedImage[0];
+      const newMessage = {
+        id: Date.now().toString(),
+        type: item.type === "photo" ? "image" : "video",
+        imageUri: item.type === "photo" ? item.uri : undefined,
+        uri: item.type === "video" ? item.uri : undefined,
+        duration: item.duration || 0,
+        sender: "me",
+        time: new Date().toLocaleTimeString("en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        timestamp: new Date().toISOString(),
+      };
+      setMessages((prevMessages) => [...prevMessages, newMessage]);
+    } else if (isSelectedImage.length > 1) {
+      const mediaList = isSelectedImage.map((item) => ({
+        uri: item.uri,
+        type: item.type,
+        duration: item.duration || 0,
+      }));
+      const groupMessage = {
+        id: Date.now().toString(),
+        type: "groupMedia",
+        mediaList,
+        sender: "me",
+        time: new Date().toLocaleTimeString("en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        timestamp: new Date().toISOString(),
+      };
+      setMessages((prevMessages) => [...prevMessages, groupMessage]);
+    }
     setSelectedImage([]);
   };
+
+  // Modal xem ảnh
   const viewImage = (imageObj) => {
     setPreviewImage(imageObj);
     setPreviewVisible(true);
   };
 
+  // Tính toán thời gian lúc gửi
   const calculateTimeSent = (timestamp) => {
     const now = new Date();
     const sentTime = new Date(timestamp);
     const diffInMinutes = Math.floor((now - sentTime) / (1000 * 60));
     return diffInMinutes === 0 ? "Vừa xong" : `${diffInMinutes} phút trước`;
   };
+  // Download image
   const handleDownloadImage = async () => {
     try {
       const { status } = await MediaLibrary.requestPermissionsAsync();
@@ -446,6 +515,81 @@ const ChatScreen = ({ route, navigation }) => {
       alert("Tải ảnh thất bại.");
     }
   };
+  // Download video
+  const handleDownloadVideo = async () => {
+    try {
+      const { status } = await MediaLibrary.requestPermissionsAsync();
+      if (status !== "granted") {
+        alert("Bạn cần cấp quyền truy cập thư viện để lưu video.");
+        return;
+      }
+
+      const videoUri = previewVideo.uri;
+      console.log("🔻 Đang tải video:", videoUri);
+
+      if (!videoUri || typeof videoUri !== "string") {
+        alert("Video không hợp lệ.");
+        return;
+      }
+
+      let localUri = videoUri;
+
+      // Nếu URI không nằm trong app storage, tải về
+      if (!videoUri.startsWith(FileSystem.documentDirectory)) {
+        const fileName = videoUri.split("/").pop();
+        const downloadPath = FileSystem.documentDirectory + fileName;
+
+        const downloadResumable = FileSystem.createDownloadResumable(
+          videoUri,
+          downloadPath
+        );
+
+        const { uri } = await downloadResumable.downloadAsync();
+        if (!uri) throw new Error("Tải video thất bại.");
+
+        localUri = uri;
+      }
+
+      await MediaLibrary.createAssetAsync(localUri);
+      alert("🎉 Đã lưu video vào thư viện!");
+    } catch (err) {
+      console.error("❌ Lỗi tải video:", err);
+      alert("Tải video thất bại.");
+    }
+  };
+
+  // Trường hợp gửi nhiều video, lướt sang video khác nếu thêm ref sẽ không còn lỗi không phát được video thứ 2 trở đi
+  const videoRefs = useRef({});
+  // Theo dõi index hiện tại bằng onViewableItemsChanged
+  const onViewableItemsChanged = useRef(({ viewableItems }) => {
+    if (viewableItems.length > 0) {
+      const current = viewableItems[0].index;
+      setGroupPreviewIndex(current);
+    }
+  }).current;
+  // Dừng tất cả video đang phát khác khi chuyển index
+  useEffect(() => {
+    const stopOtherVideos = async () => {
+      for (const key in videoRefs.current) {
+        const ref = videoRefs.current[key];
+        if (ref && Number(key) !== groupPreviewIndex) {
+          try {
+            const status = await ref.getStatusAsync();
+            if (status.isLoaded && status.isPlaying) {
+              await ref.pauseAsync();
+              await ref.setPositionAsync(0); // reset về đầu video
+            }
+          } catch (e) {
+            // console.warn("❌ Lỗi khi dừng video khác:", e);
+            // Vẫn gặp, nhưng không crash nên bỏ qua lỗi này
+          }
+        }
+      }
+    };
+    stopOtherVideos();
+  }, [groupPreviewIndex]);
+
+
 
   // ------------------------------------------------------------------
   // Choose Sticker Modal
@@ -791,7 +935,7 @@ const ChatScreen = ({ route, navigation }) => {
             ) : (
               <>
                 <Text>{item.text}</Text>
-                <Text style={{ fontSize: 12, color: "gray", marginTop: 7 }}>
+                <Text style={{ fontSize: 12, color: "gray", marginTop: 7, marginLeft: 3 }}>
                   {item.time}
                 </Text>
               </>
@@ -829,8 +973,132 @@ const ChatScreen = ({ route, navigation }) => {
               </>
             )}
           </TouchableOpacity>
+        ) : item.type === "video" ? (
+          <TouchableOpacity
+            style={[
+              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              selectedMessage?.id === item.id && {
+                borderColor: "#0c84ff",
+                borderWidth: 1.5,
+                shadowColor: "#0c84ff",
+                shadowOpacity: 0.3,
+                shadowRadius: 4,
+              },
+              { alignItems: "flex-start", marginVertical: 5, }]}
+            onPress={() => {
+              setPreviewVideo(item);
+              setVideoPreviewVisible(true);
+            }}
+            onLongPress={() => openPopup(item)}
+          >
+            {item.isRevoked ? (
+              <Text style={{ fontSize: 15, color: "gray" }}>
+                Tin nhắn đã được thu hồi
+              </Text>
+            ) : (
+              <>
+                <Video
+                  source={{ uri: item.uri?.split("#")[0] }}
+                  style={{
+                    width: 220,
+                    height: 220,
+                    borderRadius: 10,
+                    backgroundColor: "#000",
+                  }}
+                  resizeMode="contain"
+                  useNativeControls={true}
+                  shouldPlay={false}
+                  onError={(e) => console.log("📛 Video render error:", e)}
+                  onLoad={(status) =>
+                    console.log("✅ Chat Video loaded:", status)
+                  }
+                />
+                <Text style={{ fontSize: 12, color: "gray", marginTop: 5 }}>
+                  {item.time}
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+        ) : item.type === "groupMedia" ? (
+          <TouchableOpacity
+            style={{
+              alignItems: item.sender === "me" ? "flex-start" : "flex-end",
+              marginVertical: 5,
+            }}
+            onLongPress={() => openPopup(item)}
+          >
+            <View
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                justifyContent: "space-between",
+                alignItems: "flex-start",
+                maxWidth: 230,
+                padding: 5,
+                gap: 5,
+                backgroundColor: "cyan"
+              }}
+            >
+              {item.mediaList.map((media, index) => (
+                <TouchableOpacity
+                  key={index}
+                  onPress={() => {
+                    const allMedia = item.mediaList;
+                    const currentIndex = allMedia.findIndex((m) => m.uri === media.uri);
+                    setGroupPreviewImages(allMedia.map(photo => ({
+                      ...photo,
+                      timestamp: photo.timestamp || new Date().toISOString() 
+                    })));
+                    setGroupPreviewIndex(currentIndex >= 0 ? currentIndex : 0);
+                    setGroupPreviewVisible(true);
+                  }}
+                >
+                  {media.type === "photo" ? (
+                    <Image
+                      source={{ uri: media.uri }}
+                      style={{
+                        width: 70,
+                        height: 70,
+                        borderRadius: 8,
+                      }}
+                    />
+                  ) : (
+                    <View style={{ position: "relative" }}>
+                      <Video
+                        source={{ uri: media.uri }}
+                        style={{
+                          width: 70,
+                          height: 70,
+                          borderRadius: 8,
+                          backgroundColor: "#000",
+                        }}
+                        resizeMode="cover"
+                        shouldPlay={false}
+                      />
+                      <View
+                        style={{
+                          position: "absolute",
+                          top: 25,
+                          left: 25,
+                        }}
+                      >
+                        <AntDesign name="playcircleo" size={20} color="white" />
+                      </View>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              ))}
+            </View>
+            <Text style={{ fontSize: 12, color: "gray", marginTop: 5, left: 15 }}>
+              {item.time}
+            </Text>
+          </TouchableOpacity>
         ) : item.type === "sticker" ? (
           <TouchableOpacity
+            onPress={() => {
+              setPreviewVideo(item);
+              setVideoPreviewVisible(true);
+            }}
             onLongPress={() => openPopup(item)}
             style={[
               styles.imageMessageContainer,
@@ -980,7 +1248,7 @@ const ChatScreen = ({ route, navigation }) => {
           <View
             style={{
               position: "absolute",
-              bottom: -8,
+              bottom: -10,
               left: -12,
               backgroundColor: "transparent",
               borderRadius: 20,
@@ -1018,6 +1286,9 @@ const ChatScreen = ({ route, navigation }) => {
     }
   };
 
+  // Sent request friends
+  const [isFriendRequestSent, setIsFriendRequestSent] = useState(false);
+
   return (
     <View style={styles.container}>
       <KeyboardAvoidingView
@@ -1025,6 +1296,7 @@ const ChatScreen = ({ route, navigation }) => {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
       >
+        {/* Header */}
         <View>
           <View style={styles.headerContainer}>
             <View style={styles.headerLeftGroup}>
@@ -1037,7 +1309,7 @@ const ChatScreen = ({ route, navigation }) => {
                 />
               </TouchableOpacity>
 
-              <View style={{flexDirection: 'column', top: 10}}>
+              <View style={{ flexDirection: "column", top: 10 }}>
                 <TouchableOpacity>
                   <Text
                     style={{
@@ -1051,13 +1323,17 @@ const ChatScreen = ({ route, navigation }) => {
                   </Text>
                 </TouchableOpacity>
                 {/* Status when add user */}
-                <View style={{padding: 3, 
-                  width: 80, 
-                  borderRadius: 10,
-                   backgroundColor: "rgba(0, 0, 0, 0.2)",
-                   justifyContent: 'center',
-                   alignItems: 'center',}}>
-                 <Text style={{color: "#fff", fontSize: 12}}>NGƯỜI LẠ</Text>
+                <View
+                  style={{
+                    padding: 3,
+                    width: 80,
+                    borderRadius: 10,
+                    backgroundColor: "rgba(0, 0, 0, 0.2)",
+                    justifyContent: "center",
+                    alignItems: "center",
+                  }}
+                >
+                  <Text style={{ color: "#fff", fontSize: 12 }}>NGƯỜI LẠ</Text>
                 </View>
               </View>
             </View>
@@ -1096,65 +1372,95 @@ const ChatScreen = ({ route, navigation }) => {
           />
         ) : (
           <>
-          <View style={[styles.emptyContainer]}>
-            <View
-              style={{
-                width: "100%",
-                justifyContent: "center",
-                alignItems: "center",
-              }}
-            >
-              <View style={styles.defaultMessage}>
-                {/* Image Top */}
-                <View style={{ width: "100%", height: 100 }}>
-                  <Image source={item.coverImage} style={styles.defaultImage} />
-                </View>
-
-                {/* User Detail Bottom */}
-                <View style={{ width: "100%", flexDirection: "row" }}>
-                  {/* Avatar Left. OnPress = Full Profile */}
-                  <TouchableOpacity
-                    onPress={() =>
-                      navigation.navigate("OtherUserProfile", {
-                        otherData: item,
-                      })
-                    }
-                    style={{
-                      width: "25%",
-                      justifyContent: "flex-start",
-                      alignItems: "center",
-                      paddingVertical: 5,
-                    }}
-                  >
+            <View style={[styles.emptyContainer]}>
+              <View
+                style={{
+                  width: "100%",
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              >
+                <View style={styles.defaultMessage}>
+                  {/* Image Top */}
+                  <View style={{ width: "100%", height: 100 }}>
                     <Image
-                      source={item.image}
-                      style={{ width: 40, height: 40, borderRadius: 50 }}
+                      source={item.coverImage}
+                      style={styles.defaultImage}
                     />
-                  </TouchableOpacity>
+                  </View>
 
-                  {/* User Detail Right */}
-                  <View style={{ width: "65%", height: "100%" }}>
-                    <Text style={styles.userName}>{item.name}</Text>
-                    <Text style={styles.subMessage}>
-                      Let start this conversations with great stories!
-                    </Text>
+                  {/* User Detail Bottom */}
+                  <View style={{ width: "100%", flexDirection: "row" }}>
+                    {/* Avatar Left. OnPress = Full Profile */}
+                    <TouchableOpacity
+                      onPress={() =>
+                        navigation.navigate("OtherUserProfile", {
+                          otherData: item,
+                        })
+                      }
+                      style={{
+                        width: "25%",
+                        justifyContent: "flex-start",
+                        alignItems: "center",
+                        paddingVertical: 5,
+                      }}
+                    >
+                      <Image
+                        source={item.image}
+                        style={{ width: 40, height: 40, borderRadius: 50 }}
+                      />
+                    </TouchableOpacity>
+
+                    {/* User Detail Right */}
+                    <View style={{ width: "65%", height: "100%" }}>
+                      <Text style={styles.userName}>{item.name}</Text>
+                      <Text style={styles.subMessage}>
+                        Let start this conversations with great stories!
+                      </Text>
+                    </View>
                   </View>
                 </View>
               </View>
             </View>
-          </View>
-          {/* Sent request friends */}
-          <TouchableOpacity style={styles.requestContainer}
-          onPress={() => navigation.navigate("RequestFriendOnChat", {item})}
-          >
-                <Feather name="user-plus"
+            {/* Sent request friends */}
+            <TouchableOpacity
+              style={[
+                styles.requestContainer,
+                isFriendRequestSent && {
+                  backgroundColor: "#f2f2f2",
+                  opacity: 0.5,
+                },
+              ]}
+              onPress={
+                isFriendRequestSent
+                  ? null
+                  : () =>
+                      navigation.navigate("RequestFriendOnChat", {
+                        item,
+                        onRequestSent: () => setIsFriendRequestSent(true),
+                      })
+              }
+              activeOpacity={isFriendRequestSent ? 1 : 0.7} // Không hiệu ứng khi nhấn
+              disabled={isFriendRequestSent} // Ngăn click luôn
+            >
+              <Feather
+                name={isFriendRequestSent ? "" : "user-plus"}
                 size={20}
-                ></Feather>    
-                <Text style={{fontSize: 16}}>Kết bạn</Text>
-          </TouchableOpacity>
+                color={isFriendRequestSent ? "#888" : "#000"}
+              />
+              <Text
+                style={{
+                  fontSize: 16,
+                  color: isFriendRequestSent ? "#888" : "#000",
+                }}
+              >
+                {isFriendRequestSent ? "Đã gửi yêu cầu kết bạn" : "Kết bạn"}
+              </Text>
+            </TouchableOpacity>
           </>
         )}
 
+        {/* Trạng thái nhập */}
         {isTyping && (
           <Text style={styles.typingText}>
             {Platform.OS === "web"
@@ -1173,7 +1479,8 @@ const ChatScreen = ({ route, navigation }) => {
             isChooseStickerVisible && styles.shiftUp,
           ]}
         >
-          {isSelectedImage.length > 0 ? ( // Nếu có ảnh đã chọn, hiển thị UI mới
+          {/* // Nếu có ảnh đã chọn, hiển thị UI mới */}
+          {isSelectedImage.length > 0 ? (
             <View style={styles.selectedImageContainer}>
               <TouchableOpacity
                 onPress={() => setSelectedImage([])}
@@ -1238,6 +1545,7 @@ const ChatScreen = ({ route, navigation }) => {
                 }}
               />
 
+              {/* Nếu có tin nhắn trong TextInput, thay đổi Input container */}
               {newMessage.trim() === "" ? (
                 <>
                   <TouchableOpacity style={styles.iconButton}>
@@ -1509,7 +1817,7 @@ const ChatScreen = ({ route, navigation }) => {
             </View>
           )}
 
-          {/* Xem ảnh khi nhấn giữ */}
+          {/* Xem ảnh khi nhấn*/}
           {isPreviewVisible && (
             <Modal
               animationType="fade"
@@ -1589,6 +1897,137 @@ const ChatScreen = ({ route, navigation }) => {
                   source={{ uri: previewImage.imageUri }}
                   style={{ width: "100%", height: "100%" }}
                   resizeMode="contain"
+                />
+
+                {/* Overlay Bottom */}
+                <View style={styles.overlayBottom}>
+                  {/* Biểu tượng HD */}
+                  <TouchableOpacity
+                    style={{
+                      backgroundColor: "rgba(0, 0, 0, 0.1)",
+                      padding: 4,
+                      borderRadius: 5,
+                      borderColor: "white",
+                      borderWidth: 0.5,
+                      width: "10%",
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: "white",
+                        fontSize: 13,
+                        fontWeight: "500",
+                        textAlign: "center",
+                      }}
+                    >
+                      HD
+                    </Text>
+                  </TouchableOpacity>
+
+                  {/* 3 nút bày tỏ cảm xúc */}
+                  <View style={styles.reactionContainer}>
+                    <TouchableOpacity style={styles.reactionButton}>
+                      <AntDesign name="like1" size={20} color="white" />
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.reactionButton}>
+                      <AntDesign name="heart" size={20} color="white" />
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.reactionButton}>
+                      <AntDesign name="star" size={20} color="white" />
+                    </TouchableOpacity>
+                  </View>
+
+                  {/* Nút chuyển tiếp tin nhắn */}
+                  <TouchableOpacity style={styles.forwardButton}>
+                    <Entypo name="forward" size={25} color="black" />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </Modal>
+          )}
+
+          {/* Xem video khi nhấn */}
+          {isVideoPreviewVisible && previewVideo && (
+            <Modal
+              animationType="fade"
+              transparent={true}
+              visible={isVideoPreviewVisible}
+              onRequestClose={() => setVideoPreviewVisible(false)}
+            >
+              <View style={styles.previewContainer}>
+                {/* Header */}
+                <View style={styles.overlayTop}>
+                  <TouchableOpacity
+                    style={styles.goBackButton}
+                    onPress={() => setVideoPreviewVisible(false)}
+                  >
+                    <AntDesign name="left" size={20} color="#fff" />
+                  </TouchableOpacity>
+
+                  {/* Thông tin người gửi */}
+                  <View
+                    style={{
+                      width: "60%",
+                      height: "100%",
+                      justifyContent: "flex-end",
+                      alignItems: "flex-start",
+                    }}
+                  >
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        gap: 10,
+                        alignItems: "center",
+                      }}
+                    >
+                      {/* Avatar người gửi */}
+                      <View
+                        style={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: 50,
+                          overflow: "hidden",
+                        }}
+                      >
+                        <Image
+                          source={item.image}
+                          style={{ width: 40, height: 40, borderRadius: 50 }}
+                        />
+                      </View>
+                      {/* Thông tin người gửi và thời gian gửi */}
+                      <View>
+                        <Text style={styles.senderInfo}>{item.name}</Text>
+                        <Text style={styles.timeSent}>
+                          {calculateTimeSent(previewVideo.timestamp)}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+
+                  {/* Tải xuống */}
+                  <TouchableOpacity
+                    style={styles.downloadButton}
+                    onPress={handleDownloadVideo}
+                  >
+                    <AntDesign name="download" size={22} color="#fff" />
+                  </TouchableOpacity>
+
+                  <TouchableOpacity style={styles.downloadButton}>
+                    <MaterialCommunityIcons
+                      name="dots-vertical"
+                      size={25}
+                      color="#fff"
+                    />
+                  </TouchableOpacity>
+                </View>
+
+                {/* Video full */}
+                <Video
+                  source={{ uri: previewVideo.uri }}
+                  style={{ width: "100%", height: "100%" }}
+                  resizeMode="contain"
+                  useNativeControls
+                  shouldPlay
                 />
 
                 {/* Overlay Bottom */}
@@ -1807,6 +2246,193 @@ const ChatScreen = ({ route, navigation }) => {
             </Animated.View>
           </TouchableOpacity>
         </Modal>
+
+        {/* Xem ảnh nhóm */}
+        {groupPreviewVisible && (
+          <Modal
+            animationType="fade"
+            transparent={false}
+            visible={groupPreviewVisible}
+            onRequestClose={() => setGroupPreviewVisible(false)}
+          >
+            <View style={styles.previewContainer}>
+              {/* Header */}
+              <View style={styles.overlayTop}>
+                <TouchableOpacity
+                  style={styles.goBackButton}
+                  onPress={() => setGroupPreviewVisible(false)}
+                >
+                  <AntDesign name="left" size={20} color="#fff" />
+                </TouchableOpacity>
+
+                {/* Thông tin người gửi */}
+                <View
+                  style={{
+                    width: "60%",
+                    height: "100%",
+                    justifyContent: "flex-end",
+                    alignItems: "flex-start",
+                  }}
+                >
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      gap: 10,
+                      alignItems: "center",
+                    }}
+                  >
+                    {/* Avatar người gửi */}
+                    <View
+                      style={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: 50,
+                        overflow: "hidden",
+                      }}
+                    >
+                      <Image
+                        source={item.image}
+                        style={{ width: 40, height: 40, borderRadius: 50 }}
+                      />
+                    </View>
+                    {/* Thông tin người gửi và thời gian gửi */}
+                    <View>
+                      <Text style={styles.senderInfo}>{item.name}</Text>
+                      <Text style={styles.timeSent}>
+                        {/* Tính thời gian gửi nhiều ảnh */}
+                        {groupPreviewImages[groupPreviewIndex]?.timestamp
+                          ? calculateTimeSent(
+                              groupPreviewImages[groupPreviewIndex].timestamp
+                            )
+                          : "Vừa xong"}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+
+                {/* Tải xuống */}
+                <TouchableOpacity
+                  style={styles.downloadButton}
+                  // onPress={handleDownloadVideo}
+                >
+                  <AntDesign name="download" size={22} color="#fff" />
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.downloadButton}>
+                  <MaterialCommunityIcons
+                    name="dots-vertical"
+                    size={25}
+                    color="#fff"
+                  />
+                </TouchableOpacity>
+              </View>
+
+              <FlatList
+                data={groupPreviewImages}
+                horizontal
+                pagingEnabled
+                initialScrollIndex={groupPreviewIndex}
+                onViewableItemsChanged={onViewableItemsChanged}
+                viewabilityConfig={{ itemVisiblePercentThreshold: 80 }}
+                getItemLayout={(data, index) => ({
+                  length: Dimensions.get("window").width,
+                  offset: Dimensions.get("window").width * index,
+                  index,
+                })}
+                keyExtractor={(item, index) => `${item.uri}_${index}`}
+                renderItem={({ item, index }) => (
+                  <View
+                    style={{
+                      width: Dimensions.get("window").width,
+                      height: Dimensions.get("window").height,
+                      justifyContent: "center",
+                      alignItems: "center",
+                      backgroundColor: "black",
+                    }}
+                  >
+                    {item.type === "photo" ? (
+                      <Image
+                        source={{ uri: item.uri }}
+                        style={{ width: "100%", height: "100%" }}
+                        resizeMode="contain"
+                      />
+                    ) : (
+                      <Video
+                        ref={(ref) => {
+                          if (ref) videoRefs.current[index] = ref;
+                        }}
+                        source={{ uri: item.uri }}
+                        style={{ width: "100%", height: "100%" }}
+                        resizeMode="contain"
+                        useNativeControls
+                        shouldPlay={index === groupPreviewIndex}
+                        onPlaybackStatusUpdate={(status) => {
+                          if (status.didJustFinish) {
+                            // Để phát lại được
+                            const ref = videoRefs.current[index];
+                            if (ref) {
+                              ref.setPositionAsync(0);
+                            }
+                          }
+                        }}
+                        onError={(e) =>
+                          console.log("❌ Lỗi khi phát video trong groupPreview:", e)
+                        }
+                        onLoad={(status) =>
+                          console.log("✅ Đã load video trong groupPreview:", status)
+                        }
+                      />
+                    )}
+                  </View>
+                )}
+              />
+
+              {/* Overlay Bottom */}
+              <View style={styles.overlayBottom}>
+                {/* Biểu tượng HD */}
+                <TouchableOpacity
+                  style={{
+                    backgroundColor: "rgba(0, 0, 0, 0.1)",
+                    padding: 4,
+                    borderRadius: 5,
+                    borderColor: "white",
+                    borderWidth: 0.5,
+                    width: "10%",
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: "white",
+                      fontSize: 13,
+                      fontWeight: "500",
+                      textAlign: "center",
+                    }}
+                  >
+                    HD
+                  </Text>
+                </TouchableOpacity>
+
+                {/* 3 nút bày tỏ cảm xúc */}
+                <View style={styles.reactionContainer}>
+                  <TouchableOpacity style={styles.reactionButton}>
+                    <AntDesign name="like1" size={20} color="white" />
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.reactionButton}>
+                    <AntDesign name="heart" size={20} color="white" />
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.reactionButton}>
+                    <AntDesign name="star" size={20} color="white" />
+                  </TouchableOpacity>
+                </View>
+
+                {/* Nút chuyển tiếp tin nhắn */}
+                <TouchableOpacity style={styles.forwardButton}>
+                  <Entypo name="forward" size={25} color="black" />
+                </TouchableOpacity>
+              </View>
+            </View>
+          </Modal>
+        )}
 
         <StatusBar style="auto" />
       </KeyboardAvoidingView>
@@ -2073,7 +2699,7 @@ const styles = StyleSheet.create({
     padding: 5,
     borderRadius: 10,
     maxWidth: "80%",
-    alignItems: "center",
+    alignItems: "flex-start",
   },
   chooseImageButton: {
     backgroundColor: "#E5F6FF",

@@ -1,11 +1,15 @@
 import React from "react";
 import { Image, TouchableOpacity, View, StyleSheet, Text } from "react-native";
+import { Video } from "expo-av";
 
 const ChooseImageItem = ({ item, selectedImages, setSelectedImages }) => {
-  if (item.id === 1) {
+  if (item.id === 1 && item.type === "photo") {
     return (
       <TouchableOpacity style={styles.captureButton} onPress={() => console.log("Chụp ảnh")}>
-        <Image source={{ uri: "https://cdn-icons-png.flaticon.com/512/685/685655.png" }} style={styles.cameraIcon} />
+        <Image
+          source={{ uri: "https://cdn-icons-png.flaticon.com/512/685/685655.png" }}
+          style={styles.cameraIcon}
+        />
         <Text style={styles.captureText}>Chụp ảnh</Text>
       </TouchableOpacity>
     );
@@ -24,12 +28,39 @@ const ChooseImageItem = ({ item, selectedImages, setSelectedImages }) => {
 
   return (
     <TouchableOpacity style={styles.imageItem}>
-      <Image source={{ uri: item.image }} style={styles.image} />
-      <View style={[styles.image, {position: "absolute", backgroundColor: "rgba(0, 0, 0, 0.2)"}]}></View>
-      
-      
+      {item.type === "video" ? (
+        <>
+          <Video
+            source={{ uri: item.uri.split("#")[0] }}
+            style={styles.image}
+            isMuted={true}
+            shouldPlay={false}
+            resizeMode="cover"
+            useNativeControls={false}
+            onError={(e) => console.log("📛 Video error:", e)}
+            onLoad={(status) => console.log("✅ Video loaded:", status)}
+          />
+          <View style={styles.durationContainer}>
+            <Text style={styles.durationText}>
+              🎬 {Math.floor(item.duration)}s
+            </Text>
+          </View>
+        </>
+      ) : (
+        <Image source={{ uri: item.image }} style={styles.image} />
+      )}
 
-      <TouchableOpacity style={[styles.checkBox, isSelected && styles.checked]} onPress={handleSelect}>
+      <View
+        style={[
+          styles.image,
+          { position: "absolute", backgroundColor: "rgba(0, 0, 0, 0.2)" },
+        ]}
+      />
+
+      <TouchableOpacity
+        style={[styles.checkBox, isSelected && styles.checked]}
+        onPress={handleSelect}
+      >
         {isSelected && <Text style={styles.selectedText}>{index}</Text>}
       </TouchableOpacity>
 
@@ -66,18 +97,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     position: "relative",
     pointerEvents: "box-none",
-    margin: 3
+    margin: 3,
   },
   image: {
     width: "100%",
     height: "100%",
-    zIndex:0
+    zIndex: 0,
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(0, 0, 0, 0.5)",
     borderRadius: 8,
-    zIndex: 1
+    zIndex: 1,
   },
   checkBox: {
     width: 24,
@@ -99,5 +130,19 @@ const styles = StyleSheet.create({
   selectedText: {
     color: "white",
     fontWeight: "bold",
+  },
+  durationContainer: {
+    position: "absolute",
+    bottom: 5,
+    right: 5,
+    backgroundColor: "rgba(0,0,0,0.6)",
+    borderRadius: 4,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    zIndex: 2,
+  },
+  durationText: {
+    color: "#fff",
+    fontSize: 10,
   },
 });
