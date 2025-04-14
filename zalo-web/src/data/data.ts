@@ -25,49 +25,64 @@ export type UserProp = {
   avatar: string;
   background?: string;
   bio?: string;
-  phone?:string;
+  phone?: string;
 };
 
 export type CartMessageItemProps = {
   chatCard: ChatItemCard;
   onClick?: () => void;
 };
-export type ChatItem={
+
+export type Member = {
+  userID: number;
+  name: string;
+  avatar: string;
+  phone: string;
+};
+
+export type ChatItem = {
   background?: string;
   avatar?: string;
-  member : string[];
+  member: Member[];
   updateAt: string;
   createAt: string;
   nameChat: string;
   chatID: string;
-  memberWaitApproval:string[];
+  memberWaitApproval: Member[];
   typeChat: string;
-  type:string;
+  type: string;
   isDelete: boolean;
-  timeJoinChat:string;
-  timeLastRead:string;
-  isHidden:boolean;
-  isPin:boolean;
-  phone:boolean;
-  listMessage:MessageItem[];
-}
-export type MessageItem={
-  content:string;
-  replyMessageID?:string;
-  isPinned:boolean;
-  messageID:boolean;
-  isMessageRevoke:boolean;
-  chatID:string;
-  time:string;
-  phoneMemberDelete:string[];
-  phoneMemberReact:string[];
-  phoneSender:string;
-  type:string;
-} 
-export type DataNotFriend={
-  nameChat:string;
-  avata:string;
-}
+  timeJoinChat: string;
+  timeLastRead: string;
+  isHidden: boolean;
+  isPin: boolean;
+  phone: string;
+  listMessage: MessageItem[];
+};
+export type MessageItem = {
+  content: string;
+  replyMessageID?: ReplyMessageID;
+  isPinned: boolean;
+  messageID: boolean;
+  isMessageRevoke: boolean;
+  chatID: string;
+  time: string;
+  phoneMemberDelete: string[];
+  phoneMemberReact: Member[];
+  phoneSender: Member;
+  type: string;
+};
+export type ReplyMessageID = {
+  content: string;
+  messageID: string;
+  isMessageRevoke: boolean;
+  time: string;
+  type: string;
+};
+export type DataNotFriend = {
+  nameChat: string;
+  avata: string;
+};
 // export const cartMessages: CartMessageItemProps[] = [
 //   {
 //     id: "1",

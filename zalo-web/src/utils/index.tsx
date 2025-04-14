@@ -12,4 +12,40 @@ function formatDateToDDMMYYYY(isoDateString: string): string {
   return `${day}/${month}/${year}`;
 }
 
-export { days, months, years, formatDateToDDMMYYYY };
+// tính thời gian hiển thị
+function calculateTimeDifference(inputTime: string): string {
+  const currentTime = new Date(); // Lấy thời gian hiện tại
+  const inputTimeDate = new Date(inputTime); // Chuyển thời gian đầu vào thành đối tượng Date
+
+  const timeDifference = currentTime.getTime() - inputTimeDate.getTime(); // Tính chênh lệch thời gian tính bằng mili giây
+
+  const hoursDifference = timeDifference / (1000 * 60 * 60); // Chuyển đổi mili giây thành giờ
+
+  if (hoursDifference < 24) {
+    // Nếu dưới 24 giờ, trả về số giờ đã qua
+    return `${Math.floor(hoursDifference)} hours ago`;
+  } else {
+    // Nếu hơn 24 giờ, trả về ngày tháng
+    const daysDifference = Math.floor(hoursDifference / 24); // Tính số ngày đã qua
+    const formattedDate = inputTimeDate.toLocaleDateString(); // Định dạng ngày tháng
+    return `${formattedDate}`;
+  }
+}
+
+// lấy 2 chữ đầu của tên
+const getInitials = (name: string) => {
+  return name
+    .split(" ")
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+};
+
+export {
+  days,
+  months,
+  years,
+  formatDateToDDMMYYYY,
+  calculateTimeDifference,
+  getInitials,
+};

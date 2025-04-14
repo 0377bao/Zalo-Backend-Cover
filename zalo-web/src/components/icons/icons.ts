@@ -18,7 +18,7 @@ import {
   IoSettings,
   IoSearchOutline,
   IoImageOutline,
-  IoWarningOutline
+  IoWarningOutline,
 } from "react-icons/io5";
 import {
   MdOutlineCloudQueue,
@@ -42,6 +42,7 @@ import {
   IoIosThumbsUp,
   IoMdArrowDropright,
   IoMdArrowDropdown,
+  IoMdSend,
 } from "react-icons/io";
 import {
   BsCameraVideo,
@@ -73,6 +74,7 @@ import { HiOutlineUser } from "react-icons/hi";
 import { BiSolidFileDoc } from "react-icons/bi";
 
 export {
+  IoMdSend,
   IoWarningOutline,
   MdBlock,
   PiUserList,

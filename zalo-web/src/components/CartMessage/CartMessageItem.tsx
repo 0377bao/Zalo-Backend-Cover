@@ -5,11 +5,14 @@ import { useDispatch, useSelector } from "react-redux";
 import { selectMessage } from "features/cartMessage/cartMessageSlice";
 import { RootState } from "app/store";
 import { CartMessageItemProps } from "data/data";
+import { calculateTimeDifference } from "utils";
 
 const cx = classNames.bind(styles);
 
 function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
   const dispatch = useDispatch();
+  // lấy user từ redux
+  const user = useSelector((state: RootState) => state.user);
 
   const selectedMessageId = useSelector(
     (state: RootState) => state.cartMessage.selectedMessageId
@@ -29,21 +32,31 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
     if (onClick) onClick();
   };
 
+  console.log(chatCard);
+
+  // so sánh để tìm người mình nhắn tin
+  const infoUser = chatCard.chatItem.member.find(
+    (item) => item.phone !== user?.phone
+  );
+  console.log("infoUser", infoUser);
+
   return (
     <div
       className={cx("cart-message-item-container", { selected: isSelected })}
       onClick={handleClick}
     >
-      <UserAvatar imgUrl={chatCard.chatItem.avatar + ""} />
+      <UserAvatar imgUrl={infoUser.avatar + ""} />
       <div className={cx("info", { highlighted: count > 0 })}>
-        <p className={cx("name")}>{chatCard.chatItem.nameChat}</p>
+        <p className={cx("name")}>{infoUser.name}</p>
         <span className={cx("content")}>
           {chatCard.chatItem.listMessage.at(0)?.content}
         </span>
       </div>
       <div className={cx("time-container", { highlighted: count > 0 })}>
         <p className={cx("time")}>
-          {chatCard.chatItem.listMessage.at(0)?.time}
+          {calculateTimeDifference(
+            chatCard.chatItem.listMessage.at(0)?.time + ""
+          )}
         </p>
         {count > 0 && (
           <div className={cx("count")}>{count > 5 ? "5+" : count}</div>

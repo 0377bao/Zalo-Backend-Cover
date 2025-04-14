@@ -13,6 +13,7 @@ import {
   IoImageOutline,
   IoIosSearch,
   IoIosThumbsUp,
+  IoMdSend,
   LuSticker,
   MdOutlineQuickreply,
   SlPaperClip,
@@ -30,6 +31,7 @@ import {
   setNotificationRequestSent,
 } from "features/notification/notificationSlice";
 import { i } from "react-router/dist/development/route-data-aSUFWnQ6";
+import { calculateTimeDifference } from "utils";
 
 const cx = classNames.bind(styles);
 
@@ -48,14 +50,8 @@ function RightMessage() {
   const chatItem = listChat.find(
     (chatItem) => chatItem.chatItem.chatID === selectedMessageId
   );
-  console.log("1" + chatItem);
-  let [dataNotFriend, setDataNotFriend] = React.useState<UserProp>({
-    avatar: "",
-    name: "123",
-    phone: "",
-    userID: 0,
-    dob: "",
-  });
+
+  let [dataNotFriend, setDataNotFriend] = React.useState<UserProp>();
 
   const notificationRequestSent = useSelector(
     (state: RootState) => state.notification.isNotificationRequestSent
@@ -66,8 +62,6 @@ function RightMessage() {
   const listFriend = useSelector(
     (state: RootState) => state.contactList.listFriend
   );
-  console.log("listFriendRequestSent", listFriendRequestSent);
-  console.log("listFriend", listFriend);
 
   // xử lý khi nhấn vào người dùng chưa kết bạn
   const handleClick = async () => {
@@ -125,6 +119,36 @@ function RightMessage() {
     (request) => request.receiver?.userID === dataNotFriend?.userID
   );
 
+  // so sánh để tìm người mình nhắn tin
+  const infoUser = chatItem?.chatItem.member.find(
+    (item) => item.phone !== currentUser?.phone
+  );
+  console.log("infoUser", infoUser);
+
+  const [messageText, setMessageText] = useState<string>("");
+
+  const [dataTest, setDataTest] = useState([
+    {
+      id: 1,
+      mesText: "Tôi",
+    },
+    {
+      id: 2,
+      mesText: "Bạn",
+    },
+    {
+      id: 2,
+      mesText: "Bạn",
+    },
+    {
+      id: 1,
+      mesText: "Tôi 2",
+    },
+    {
+      id: 2,
+      mesText: "Bạn 2",
+    },
+  ]);
   return (
     <div className={cx("wrapper")}>
       <div
@@ -136,19 +160,20 @@ function RightMessage() {
           <div className={cx("infor")}>
             <UserAvatar
               imgUrl={
-                chatItem
-                  ? chatItem.chatItem.avatar + ""
-                  : dataNotFriend.avatar + ""
+                chatItem ? infoUser?.avatar + "" : dataNotFriend?.avatar + ""
               }
             />
             <div className={cx("name-status")}>
               <p className={cx("name")}>
-                {chatItem ? chatItem.chatItem.nameChat : dataNotFriend?.name}
+                {chatItem ? infoUser?.name : dataNotFriend?.name}
               </p>
               {chatItem ? (
                 // can xu ly thoi gian
                 <p className={cx("status")}>
-                  Last seen {chatItem.chatItem.listMessage.at(0)?.time} ago
+                  Last seen{" "}
+                  {calculateTimeDifference(
+                    chatItem.chatItem.listMessage.at(0)?.time + ""
+                  )}
                 </p>
               ) : (
                 <p></p>
@@ -198,7 +223,19 @@ function RightMessage() {
           </div>
         )}
 
-        <div className={cx("message-view")}></div>
+        <div className={cx("message-view")}>
+          {dataTest.map((item) => (
+            <div
+              key={item.id}
+              className={cx("message-item", {
+                "view-left": item.id === 2,
+                "view-right": item.id === 1,
+              })}
+            >
+              <div className={cx("message-text")}>{item.mesText}</div>
+            </div>
+          ))}
+        </div>
 
         <div className={cx("chat-container")}>
           <div className={cx("chat-bar")}>
@@ -260,13 +297,25 @@ function RightMessage() {
                 target.style.height = "auto";
                 target.style.height = `${target.scrollHeight}px`;
               }}
+              value={messageText}
+              onChange={(e) => {
+                setMessageText(e.target.value);
+              }}
             />
             <div className={cx("icons")}>
               <div className={cx("icon")}>
                 <IconWrapper icon={GoSmiley} size={22} color="#000" />
               </div>
-              <div className={cx("icon")}>
-                <IconWrapper icon={IoIosThumbsUp} size={24} color="#F8A229" />
+              <div
+                className={cx("icon")}
+                onClick={() => {
+                  if (messageText.trim() !== "") {
+                    console.log("Sent message:", messageText);
+                    setMessageText("");
+                  }
+                }}
+              >
+                <IconWrapper icon={IoMdSend} size={24} color="#005AE0" />
               </div>
             </div>
           </div>

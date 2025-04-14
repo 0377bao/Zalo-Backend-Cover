@@ -21,6 +21,7 @@ function CartMessage() {
   const displayedMessages =
     activeTab === "unread" ? tempUnreadMessages : listChat;
 
+  // lấy danh sách chat từ api
   useEffect(() => {
     const fetchListChat = async () => {
       const response = await axiosInstance.get(

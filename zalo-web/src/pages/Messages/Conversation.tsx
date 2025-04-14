@@ -31,9 +31,11 @@ type ConversationProps = {
 };
 
 function Conversation({ messageId, dataNotFriend }: ConversationProps) {
+  const user = useSelector((state: RootState) => state.user) as UserProp;
   const listChat = useSelector(
     (state: RootState) => state.cartMessage.listChat
   );
+  console.log("listChat", listChat);
   let message;
   if (messageId) {
     message = listChat.find(
@@ -42,6 +44,12 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
   }
 
   console.log(message, "message");
+
+  // so sánh để tìm người mình nhắn tin
+  const infoUser = message?.chatItem.member.find(
+    (item) => item.phone !== user?.phone
+  );
+  console.log("infoUser", infoUser);
 
   const handleViewAll = (id: number) => {
     console.log(`View all clicked for ID: ${id}`);
@@ -56,10 +64,10 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
       <div className={cx("main")}>
         <div className={cx("header-info")}>
           <UserAvatar
-            imgUrl={message ? message.imgUrl : dataNotFriend?.avatar}
+            imgUrl={message ? infoUser.avatar : dataNotFriend?.avatar}
           />
           <div className={cx("name")}>
-            <p>{message ? message.name : dataNotFriend?.name}</p>
+            <p>{message ? infoUser.name : dataNotFriend?.name}</p>
             <div className={cx("icon")}>
               <IconWrapper icon={AiOutlineEdit} size={16} color="#000" />
             </div>
