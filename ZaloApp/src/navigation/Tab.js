@@ -52,6 +52,7 @@ const Tab = () => {
     console.log(sender);
     dispatch(decrease());
   });
+
   return (
     <TabNavigator.Navigator screenOptions={{ headerShown: false }}>
       <TabNavigator.Screen

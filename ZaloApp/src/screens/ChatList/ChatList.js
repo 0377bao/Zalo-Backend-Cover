@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import {
   View,
   Text,
@@ -16,6 +16,7 @@ import { OtherItem } from "../../components";
 
 const ChatList = ({ navigation }) => {
   const [activeTab, setActiveTab] = useState("Ưu tiên");
+
   return (
     <>
       <StatusBarIOS />

@@ -27,8 +27,10 @@ import { deEncodeUser } from "../../utilities/jwt/jwt";
 import axios from "axios";
 import { useDispatch } from "react-redux";
 import { getUser } from "../../redux/slice/UserReducer";
+import { useSocket } from "../../context/SocketProvider";
 
 const UpdateAccount = ({ navigation, route }) => {
+  const socket = useSocket();
   const [showPassWord, setShowPassWord] = useState({
     newPassword: false,
     newPasswordAgain: false,
@@ -100,6 +102,7 @@ const UpdateAccount = ({ navigation, route }) => {
 
         if (account.data.status === "OK") {
           const user = deEncodeUser(account.data.accessToken);
+          socket.emit("register", user.payload.userID);
           Alert.alert("Thông báo", "Tạo tài khoản thành công");
 
           // lưu dữ liệu vào redux và AsyncStorage

@@ -18,6 +18,7 @@ import { useSelector } from "react-redux";
 import axiosConfig from "../../../utilities/axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+
 const RequestFriendOnChat = ({ navigation, route }) => {
   const { item } = route.params;
   const userRedux = useSelector((state) => state.userSlice.value);
@@ -39,6 +40,7 @@ const RequestFriendOnChat = ({ navigation, route }) => {
           accessToken: user.accessToken,
           refreshToken: user.refreshToken,
         });
+        console.log(user);
       } catch (err) {
         console.log(err);
       }

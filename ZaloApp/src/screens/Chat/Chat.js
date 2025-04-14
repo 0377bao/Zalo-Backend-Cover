@@ -33,13 +33,21 @@ import * as FileSystem from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import Entypo from "react-native-vector-icons/Entypo";
 import * as DocumentPicker from "expo-document-picker";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import axiosConfig from "../../utilities/axios";
+import { useDispatch, useSelector } from "react-redux";
+import { getUser } from "../../redux/slice/UserReducer";
+
+import { useSocket } from "../../context/SocketProvider";
 
 const ChatScreen = ({ route, navigation }) => {
   const { item } = route.params;
+  // console.log("ChatScreen item:", item);
+  // console.log("Last message:", item.listMessage);
   const flatListRef = useRef(null);
   const [newMessage, setNewMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState(item.listMessage.map(item => item).reverse());
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   const [option, setOption] = useState({
@@ -52,6 +60,119 @@ const ChatScreen = ({ route, navigation }) => {
   const scrollToBottom = () => {
     if (flatListRef.current) {
       flatListRef.current.scrollToEnd({ animated: true });
+    }
+  };
+
+  // Lấy dữ liệu người dùng từ Redux
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.userSlice.value);
+  // console.log("User:", user);
+  const [userParsed, setUserParsed] = useState(null);
+
+  // Lấy dữ liệu người dùng từ AsyncStorage
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const userData = await AsyncStorage.getItem("userCurrent");
+
+        if (userData) {
+          const parsedUserData = JSON.parse(userData);
+          // console.log("Parsed User Data:", parsedUserData);
+          // Dispatch action to set user data in Redux store
+          setUserParsed(parsedUserData);
+          dispatch(getUser(parsedUserData));
+        } else {
+          console.log("No user data found in AsyncStorage.");
+        }
+      } catch (error) {
+        console.error("Error fetching user data from AsyncStorage:", error);
+      }
+    };
+    fetchUserData();
+  }, []);
+
+  // Format time
+  const formatUTC7 = (time) => {
+    const temp = new Date(time)
+      .toLocaleString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+      })
+      .split(",")[0];
+    const [hour, minutes, second] = temp.split(":").map(Number);
+    return `${hour}:${minutes > 10 ? minutes : "00"}`;
+  };
+
+  // init socket
+  const socket = useSocket();
+
+  // Lắng nghe tin nhắn đến từ socket server
+  useEffect(() => {
+    // if (!socket || !user?.phone) return;
+  
+    // Lắng nghe tin nhắn từ server
+    socket.on("There's an incoming message", (message) => {
+      console.log(`1`);
+      
+      if (
+        message.chatID === item.chatID &&
+        message.phoneSender?.phone !== user?.phone
+      ) {
+    
+        setMessages((prevMessages) => [
+          ...prevMessages,
+          {
+            ...message
+          },
+        ]);
+      }
+    });
+  
+    // Cleanup
+    // return () => {
+    //   socket.off("There's an incoming message");
+    // };
+  }, [socket, item.chatID, user?.phone]);
+
+  // Kiểm tra kết nối socket
+  useEffect(() => {
+    if (socket) {
+      console.log("🔌 Socket ID:", socket.id);
+
+      socket.on("connect", () => {
+        console.log("✅ Connected with ID:", socket.id);
+      });
+    }
+  }, [socket]);
+
+  // 4. Hàm gửi mọi loại tin nhắn
+  const sendMessageViaSocket = (messageContent) => {
+
+    const displayMessage = {
+      content: messageContent.text,
+      time: new Date().toISOString(),
+      phoneSender: {
+        userID : user.userID,
+        phone: user.phone,
+        name: user.name,
+        avatar: user.avatar,
+      },
+      type: "text",
+    };
+
+    setMessages((prev) => [...prev, displayMessage]);
+
+    if (socket && socket.connected) {
+      socket.emit("sent message", {
+        userID: user.userID,
+        time: displayMessage.time,
+        chatID: item.chatID,
+        content: messageContent.text,
+        phoneSender: user.phone,
+        type: "text",
+        token: userParsed.accessToken,
+      });
+    } else {
+      console.log("⚠️ Socket chưa kết nối");
     }
   };
 
@@ -235,20 +356,11 @@ const ChatScreen = ({ route, navigation }) => {
             ...prev,
             { messageId: uri, soundItem: newSound },
           ]);
-          setMessages((prevMessages) => [
-            ...prevMessages,
-            {
-              id: uri,
-              sender: "me",
-              type: "audio",
-              uri: uri,
-              time: new Date().toLocaleTimeString("en-GB", {
-                hour: "2-digit",
-                minute: "2-digit",
-              }),
-              duration: formattedDuration,
-            },
-          ]);
+          sendMessageViaSocket({
+            type: "audio",
+            uri,
+            duration: formattedDuration,
+          });
         }
       }
     } catch (err) {
@@ -349,7 +461,7 @@ const ChatScreen = ({ route, navigation }) => {
   // Preview video
   const [previewVideo, setPreviewVideo] = useState(null);
   const [isVideoPreviewVisible, setVideoPreviewVisible] = useState(false);
-    // Thêm chức năng xem ảnh nhóm, vuốt qua lại
+  // Thêm chức năng xem ảnh nhóm, vuốt qua lại
   const [groupPreviewVisible, setGroupPreviewVisible] = useState(false);
   const [groupPreviewImages, setGroupPreviewImages] = useState([]);
   const [groupPreviewIndex, setGroupPreviewIndex] = useState(0);
@@ -422,38 +534,24 @@ const ChatScreen = ({ route, navigation }) => {
     // });
     if (isSelectedImage.length === 1) {
       const item = isSelectedImage[0];
-      const newMessage = {
-        id: Date.now().toString(),
-        type: item.type === "photo" ? "image" : "video",
-        imageUri: item.type === "photo" ? item.uri : undefined,
-        uri: item.type === "video" ? item.uri : undefined,
+      const type = item.type === "photo" ? "image" : "video";
+
+      sendMessageViaSocket({
+        type,
+        imageUri: type === "image" ? item.uri : undefined,
+        uri: type === "video" ? item.uri : undefined,
         duration: item.duration || 0,
-        sender: "me",
-        time: new Date().toLocaleTimeString("en-GB", {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-        timestamp: new Date().toISOString(),
-      };
-      setMessages((prevMessages) => [...prevMessages, newMessage]);
+      });
     } else if (isSelectedImage.length > 1) {
       const mediaList = isSelectedImage.map((item) => ({
         uri: item.uri,
         type: item.type,
         duration: item.duration || 0,
       }));
-      const groupMessage = {
-        id: Date.now().toString(),
+      sendMessageViaSocket({
         type: "groupMedia",
         mediaList,
-        sender: "me",
-        time: new Date().toLocaleTimeString("en-GB", {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-        timestamp: new Date().toISOString(),
-      };
-      setMessages((prevMessages) => [...prevMessages, groupMessage]);
+      });
     }
     setSelectedImage([]);
   };
@@ -588,8 +686,6 @@ const ChatScreen = ({ route, navigation }) => {
     };
     stopOtherVideos();
   }, [groupPreviewIndex]);
-
-
 
   // ------------------------------------------------------------------
   // Choose Sticker Modal
@@ -771,17 +867,10 @@ const ChatScreen = ({ route, navigation }) => {
   };
 
   const sentSticker = (item) => {
-    const newStickerMessage = {
-      id: Date.now().toString(),
+    sendMessageViaSocket({
       type: "sticker",
       imageUri: item.image.uri,
-      sender: "me",
-      time: new Date().toLocaleTimeString("en-GB", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    };
-    setMessages((prevMessages) => [...prevMessages, newStickerMessage]);
+    });
   };
   // ------------------------------------------------------------------
   // Choose Document model
@@ -832,24 +921,14 @@ const ChatScreen = ({ route, navigation }) => {
               text: "Gửi",
               onPress: () => {
                 const newDocumentMessage = {
-                  id: Date.now().toString(),
                   type: "document",
                   uri: file.uri,
                   name: file.name,
-                  sender: "me",
                   mimeType: file.mimeType,
                   icon: getFileTypeIcon(file.mimeType),
-                  time: new Date().toLocaleTimeString("en-GB", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }),
                 };
 
-                setMessages((prevMessages) => {
-                  const updatedMessages = [...prevMessages, newDocumentMessage];
-                  console.log("Updated messages:", updatedMessages);
-                  return updatedMessages;
-                });
+                sendMessageViaSocket(newDocumentMessage);
               },
             },
           ]
@@ -907,7 +986,7 @@ const ChatScreen = ({ route, navigation }) => {
   const renderMessage = ({ item }) => (
     <View
       style={{
-        alignItems: item.sender === "me" ? "flex-end" : "flex-start",
+        alignItems: item.phoneSender.userID === user.userID ? "flex-end" : "flex-start",
         marginVertical: 5,
       }}
     >
@@ -918,8 +997,8 @@ const ChatScreen = ({ route, navigation }) => {
             onLongPress={() => openPopup(item)}
             style={[
               styles.messageContainer,
-              item.sender === "me" ? styles.myMessage : styles.otherMessage,
-              selectedMessage?.id === item.id && {
+              item.phoneSender.userID === user.userID ? styles.myMessage : styles.otherMessage,
+              selectedMessage?.id === item.messageID && {
                 borderColor: "#0c84ff",
                 borderWidth: 1.5,
                 shadowColor: "#0c84ff",
@@ -934,9 +1013,17 @@ const ChatScreen = ({ route, navigation }) => {
               </Text>
             ) : (
               <>
-                <Text>{item.text}</Text>
-                <Text style={{ fontSize: 12, color: "gray", marginTop: 7, marginLeft: 3 }}>
-                  {item.time}
+                {/* Thêm image */}
+                <Text>{item.content}</Text>
+                <Text
+                  style={{
+                    fontSize: 12,
+                    color: "gray",
+                    marginTop: 7,
+                    marginLeft: 3,
+                  }}
+                >
+                  {formatUTC7(item.time)}
                 </Text>
               </>
             )}
@@ -947,7 +1034,7 @@ const ChatScreen = ({ route, navigation }) => {
             onLongPress={() => openPopup(item)}
             style={[
               styles.imageMessageContainer,
-              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              item.phoneSender.userID === user.userID  ? styles.myMessage : styles.otherMessage,
               selectedMessage?.id === item.id && {
                 borderColor: "#0c84ff",
                 borderWidth: 1.5,
@@ -976,7 +1063,7 @@ const ChatScreen = ({ route, navigation }) => {
         ) : item.type === "video" ? (
           <TouchableOpacity
             style={[
-              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              item.phoneSender.userID === user.userID  ? styles.myMessage : styles.otherMessage,
               selectedMessage?.id === item.id && {
                 borderColor: "#0c84ff",
                 borderWidth: 1.5,
@@ -984,7 +1071,8 @@ const ChatScreen = ({ route, navigation }) => {
                 shadowOpacity: 0.3,
                 shadowRadius: 4,
               },
-              { alignItems: "flex-start", marginVertical: 5, }]}
+              { alignItems: "flex-start", marginVertical: 5 },
+            ]}
             onPress={() => {
               setPreviewVideo(item);
               setVideoPreviewVisible(true);
@@ -1022,7 +1110,7 @@ const ChatScreen = ({ route, navigation }) => {
         ) : item.type === "groupMedia" ? (
           <TouchableOpacity
             style={{
-              alignItems: item.sender === "me" ? "flex-start" : "flex-end",
+              alignItems: item.phoneSender.userID === user.userID  ? "flex-start" : "flex-end",
               marginVertical: 5,
             }}
             onLongPress={() => openPopup(item)}
@@ -1036,7 +1124,7 @@ const ChatScreen = ({ route, navigation }) => {
                 maxWidth: 230,
                 padding: 5,
                 gap: 5,
-                backgroundColor: "cyan"
+                backgroundColor: "cyan",
               }}
             >
               {item.mediaList.map((media, index) => (
@@ -1044,11 +1132,15 @@ const ChatScreen = ({ route, navigation }) => {
                   key={index}
                   onPress={() => {
                     const allMedia = item.mediaList;
-                    const currentIndex = allMedia.findIndex((m) => m.uri === media.uri);
-                    setGroupPreviewImages(allMedia.map(photo => ({
-                      ...photo,
-                      timestamp: photo.timestamp || new Date().toISOString() 
-                    })));
+                    const currentIndex = allMedia.findIndex(
+                      (m) => m.uri === media.uri
+                    );
+                    setGroupPreviewImages(
+                      allMedia.map((photo) => ({
+                        ...photo,
+                        timestamp: photo.timestamp || new Date().toISOString(),
+                      }))
+                    );
                     setGroupPreviewIndex(currentIndex >= 0 ? currentIndex : 0);
                     setGroupPreviewVisible(true);
                   }}
@@ -1089,7 +1181,9 @@ const ChatScreen = ({ route, navigation }) => {
                 </TouchableOpacity>
               ))}
             </View>
-            <Text style={{ fontSize: 12, color: "gray", marginTop: 5, left: 15 }}>
+            <Text
+              style={{ fontSize: 12, color: "gray", marginTop: 5, left: 15 }}
+            >
               {item.time}
             </Text>
           </TouchableOpacity>
@@ -1102,7 +1196,7 @@ const ChatScreen = ({ route, navigation }) => {
             onLongPress={() => openPopup(item)}
             style={[
               styles.imageMessageContainer,
-              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              item.phoneSender.userID === user.userID  ? styles.myMessage : styles.otherMessage,
               { backgroundColor: item.isRevoked ? "#d2effd" : "transparent" },
               selectedMessage?.id === item.id && {
                 borderColor: "#0c84ff",
@@ -1134,7 +1228,7 @@ const ChatScreen = ({ route, navigation }) => {
             onLongPress={() => openPopup(item)}
             style={[
               styles.documentMessageContainer,
-              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              item.phoneSender.userID === user.userID  ? styles.myMessage : styles.otherMessage,
               selectedMessage?.id === item.id && {
                 borderColor: "#0c84ff",
                 borderWidth: 1.5,
@@ -1186,7 +1280,7 @@ const ChatScreen = ({ route, navigation }) => {
               </>
             )}
           </TouchableOpacity>
-        ) : (
+        ) : item.type == "audio" && (
           <TouchableOpacity
             onLongPress={() => openPopup(item)}
             style={[
@@ -1197,7 +1291,7 @@ const ChatScreen = ({ route, navigation }) => {
                 alignItems: "center",
                 maxWidth: "80%",
               },
-              item.sender === "me" ? styles.myMessage : styles.otherMessage,
+              item.phoneSender.userID === user.userID  ? styles.myMessage : styles.otherMessage,
               selectedMessage?.id === item.id && {
                 borderColor: "#0c84ff",
                 borderWidth: 1.5,
@@ -1263,31 +1357,24 @@ const ChatScreen = ({ route, navigation }) => {
     </View>
   );
 
+  // Send text message
   const sendMessage = () => {
     if (newMessage.trim()) {
-      const newMsg = {
-        id: Date.now().toString(),
-        sender: "me",
-        type: "text",
+      sendMessageViaSocket({
         text: newMessage,
-        time: new Date().toLocaleTimeString("en-GB", {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      };
-      setMessages((prevMessages) => [...prevMessages, newMsg]);
+      });
       setNewMessage("");
-      setTimeout(() => {
-        flatListRef.current.scrollToIndex({
-          index: messages.length,
-          animated: true,
-        });
-      }, 100);
+      // setTimeout(() => {
+      //   flatListRef.current.scrollToIndex({
+      //     index: messages.length,
+      //     animated: true,
+      //   });
+      // }, 100);
     }
   };
 
-  // Sent request friends
-  const [isFriendRequestSent, setIsFriendRequestSent] = useState(false);
+  // Load 10 tin nhắn cũ từ db
+
 
   return (
     <View style={styles.container}>
@@ -1323,7 +1410,7 @@ const ChatScreen = ({ route, navigation }) => {
                   </Text>
                 </TouchableOpacity>
                 {/* Status when add user */}
-                <View
+                {/* <View
                   style={{
                     padding: 3,
                     width: 80,
@@ -1334,7 +1421,7 @@ const ChatScreen = ({ route, navigation }) => {
                   }}
                 >
                   <Text style={{ color: "#fff", fontSize: 12 }}>NGƯỜI LẠ</Text>
-                </View>
+                </View> */}
               </View>
             </View>
 
@@ -1423,7 +1510,7 @@ const ChatScreen = ({ route, navigation }) => {
               </View>
             </View>
             {/* Sent request friends */}
-            <TouchableOpacity
+            {/* <TouchableOpacity
               style={[
                 styles.requestContainer,
                 isFriendRequestSent && {
@@ -1456,7 +1543,7 @@ const ChatScreen = ({ route, navigation }) => {
               >
                 {isFriendRequestSent ? "Đã gửi yêu cầu kết bạn" : "Kết bạn"}
               </Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </>
         )}
 
@@ -2376,10 +2463,16 @@ const ChatScreen = ({ route, navigation }) => {
                           }
                         }}
                         onError={(e) =>
-                          console.log("❌ Lỗi khi phát video trong groupPreview:", e)
+                          console.log(
+                            "❌ Lỗi khi phát video trong groupPreview:",
+                            e
+                          )
                         }
                         onLoad={(status) =>
-                          console.log("✅ Đã load video trong groupPreview:", status)
+                          console.log(
+                            "✅ Đã load video trong groupPreview:",
+                            status
+                          )
                         }
                       />
                     )}

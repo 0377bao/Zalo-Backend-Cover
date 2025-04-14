@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -17,8 +17,10 @@ import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityI
 import SwipeableFlatList from "react-native-swipeable-list";
 import Feather from "react-native-vector-icons/Feather";
 LogBox.ignoreAllLogs();
-
-
+import axiosConfig from "../../utilities/axios/index";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useSocket } from "../../context/SocketProvider";
+import { useFocusEffect } from "@react-navigation/native";
 
 const ChatListItem = ({navigation}) => {
   const rowRefs = useRef({});
@@ -26,110 +28,119 @@ const ChatListItem = ({navigation}) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
 
-  const [data, setData] = useState([
-    {
-      key: 1,
-      name: "Cloud của tôi",
-      lastMessage: "[Hình ảnh]",
-      time: "20 phút",
-      unread: 0,
-      pinned: true,
-      image: require("../../../assets/img/ChatList/MyCloud/My_Cloud_Avt-removebg-preview.png"),
-      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
-      autoUnread: true,
-      numOfImage: 2,
-      numOfVideo: 1,
-    },
-    {
-      key: 2,
-      name: "User 1",
-      lastMessage: "Lorem ipsum dolor sit ...",
-      time: "10 giờ",
-      unread: 1,
-      pinned: true,
-      image: require("../../../assets/img/Profile/Default profile.jpg"),
-      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
-      autoUnread: false,
-    },
-    {
-      key: 3,
-      name: "User 2",
-      lastMessage: "Lorem ipsum dolor sit ...",
-      time: "10 giờ",
-      unread: 1,
-      pinned: false,
-      image: require("../../../assets/img/Profile/Default profile.jpg"),
-      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
-      autoUnread: false,
-    },
-    {
-      key: 4,
-      name: "User 3",
-      lastMessage: "Lorem ipsum dolor sit ...",
-      time: "10 giờ",
-      unread: 1,
-      pinned: false,
-      image: require("../../../assets/img/Profile/Default profile.jpg"),
-      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
-      autoUnread: false,
-    },
-    {
-      key: 5,
-      name: "User 5",
-      lastMessage: "Lorem ipsum dolor sit ...",
-      time: "21/22/23",
-      unread: 1,
-      pinned: false,
-      image: require("../../../assets/img/Profile/Default profile.jpg"),
-      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
-      autoUnread: false,
-    },
-    {
-      key: 6,
-      name: "User 6",
-      lastMessage: "Lorem ipsum dolor sit ...",
-      time: "21/22/23",
-      unread: 1,
-      pinned: false,
-      image: require("../../../assets/img/Profile/Default profile.jpg"),
-      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
-      autoUnread: false,
-    },
-    {
-      key: 7,
-      name: "User 7",
-      lastMessage: "Lorem ipsum dolor sit ...",
-      time: "21/22/23",
-      unread: 1,
-      pinned: false,
-      image: require("../../../assets/img/Profile/Default profile.jpg"),
-      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
-      autoUnread: false,
-    },
-    {
-      key: 8,
-      name: "User 8",
-      lastMessage: "Lorem ipsum dolor sit ...",
-      time: "21/22/23",
-      unread: 1,
-      pinned: false,
-      image: require("../../../assets/img/Profile/Default profile.jpg"),
-      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
-      autoUnread: false,
-    },
-    {
-      key: 9,
-      name: "User 9",
-      lastMessage: "Lorem ipsum dolor sit ...",
-      time: "21/22/23",
-      unread: 1,
-      pinned: false,
-      image: require("../../../assets/img/Profile/Default profile.jpg"),
-      coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
-      autoUnread: false,
-    },
+  const cloudItem = {
+    key: "cloud",
+    name: "Cloud của tôi",
+    lastMessage: "[Hình ảnh]",
+    time: "Vừa xong",
+    unread: 0,
+    pinned: true,
+    image: require("../../../assets/img/ChatList/MyCloud/My_Cloud_Avt-removebg-preview.png"),
+    coverImage: require("../../../assets/img/UserProfile/user_profile_bgExample.jpg"),
+    autoUnread: true,
+    numOfImage: 2,
+    numOfVideo: 1,
+  };
 
+  const [data, setData] = useState([
+    // {
+    //   key: 1,
+    //   name: "Cloud của tôi",
+    //   lastMessage: "[Hình ảnh]",
+    //   time: "20 phút",
+    //   unread: 0,
+    //   pinned: true,
+    //   image: require("../../../assets/img/ChatList/MyCloud/My_Cloud_Avt-removebg-preview.png"),
+    //   coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
+    //   autoUnread: true,
+    //   numOfImage: 2,
+    //   numOfVideo: 1,
+    // },
   ]);
+
+  const socket = useSocket();
+
+
+  const fetchFriends = useCallback(async () => {
+    try {
+      const userJson = await AsyncStorage.getItem("userCurrent");
+      const user = JSON.parse(userJson);
+      // console.log("User:", user);
+  
+      const res = await axiosConfig(user.accessToken).get(
+        `/chat-service/api/chat/get-group-chat/${user.phone}`
+      );
+  
+      if (res.data.status === "OK" && Array.isArray(res.data.listChat)) {
+        // console.log("Danh sách group chat:", res.data.listChat);
+  
+        const friendList = res.data.listChat.map((friend, index) => {
+
+          const isCurrentUserSender = friend.member?.[0]?.phone === user.phone;
+
+          const friendInfo = isCurrentUserSender
+            ? friend.member?.[1] 
+            : friend.member?.[0];
+          
+            // console.log("ChatID:", friend.chatID);
+
+          return {
+            key: index + 1,
+            name: friendInfo?.name,
+            lastMessage: friend.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
+            time: friend.listMessage?.[0]?.time || "Vừa xong",
+            unread: 0,
+            pinned: false,
+            image: { uri: friendInfo?.avatar || "default_uri" },
+            coverImage: require("../../../assets/img/UserProfile/user_profile_bgExample.jpg"),
+            autoUnread: false,
+            isSender: isCurrentUserSender,
+            userID: user.userID, 
+            chatID: friend.chatID,
+            listMessage: friend.listMessage,
+          };
+        });
+  
+        setData([cloudItem, ...friendList]);
+      }
+    } catch (err) {
+      console.log("Lỗi lấy danh sách bạn bè:", err.message);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchFriends();
+    }, [fetchFriends])
+  );
+  
+  useEffect(() => {
+    if (socket) {
+      socket.on("accept friend request", () => {
+        console.log("Bạn bè mới được chấp nhận");
+        fetchFriends();
+      });
+
+      socket.on("There's an incoming message", (message) => {
+        fetchFriends();
+      });
+    }
+  
+    // return () => {
+    //   if (socket) socket.off("accept friend request");
+    // };
+  }, [socket]);
+
+  const formatUTC7 = (time) => {
+    const temp = new Date(time)
+      .toLocaleString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+      })
+      .split(",")[0];
+    const [hour, minutes, second] = temp.split(":").map(Number);
+    return `${hour}:${minutes > 10 ? minutes : "00"}`;
+  };
+
 
   const handleMarkAsUnread = (itemKey) => {
     setData((prevData) =>
@@ -144,31 +155,25 @@ const ChatListItem = ({navigation}) => {
   };
 
   const renderQuickActions = ({ item }) => {
-    const isSpecialItem = item.key === 1 || item.name === "Cloud của tôi";
-    if (isSpecialItem) {
+    const isCloudItem = item.key === "cloud";
+  
+    if (isCloudItem) {
       return (
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "flex-end",
-            height: 80,
-          }}
-        >
+        <View style={{ flexDirection: "row", justifyContent: "flex-end", height: 80 }}>
           <TouchableOpacity
             onPress={() => handlePinToggle(item.key)}
             style={{
               backgroundColor: "#6939cd",
               padding: 15,
-              gap: 5,
               justifyContent: "center",
               alignItems: "center",
             }}
           >
             <MaterialCommunityIcons
               name={item.pinned ? "pin-off" : "pin"}
-              color={"#fff"}
+              color="#fff"
               size={20}
-            ></MaterialCommunityIcons>
+            />
             <Text style={{ color: "white" }}>
               {item.pinned ? "Bỏ ghim" : "Ghim"}
             </Text>
@@ -176,16 +181,14 @@ const ChatListItem = ({navigation}) => {
         </View>
       );
     }
-
+  
+    // Với các item bạn bè (không phải Cloud)
     return (
-      <View
-        style={{ flexDirection: "row", justifyContent: "flex-end", height: 80 }}
-      >
+      <View style={{ flexDirection: "row", justifyContent: "flex-end", height: 80 }}>
         <TouchableOpacity
           style={{
             backgroundColor: "#909398",
             padding: 15,
-            gap: 5,
             justifyContent: "center",
             alignItems: "center",
           }}
@@ -194,37 +197,32 @@ const ChatListItem = ({navigation}) => {
             setModalVisible(true);
           }}
         >
-          <Feather name="more-horizontal" color={"#fff"} size={20}></Feather>
+          <Feather name="more-horizontal" color="#fff" size={20} />
           <Text style={{ color: "white" }}>Thêm</Text>
         </TouchableOpacity>
+  
         <TouchableOpacity
           style={{
             backgroundColor: "#f40000",
             padding: 15,
-            gap: 5,
             justifyContent: "center",
             alignItems: "center",
           }}
         >
-          <Feather name="trash" color={"#fff"} size={20}></Feather>
+          <Feather name="trash" color="#fff" size={20} />
           <Text style={{ color: "white" }}>Xóa</Text>
         </TouchableOpacity>
+  
         <TouchableOpacity
-          onPress={() => {
-            handleMarkAsUnread(item.key);
-            if (rowRefs.current[item.key] && rowRefs.current[item.key].close) {
-              rowRefs.current[item.key].close();
-            }
-          }}
+          onPress={() => handleMarkAsUnread(item.key)}
           style={{
             backgroundColor: "#1068fe",
             padding: 15,
-            gap: 5,
             justifyContent: "center",
             alignItems: "center",
           }}
         >
-          <Feather name="message-circle" color={"#fff"} size={20}></Feather>
+          <Feather name="message-circle" color="#fff" size={20} />
           <Text style={{ color: "white" }}>Chưa đọc</Text>
         </TouchableOpacity>
       </View>
@@ -240,18 +238,37 @@ const ChatListItem = ({navigation}) => {
     );
   };
 
+  
+
   const renderItem = ({ item, navigation }) => {
-    const isSpecialItem = item.key === 1 || item.name === "Cloud của tôi";
+    const isSpecialItem = item.key === "cloud";
+
+    // console.log("Render item:", item);
+
     return (
       <TouchableOpacity
-        onPress={() => {
-          setData((prev) =>
-            prev.map((d) =>
-              d.key === item.key ? { ...d, unread: 0, autoUnread: false } : d
-            )
-          );
-          navigation.navigate("Chat", { item });
-          }}
+      onPress={async () => {
+        setData((prev) =>
+          prev.map((d) =>
+            d.key === item.key ? { ...d, unread: 0, autoUnread: false } : d
+          )
+        );
+      
+        const userJson = await AsyncStorage.getItem("userCurrent");
+        const user = JSON.parse(userJson);
+        console.log("User:", user);
+        // console.log("User:", user.userID);
+
+      
+        navigation.navigate("Chat", {
+          item: {
+            ...item,  
+            currentUserId: user.userID,     
+            chatID: item.chatID, 
+            listMessage: item.listMessage,    
+          },
+        });
+      }}
         ref={(ref) => (rowRefs.current[item.key] = ref)}
         style={[
           style.chatListItem,
@@ -307,7 +324,7 @@ const ChatListItem = ({navigation}) => {
                 alignItems: "center",
               }}
             >
-              <Text style={{ color: "#747373" }}>{item.time}</Text>
+              <Text style={{ color: "#747373" }}>{formatUTC7(item.time)}</Text>
             </View>
           </View>
 

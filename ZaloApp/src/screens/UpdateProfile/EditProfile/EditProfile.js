@@ -16,7 +16,7 @@ import axiosConfig from "../../../utilities/axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useDispatch } from "react-redux";
 import { getUser, updateUser } from "../../../redux/slice/UserReducer";
-import DateTimePicker from '@react-native-community/datetimepicker';
+// import DateTimePicker from '@react-native-community/datetimepicker';
 
 const EditProfile = ({navigation, route}) => {
   const user = useSelector((state) => state.userSlice.value);
@@ -187,14 +187,14 @@ const EditProfile = ({navigation, route}) => {
                 editable={false} 
                 onPressIn={() => setShowDatePicker(true)}
               />
-              {showDatePicker && (
+              {/* {showDatePicker && (
                 <DateTimePicker
                   value={dobProfile}
                   mode="date"
                   display="default"
                   onChange={changeDatePicker}
                 />
-              )}
+              )} */}
               <Feather name="edit-3" size={18} color="#888" />
             </View>
 
