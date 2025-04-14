@@ -41,6 +41,12 @@ function SearchBar() {
   const isInputFocused = useSelector(
     (state: RootState) => state.cartMessage.isInputFocused
   );
+  const listChat = useSelector(
+    (state: RootState) => state.cartMessage.listChat
+  );
+  const selectedMessageId = useSelector(
+    (state: RootState) => state.cartMessage.selectedMessageId
+  );
   const [searchText, setSearchText] = useState("");
   const [userFound, setUserFound] = useState<any | null>(null);
 
@@ -114,6 +120,14 @@ function SearchBar() {
             onClick={() => {
               dispatch(setSearchFocused(false));
               handleClear();
+              if (selectedMessageId) {
+                const selectedChat = listChat.find(
+                  (chat) => chat.chatItem.chatID === selectedMessageId
+                );
+                if(!selectedChat){
+                  dispatch(selectMessage(null));
+                }
+              }
             }}
           >
             <p>Đóng</p>

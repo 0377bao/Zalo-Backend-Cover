@@ -19,6 +19,7 @@ import { socketNotification } from "config/socketNotification";
 import {
   setNotification,
   setNotificationAccept,
+  setNotificationCancel,
   setNotificationRequest,
 } from "features/notification/notificationSlice";
 
@@ -50,6 +51,7 @@ function Sidebar() {
   const notification = useSelector(
     (state: RootState) => state.notification.isNotification
   );
+
 
   // fetch lại dữ liệu khi mobile thay đổi thông tin
   useEffect(() => {
@@ -122,7 +124,7 @@ function Sidebar() {
     // capaj nhap redux notification
     dispatch(setNotificationRequest(!notificationRequest));
   });
-  
+
   socketNotification.on(`Your friend request is declined`, (data: any) => {
     console.log("Lời mời kết bạn của bạn đã bị hủy");
     dispatch(setNotificationAccept(!notificationAccept));
@@ -131,6 +133,13 @@ function Sidebar() {
   socketNotification.on(`Your friend request is accepted`, (data: any) => {
     console.log("Lời mời kết bạn của bạn đã được chấp nhận");
     dispatch(setNotificationAccept(!notificationAccept));
+  });
+
+  socketNotification.on(`Your friend request is declined`, (data: any) => {
+    console.log("Lời mời kết bạn đã nhận bị thu hồi bởi");
+    dispatch(setNotification(false));
+    dispatch(setNotificationRequest(!notificationRequest));
+
   });
   return (
     <div className={cx("sidebar")}>

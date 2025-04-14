@@ -5,12 +5,14 @@ type NotificationSocket = {
   isNotificationAccept: boolean;
   isNotificationRequestSent: boolean;
   isNotification: boolean;
+  isNotificationCancel: boolean;
 };
 const initialState: NotificationSocket = {
   isNotificationRequest: false,
   isNotificationAccept: false,
   isNotificationRequestSent: false,
   isNotification: false,
+  isNotificationCancel: false,
 };
 const notificationSlice = createSlice({
   name: "notification",
@@ -28,6 +30,9 @@ const notificationSlice = createSlice({
     setNotification: (state, action: PayloadAction<boolean>) => {
       state.isNotification = action.payload;
     },
+    setNotificationCancel: (state, action: PayloadAction<boolean>) => {
+      state.isNotificationCancel = action.payload;
+    },
   },
 });
 export const {
@@ -35,5 +40,6 @@ export const {
   setNotificationRequest,
   setNotificationRequestSent,
   setNotification,
+  setNotificationCancel,
 } = notificationSlice.actions;
 export default notificationSlice.reducer;

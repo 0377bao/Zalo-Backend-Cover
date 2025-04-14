@@ -34,6 +34,8 @@ import { socketNotification } from "config/socketNotification";
 import { setNotificationRequestSent } from "features/notification/notificationSlice";
 import { calculateTimeDifference } from "utils";
 import { addMessageToChat } from "features/cartMessage/cartMessageSlice";
+import PopupNotification from "components/Popup/PopupNotification";
+import { FriendRequest } from "pages/Contacts/RightContact";
 
 const cx = classNames.bind(styles);
 
@@ -66,6 +68,21 @@ function RightMessage() {
   const listFriend = useSelector(
     (state: RootState) => state.contactList.listFriend
   );
+  const notificationRequestCancel = useSelector(
+    (state: RootState) => state.notification.isNotificationCancel
+  );
+
+  const [FriendRequestSents, setFriendRequestSents] = useState<FriendRequest[]>(
+    listFriendRequestSent
+  );
+  const [isClickAddFriend, setIsClickAddFriend] = useState(false);
+  const [isAddFriendFail, setIsAddFriendFail] = useState(false);
+  // popup thông báo
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [popupMessage, setPopupMessage] = useState("");
+  const [popupType, setPopupType] = useState<
+    "success" | "error" | "info" | "confirm"
+  >("info");
 
   // xử lý khi nhấn vào người dùng chưa kết bạn
   const handleClick = async () => {
@@ -85,8 +102,35 @@ function RightMessage() {
     }
   }, [selectedMessageId]);
 
+  useEffect(() => {
+    console.log(1);
+    setFriendRequestSents([
+      ...listFriendRequestSent,
+      {
+        receiver: dataNotFriend,
+      },
+    ]);
+  }, [isClickAddFriend]);
+  console.log(notificationRequestCancel);
+  useEffect(() => {
+    if (isAddFriendFail) {
+      setFriendRequestSents(
+        listFriendRequestSent.filter(
+          (item) => item.receiver?.userID !== dataNotFriend?.userID
+        )
+      );
+      console.log(dataNotFriend);
+      console.log("FriendRequestSents", FriendRequestSents);
+    }
+  }, [dataNotFriend]);
+  useEffect(() => {
+    if (notificationRequestCancel) {
+      setIsAddFriendFail(true);
+    }
+  }, [notificationRequestCancel]);
   // nhấn nút gửi yêu cầu kết bạn
   const handleRequestFriend = async () => {
+    setIsClickAddFriend(!isClickAddFriend);
     setIsAddFriend(true);
     console.log("Gửi yêu cầu kết bạn");
     // Gửi yêu cầu kết bạn đến server hoặc thực hiện hành động khác ở đây
@@ -108,7 +152,10 @@ function RightMessage() {
     // cap nhap redux
     dispatch(setNotificationRequestSent(!notificationRequestSent));
     // Optional: Thông báo UI
-    alert(`Đã gửi lời mời kết bạn đến ${dataNotFriend?.name}`);
+    // alert(`Đã gửi lời mời kết bạn đến ${dataNotFriend?.name}`);
+    setPopupMessage(`Đã gửi lời mời kết bạn đến ${dataNotFriend?.name}`);
+    setPopupType("success");
+    setIsPopupOpen(true);
   };
 
   // kiểm tra người dùng đã kết bạn hay chưa
@@ -117,7 +164,7 @@ function RightMessage() {
   );
 
   // kiểm tra người dùng đã gửi yêu cầu kết bạn hay chưa
-  const isRequestSent = listFriendRequestSent.some(
+  const isRequestSent = FriendRequestSents.some(
     (request) => request.receiver?.userID === dataNotFriend?.userID
   );
 
@@ -467,6 +514,14 @@ function RightMessage() {
       {isConversationVisible && !dataNotFriend && (
         <Conversation messageId={chatItem?.chatItem.chatID} />
       )}
+
+      {/* Hiển thị thông báo popup */}
+      <PopupNotification
+        message={popupMessage}
+        type={popupType}
+        isOpen={isPopupOpen}
+        onClose={() => setIsPopupOpen(false)}
+      />
     </div>
   );
 }

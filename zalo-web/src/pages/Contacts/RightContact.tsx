@@ -19,11 +19,11 @@ import {
   setListFriend,
   setListFriendRequestSent,
 } from "features/contact/contactListSlice";
-import { setNotification } from "features/notification/notificationSlice";
+import { setNotification, setNotificationCancel } from "features/notification/notificationSlice";
 
 const cx = classNames.bind(styles);
 
-type FriendRequest = {
+export type FriendRequest = {
   receiver?: UserProp;
   sender?: UserProp;
   message?: string;
@@ -53,6 +53,9 @@ function RightContact() {
   );
   const notificationRequestSent = useSelector(
     (state: RootState) => state.notification.isNotificationRequestSent
+  );
+  const notificationRequestCancel = useSelector(
+    (state: RootState) => state.notification.isNotificationCancel
   );
   const [phoneAccount, setPhoneAccount] = useState<string>("");
 
@@ -197,14 +200,25 @@ function RightContact() {
   }, [notificationRequestSent, notificationAccept]);
 
   // xử lý thu hồi lời mời kết bạn
-  const handleWithdrawFriendRequest = async (requestId: number | undefined) => {
+  const handleWithdrawFriendRequest = async (
+    requestId: number | undefined,
+    senderId: number | undefined,
+    receiverId: number | undefined
+  ) => {
     try {
       const response = await axiosInstance.post(
         `/user-service/api/friend/cancleFriend/${user?.userID}`,
         { requestId: requestId }
       );
       console.log("Đã thu hồi lời mời kết bạn:", response.data);
-
+      // Gửi thông báo thu hồi lời mời kết bạn qua socket
+      if (user?.userID && requestId) {
+        socketNotification.emit("cancel friend request", {
+          senderID: senderId,
+          receiverID: receiverId,
+        });
+      }
+      dispatch(setNotificationCancel(!notificationRequestCancel))
       // Cập nhật lại danh sách lời mời đã gửi sau khi thu hồi
       getFriendRequestSent(user?.userID).then((data) => {
         setFriendRequestSent(data.listRequest);
@@ -342,7 +356,7 @@ function RightContact() {
             <div className={cx("friend-request-list")}>
               {friendRequestSent && friendRequestSent.length > 0 ? (
                 friendRequestSent.map((request, index) => (
-                  <div className={cx("friend-request-item")}>
+                  <div className={cx("friend-request-item")} key={index}>
                     <div className={cx("header-item")}>
                       <UserAvatar
                         imgUrl={
@@ -358,9 +372,16 @@ function RightContact() {
                     </div>
 
                     <div className={cx("actions")}>
-                      <button className={cx("decline-button")} onClick={() => {
-                        handleWithdrawFriendRequest(request.requestId);
-                      }}>
+                      <button
+                        className={cx("decline-button")}
+                        onClick={() => {
+                          handleWithdrawFriendRequest(
+                            request.requestId,
+                            user?.userID,
+                            request.receiver?.userID
+                          );
+                        }}
+                      >
                         Thu hồi lời mời
                       </button>
                     </div>
