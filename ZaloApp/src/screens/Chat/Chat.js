@@ -47,7 +47,9 @@ const ChatScreen = ({ route, navigation }) => {
   const flatListRef = useRef(null);
   const [newMessage, setNewMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const [messages, setMessages] = useState(item.listMessage.map(item => item).reverse());
+  const [messages, setMessages] = useState(
+    item.listMessage.map((item) => item).reverse()
+  );
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   const [option, setOption] = useState({
@@ -108,25 +110,24 @@ const ChatScreen = ({ route, navigation }) => {
   // Lắng nghe tin nhắn đến từ socket server
   useEffect(() => {
     // if (!socket || !user?.phone) return;
-  
+
     // Lắng nghe tin nhắn từ server
     socket.on("There's an incoming message", (message) => {
       console.log(`1`);
-      
+
       if (
         message.chatID === item.chatID &&
         message.phoneSender?.phone !== user?.phone
       ) {
-    
         setMessages((prevMessages) => [
           ...prevMessages,
           {
-            ...message
+            ...message,
           },
         ]);
       }
     });
-  
+
     // Cleanup
     // return () => {
     //   socket.off("There's an incoming message");
@@ -146,12 +147,11 @@ const ChatScreen = ({ route, navigation }) => {
 
   // 4. Hàm gửi mọi loại tin nhắn
   const sendMessageViaSocket = (messageContent) => {
-
     const displayMessage = {
       content: messageContent.text,
       time: new Date().toISOString(),
       phoneSender: {
-        userID : user.userID,
+        userID: user.userID,
         phone: user.phone,
         name: user.name,
         avatar: user.avatar,
@@ -986,55 +986,122 @@ const ChatScreen = ({ route, navigation }) => {
   const renderMessage = ({ item }) => (
     <View
       style={{
-        alignItems: item.phoneSender.userID === user.userID ? "flex-end" : "flex-start",
+        alignItems:
+          item.phoneSender.userID === user.userID ? "flex-end" : "flex-start",
         marginVertical: 5,
       }}
     >
       <View style={{ position: "relative" }}>
         {/* Các loại tin nhắn */}
         {item.type === "text" ? (
-          <TouchableOpacity
-            onLongPress={() => openPopup(item)}
-            style={[
-              styles.messageContainer,
-              item.phoneSender.userID === user.userID ? styles.myMessage : styles.otherMessage,
-              selectedMessage?.id === item.messageID && {
-                borderColor: "#0c84ff",
-                borderWidth: 1.5,
-                shadowColor: "#0c84ff",
-                shadowOpacity: 0.3,
-                shadowRadius: 4,
-              },
-            ]}
-          >
-            {item.isRevoked ? (
-              <Text style={{ fontSize: 15, color: "gray" }}>
-                Tin nhắn đã được thu hồi
-              </Text>
-            ) : (
-              <>
-                {/* Thêm image */}
-                <Text>{item.content}</Text>
-                <Text
-                  style={{
-                    fontSize: 12,
-                    color: "gray",
-                    marginTop: 7,
-                    marginLeft: 3,
-                  }}
-                >
-                  {formatUTC7(item.time)}
-                </Text>
-              </>
-            )}
-          </TouchableOpacity>
+          item.phoneSender.userID !== user.userID ? (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-end",
+                maxWidth: "90%",
+              }}
+            >
+
+              {/* Avatar mini */}
+              <View
+                style={{
+                  width: 30,
+                  height: 30,
+                  backgroundColor: "cyan",
+                  borderRadius: 15,
+                  marginRight: 6,
+                }}
+              >
+                <Image source={{uri: item.phoneSender.avatar}}
+                style={{ width: 30, height: 30, borderRadius: 15 }}
+                />
+              </View>
+
+              <TouchableOpacity
+                onLongPress={() => openPopup(item)}
+                style={[
+                  styles.messageContainer,
+                  styles.otherMessage,
+                  selectedMessage?.id === item.messageID && {
+                    borderColor: "#0c84ff",
+                    borderWidth: 1.5,
+                    shadowColor: "#0c84ff",
+                    shadowOpacity: 0.3,
+                    shadowRadius: 4,
+                  },
+                ]}
+              >
+                {item.isRevoked ? (
+                  <Text style={{ fontSize: 15, color: "gray" }}>
+                    Tin nhắn đã được thu hồi
+                  </Text>
+                ) : (
+                  <View>
+                    <Text>{item.content}</Text>
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        color: "gray",
+                        marginTop: 7,
+                        marginLeft: 3,
+                      }}
+                    >
+                      {formatUTC7(item.time)}
+                    </Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={{ flexDirection: "row", justifyContent: "flex-end", width: "100%",
+              maxWidth: "90%",
+             }}>
+              <TouchableOpacity
+                onLongPress={() => openPopup(item)}
+                style={[
+                  styles.messageContainer,
+                  styles.myMessage,
+                  selectedMessage?.id === item.messageID && {
+                    borderColor: "#0c84ff",
+                    borderWidth: 1.5,
+                    shadowColor: "#0c84ff",
+                    shadowOpacity: 0.3,
+                    shadowRadius: 4,
+                  },
+                ]}
+              >
+                {item.isRevoked ? (
+                  <Text style={{ fontSize: 15, color: "gray" }}>
+                    Tin nhắn đã được thu hồi
+                  </Text>
+                ) : (
+                  <View>
+                    <Text>{item.content}</Text>
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        color: "gray",
+                        marginTop: 7,
+                        marginLeft: 3,
+                      }}
+                    >
+                      {formatUTC7(item.time)}
+                    </Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            </View>
+          )
         ) : item.type === "image" ? (
           <TouchableOpacity
             onPress={() => viewImage(item)}
             onLongPress={() => openPopup(item)}
             style={[
               styles.imageMessageContainer,
-              item.phoneSender.userID === user.userID  ? styles.myMessage : styles.otherMessage,
+              item.phoneSender.userID === user.userID
+                ? styles.myMessage
+                : styles.otherMessage,
               selectedMessage?.id === item.id && {
                 borderColor: "#0c84ff",
                 borderWidth: 1.5,
@@ -1063,7 +1130,9 @@ const ChatScreen = ({ route, navigation }) => {
         ) : item.type === "video" ? (
           <TouchableOpacity
             style={[
-              item.phoneSender.userID === user.userID  ? styles.myMessage : styles.otherMessage,
+              item.phoneSender.userID === user.userID
+                ? styles.myMessage
+                : styles.otherMessage,
               selectedMessage?.id === item.id && {
                 borderColor: "#0c84ff",
                 borderWidth: 1.5,
@@ -1110,7 +1179,10 @@ const ChatScreen = ({ route, navigation }) => {
         ) : item.type === "groupMedia" ? (
           <TouchableOpacity
             style={{
-              alignItems: item.phoneSender.userID === user.userID  ? "flex-start" : "flex-end",
+              alignItems:
+                item.phoneSender.userID === user.userID
+                  ? "flex-start"
+                  : "flex-end",
               marginVertical: 5,
             }}
             onLongPress={() => openPopup(item)}
@@ -1196,7 +1268,9 @@ const ChatScreen = ({ route, navigation }) => {
             onLongPress={() => openPopup(item)}
             style={[
               styles.imageMessageContainer,
-              item.phoneSender.userID === user.userID  ? styles.myMessage : styles.otherMessage,
+              item.phoneSender.userID === user.userID
+                ? styles.myMessage
+                : styles.otherMessage,
               { backgroundColor: item.isRevoked ? "#d2effd" : "transparent" },
               selectedMessage?.id === item.id && {
                 borderColor: "#0c84ff",
@@ -1228,7 +1302,9 @@ const ChatScreen = ({ route, navigation }) => {
             onLongPress={() => openPopup(item)}
             style={[
               styles.documentMessageContainer,
-              item.phoneSender.userID === user.userID  ? styles.myMessage : styles.otherMessage,
+              item.phoneSender.userID === user.userID
+                ? styles.myMessage
+                : styles.otherMessage,
               selectedMessage?.id === item.id && {
                 borderColor: "#0c84ff",
                 borderWidth: 1.5,
@@ -1280,61 +1356,67 @@ const ChatScreen = ({ route, navigation }) => {
               </>
             )}
           </TouchableOpacity>
-        ) : item.type == "audio" && (
-          <TouchableOpacity
-            onLongPress={() => openPopup(item)}
-            style={[
-              {
-                backgroundColor: "#E5F6FF",
-                padding: 10,
-                borderRadius: 10,
-                alignItems: "center",
-                maxWidth: "80%",
-              },
-              item.phoneSender.userID === user.userID  ? styles.myMessage : styles.otherMessage,
-              selectedMessage?.id === item.id && {
-                borderColor: "#0c84ff",
-                borderWidth: 1.5,
-                shadowColor: "#0c84ff",
-                shadowOpacity: 0.3,
-                shadowRadius: 4,
-              },
-            ]}
-          >
-            {item.isRevoked ? (
-              <Text style={{ fontSize: 15, color: "gray" }}>
-                Tin nhắn đã được thu hồi
-              </Text>
-            ) : (
-              <View style={{ flexDirection: "row", gap: 5 }}>
-                <TouchableOpacity onPress={() => playAudio(item.uri, item.id)}>
-                  <AntDesign
-                    name={playingMessageId === item.id ? "pause" : "play"}
-                    size={30}
-                    color="#007AFF"
-                  />
-                </TouchableOpacity>
-                <View
-                  style={{ height: 50, width: 160, flexDirection: "column" }}
-                >
-                  <View style={{ width: 160, height: 34 }} />
-                  <Text>{item.duration}</Text>
+        ) : (
+          item.type == "audio" && (
+            <TouchableOpacity
+              onLongPress={() => openPopup(item)}
+              style={[
+                {
+                  backgroundColor: "#E5F6FF",
+                  padding: 10,
+                  borderRadius: 10,
+                  alignItems: "center",
+                  maxWidth: "80%",
+                },
+                item.phoneSender.userID === user.userID
+                  ? styles.myMessage
+                  : styles.otherMessage,
+                selectedMessage?.id === item.id && {
+                  borderColor: "#0c84ff",
+                  borderWidth: 1.5,
+                  shadowColor: "#0c84ff",
+                  shadowOpacity: 0.3,
+                  shadowRadius: 4,
+                },
+              ]}
+            >
+              {item.isRevoked ? (
+                <Text style={{ fontSize: 15, color: "gray" }}>
+                  Tin nhắn đã được thu hồi
+                </Text>
+              ) : (
+                <View style={{ flexDirection: "row", gap: 5 }}>
+                  <TouchableOpacity
+                    onPress={() => playAudio(item.uri, item.id)}
+                  >
+                    <AntDesign
+                      name={playingMessageId === item.id ? "pause" : "play"}
+                      size={30}
+                      color="#007AFF"
+                    />
+                  </TouchableOpacity>
+                  <View
+                    style={{ height: 50, width: 160, flexDirection: "column" }}
+                  >
+                    <View style={{ width: 160, height: 34 }} />
+                    <Text>{item.duration}</Text>
+                  </View>
+                  <TouchableOpacity
+                    style={{
+                      backgroundColor: "lime",
+                      borderRadius: 10,
+                      width: 35,
+                      height: 35,
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <MaterialCommunityIcons name="translate" size={20} />
+                  </TouchableOpacity>
                 </View>
-                <TouchableOpacity
-                  style={{
-                    backgroundColor: "lime",
-                    borderRadius: 10,
-                    width: 35,
-                    height: 35,
-                    justifyContent: "center",
-                    alignItems: "center",
-                  }}
-                >
-                  <MaterialCommunityIcons name="translate" size={20} />
-                </TouchableOpacity>
-              </View>
-            )}
-          </TouchableOpacity>
+              )}
+            </TouchableOpacity>
+          )
         )}
 
         {/* ❤️ Hiển thị emoji bên trong trái tim nếu có phản ứng */}
@@ -1375,7 +1457,6 @@ const ChatScreen = ({ route, navigation }) => {
 
   // Load 10 tin nhắn cũ từ db
 
-
   return (
     <View style={styles.container}>
       <KeyboardAvoidingView
@@ -1410,18 +1491,18 @@ const ChatScreen = ({ route, navigation }) => {
                   </Text>
                 </TouchableOpacity>
                 {/* Status when add user */}
-                {/* <View
+                <View
                   style={{
                     padding: 3,
-                    width: 80,
-                    borderRadius: 10,
-                    backgroundColor: "rgba(0, 0, 0, 0.2)",
+                    width: 100,
                     justifyContent: "center",
-                    alignItems: "center",
+                    alignItems: "flex-start",
                   }}
                 >
-                  <Text style={{ color: "#fff", fontSize: 12 }}>NGƯỜI LẠ</Text>
-                </View> */}
+                  <Text style={{ color: "#fff", fontSize: 12 }}>
+                    Đang hoạt động
+                  </Text>
+                </View>
               </View>
             </View>
 
