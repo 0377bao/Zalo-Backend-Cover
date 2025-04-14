@@ -1323,7 +1323,7 @@ const ChatScreen = ({ route, navigation }) => {
                   </Text>
                 </TouchableOpacity>
                 {/* Status when add user */}
-                <View
+                {/* <View
                   style={{
                     padding: 3,
                     width: 80,
@@ -1334,7 +1334,7 @@ const ChatScreen = ({ route, navigation }) => {
                   }}
                 >
                   <Text style={{ color: "#fff", fontSize: 12 }}>NGƯỜI LẠ</Text>
-                </View>
+                </View> */}
               </View>
             </View>
 
@@ -1423,7 +1423,7 @@ const ChatScreen = ({ route, navigation }) => {
               </View>
             </View>
             {/* Sent request friends */}
-            <TouchableOpacity
+            {/* <TouchableOpacity
               style={[
                 styles.requestContainer,
                 isFriendRequestSent && {
@@ -1456,7 +1456,7 @@ const ChatScreen = ({ route, navigation }) => {
               >
                 {isFriendRequestSent ? "Đã gửi yêu cầu kết bạn" : "Kết bạn"}
               </Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </>
         )}
 

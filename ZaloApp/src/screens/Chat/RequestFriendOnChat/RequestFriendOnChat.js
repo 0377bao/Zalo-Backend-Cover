@@ -18,11 +18,10 @@ import { useSelector } from "react-redux";
 import axiosConfig from "../../../utilities/axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+
 const RequestFriendOnChat = ({ navigation, route }) => {
   const { item } = route.params;
-  const [defaultMessage, setDefaultMessage] = useState(
-    `Xin chào, mình là ${item.name}. Kết bạn với mình nhé?`
-  );
+  
   const [isPrivate, setIsPrivate] = useState(false);
   const socket = useSocket();
   const userCurrent = useSelector((state) => state.userSlice.value);
@@ -38,11 +37,16 @@ const RequestFriendOnChat = ({ navigation, route }) => {
           accessToken: user.accessToken,
           refreshToken: user.refreshToken,
         });
+        console.log(user);
       } catch (err) {
         console.log(err);
       }
     })();
   }, []);
+
+  const [defaultMessage, setDefaultMessage] = useState(
+    `Xin chào, mình là ${userCurrent.name}. Kết bạn với mình nhé?`
+  );
 
   // send request friend
   const sendRequestFriend = async (accessToken) => {
