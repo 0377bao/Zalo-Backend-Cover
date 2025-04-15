@@ -38,9 +38,6 @@ const RequestFriendContact = ({ navigation }) => {
     (state) => state.friendSlice.value.receiveList
   );
 
-  console.log("list request friend: ", listRequestFriend);
-  console.log("list receive friend: ", listReceiveFriend);
-
   const userRedux = useSelector((state) => state.userSlice.value);
 
   const dispatch = useDispatch();
@@ -67,7 +64,6 @@ const RequestFriendContact = ({ navigation }) => {
         const res_send = await axiosConfig().get(
           `user-service/api/friend/getAllRequestSent/${userRedux.userID}`
         );
-        console.log(res.data.listRequest);
         if (res.data.status == "OK") {
           dispatch(getListReceive(res.data.listRequest));
         }

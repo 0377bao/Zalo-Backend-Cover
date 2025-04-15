@@ -1,18 +1,13 @@
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { ChatList, Profile, Contact, Explore, TimeLine } from "../screens";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import AntDesign from "react-native-vector-icons/AntDesign";
-import { useSocket } from "../context/SocketProvider";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  increase,
-  decrease,
-  addFriendAccepted,
-  removeFriendAccepted,
-} from "../redux/slice/NotifyAddFriendReducer";
+
 import { View } from "react-native";
-import { removeRequest } from "../redux/slice/FriendReducer";
+import { socketListener, initNotification, getListChatUser } from "../configs";
+import { useSocket } from "../context/SocketProvider";
 
 const TabNavigator = createBottomTabNavigator();
 
@@ -24,19 +19,36 @@ const Tab = () => {
   const countNotify = useSelector((state) => state.notifySlice.value.count);
   const dispatch = useDispatch();
 
-  // lắng nghe sự kiện nhận yêu cầu kết bạn phía người nhận
+  // //init app
+  useEffect(() => {
+    (async () => {
+      await Promise.all([
+        socketListener(socket, user, dispatch),
+        initNotification(user, dispatch),
+        getListChatUser(user.phone, dispatch),
+      ]);
+    })();
+  }, []);
+
   socket.on("friend request received", (sender) => {
     console.log(user.userID + " received sender request", sender);
     dispatch(increase());
   });
 
   // lắng nghe sự kiện khi yêu cầu kết bạn được chấp nhận
-  socket.on("Your friend request is accepted", (receiver) => {
+  socket.on("Your friend request is accepted", async (receiver) => {
     console.log(user.userID + "send request be receiver accepted", receiver);
     console.log(receiver);
     socket.emit("register", user.userID);
     dispatch(decrease());
     dispatch(addFriendAccepted(receiver.receiver));
+    // lay danh sach chat
+    await getListChatUser(user.phone, dispatch);
+  });
+
+  socket.on("There's an incoming message", async (message) => {
+    console.log("new message from other user", message);
+    await getListChatUser(user.phone);
   });
 
   // lắng nghe sự kiện từ chối kết bạn của người nhận

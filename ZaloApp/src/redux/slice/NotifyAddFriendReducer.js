@@ -9,6 +9,10 @@ export const NotifyAddFriendReducer = createSlice({
     },
   },
   reducers: {
+    initialValue: (state, action) => {
+      state.value.count += action.payload;
+      return state;
+    },
     increase: (state) => {
       state.value.count += 1;
       return state;
@@ -19,7 +23,7 @@ export const NotifyAddFriendReducer = createSlice({
     },
     addFriendAccepted: (state, action) => {
       const check = state.value.arrAcceptedFriend.find(
-        (item) => item.id == action.payload.userID
+        (item) => item.receiver.userID == action.payload.userID
       );
       if (!check) {
         state.value.arrAcceptedFriend = [
@@ -44,6 +48,7 @@ export const NotifyAddFriendReducer = createSlice({
 });
 
 export const {
+  initialValue,
   increase,
   decrease,
   addFriendAccepted,

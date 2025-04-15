@@ -14,6 +14,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { removeReceive, removeRequest } from "../../redux/slice/FriendReducer";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { decrease } from "../../redux/slice/NotifyAddFriendReducer";
+import { getListChatUser } from "../../configs";
 
 const ReceivedFriendItem = ({ item }) => {
   const socket = useSocket();
@@ -37,6 +38,8 @@ const ReceivedFriendItem = ({ item }) => {
       socket.emit("register", user.userID);
       dispatch(decrease());
       Alert.alert("Thông báo", "Chấp nhận yêu cầu kết bạn thành công");
+      // lấy danh sách list chat mới cho người nhận
+      await getListChatUser(user.userID, dispatch);
     }
   };
 
