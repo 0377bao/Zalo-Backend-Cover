@@ -10,7 +10,7 @@ import {
   PiUserList,
 } from "../../components/icons/icons";
 import axiosInstance from "config/api";
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { UserProp } from "data/data";
 import { formatDateToDDMMYYYY } from "utils";
 import InfoAccount from "components/Profile/InfoAccount";
@@ -20,6 +20,7 @@ import {
   setListFriendRequestSent,
 } from "features/contact/contactListSlice";
 import { setNotification, setNotificationCancel } from "features/notification/notificationSlice";
+import { useSocketRegister } from "hook/useSocket";
 
 const cx = classNames.bind(styles);
 
@@ -119,6 +120,7 @@ function RightContact() {
     requestId: number | undefined,
     senderId: number | undefined
   ) => {
+     
     dispatch(setNotification(false));
     try {
       const response = await axiosInstance.post(
@@ -131,6 +133,7 @@ function RightContact() {
           senderID: senderId,
           receiverID: user?.userID,
         });
+        socketNotification.emit("register",user?.userID);
       }
       // Cập nhật lại danh sách bạn bè và lời mời kết bạn sau khi chấp nhận
       getFriends(user?.userID).then((data) => {

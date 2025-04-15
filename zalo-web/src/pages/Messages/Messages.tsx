@@ -15,6 +15,8 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   ChatItemCard,
   setActiveTab,
+  setCount,
+  setCountisZero,
   setMessages,
 } from "features/cartMessage/cartMessageSlice";
 import { RootState } from "app/store";
@@ -27,7 +29,7 @@ const cx = classNames.bind(styles);
 
 function Messages() {
   const dispatch = useDispatch();
-
+  const [newMesId, setNewMesId] = useState("");
   const handleTabChange = (tab: "all" | "unread") => {
     dispatch(setActiveTab(tab));
   };
@@ -66,13 +68,15 @@ function Messages() {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
   socketNotification.on("There's an incoming message", (newMessage) => {
     setNotification(!notification);
+    console.log("lis", newMessage.messageID);
+    setNewMesId(newMessage.messageID);
   });
- // lấy danh sách chat từ api
+  // lấy danh sách chat từ api
   useEffect(() => {
     const fetchListChat = async () => {
-      
       const response = await axiosInstance.get(
         `/chat-service/api/chat/get-group-chat/${user?.phone}`
       );
@@ -89,7 +93,16 @@ function Messages() {
         };
       });
       dispatch(setMessages(updatedListChat));
+      if (updatedListChat.length > 0) {
+        const chatItem = updatedListChat.find((item) =>
+          item.chatItem.listMessage.some(
+            (message) => message.messageID === newMesId
+          )
+        );
+        dispatch(setCount(chatItem?.chatItem.chatID));
+      }
     };
+    dispatch(setCountisZero(seletectedMessageId!));
     // console.log("fetchListChat");
     fetchListChat();
   }, [notification]);

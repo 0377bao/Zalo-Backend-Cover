@@ -133,7 +133,9 @@ function Sidebar() {
   socketNotification.on(`Your friend request is accepted`, (data: any) => {
     console.log("Lời mời kết bạn của bạn đã được chấp nhận");
     dispatch(setNotificationAccept(!notificationAccept));
-  });
+    socketNotification.emit("register", {
+      userID: user?.userID,
+  })});
 
   socketNotification.on(`Your friend request is declined`, (data: any) => {
     console.log("Lời mời kết bạn đã nhận bị thu hồi bởi");

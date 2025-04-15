@@ -22,6 +22,7 @@ import { DataNotFriend, sharedMedia, UserProp } from "data/data";
 import CollapsibleSection from "components/CollapsibleSection/CollapsibleSection";
 import { useSelector } from "react-redux";
 import { RootState } from "app/store";
+import { getInitials } from "utils";
 
 const cx = classNames.bind(styles);
 
@@ -59,9 +60,15 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
 
       <div className={cx("main")}>
         <div className={cx("header-info")}>
-          <UserAvatar
-            imgUrl={message ? infoUser.avatar : dataNotFriend?.avatar}
-          />
+          {infoUser ? (
+            <UserAvatar imgUrl={infoUser.avatar + ""} />
+          ) : dataNotFriend?.avatar ? (
+            <UserAvatar imgUrl={dataNotFriend.avatar + ""} />
+          ) : (
+            <span className={cx("avatar")}>
+              {getInitials(dataNotFriend?.name + "")}
+            </span>
+          )}
           <div className={cx("name")}>
             <p>{message ? infoUser.name : dataNotFriend?.name}</p>
             <div className={cx("icon")}>

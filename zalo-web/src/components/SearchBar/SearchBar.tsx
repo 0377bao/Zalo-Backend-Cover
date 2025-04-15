@@ -17,6 +17,7 @@ import { useState } from "react";
 import axiosInstance from "config/api";
 import RightMessage from "pages/Messages/RightMessage";
 import { DataNotFriend } from "data/data";
+import UserAvatar from "components/UserAvatar/UserAvatar";
 
 const cx = classNames.bind(styles);
 
@@ -124,7 +125,7 @@ function SearchBar() {
                 const selectedChat = listChat.find(
                   (chat) => chat.chatItem.chatID === selectedMessageId
                 );
-                if(!selectedChat){
+                if (!selectedChat) {
                   dispatch(selectMessage(null));
                 }
               }
@@ -144,37 +145,40 @@ function SearchBar() {
               onClick={() => {
                 ItemNotFriend.avata = userFound.avatar;
                 ItemNotFriend.nameChat = userFound.name;
-                const chat = listChat.find(
-                  (chat) =>
-                    chat.chatItem.member.find(
-                      (member) => member.phone === searchText
-                    )
+                const chat = listChat.find((chat) =>
+                  chat.chatItem.member.find(
+                    (member) => member.phone === searchText
+                  )
                 );
                 if (chat) {
                   dispatch(selectMessage(chat.chatItem.chatID));
                 } else {
                   dispatch(selectMessage(searchText));
-                }                
+                }
                 // return <RightMessage dataNotFriend={ItemNotFriend} />;
               }}
             >
-              <div className={cx("avatar")}>
+              <div className={cx("avatar-container")}>
                 {userFound.avatar ? (
-                  <img src={userFound.avatar} alt="avatar" />
+                  <UserAvatar imgUrl={userFound.avatar} />
                 ) : (
-                  <span>{getInitials(userFound.name)}</span>
+                  <span className={cx("avatar")}>
+                    {getInitials(userFound.name)}
+                  </span>
                 )}
               </div>
               <div className={cx("info")}>
                 <p className={cx("name")}>{userFound.name}</p>
                 <p>
-                  số điện thoại :
+                  Số điện thoại:{" "}
                   <span className={cx("phone")}>{searchText}</span>
                 </p>
               </div>
             </div>
           ) : (
-            <p className={cx("not-found")}>Không tìm thấy người dùng.</p>
+            <div className={cx("not-found")}>
+              <p>Không tìm thấy người dùng.</p>
+            </div>
           )}
         </div>
       )}

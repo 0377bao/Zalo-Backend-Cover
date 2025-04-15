@@ -32,6 +32,21 @@
     align-items: center;
     gap: 10px;
 
+    .avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: linear-gradient(to right, #2dd4bf, #60a5fa);
+      color: white;
+      font-weight: bold;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .name-status {
       font-size: 18px;
 
@@ -181,9 +196,14 @@
   padding: 16px;
   display: flex;
   flex-direction: column;
+  background-color: var(--bg-main);
 
   &::-webkit-scrollbar {
     width: 7px;
+  }
+
+  &:hover::-webkit-scrollbar {
+    display: block;
   }
 
   &::-webkit-scrollbar-thumb {
@@ -207,13 +227,16 @@
   display: flex;
   align-items: flex-end;
   margin-bottom: 10px;
+  gap: 10px;
+  position: relative;
 
   &.mine {
     justify-content: flex-end;
 
     .bubble {
-      background-color: #daf8cb;
-      border-radius: 16px 16px 0 16px;
+      background-color: var(--bg-active);
+      border-radius: 10px 10px 0 10px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     }
   }
 
@@ -226,22 +249,40 @@
 
   .bubble {
     max-width: 60%;
-    background-color: #f1f1f1;
-    padding: 10px 14px;
-    border-radius: 16px 16px 16px 0;
+    background-color: #fff;
+    padding: 8px 14px;
+    border-radius: 10px 10px 10px 0;
     position: relative;
 
     .content {
       margin: 0;
       word-break: break-word;
+      flex-grow: 1;
     }
 
     .time {
       font-size: 11px;
-      color: #888;
+      color: var(--text-secondary);
       margin-top: 4px;
       text-align: right;
       display: block;
+    }
+
+    .three-dots {
+      margin-left: 8px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      border: none;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Hiển thị dấu ba chấm khi hover vào bubble */
+    &:hover .three-dots {
+      opacity: 1;
     }
   }
 }

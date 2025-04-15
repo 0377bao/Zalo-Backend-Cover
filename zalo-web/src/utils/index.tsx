@@ -24,10 +24,10 @@ function calculateTimeDifference(inputTime: string): string {
 
   if (hoursDifference < 1) {
     // Nếu dưới 1 giờ, trả về số phút đã qua
-    return `${Math.floor(minutesDifference)} minutes ago`;
+    return `${Math.floor(minutesDifference)} mins`;
   } else if (hoursDifference < 24) {
     // Nếu dưới 24 giờ, trả về số giờ đã qua
-    return `${Math.floor(hoursDifference)} hours ago`;
+    return `${Math.floor(hoursDifference)} hours  `;
   } else {
     // Nếu hơn 24 giờ, trả về ngày tháng
     const daysDifference = Math.floor(hoursDifference / 24); // Tính số ngày đã qua

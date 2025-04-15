@@ -32,8 +32,11 @@ import {
 import axiosInstance from "config/api";
 import { socketNotification } from "config/socketNotification";
 import { setNotificationRequestSent } from "features/notification/notificationSlice";
-import { calculateTimeDifference } from "utils";
-import { addMessageToChat } from "features/cartMessage/cartMessageSlice";
+import { calculateTimeDifference, getInitials } from "utils";
+import {
+  addMessageToChat,
+  setCountisZero,
+} from "features/cartMessage/cartMessageSlice";
 import PopupNotification from "components/Popup/PopupNotification";
 import { FriendRequest } from "pages/Contacts/RightContact";
 import { l } from "react-router/dist/development/fog-of-war-DLtn2OLr";
@@ -78,6 +81,9 @@ function RightMessage() {
   );
   const [isClickAddFriend, setIsClickAddFriend] = useState(false);
   const [isAddFriendFail, setIsAddFriendFail] = useState(false);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [showMenu, setShowMenu] = useState<boolean>(false);
+
   // popup thông báo
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [popupMessage, setPopupMessage] = useState("");
@@ -104,7 +110,6 @@ function RightMessage() {
   }, [selectedMessageId]);
 
   useEffect(() => {
-    console.log(1);
     setFriendRequestSents([
       ...listFriendRequestSent,
       {
@@ -181,9 +186,10 @@ function RightMessage() {
   const bottomRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [listMesNew]);
+  }, [chatItem]);
   useEffect(() => {
     if (chatItem) {
+      console.log("!123", chatItem.chatItem.listMessage);
       setListMesNew(chatItem.chatItem.listMessage);
     }
     if (dataNotFriend) {
@@ -191,7 +197,7 @@ function RightMessage() {
     }
   }, [selectedMessageId, dataNotFriend]);
   useEffect(() => {
-   // Lắng nghe tin nhắn mới đến
+    // Lắng nghe tin nhắn mới đến
     socketNotification.on("There's an incoming message", (newMessage) => {
       if (newMessage.chatID === selectedMessageId) {
         const formattedMessage: MessageItem = {
@@ -206,21 +212,22 @@ function RightMessage() {
           phoneMemberDelete: [],
           phoneMemberReact: [],
         };
-        if (newMessage.phoneSender.phone !== currentUser?.phone) {
-          if(formattedMessage.messageID !== listMesNew?.at(0)?.messageID)
-          {
-          setListMesNew((prevList) => [
-            formattedMessage,
-            ...(prevList || []),
-          ]);
-        }
-        }
+        // if (newMessage.phoneSender.phone !== currentUser?.phone) {
+        //   if(formattedMessage.messageID !== listMesNew?.at(0)?.messageID)
+        //   {
+        //   setListMesNew((prevList) => [
+        //     formattedMessage,
+        //     ...(prevList || []),
+        //   ]); // Cập nhật danh sách tin nhắn mới
+        // }
+        // }
         dispatch(
           addMessageToChat({
             chatID: selectedMessageId!,
             message: formattedMessage,
           })
         );
+        dispatch(setCountisZero(selectedMessageId!));
       }
     });
 
@@ -234,7 +241,7 @@ function RightMessage() {
       socketNotification.off("There's an incoming message");
       socketNotification.off("sent message fail");
     };
-  }, [ selectedMessageId, dispatch]);
+  }, [selectedMessageId, dispatch]);
 
   // xử lý khi nhấn vào nút gửi tin nhắn
   const handleSendMessage = async () => {
@@ -283,18 +290,18 @@ function RightMessage() {
         delete newMessage.userID; // Xóa userID trước khi gửi đến server
       }
       // Hiển thị tin nhắn cục bộ (optimistic update)
-      setListMesNew((prevList) => [
-        {
-          ...newMessage,
-          isPinned: false,
-          messageID: undefined,
-          isMessageRevoke: false,
-          replyMessageID: undefined,
-          phoneMemberDelete: [],
-          phoneMemberReact: [],
-        },
-        ...(prevList || []),
-      ]);
+      // setListMesNew((prevList) => [
+      //   {
+      //     ...newMessage,
+      //     isPinned: false,
+      //     messageID: undefined,
+      //     isMessageRevoke: false,
+      //     replyMessageID: undefined,
+      //     phoneMemberDelete: [],
+      //     phoneMemberReact: [],
+      //   },
+      //   ...(prevList || []),
+      // ]);
       setMessageText("");
     }
   };
@@ -308,11 +315,16 @@ function RightMessage() {
       >
         <div className={cx("header")}>
           <div className={cx("infor")}>
-            <UserAvatar
-              imgUrl={
-                chatItem ? infoUser?.avatar + "" : dataNotFriend?.avatar + ""
-              }
-            />
+            {infoUser ? (
+              <UserAvatar imgUrl={infoUser.avatar + ""} />
+            ) : dataNotFriend?.avatar ? (
+              <UserAvatar imgUrl={dataNotFriend.avatar + ""} />
+            ) : (
+              <span className={cx("avatar")}>
+                {getInitials(dataNotFriend?.name + "")}
+              </span>
+            )}
+
             <div className={cx("name-status")}>
               <p className={cx("name")}>
                 {chatItem ? infoUser?.name : dataNotFriend?.name}
@@ -324,6 +336,7 @@ function RightMessage() {
                   {calculateTimeDifference(
                     chatItem.chatItem.listMessage.at(0)?.time + ""
                   )}
+                  ago
                 </p>
               ) : (
                 <p></p>
@@ -378,7 +391,7 @@ function RightMessage() {
             {listMesNew?.length === 0 ? (
               <div></div>
             ) : (
-              listMesNew
+              chatItem?.chatItem.listMessage
                 ?.slice()
                 .reverse()
                 .map((msg, index) => {
@@ -389,10 +402,9 @@ function RightMessage() {
                       className={cx("message-wrapper", { mine: isMine })}
                     >
                       {!isMine && (
-                        <img
-                          className={cx("avatar")}
-                          src={msg.phoneSender.avatar}
-                          alt={msg.phoneSender.name}
+                        <UserAvatar
+                          imgUrl={msg.phoneSender.avatar + ""}
+                          size={40}
                         />
                       )}
                       <div className={cx("bubble")}>

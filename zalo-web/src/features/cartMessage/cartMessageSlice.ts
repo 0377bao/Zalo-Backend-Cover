@@ -32,11 +32,21 @@ const cartMessageSlice = createSlice({
       state.listChat = action.payload;
       state.tempUnreadMessages = state.listChat.filter((msg) => msg.count > 0);
     },
-    selectMessage: (state, action: PayloadAction<string|null>) => {
+    selectMessage: (state, action: PayloadAction<string | null>) => {
       state.selectedMessageId = action.payload;
-      const chatItem = state.listChat.find((chat) => chat.chatItem.chatID === action.payload);
+      const chatItem = state.listChat.find(
+        (chat) => chat.chatItem.chatID === action.payload
+      );
       if (chatItem) {
-        chatItem.count = 0;
+        state.listChat = state.listChat.map((chatItemCard) => {
+          if (chatItemCard.chatItem.chatID === chatItem.chatItem.chatID) {
+            return {
+              ...chatItemCard,
+              count: 0, // thay đổi ở đây
+            };
+          }  
+          return chatItemCard;
+        });
       }
     },
     setActiveTab: (state, action: PayloadAction<"all" | "unread">) => {
@@ -68,24 +78,55 @@ const cartMessageSlice = createSlice({
         // Tạo bản sao của listChat để đảm bảo tính bất biến
         const newListChat = [...state.listChat];
         console.log("newListChat", message);
-        if(newListChat[chatItemIndex].chatItem.listMessage.at(0)?.messageID!==message.messageID)
-        {
-        const updatedChatItem = {
-          ...newListChat[chatItemIndex],
-          chatItem: {
-            ...newListChat[chatItemIndex].chatItem,
-            listMessage: [message,
-              ...(newListChat[chatItemIndex].chatItem.listMessage || []),
-            ],
-          },
-        };
-        newListChat[chatItemIndex] = updatedChatItem;
-        state.listChat = newListChat;
-        console.log("updatedChatItem", updatedChatItem);
-      }
+        if (
+          newListChat[chatItemIndex].chatItem.listMessage.at(0)?.messageID !==
+          message.messageID
+        ) {
+          const updatedChatItem = {
+            ...newListChat[chatItemIndex],
+            chatItem: {
+              ...newListChat[chatItemIndex].chatItem,
+              listMessage: [
+                message,
+                ...(newListChat[chatItemIndex].chatItem.listMessage || []),
+              ],
+            },
+          };
+          newListChat[chatItemIndex] = updatedChatItem;
+          setCountisZero(
+            newListChat[chatItemIndex].chatItem.chatID)
+          state.listChat = newListChat;
+          console.log("updatedChatItem", updatedChatItem);
+        }
       }
     },
-    
+    setCount: (state, action: PayloadAction<string|undefined>) => {
+      const chatID = action.payload;
+
+      state.listChat = state.listChat.map((chatItemCard) => {
+        if (chatItemCard.chatItem.chatID === chatID) {
+          return {
+            ...chatItemCard,
+            count: chatItemCard.count + 1, // thay đổi ở đây
+          };
+        }  
+        return chatItemCard;
+      });
+    },
+    setCountisZero: (state, action: PayloadAction<string|undefined>) => {
+      const chatID = action.payload;
+
+      state.listChat = state.listChat.map((chatItemCard) => {
+        if (chatItemCard.chatItem.chatID === chatID) {
+          return {
+            ...chatItemCard,
+            count: 0, // thay đổi ở đây
+          };
+        }  
+        return chatItemCard;
+      });
+
+    },
   },
 });
 
@@ -96,5 +137,7 @@ export const {
   setSearchFocused,
   setInputFocused,
   addMessageToChat,
+  setCount,
+  setCountisZero,
 } = cartMessageSlice.actions;
 export default cartMessageSlice.reducer;
