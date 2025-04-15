@@ -27,6 +27,7 @@ import { deEncodeUser } from "../../utilities/jwt/jwt";
 import axios from "axios";
 import { useDispatch } from "react-redux";
 import { getUser } from "../../redux/slice/UserReducer";
+import { useSocket } from "../../context/SocketProvider";
 
 const UpdateAccount = ({ navigation, route }) => {
   const [showPassWord, setShowPassWord] = useState({
@@ -51,6 +52,7 @@ const UpdateAccount = ({ navigation, route }) => {
   const [statusTransferPage, setStatusTransferPage] = useState(false);
 
   const dispatch = useDispatch();
+  const socket = useSocket();
 
   const handleActionButtonContinue = async () => {
     if (urlImage == "") {
@@ -100,6 +102,8 @@ const UpdateAccount = ({ navigation, route }) => {
 
         if (account.data.status === "OK") {
           const user = deEncodeUser(account.data.accessToken);
+          // dang ky lai socket de load room chat
+          socket.emit("register", user.payload.userID);
           Alert.alert("Thông báo", "Tạo tài khoản thành công");
 
           // lưu dữ liệu vào redux và AsyncStorage

@@ -109,11 +109,10 @@ const ChatScreen = ({ route, navigation }) => {
 
   // Lắng nghe tin nhắn đến từ socket server
   useEffect(() => {
-    // if (!socket || !user?.phone) return;
 
     // Lắng nghe tin nhắn từ server
     socket.on("There's an incoming message", (message) => {
-      console.log(`1`);
+      console.log(`Có tin nhắn đến từ socket:`, message);
 
       if (
         message.chatID === item.chatID &&
@@ -208,10 +207,10 @@ const ChatScreen = ({ route, navigation }) => {
   const handleTyping = (text) => {
     setNewMessage(text);
 
-    if (!isTyping) {
-      setIsTyping(true);
-      setTimeout(() => setIsTyping(false), 2000);
-    }
+    // if (!isTyping) {
+    //   setIsTyping(true);
+    //   setTimeout(() => setIsTyping(false), 2000);
+    // }
   };
 
   // Recording Modal ------------------------------------------------------------------
@@ -1629,13 +1628,13 @@ const ChatScreen = ({ route, navigation }) => {
         )}
 
         {/* Trạng thái nhập */}
-        {isTyping && (
+        {/* {isTyping && (
           <Text style={styles.typingText}>
             {Platform.OS === "web"
               ? `${item.name} Đang soạn tin trên máy tính ...`
               : `${item.name} Đang soạn tin ...`}
           </Text>
-        )}
+        )} */}
 
         <View
           style={[
