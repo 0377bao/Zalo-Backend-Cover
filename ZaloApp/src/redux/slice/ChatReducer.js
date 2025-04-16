@@ -3,6 +3,7 @@ import { createSlice } from "@reduxjs/toolkit";
 export const ChatReducer = createSlice({
   name: "chatSlice",
   initialState: {
+    notifyMessage: 0,
     chatList: [],
   },
   reducers: {
@@ -25,6 +26,8 @@ export const ChatReducer = createSlice({
         ) {
           console.log("✅ Updating unread for chat:", chat.name);
 
+          state.notifyMessage += chat.unread ? chat.unread : 1;
+
           return {
             ...chat,
             unread: (chat.unread || 0) + 1,
@@ -38,15 +41,22 @@ export const ChatReducer = createSlice({
     },
     markChatAsRead: (state, action) => {
       const chatID = action.payload;
-      state.chatList = state.chatList.map((chat) =>
-        chat.chatID === chatID
-          ? { ...chat, unread: 0, autoUnread: false }
-          : chat
-      );
+      state.chatList = state.chatList.map((chat) => {
+        if (chat.chatID === chatID) {
+          state.notifyMessage -= chat.unread;
+          return { ...chat, unread: 0, autoUnread: false };
+        }
+        return chat;
+      });
     },
   },
 });
 
-export const { initChatList, addNewMessage, updateUnreadMessage, markChatAsRead } = ChatReducer.actions;
+export const {
+  initChatList,
+  addNewMessage,
+  updateUnreadMessage,
+  markChatAsRead,
+} = ChatReducer.actions;
 
 export default ChatReducer.reducer;
