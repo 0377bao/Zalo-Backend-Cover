@@ -21,6 +21,8 @@ import axiosConfig from "../../utilities/axios/index";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSocket } from "../../context/SocketProvider";
 import { useFocusEffect } from "@react-navigation/native";
+import { useSelector, useDispatch } from "react-redux";
+import { markChatAsRead } from "../../redux/slice/ChatReducer";
 
 const ChatListItem = ({ navigation }) => {
   const rowRefs = useRef({});
@@ -42,93 +44,10 @@ const ChatListItem = ({ navigation }) => {
     numOfVideo: 1,
   };
 
-  const [data, setData] = useState([
-    // {
-    //   key: 1,
-    //   name: "Cloud của tôi",
-    //   lastMessage: "[Hình ảnh]",
-    //   time: "20 phút",
-    //   unread: 0,
-    //   pinned: true,
-    //   image: require("../../../assets/img/ChatList/MyCloud/My_Cloud_Avt-removebg-preview.png"),
-    //   coverImage: require('../../../assets/img/UserProfile/user_profile_bgExample.jpg'),
-    //   autoUnread: true,
-    //   numOfImage: 2,
-    //   numOfVideo: 1,
-    // },
-  ]);
-
-  const socket = useSocket();
-
-  const fetchFriends = useCallback(async () => {
-    try {
-      const userJson = await AsyncStorage.getItem("userCurrent");
-      const user = JSON.parse(userJson);
-      // console.log("User:", user);
-
-      const res = await axiosConfig(user.accessToken).get(
-        `/chat-service/api/chat/get-group-chat/${user.phone}`
-      );
-
-      if (res.data.status === "OK" && Array.isArray(res.data.listChat)) {
-        // console.log("Danh sách group chat:", res.data.listChat);
-
-        const friendList = res.data.listChat.map((friend, index) => {
-          const isCurrentUserSender = friend.member?.[0]?.phone === user.phone;
-
-          const friendInfo = isCurrentUserSender
-            ? friend.member?.[1]
-            : friend.member?.[0];
-
-          // console.log("ChatID:", friend.chatID);
-
-          return {
-            key: index + 1,
-            name: friendInfo?.name,
-            lastMessage:
-              friend.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
-            time: friend.listMessage?.[0]?.time || "Vừa xong",
-            unread: 0,
-            pinned: false,
-            image: { uri: friendInfo?.avatar || "default_uri" },
-            coverImage: require("../../../assets/img/UserProfile/user_profile_bgExample.jpg"),
-            autoUnread: false,
-            isSender: isCurrentUserSender,
-            userID: user.userID,
-            chatID: friend.chatID,
-            listMessage: friend.listMessage,
-          };
-        });
-
-        setData([cloudItem, ...friendList]);
-      }
-    } catch (err) {
-      console.log("Lỗi lấy danh sách bạn bè:", err.message);
-    }
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      fetchFriends();
-    }, [fetchFriends])
-  );
-
-  useEffect(() => {
-    if (socket) {
-      socket.on("accept friend request", () => {
-        console.log("Bạn bè mới được chấp nhận");
-        fetchFriends();
-      });
-
-      socket.on("There's an incoming message", (message) => {
-        fetchFriends();
-      });
-    }
-
-    // return () => {
-    //   if (socket) socket.off("accept friend request");
-    // };
-  }, [socket]);
+  const dispatch = useDispatch();
+  const chatList = useSelector((state) => state.chatSlice.chatList);
+  // console.log("chat list moi: ", chatList);
+  const data = [cloudItem, ...chatList];
 
   const formatUTC7 = (time) => {
     const temp = new Date(time)
@@ -247,19 +166,14 @@ const ChatListItem = ({ navigation }) => {
   const renderItem = ({ item, navigation }) => {
     const isSpecialItem = item.key === "cloud";
     const isUnread = item.unread >= 1 || item.autoUnread;
-  
+
     return (
       <TouchableOpacity
         onPress={async () => {
-          setData((prev) =>
-            prev.map((d) =>
-              d.key === item.key ? { ...d, unread: 0, autoUnread: false } : d
-            )
-          );
-  
+          dispatch(markChatAsRead(item.chatID));
           const userJson = await AsyncStorage.getItem("userCurrent");
           const user = JSON.parse(userJson);
-  
+
           navigation.navigate("Chat", {
             item: {
               ...item,
@@ -279,13 +193,13 @@ const ChatListItem = ({ navigation }) => {
         <View style={style.avatarContainer}>
           <Image style={style.avt} source={item.image}></Image>
         </View>
-  
+
         {/* Chat Info */}
         <View style={style.chatInfoContainer}>
           <Text
             style={{
               fontSize: 18,
-              fontWeight: !isSpecialItem && isUnread ? "bold" : "normal",
+              fontWeight: !isSpecialItem && isUnread ? "500" : "normal",
             }}
           >
             {item.name}
@@ -294,13 +208,12 @@ const ChatListItem = ({ navigation }) => {
             style={{
               fontSize: 14,
               color: !isSpecialItem && isUnread ? "#000" : "#747373",
-              fontWeight: !isSpecialItem && isUnread ? "bold" : "normal",
             }}
           >
             {item.lastMessage}
           </Text>
         </View>
-  
+
         {/* Status */}
         <View style={style.statusContainer}>
           {/* Pin + Time */}
@@ -325,25 +238,38 @@ const ChatListItem = ({ navigation }) => {
             <View
               style={{
                 width: "70%",
-                height: "100%",
+                height: 35,
                 justifyContent: "flex-end",
                 alignItems: "center",
               }}
             >
-              <Text style={{ color: "#747373" }}>{formatUTC7(item.time)}</Text>
+              <Text style={{ color: "#747373", marginLeft:0, width: 100, textAlign: "center",
+               }}>
+                {isSpecialItem ? ("Vừa xong") : (formatUTC7(item.time))}
+                </Text>
             </View>
           </View>
-  
+
           {/* Unread indicator */}
           <View style={style.nouContainer}>
-            {!isSpecialItem && isUnread && (
-              item.autoUnread ? (
+            {!isSpecialItem &&
+              isUnread &&
+              (item.autoUnread ? (
                 <View
                   style={[
                     style.numberUnreadSymbol,
-                    { width: 10, height: 10, margin: 5, backgroundColor: "red" },
                   ]}
-                />
+                >
+                  <Text
+                    style={{
+                      color: "white",
+                      fontSize: 12,
+                      fontWeight: "bold",
+                    }}
+                  >
+                    {item.unread > 99 ? "99+" : item.unread}
+                  </Text>
+                </View>
               ) : (
                 <View style={style.numberUnreadSymbol}>
                   <Text
@@ -353,11 +279,10 @@ const ChatListItem = ({ navigation }) => {
                       fontWeight: "bold",
                     }}
                   >
-                    1
+                    {item.unread > 99 ? "99+" : item.unread}
                   </Text>
                 </View>
-              )
-            )}
+              ))}
           </View>
         </View>
       </TouchableOpacity>
@@ -468,7 +393,8 @@ const style = StyleSheet.create({
     width: "30%",
     height: "100%",
     flexDirection: "column",
-    paddingHorizontal: 10,
+    justifyContent: "center",
+    alignItems: "center",
   },
   avt: {
     width: 60,
@@ -482,19 +408,20 @@ const style = StyleSheet.create({
     flexDirection: "row",
   },
   nouContainer: {
-    width: "100%",
+    width: 40,
     height: "50%",
     justifyContent: "flex-start",
-    alignItems: "flex-end",
-    paddingVertical: 3,
+    alignItems: "flex-start",
+    marginLeft: 40,
   },
   numberUnreadSymbol: {
-    width: 30,
-    height: 25,
     backgroundColor: "red",
     borderRadius: 50,
     justifyContent: "center",
     alignItems: "center",
+    width: 25,
+    height: 20,
+    margin: 5,
   },
   modalContainer: {
     flex: 1,

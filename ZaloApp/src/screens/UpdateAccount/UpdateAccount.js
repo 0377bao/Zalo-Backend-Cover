@@ -30,6 +30,7 @@ import { getUser } from "../../redux/slice/UserReducer";
 import { useSocket } from "../../context/SocketProvider";
 
 const UpdateAccount = ({ navigation, route }) => {
+  const socket = useSocket();
   const [showPassWord, setShowPassWord] = useState({
     newPassword: false,
     newPasswordAgain: false,
@@ -52,7 +53,6 @@ const UpdateAccount = ({ navigation, route }) => {
   const [statusTransferPage, setStatusTransferPage] = useState(false);
 
   const dispatch = useDispatch();
-  const socket = useSocket();
 
   const handleActionButtonContinue = async () => {
     if (urlImage == "") {

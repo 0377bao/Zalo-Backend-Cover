@@ -22,17 +22,19 @@ export const FriendReducer = createSlice({
       };
     },
     removeRequest: (state, action) => {
-      const { id } = action.payload;
       state.value = {
         ...state.value,
-        requestList: state.value.filter((request) => request.id != id),
+        requestList: state.value.requestList.filter(
+          (request) => request.requestId != action.payload
+        ),
       };
     },
     removeReceive: (state, action) => {
-      const { id } = action.payload;
       state.value = {
         ...state.value,
-        receiveList: state.value.filter((receive) => receive.id != id),
+        receiveList: state.value.receiveList.filter(
+          (receive) => receive.requestId != action.payload
+        ),
       };
     },
   },

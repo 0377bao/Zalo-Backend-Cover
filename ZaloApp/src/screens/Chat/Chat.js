@@ -40,6 +40,8 @@ import { getUser } from "../../redux/slice/UserReducer";
 
 import { useSocket } from "../../context/SocketProvider";
 
+import { updateUnreadMessage } from "../../redux/slice/ChatReducer";
+
 const ChatScreen = ({ route, navigation }) => {
   const { item } = route.params;
   // console.log("ChatScreen item:", item);
@@ -109,24 +111,19 @@ const ChatScreen = ({ route, navigation }) => {
 
   // Lắng nghe tin nhắn đến từ socket server
   useEffect(() => {
-
     // Lắng nghe tin nhắn từ server
     socket.on("There's an incoming message", (message) => {
       console.log(`Có tin nhắn đến từ socket:`, message);
 
-      if (
-        message.chatID === item.chatID &&
-        message.phoneSender?.phone !== user?.phone
-      ) {
-        setMessages((prevMessages) => [
-          ...prevMessages,
-          {
-            ...message,
-          },
-        ]);
+      if (message.chatID === item.chatID && message.phoneSender?.phone !== user?.phone) {
+        setMessages((prevMessages) => [...prevMessages,{...message}]);
+      }
+      else {
+        console.log("📩 Nhận socket message:", message);
+        console.log("📩 ChatID phòng hiện tại:", item.chatID);
+        dispatch(updateUnreadMessage(message));
       }
     });
-
     // Cleanup
     // return () => {
     //   socket.off("There's an incoming message");
