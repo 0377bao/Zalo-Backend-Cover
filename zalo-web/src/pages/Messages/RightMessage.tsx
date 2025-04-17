@@ -4,6 +4,7 @@ import styles from "./RightMessage.module.scss";
 import UserAvatar from "components/UserAvatar/UserAvatar";
 import IconWrapper from "components/icons/IconWrapper";
 import {
+  AiOutlineDelete,
   AiOutlineFontColors,
   AiOutlineUsergroupAdd,
   BsCameraVideo,
@@ -15,20 +16,18 @@ import {
   IoIosThumbsUp,
   IoMdSend,
   LuSticker,
+  MdContentCopy,
   MdOutlineQuickreply,
+  MdOutlineReply,
+  RiDoubleQuotesR,
   SlPaperClip,
   TbLayoutSidebarRightFilled,
+  TbMessageCircleX,
 } from "components/icons/icons";
 import Conversation from "./Conversation";
-import Onboard from "./Onboard";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "app/store";
-import {
-  CartMessageItemProps,
-  DataNotFriend,
-  MessageItem,
-  UserProp,
-} from "data/data";
+import { MessageItem, UserProp } from "data/data";
 import axiosInstance from "config/api";
 import { socketNotification } from "config/socketNotification";
 import { setNotificationRequestSent } from "features/notification/notificationSlice";
@@ -39,13 +38,12 @@ import {
 } from "features/cartMessage/cartMessageSlice";
 import PopupNotification from "components/Popup/PopupNotification";
 import { FriendRequest } from "pages/Contacts/RightContact";
-import { l } from "react-router/dist/development/fog-of-war-DLtn2OLr";
 
 const cx = classNames.bind(styles);
 
 function RightMessage() {
   const dispatch = useDispatch();
-  const [isConversationVisible, setIsConversationVisible] = useState(true);
+  const [isConversationVisible, setIsConversationVisible] = useState(false);
   const [isAddFriend, setIsAddFriend] = useState(false);
   const currentUser = useSelector((state: RootState) => state.user) as UserProp;
   const token = localStorage.getItem("accessToken") || null;
@@ -306,6 +304,10 @@ function RightMessage() {
     }
   };
 
+  // tính chiều rộng của khung chat
+  const availableWidth = isConversationVisible
+    ? `calc(100% - 344 -350)`
+    : "calc(100%- 344)";
   return (
     <div className={cx("wrapper")}>
       <div
@@ -386,7 +388,13 @@ function RightMessage() {
           </div>
         )}
 
-        <div className={cx("container")} key={selectedMessageId}>
+        <div
+          className={cx("container")}
+          key={selectedMessageId}
+          style={{
+            width: availableWidth,
+          }}
+        >
           <div className={cx("message-list")}>
             {listMesNew?.length === 0 ? (
               <div></div>
@@ -400,6 +408,8 @@ function RightMessage() {
                     <div
                       key={index}
                       className={cx("message-wrapper", { mine: isMine })}
+                      onMouseEnter={() => setHovered(index)}
+                      onMouseLeave={() => setHovered(null)}
                     >
                       {!isMine && (
                         <UserAvatar
@@ -407,6 +417,7 @@ function RightMessage() {
                           size={40}
                         />
                       )}
+
                       <div className={cx("bubble")}>
                         <p className={cx("content")}>{msg.content}</p>
                         <span className={cx("time")}>
@@ -416,6 +427,71 @@ function RightMessage() {
                           })}
                         </span>
                       </div>
+
+                      {/* hiện dấu 3 chấm */}
+                      {hovered === index && (
+                        <div
+                          className={cx("three-dots")}
+                          onClick={() => {
+                            setHovered(index);
+                            setShowMenu((prev) => !prev);
+                          }}
+                        >
+                          <IconWrapper
+                            icon={HiMiniEllipsisHorizontal}
+                            size={20}
+                            color="#000"
+                          />
+                          {/* hiện thị menu khi nhấn dots */}
+                          {showMenu && hovered === index && (
+                            <div className={cx("menu")}>
+                              <div className={cx("menu-item")}>
+                                <IconWrapper
+                                  icon={RiDoubleQuotesR}
+                                  color="#000"
+                                  size={18}
+                                />
+                                <p>Trả lời</p>
+                              </div>
+                              <div className={cx("menu-item")}>
+                                <IconWrapper
+                                  icon={MdOutlineReply}
+                                  color="#000"
+                                  size={18}
+                                />
+                                <p>Chuyển tiếp</p>
+                              </div>
+                              <div className={cx("menu-item")}>
+                                <IconWrapper
+                                  icon={MdContentCopy}
+                                  color="#000"
+                                  size={18}
+                                />
+                                <p>Sao chép</p>
+                              </div>
+                              <div className={cx("menu-item")}>
+                                <IconWrapper
+                                  icon={TbMessageCircleX}
+                                  color="#000"
+                                  size={18}
+                                />
+                                <p>Thu hồi</p>
+                              </div>
+                              <div
+                                className={cx("menu-item")}
+                                style={{ color: "#c31818" }}
+                              >
+                                <IconWrapper
+                                  icon={AiOutlineDelete}
+                                  color="#c31818"
+                                  size={18}
+                                />
+                                <p>Xóa phía bạn</p>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   );
                 })

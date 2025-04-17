@@ -21,14 +21,6 @@ import UserAvatar from "components/UserAvatar/UserAvatar";
 
 const cx = classNames.bind(styles);
 
-const mockUsers = [
-  {
-    name: "Võ Thị Thu Sen",
-    phone: "0934707414",
-    initials: "VS",
-  },
-  // thêm người khác nếu cần
-];
 let ItemNotFriend: DataNotFriend = {
   avata: "",
   nameChat: "",

@@ -34,6 +34,8 @@ import {
   MdCheckBox,
   MdLabel,
   MdBlock,
+  MdOutlineReply,
+  MdContentCopy,
 } from "react-icons/md";
 import {
   IoIosCloudOutline,
@@ -49,7 +51,11 @@ import {
   BsLayoutSidebarReverse,
   BsPinAngle,
 } from "react-icons/bs";
-import { RiContactsBook3Line, RiContactsBook3Fill } from "react-icons/ri";
+import {
+  RiContactsBook3Line,
+  RiContactsBook3Fill,
+  RiDoubleQuotesR,
+} from "react-icons/ri";
 import {
   PiToolboxFill,
   PiToolbox,
@@ -66,6 +72,7 @@ import {
   TbLayoutSidebarRightFilled,
   TbMessageCircleQuestion,
   TbUserQuestion,
+  TbMessageCircleX,
 } from "react-icons/tb";
 import { FaRegBell } from "react-icons/fa";
 import { FiExternalLink } from "react-icons/fi";
@@ -74,6 +81,10 @@ import { HiOutlineUser } from "react-icons/hi";
 import { BiSolidFileDoc } from "react-icons/bi";
 
 export {
+  RiDoubleQuotesR,
+  TbMessageCircleX,
+  MdContentCopy,
+  MdOutlineReply,
   IoMdSend,
   IoWarningOutline,
   MdBlock,
