@@ -96,14 +96,12 @@ class FriendService {
                     where: {
                         receiverID: user1,
                         senderID: user2,
-                        status: "pending"
                     }
                 })
                 const requestList2 = await RequestFriends.findAll({
                     where: {
                         receiverID: user2,
                         senderID: user1,
-                        status: "pending"
                     }
                 })
                 if(requestList1.length == 0 && requestList2.length == 0) {
