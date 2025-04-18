@@ -140,6 +140,38 @@ const initSocket = (io) => {
             console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
+
+        //Thu hồi tin nhắn
+        socket.on('revoke message', async ({ 
+          userID, chatID, phoneSender, messageID, token
+         }) => {
+          try {
+            const responseRevokeMessage = await axios.post(
+              `${CHAT_SERVICE}message/revoke-message/${userID}`,
+              {
+                chatID, phoneSender, messageID
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            if(responseRevokeMessage.data.status == "ERR") {
+              socket.emit("revoke message fail", {
+                ...responseRevokeMessage.data
+              })
+            } else {
+              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+              io.to(chatID).emit("Has message been revoked", {
+                chatID, phoneRevoke: sender.data.data, messageRevoke: responseRevokeMessage.data.updatedMessage
+              });
+            }
+          } catch (error) {
+            console.error(`Error fetching user data for ${userID}:`, error.message);
+          }
+        });
       
         socket.on('disconnect', () => {
           console.log('Socket disconnected:', socket.id);

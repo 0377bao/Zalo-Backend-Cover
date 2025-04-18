@@ -14,10 +14,14 @@ class MessageService {
                     }
                   };
                 const result = await docClient.query(params).promise();
-                const {
-                    content, messageID, isMessageRevoke, time, type
-                } = result.Items[0];
-                resolve({content, messageID, isMessageRevoke, time, type})
+                if(result.Items[0]) {
+                    const {
+                        content, messageID, isMessageRevoke, time, type
+                    } = result.Items[0];
+                    resolve({content, messageID, isMessageRevoke, time, type})
+                } else {
+                    resolve({status: "ERR", massage: "Not found message by id"})
+                }
             } catch (e) {
                 console.log(e);
                 reject(e)
@@ -76,6 +80,66 @@ class MessageService {
             }
         })
     }
+    revokeMessage({ chatID, messageID, phoneSender }) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const queryParams = {
+                    TableName: MESSAGE_TABLE,
+                    KeyConditionExpression: 'messageID = :messageID',
+                    ExpressionAttributeValues: {
+                        ':messageID': messageID
+                    }
+                };
+    
+                const data = await docClient.query(queryParams).promise();
+                if (data.Items.length === 0) {
+                    return reject({
+                        status: "ERR",
+                        message: "Message not found"
+                    });
+                }
+    
+                const message = data.Items[0];
+    
+                const updateParams = {
+                    TableName: MESSAGE_TABLE,
+                    Key: {
+                        messageID: message.messageID,
+                        time: message.time
+                    },
+                    ConditionExpression: 'phoneSender = :phoneSender AND chatID = :chatID',
+                    UpdateExpression: 'set isMessageRevoke = :true',
+                    ExpressionAttributeValues: {
+                        ':true': true,
+                        ':phoneSender': phoneSender,
+                        ':chatID': chatID
+                    },
+                    ReturnValues: 'ALL_NEW'
+                };
+    
+                const result = await docClient.update(updateParams).promise();
+    
+                return resolve({
+                    status: "OK",
+                    message: "Message revoked successfully",
+                    updatedMessage: result.Attributes
+                });
+            } catch (error) {
+                if (error.code === "ConditionalCheckFailedException") {
+                    return reject({
+                        status: "ERR",
+                        message: "No rights or not found message"
+                    });
+                }
+    
+                return reject({
+                    status: "ERR",
+                    message: error.message || "Unknown error when revoke message"
+                });
+            }
+        });
+    }
+    
 }
 
 module.exports = new MessageService();
