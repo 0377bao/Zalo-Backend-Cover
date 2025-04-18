@@ -258,6 +258,38 @@ const initSocket = (io) => {
             console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
+
+        //Thu hồi bày tỏ cảm xúc tin nhắn
+        socket.on('un react message', async ({ 
+          userID, chatID, phoneSender, messageID, token
+         }) => {
+          try {
+            const responseReactMessage = await axios.post(
+              `${CHAT_SERVICE}message/unreact-message/${userID}`,
+              {
+                chatID, phoneSender, messageID
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            if(responseReactMessage.data.status == "ERR") {
+              socket.emit("un react message fail", {
+                ...responseReactMessage.data
+              })
+            } else {
+              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+              io.to(chatID).emit("Has message been un reacted", {
+                chatID, phonePin: sender.data.data, messagePin: responseReactMessage.data.updatedMessage,
+              });
+            }
+          } catch (error) {
+            console.error(`Error fetching user data for ${userID}:`, error.message);
+          }
+        });
       
         socket.on('disconnect', () => {
           console.log('Socket disconnected:', socket.id);
