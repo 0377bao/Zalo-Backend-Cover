@@ -172,6 +172,60 @@ const initSocket = (io) => {
             console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
+
+        //Ghim tin nhắn
+        socket.on('pin message', async ({ 
+          userID, chatID, phoneSender, messageID, token
+         }) => {
+          try {
+            const responsePinMessage = await axios.post(
+              `${CHAT_SERVICE}message/pin-message/${userID}`,
+              {
+                chatID, phoneSender, messageID
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            if(responsePinMessage.data.status == "ERR") {
+              socket.emit("pin message fail", {
+                ...responsePinMessage.data
+              })
+            } else {
+              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+              const responseCreateMessage = await axios.post(
+                `${CHAT_SERVICE}message/create-message/${userID}`,
+                {
+                  time: new Date().toISOString(), chatID,
+                  content: `${sender.data.data.name} đã ghim một tin nhắn "${responsePinMessage.data.updatedMessage.content}"`,
+                  phoneSender, type: "notify"
+                },
+                {
+                  headers: {
+                    Token: `Beare ${token}`,
+                    'Content-Type': 'application/json'
+                  }
+                }
+              );
+              if(responseCreateMessage.data.status == "ERR") {
+                console.log(responseCreateMessage.data.message);
+                
+                socket.emit("pin message fail", {
+                  ...responseCreateMessage.data
+                })
+              } 
+              io.to(chatID).emit("Has message been pined", {
+                chatID, phonePin: sender.data.data, messagePin: responsePinMessage.data.updatedMessage,
+                messageNotifyPin: responseCreateMessage.data.newMessage
+              });
+            }
+          } catch (error) {
+            console.error(`Error fetching user data for ${userID}:`, error.message);
+          }
+        });
       
         socket.on('disconnect', () => {
           console.log('Socket disconnected:', socket.id);

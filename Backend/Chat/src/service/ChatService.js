@@ -92,9 +92,13 @@ class ChatService {
                         };
                         
                         const result = await docClient.get(paramsFindUserEffectChat).promise();
-                        const {chatID, ...resultTemp} = result.Item;
-                        
-                        return {...item, ...resultTemp};
+                        if(result.Item) {
+                            const {chatID, ...resultTemp} = result.Item;
+                            
+                            return {...item, ...resultTemp};
+                        } else {
+                            return {...item}
+                        }
                     }));
                     // ghép với massage
                     let listChatAddMessageConvert = await Promise.all(listChatConvert.map(async (item, index) => {
@@ -110,10 +114,27 @@ class ChatService {
                             },
                             ScanIndexForward: false, // lấy mới nhất trước
                             Limit: 10
-                          };
+                        };
+                        const paramsPinnedMessages = {
+                            TableName: MESSAGE_TABLE,
+                            IndexName: "chatID-time-index", // GSI hiện tại
+                            KeyConditionExpression: "#chatID = :cid",
+                            FilterExpression: "#isPinned = :pinned",
+                            ExpressionAttributeNames: {
+                              "#chatID": "chatID",
+                              "#isPinned": "isPinned"
+                            },
+                            ExpressionAttributeValues: {
+                              ":cid": item.chatID,
+                              ":pinned": true
+                            },
+                            ScanIndexForward: false,
+                            Limit: 10
+                        };
                           
                         const resultAddMessage = await docClient.query(paramsAddMessage).promise();
-                        return {...item, listMessage: resultAddMessage.Items};
+                        const resultPinMessage = await docClient.query(paramsPinnedMessages).promise();
+                        return {...item, listMessage: resultAddMessage.Items, listMessagePin: resultPinMessage.Items};
                     }));
                     // ghép thông tin của các member
                     listChatAddMessageConvert = await Promise.all(listChatAddMessageConvert.map(async (item) => {
