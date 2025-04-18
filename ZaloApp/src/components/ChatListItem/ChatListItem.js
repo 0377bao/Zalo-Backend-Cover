@@ -49,11 +49,7 @@ const ChatListItem = ({ navigation }) => {
   const notifyMessage = useSelector((state) => state.chatSlice.notifyMessage);
   console.log("notify message count:", notifyMessage);
   //console.log("chat list moi: ", chatList);
-  const [data, setData] = useState(() => [cloudItem, ...chatList]);
-
-  useEffect(() => {
-    setData([cloudItem, ...chatList]);
-  }, [chatList]);
+  const data = [cloudItem, ...chatList];
 
   const formatUTC7 = (time) => {
     const temp = new Date(time)
@@ -169,17 +165,27 @@ const ChatListItem = ({ navigation }) => {
     );
   };
 
+  useFocusEffect(
+    useCallback(() => {
+      
+    }, [])
+  );
+
   const renderItem = ({ item, navigation }) => {
     const isSpecialItem = item.key === "cloud";
     const isUnread = item.unread >= 1 || item.autoUnread;
-
+    const isRevoked = item.listMessage?.at(0)?.isMessageRevoke;
+  
+    console.log("✅ ChatListItem:", item.name, item.listMessage?.at(0)?.isMessageRevoke);
+    console.log("Revoked:", isRevoked);
+  
     return (
       <TouchableOpacity
         onPress={async () => {
           dispatch(markChatAsRead(item.chatID));
           const userJson = await AsyncStorage.getItem("userCurrent");
           const user = JSON.parse(userJson);
-
+  
           navigation.navigate("Chat", {
             item: {
               ...item,
@@ -190,16 +196,13 @@ const ChatListItem = ({ navigation }) => {
           });
         }}
         ref={(ref) => (rowRefs.current[item.key] = ref)}
-        style={[
-          style.chatListItem,
-          { backgroundColor: item.pinned ? "#f9f9f9" : "#fff" },
-        ]}
+        style={[style.chatListItem, { backgroundColor: item.pinned ? "#f9f9f9" : "#fff" }]}
       >
         {/* Avatar */}
         <View style={style.avatarContainer}>
           <Image style={style.avt} source={item.image}></Image>
         </View>
-
+  
         {/* Chat Info */}
         <View style={style.chatInfoContainer}>
           <Text
@@ -216,10 +219,10 @@ const ChatListItem = ({ navigation }) => {
               color: !isSpecialItem && isUnread ? "#000" : "#747373",
             }}
           >
-            {item.lastMessage}
+            {isRevoked === false ? item.lastMessage : "Tin nhắn đã được thu hồi"}
           </Text>
         </View>
-
+  
         {/* Status */}
         <View style={style.statusContainer}>
           {/* Pin + Time */}
@@ -261,7 +264,7 @@ const ChatListItem = ({ navigation }) => {
               </Text>
             </View>
           </View>
-
+  
           {/* Unread indicator */}
           <View style={style.nouContainer}>
             {!isSpecialItem &&
@@ -296,6 +299,7 @@ const ChatListItem = ({ navigation }) => {
       </TouchableOpacity>
     );
   };
+  
 
   return (
     <View style={style.chatListContainer}>

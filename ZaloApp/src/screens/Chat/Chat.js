@@ -40,7 +40,7 @@ import { getUser } from "../../redux/slice/UserReducer";
 
 import { useSocket } from "../../context/SocketProvider";
 
-import { updateUnreadMessage } from "../../redux/slice/ChatReducer";
+import { updateUnreadMessage, updateRevokedMessage  } from "../../redux/slice/ChatReducer";
 
 const ChatScreen = ({ route, navigation }) => {
   const { item } = route.params;
@@ -49,9 +49,7 @@ const ChatScreen = ({ route, navigation }) => {
   const flatListRef = useRef(null);
   const [newMessage, setNewMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const [messages, setMessages] = useState(
-    item.listMessage.map((item) => item).reverse()
-  );
+  const [messages, setMessages] = useState([...item.listMessage].reverse());
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   const [option, setOption] = useState({
@@ -109,26 +107,18 @@ const ChatScreen = ({ route, navigation }) => {
   // init socket
   const socket = useSocket();
 
-  // // Lắng nghe tin nhắn đến từ socket server
-  // useEffect(() => {
-  //   // Lắng nghe tin nhắn từ server
-  //   socket.on("There's an incoming message", (message) => {
-  //     console.log(`Có tin nhắn đến từ socket:`, message);
-
-  //     if (message.chatID === item.chatID && message.phoneSender?.phone !== user?.phone) {
-  //       setMessages((prevMessages) => [...prevMessages,{...message}]);
-  //     }
-  //     else {
-  //       console.log("📩 Nhận socket message:", message);
-  //       console.log("📩 ChatID phòng hiện tại:", item.chatID);
-  //       dispatch(updateUnreadMessage(message));
-  //     }
-  //   });
-  //   // Cleanup
-  //   // return () => {
-  //   //   socket.off("There's an incoming message");
-  //   // };
-  // }, [socket, item.chatID, user?.phone]);
+  // Lắng nghe tin nhắn đến từ socket server
+  useEffect(() => {
+    socket.on("There's an incoming message", (message) => {
+      console.log(`📩 Nhận message từ socket:`, message);
+  
+      if (message.chatID === item.chatID) {
+        setMessages((prevMessages) => [...prevMessages, { ...message }]);
+      } else {
+        dispatch(updateUnreadMessage(message));
+      }
+    });
+  }, [socket, item.chatID]);
 
   // Kiểm tra kết nối socket
   useEffect(() => {
@@ -143,30 +133,21 @@ const ChatScreen = ({ route, navigation }) => {
 
   // 4. Hàm gửi mọi loại tin nhắn
   const sendMessageViaSocket = (messageContent) => {
-    const displayMessage = {
+    const timeNow = new Date().toISOString();
+  
+    const messagePayload = {
+      userID: user.userID,
+      time: timeNow,
+      chatID: item.chatID,
       content: messageContent.text,
-      time: new Date().toISOString(),
-      phoneSender: {
-        userID: user.userID,
-        phone: user.phone,
-        name: user.name,
-        avatar: user.avatar,
-      },
+      phoneSender: user.phone,
       type: "text",
+      token: userParsed.accessToken,
     };
-
-    setMessages((prev) => [...prev, displayMessage]);
-
+  
+  
     if (socket && socket.connected) {
-      socket.emit("sent message", {
-        userID: user.userID,
-        time: displayMessage.time,
-        chatID: item.chatID,
-        content: messageContent.text,
-        phoneSender: user.phone,
-        type: "text",
-        token: userParsed.accessToken,
-      });
+      socket.emit("sent message", messagePayload);
     } else {
       console.log("⚠️ Socket chưa kết nối");
     }
@@ -960,23 +941,56 @@ const ChatScreen = ({ route, navigation }) => {
   const handleReactToMessage = (emoji) => {
     setMessages((prevMessages) =>
       prevMessages.map((msg) =>
-        msg.messageID === selectedMessage?.messageID ? { ...msg, reaction: emoji } : msg
+        msg.messageID === selectedMessage?.messageID
+          ? { ...msg, reaction: emoji }
+          : msg
       )
     );
   };
 
   // Revoke message
   const handleRevokeMessage = () => {
-    if (!selectedMessage) return;
+    // Không cho phép thu hồi nếu không phải người gửi
+    if (
+      !selectedMessage ||
+      selectedMessage.phoneSender.userID !== user.userID
+    ) {
+      return;
+    }
+
+    socket.emit("revoke message", {
+      userID: user.userID,
+      chatID: selectedMessage.chatID,
+      phoneSender: user.phone,
+      messageID: selectedMessage.messageID,
+      token: userParsed?.accessToken,
+    });
+
+
+    closePopup();
+  };
+
+
+  // Sự kiện thu hồi tin nhắn
+  socket.on("Has message been revoked", ({ messageRevoke }) => {
+    // Cập nhật tin nhắn trong màn Chat
     setMessages((prevMessages) =>
       prevMessages.map((msg) =>
-        msg.id === selectedMessage.id
-          ? { ...msg, isRevoked: true, reaction: null }
+        msg.messageID === messageRevoke.messageID
+          ? { ...msg, isMessageRevoke: true, reaction: null }
           : msg
       )
     );
-    closePopup();
-  };
+  
+    // Cập nhật chatList Redux để ChatListItem cũng thay đổi
+    dispatch(
+      updateRevokedMessage({
+        chatID: messageRevoke.chatID,
+        messageID: messageRevoke.messageID,
+      })
+    );
+  });
+  
   // ------------------------------------------------------------------
   // Render Message
   const renderMessage = ({ item }) => (
@@ -991,6 +1005,7 @@ const ChatScreen = ({ route, navigation }) => {
         {/* Các loại tin nhắn */}
         {item.type === "text" ? (
           item.phoneSender.userID !== user.userID ? (
+            // Tin nhắn của người khác
             <View
               style={{
                 flexDirection: "row",
@@ -998,7 +1013,7 @@ const ChatScreen = ({ route, navigation }) => {
                 maxWidth: "90%",
               }}
             >
-              {/* Avatar mini */}
+              {/* Avatar */}
               <View
                 style={{
                   width: 30,
@@ -1028,7 +1043,7 @@ const ChatScreen = ({ route, navigation }) => {
                   },
                 ]}
               >
-                {item.isRevoked ? (
+                {item.isMessageRevoke ? (
                   <Text style={{ fontSize: 15, color: "gray" }}>
                     Tin nhắn đã được thu hồi
                   </Text>
@@ -1050,6 +1065,7 @@ const ChatScreen = ({ route, navigation }) => {
               </TouchableOpacity>
             </View>
           ) : (
+            // Tin nhắn của mình
             <View
               style={{
                 flexDirection: "row",
@@ -1072,7 +1088,7 @@ const ChatScreen = ({ route, navigation }) => {
                   },
                 ]}
               >
-                {item.isRevoked ? (
+                {item.isMessageRevoke ? (
                   <Text style={{ fontSize: 15, color: "gray" }}>
                     Tin nhắn đã được thu hồi
                   </Text>
@@ -1447,12 +1463,6 @@ const ChatScreen = ({ route, navigation }) => {
         text: newMessage,
       });
       setNewMessage("");
-      // setTimeout(() => {
-      //   flatListRef.current.scrollToIndex({
-      //     index: messages.length,
-      //     animated: true,
-      //   });
-      // }, 100);
     }
   };
 
@@ -1530,7 +1540,9 @@ const ChatScreen = ({ route, navigation }) => {
             ref={flatListRef}
             data={messages}
             renderItem={renderMessage}
-            keyExtractor={(item) => item.messageID}
+            keyExtractor={(item, index) =>
+              item.messageID || item.massageID || `msg-${index}`
+            }
             contentContainerStyle={[
               styles.chatList,
               isRecordingModalVisible && styles.shiftUp,
@@ -2376,7 +2388,15 @@ const ChatScreen = ({ route, navigation }) => {
                   { label: "Trả lời", icon: "↩️" },
                   { label: "Chuyển tiếp", icon: "📤" },
                   { label: "Lưu Cloud", icon: "☁️" },
-                  { label: "Thu hồi", icon: "♻️", action: handleRevokeMessage },
+                  ...(selectedMessage?.phoneSender?.userID === user.userID
+                    ? [
+                        {
+                          label: "Thu hồi",
+                          icon: "♻️",
+                          action: handleRevokeMessage,
+                        },
+                      ]
+                    : []),
                   { label: "Sao chép", icon: "📋" },
                   { label: "Ghim", icon: "📌" },
                   { label: "Nhắc hẹn", icon: "⏰" },
@@ -2396,7 +2416,7 @@ const ChatScreen = ({ route, navigation }) => {
                     }}
                     onPress={() => {
                       if (action) {
-                        action(); // Gọi hàm khi có
+                        action();
                       } else {
                         console.log(label, "on", selectedMessage?.id);
                         closePopup();
