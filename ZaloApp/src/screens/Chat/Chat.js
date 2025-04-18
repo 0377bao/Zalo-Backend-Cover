@@ -960,7 +960,7 @@ const ChatScreen = ({ route, navigation }) => {
   const handleReactToMessage = (emoji) => {
     setMessages((prevMessages) =>
       prevMessages.map((msg) =>
-        msg.id === selectedMessage?.id ? { ...msg, reaction: emoji } : msg
+        msg.messageID === selectedMessage?.messageID ? { ...msg, reaction: emoji } : msg
       )
     );
   };
@@ -1530,7 +1530,7 @@ const ChatScreen = ({ route, navigation }) => {
             ref={flatListRef}
             data={messages}
             renderItem={renderMessage}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item) => item.messageID}
             contentContainerStyle={[
               styles.chatList,
               isRecordingModalVisible && styles.shiftUp,
