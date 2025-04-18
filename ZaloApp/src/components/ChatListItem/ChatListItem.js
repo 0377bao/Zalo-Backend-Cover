@@ -46,8 +46,14 @@ const ChatListItem = ({ navigation }) => {
 
   const dispatch = useDispatch();
   const chatList = useSelector((state) => state.chatSlice.chatList);
-  // console.log("chat list moi: ", chatList);
-  const data = [cloudItem, ...chatList];
+  const notifyMessage = useSelector((state) => state.chatSlice.notifyMessage);
+  console.log("notify message count:", notifyMessage);
+  //console.log("chat list moi: ", chatList);
+  const [data, setData] = useState(() => [cloudItem, ...chatList]);
+
+  useEffect(() => {
+    setData([cloudItem, ...chatList]);
+  }, [chatList]);
 
   const formatUTC7 = (time) => {
     const temp = new Date(time)
@@ -243,10 +249,16 @@ const ChatListItem = ({ navigation }) => {
                 alignItems: "center",
               }}
             >
-              <Text style={{ color: "#747373", marginLeft:0, width: 100, textAlign: "center",
-               }}>
-                {isSpecialItem ? ("Vừa xong") : (formatUTC7(item.time))}
-                </Text>
+              <Text
+                style={{
+                  color: "#747373",
+                  marginLeft: 0,
+                  width: 100,
+                  textAlign: "center",
+                }}
+              >
+                {isSpecialItem ? "Vừa xong" : formatUTC7(item.time)}
+              </Text>
             </View>
           </View>
 
@@ -255,11 +267,7 @@ const ChatListItem = ({ navigation }) => {
             {!isSpecialItem &&
               isUnread &&
               (item.autoUnread ? (
-                <View
-                  style={[
-                    style.numberUnreadSymbol,
-                  ]}
-                >
+                <View style={[style.numberUnreadSymbol]}>
                   <Text
                     style={{
                       color: "white",

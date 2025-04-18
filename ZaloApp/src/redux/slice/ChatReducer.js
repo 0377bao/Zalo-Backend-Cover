@@ -11,12 +11,11 @@ export const ChatReducer = createSlice({
       state.chatList = [...action.payload];
     },
     addNewMessage: (state, action) => {
-      state.chatList = [...state.chatList, { ...action.payload }];
+      state.chatList = [{ ...action.payload }, ...state.chatList];
     },
     updateUnreadMessage: (state, action) => {
       const message = action.payload;
       console.log("📥 [Redux] Incoming message for:", message.chatID);
-
       state.chatList = state.chatList.map((chat) => {
         console.log("🧾 Checking chat:", chat.chatID);
 
@@ -25,8 +24,6 @@ export const ChatReducer = createSlice({
           message.phoneSender?.phone !== chat.currentUserPhone
         ) {
           console.log("✅ Updating unread for chat:", chat.name);
-
-          state.notifyMessage += chat.unread ? chat.unread : 1;
 
           return {
             ...chat,
@@ -38,6 +35,11 @@ export const ChatReducer = createSlice({
         }
         return chat;
       });
+
+      state.notifyMessage = state.chatList.reduce(
+        (total, itemChat) => total + itemChat.unread,
+        0
+      );
     },
     markChatAsRead: (state, action) => {
       const chatID = action.payload;

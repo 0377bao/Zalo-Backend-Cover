@@ -9,11 +9,16 @@ import {
 // lời mời kết bạn
 const getAllRequestAddFriend = async (userId, dispatch) => {
   try {
-    const res = await axiosConfig().get(
-      `/user-service/api/friend/getAllRequest/${userId}`
-    );
+    const [res, res_send] = await Promise.all([
+      axiosConfig().get(`/user-service/api/friend/getAllRequest/${userId}`),
+      axiosConfig().get(`user-service/api/friend/getAllRequestSent/${userId}`),
+    ]);
     if (res.data.status == "OK") {
+      dispatch(getListReceive(res.data.listRequest));
       dispatch(initialValue(res.data.listRequest.length));
+    }
+    if (res_send.data.status == "OK") {
+      dispatch(getListRequest(res_send.data.listRequest));
     }
   } catch (err) {
     console.log(err.response.data.message);

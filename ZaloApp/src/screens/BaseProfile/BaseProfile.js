@@ -22,6 +22,7 @@ const BaseProfile = ({ navigation, route }) => {
   const [messageBtn, setMessageBtn] = useState("Gửi lời mời kết bạn");
   const userCurrent = useSelector((state) => state.userSlice.value);
   const [infoRequest, setInfoRequest] = useState({});
+  const [statusFriend, setStatusFriend] = useState("");
 
   const [token, setToken] = useState({});
   const { item } = route?.params;
@@ -54,7 +55,16 @@ const BaseProfile = ({ navigation, route }) => {
 
         if (res.data.status == "OK") {
           setInfoRequest(res.data.request);
-          setMessageBtn("Huỷ lời mời kết bạn");
+          if (res.data.request.status == "accepted") {
+            setStatusFriend("Bạn bè");
+            setMessageBtn("Huỷ kết bạn");
+          } else if (res.data.request.status == "pending") {
+            setStatusFriend("");
+            setMessageBtn("Huỷ lời mời kết bạn");
+          } else {
+            setStatusFriend("");
+            setMessageBtn("Gửi lời mời kết bạn");
+          }
         }
       } catch (err) {
         Alert.alert("Thông báo", err.response);
@@ -72,18 +82,22 @@ const BaseProfile = ({ navigation, route }) => {
     );
     if (res.data.status == "OK") {
       setMessageBtn("Gửi lời mời kết bạn");
+      setStatusFriend("");
       socket.emit("cancel friend request", {
         senderID: userCurrent.userID,
         receiverID: item.userID,
       });
-      Alert.alert("Huỷ yêu cầu kết bạn thành công");
+      Alert.alert("Thông báo", "Huỷ yêu cầu kết bạn thành công");
     }
   };
 
   const handleEventBtn = async () => {
     if (messageBtn == "Gửi lời mời kết bạn")
       navigation.navigate("RequestFriendOnChat", { item });
-    else if (messageBtn == "Huỷ lời mời kết bạn") {
+    else if (
+      messageBtn == "Huỷ lời mời kết bạn" ||
+      messageBtn == "Huỷ kết bạn"
+    ) {
       try {
         await sendCancelRequestFriend(token.accessToken, userCurrent.userID);
       } catch (err) {
@@ -201,6 +215,21 @@ const BaseProfile = ({ navigation, route }) => {
               : `Tự tin và chiến thắng, Tự tin và chiến thắng, Tự tin và chiến thắng`}
           </Text>
         </View>
+        {statusFriend && (
+          <View style={{ width: "100%", height: 40 }}>
+            <Text
+              style={{
+                fontSize: 16,
+                fontWeight: "500",
+                color: "#333",
+                textAlign: "center",
+                textDecorationLine: "underline",
+              }}
+            >
+              Trạng thái: {statusFriend}
+            </Text>
+          </View>
+        )}
         <View style={styles.option_content}>
           <TouchableOpacity
             style={{

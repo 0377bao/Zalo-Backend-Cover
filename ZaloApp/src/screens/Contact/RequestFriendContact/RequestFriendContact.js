@@ -54,27 +54,28 @@ const RequestFriendContact = ({ navigation }) => {
     });
   };
 
-  // lấy danh sách list request friend
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await axiosConfig().get(
-          `/user-service/api/friend/getAllRequest/${userRedux.userID}`
-        );
-        const res_send = await axiosConfig().get(
-          `user-service/api/friend/getAllRequestSent/${userRedux.userID}`
-        );
-        if (res.data.status == "OK") {
-          dispatch(getListReceive(res.data.listRequest));
-        }
-        if (res_send.data.status == "OK") {
-          dispatch(getListRequest(res_send.data.listRequest));
-        }
-      } catch (err) {
-        console.log(err);
-      }
-    })();
-  }, []);
+  // // lấy danh sách list request friend
+  // useEffect(() => {
+  //   (async () => {
+  //     try {
+  //       const res = await axiosConfig().get(
+  //         `/user-service/api/friend/getAllRequest/${userRedux.userID}`
+  //       );
+  //       const res_send = await axiosConfig().get(
+  //         `user-service/api/friend/getAllRequestSent/${userRedux.userID}`
+  //       );
+  //       if (res.data.status == "OK") {
+  //         console.log(res.data);
+  //         dispatch(getListReceive(res.data.listRequest));
+  //       }
+  //       if (res_send.data.status == "OK") {
+  //         dispatch(getListRequest(res_send.data.listRequest));
+  //       }
+  //     } catch (err) {
+  //       console.log(err);
+  //     }
+  //   })();
+  // }, []);
 
   return (
     <View style={styles.container}>

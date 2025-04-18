@@ -26,9 +26,6 @@ const Contact = ({ navigation, route }) => {
     (state) => state.notifySlice.value.arrAcceptedFriend
   );
 
-  useEffect(() => {
-    console.log("danh sách bạn bè được chấp nhận: ", arrAcceptedFriend);
-  }, [arrAcceptedFriend]);
   const [active, setActive] = useState({
     friend: true,
     group: false,

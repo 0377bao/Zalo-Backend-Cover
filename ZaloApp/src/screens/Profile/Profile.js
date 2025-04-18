@@ -1,4 +1,4 @@
-import React, {useState, useRef, useEffect} from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   View,
   Text,
@@ -9,14 +9,12 @@ import {
 } from "react-native";
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 import { GlobalHeader, StatusBarIOS } from "../../components";
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import axiosConfig from "../../utilities/axios";
 import { useDispatch, useSelector } from "react-redux";
 import { getUser } from "../../redux/slice/UserReducer";
 
 const Profile = ({ navigation, route }) => {
-
-
   const user = useSelector((state) => state.userSlice.value);
   const dispatch = useDispatch();
   const [currentUser, setCurrentUser] = useState(user);
@@ -43,11 +41,10 @@ const Profile = ({ navigation, route }) => {
   //   dispatch(getUser(currentUser));
   // }, [currentUser])
 
-
   return (
     <>
       <StatusBarIOS />
-      <GlobalHeader route={{ name: "profile"}} navigation={navigation} />
+      <GlobalHeader route={{ name: "profile" }} navigation={navigation} />
       <ScrollView
         contentContainerStyle={style.container}
         showsHorizontalScrollIndicator={false}
@@ -56,8 +53,10 @@ const Profile = ({ navigation, route }) => {
         {/*  #1 */}
         <View style={[style.componentStyle, { flex: 0.1 }]}>
           {/* 1.1 */}
-          <TouchableOpacity style={[style.componentStyleItem, { flex: 1 }]}
-          onPress={() => navigation.navigate("UserProfile")}>
+          <TouchableOpacity
+            style={[style.componentStyleItem, { flex: 1 }]}
+            onPress={() => navigation.navigate("UserProfile")}
+          >
             <View
               style={[
                 style.iconBtn,
@@ -71,8 +70,10 @@ const Profile = ({ navigation, route }) => {
               <Image
                 alt="Default Profile"
                 source={
-                  user.avatar ? { uri: user.avatar } :
-                  require("../../../assets/img/Profile/Default profile.jpg")}
+                  user.avatar
+                    ? { uri: user.avatar }
+                    : require("../../../assets/img/Profile/Default profile.jpg")
+                }
                 style={{
                   width: 50,
                   height: 50,
@@ -83,10 +84,10 @@ const Profile = ({ navigation, route }) => {
 
             <View style={[style.content, { width: "60%" }]}>
               {/* Name Data Here */}
-              <Text style={{ fontSize: 16, color: "black" }}>
-                {user.name}
+              <Text style={{ fontSize: 16, color: "black" }}>{user.name}</Text>
+              <Text style={{ color: "#747373", fontSize: 13 }}>
+                Xem trang cá nhân
               </Text>
-              <Text style={{ color: "#747373", fontSize: 13 }}>Xem trang cá nhân</Text>
             </View>
 
             <TouchableOpacity
@@ -111,9 +112,7 @@ const Profile = ({ navigation, route }) => {
             </View>
 
             <View style={style.content}>
-              <Text style={{ fontSize: 16 }}>
-                zStyle - Nổi bật trên Zalo
-              </Text>
+              <Text style={{ fontSize: 16 }}>zStyle - Nổi bật trên Zalo</Text>
               <Text style={{ color: "#747373", fontSize: 13 }}>
                 Hình nền và nhạc cho cuộc gọi Zalo
               </Text>
@@ -175,9 +174,7 @@ const Profile = ({ navigation, route }) => {
             </View>
 
             <View style={style.content}>
-              <Text style={{ fontSize: 16 }}>
-                Cloud của tôi
-              </Text>
+              <Text style={{ fontSize: 16 }}>Cloud của tôi</Text>
               <Text style={{ color: "#747373", fontSize: 12 }}>
                 Lưu trữ các tin nhắn quan trọng
               </Text>
@@ -201,9 +198,7 @@ const Profile = ({ navigation, route }) => {
             </View>
 
             <View style={style.content}>
-              <Text style={{ fontSize: 16 }}>
-                Dữ liệu trên máy
-              </Text>
+              <Text style={{ fontSize: 16 }}>Dữ liệu trên máy</Text>
               <Text style={{ color: "#747373", fontSize: 12 }}>
                 Quản lý dữ liệu trên thiết bị
               </Text>
@@ -228,9 +223,7 @@ const Profile = ({ navigation, route }) => {
             </View>
 
             <View style={style.content}>
-              <Text style={{ fontSize: 16}}>
-                Tài khoản và bảo mật
-              </Text>
+              <Text style={{ fontSize: 16 }}>Tài khoản và bảo mật</Text>
             </View>
 
             <View style={style.option}>
@@ -249,9 +242,7 @@ const Profile = ({ navigation, route }) => {
             </View>
 
             <View style={style.content}>
-              <Text style={{ fontSize: 16 }}>
-                Quyền riêng tư
-              </Text>
+              <Text style={{ fontSize: 16 }}>Quyền riêng tư</Text>
             </View>
 
             <View style={style.option}>
@@ -303,7 +294,7 @@ const style = StyleSheet.create({
     flexDirection: "column",
     justifyContent: "space-evenly",
     alignItems: "flex-start",
-    paddingVertical: 7
+    paddingVertical: 7,
   },
   option: {
     width: "10%",

@@ -109,26 +109,26 @@ const ChatScreen = ({ route, navigation }) => {
   // init socket
   const socket = useSocket();
 
-  // Lắng nghe tin nhắn đến từ socket server
-  useEffect(() => {
-    // Lắng nghe tin nhắn từ server
-    socket.on("There's an incoming message", (message) => {
-      console.log(`Có tin nhắn đến từ socket:`, message);
+  // // Lắng nghe tin nhắn đến từ socket server
+  // useEffect(() => {
+  //   // Lắng nghe tin nhắn từ server
+  //   socket.on("There's an incoming message", (message) => {
+  //     console.log(`Có tin nhắn đến từ socket:`, message);
 
-      if (message.chatID === item.chatID && message.phoneSender?.phone !== user?.phone) {
-        setMessages((prevMessages) => [...prevMessages,{...message}]);
-      }
-      else {
-        console.log("📩 Nhận socket message:", message);
-        console.log("📩 ChatID phòng hiện tại:", item.chatID);
-        dispatch(updateUnreadMessage(message));
-      }
-    });
-    // Cleanup
-    // return () => {
-    //   socket.off("There's an incoming message");
-    // };
-  }, [socket, item.chatID, user?.phone]);
+  //     if (message.chatID === item.chatID && message.phoneSender?.phone !== user?.phone) {
+  //       setMessages((prevMessages) => [...prevMessages,{...message}]);
+  //     }
+  //     else {
+  //       console.log("📩 Nhận socket message:", message);
+  //       console.log("📩 ChatID phòng hiện tại:", item.chatID);
+  //       dispatch(updateUnreadMessage(message));
+  //     }
+  //   });
+  //   // Cleanup
+  //   // return () => {
+  //   //   socket.off("There's an incoming message");
+  //   // };
+  // }, [socket, item.chatID, user?.phone]);
 
   // Kiểm tra kết nối socket
   useEffect(() => {
@@ -998,7 +998,6 @@ const ChatScreen = ({ route, navigation }) => {
                 maxWidth: "90%",
               }}
             >
-
               {/* Avatar mini */}
               <View
                 style={{
@@ -1009,8 +1008,9 @@ const ChatScreen = ({ route, navigation }) => {
                   marginRight: 6,
                 }}
               >
-                <Image source={{uri: item.phoneSender.avatar}}
-                style={{ width: 30, height: 30, borderRadius: 15 }}
+                <Image
+                  source={{ uri: item.phoneSender.avatar }}
+                  style={{ width: 30, height: 30, borderRadius: 15 }}
                 />
               </View>
 
@@ -1050,9 +1050,14 @@ const ChatScreen = ({ route, navigation }) => {
               </TouchableOpacity>
             </View>
           ) : (
-            <View style={{ flexDirection: "row", justifyContent: "flex-end", width: "100%",
-              maxWidth: "90%",
-             }}>
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "flex-end",
+                width: "100%",
+                maxWidth: "90%",
+              }}
+            >
               <TouchableOpacity
                 onLongPress={() => openPopup(item)}
                 style={[
