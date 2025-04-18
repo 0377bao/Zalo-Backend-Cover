@@ -218,7 +218,7 @@ const initSocket = (io) => {
                 })
               } 
               io.to(chatID).emit("Has message been pined", {
-                chatID, phonePin: sender.data.data, messagePin: responsePinMessage.data.updatedMessage,
+                chatID, phoneSender: sender.data.data, messagePin: responsePinMessage.data.updatedMessage,
                 messageNotifyPin: responseCreateMessage.data.newMessage
               });
             }
@@ -251,7 +251,7 @@ const initSocket = (io) => {
             } else {
               const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
               io.to(chatID).emit("Has message been reacted", {
-                chatID, phonePin: sender.data.data, messagePin: responseReactMessage.data.updatedMessage,
+                chatID, phoneSender: sender.data.data, message: responseReactMessage.data.updatedMessage,
               });
             }
           } catch (error) {
@@ -283,7 +283,39 @@ const initSocket = (io) => {
             } else {
               const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
               io.to(chatID).emit("Has message been un reacted", {
-                chatID, phonePin: sender.data.data, messagePin: responseReactMessage.data.updatedMessage,
+                chatID, phoneSender: sender.data.data, message: responseReactMessage.data.updatedMessage,
+              });
+            }
+          } catch (error) {
+            console.error(`Error fetching user data for ${userID}:`, error.message);
+          }
+        });
+
+        //Cập nhật thời gian cuối cùng đọc
+        socket.on('update time last read', async ({ 
+          userID, chatID, phoneSender, timeLastRead, token
+         }) => {
+          try {
+            const responseUpdateTimeLastRead = await axios.post(
+              `${CHAT_SERVICE}userEffectChat/update-timeLastRead/${userID}`,
+              {
+                chatID, phoneSender, timeLastRead
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            if(responseUpdateTimeLastRead.data.status == "ERR") {
+              socket.emit("update time last read fail", {
+                ...responseUpdateTimeLastRead.data
+              })
+            } else {
+              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+              io.to(chatID).emit("update time last read successfully", {
+                chatID, phoneSender: sender.data.data, userEffectChat: responseUpdateTimeLastRead.data.userEffectChat,
               });
             }
           } catch (error) {

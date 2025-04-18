@@ -45,6 +45,37 @@ class UserEffectChatService {
             }
         })
     }
+    updateTimeLastRedUserEffectChat(updateTime) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const {phone, chatID, timeLastRead} = updateTime;
+                const params = {
+                    TableName: USER_EFFECT_TABLE,
+                    Key: {
+                        phone: phone,
+                        chatID: chatID
+                    },
+                    UpdateExpression: 'SET timeLastRead = :time',
+                    ExpressionAttributeValues: {
+                        ':time': timeLastRead
+                    },
+                    ReturnValues: 'ALL_NEW'
+                };
+                const result = await docClient.update(params).promise()
+                return resolve({
+                    status: "OK",
+                    message: "Update time last read for user effect chat successfully",
+                    userEffectChat: result.Attributes
+                });
+            } catch (e) {
+                console.log(e);
+                return reject({
+                    status: "ERR",
+                    message: error
+                });
+            }
+        })
+    }
 }
 
 module.exports = new UserEffectChatService();
