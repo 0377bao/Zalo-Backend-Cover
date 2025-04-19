@@ -13,6 +13,7 @@ import {
   GoSmiley,
   HiMiniEllipsisHorizontal,
   IoImageOutline,
+  IoIosArrowDown,
   IoIosSearch,
   IoIosThumbsUp,
   IoMdSend,
@@ -34,9 +35,13 @@ import axiosInstance from "config/api";
 import { socketNotification } from "config/socketNotification";
 import { setNotificationRequestSent } from "features/notification/notificationSlice";
 import { calculateTimeDifference, getInitials } from "utils";
-import { addMessageToChat } from "features/cartMessage/cartMessageSlice";
+import {
+  addMesPin,
+  addMessageToChat,
+} from "features/cartMessage/cartMessageSlice";
 import PopupNotification from "components/Popup/PopupNotification";
 import { FriendRequest } from "pages/Contacts/RightContact";
+import { p } from "react-router/dist/development/fog-of-war-DLtn2OLr";
 
 const cx = classNames.bind(styles);
 
@@ -46,6 +51,7 @@ function RightMessage() {
   const [isAddFriend, setIsAddFriend] = useState(false);
   const currentUser = useSelector((state: RootState) => state.user) as UserProp;
   const token = localStorage.getItem("accessToken") || null;
+  const [listMesPin, setListMesPin] = useState<MessageItem[] | undefined>([]);
   const selectedMessageId = useSelector(
     (state: RootState) => state.cartMessage.selectedMessageId
   );
@@ -215,9 +221,11 @@ function RightMessage() {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatItem]);
+  // khi có tin nhắn mới
   useEffect(() => {
     if (chatItem) {
       setListMesNew(chatItem.chatItem.listMessage);
+      setListMesPin(chatItem?.chatItem.listMessagePin);
     }
     if (dataNotFriend) {
       setListMesNew([]);
@@ -226,6 +234,7 @@ function RightMessage() {
   useEffect(() => {
     // Lắng nghe tin nhắn mới đến
     socketNotification.on("There's an incoming message", (newMessage) => {
+      console.log("newMessage", newMessage.chatID);
       if (newMessage.chatID === selectedMessageId) {
         const formattedMessage: MessageItem = {
           chatID: newMessage.chatID,
@@ -239,15 +248,6 @@ function RightMessage() {
           phoneMemberDelete: [],
           phoneMemberReact: [],
         };
-        // if (newMessage.phoneSender.phone !== currentUser?.phone) {
-        //   if(formattedMessage.messageID !== listMesNew?.at(0)?.messageID)
-        //   {
-        //   setListMesNew((prevList) => [
-        //     formattedMessage,
-        //     ...(prevList || []),
-        //   ]); // Cập nhật danh sách tin nhắn mới
-        // }
-        // }
         dispatch(
           addMessageToChat({
             chatID: selectedMessageId!,
@@ -263,11 +263,33 @@ function RightMessage() {
       // Hiển thị thông báo lỗi cho người dùng nếu cần
     });
 
+    // Lắng nghe sự kiện ghim tin nhắn
+    socketNotification.on("Has message been pined", (data) => {
+      console.log("chatId", data.chatID);
+      if (data.chatID === selectedMessageId) {
+        console.log("messagePin", data.messagePin);
+        console.log("messageNotifyPin", data.messageNotifyPin);
+        setListMesPin(chatItem?.chatItem.listMessagePin);
+        dispatch(
+          addMessageToChat({
+            chatID: selectedMessageId!,
+            message: data.messageNotifyPin,
+          })
+        );
+        dispatch(
+          addMesPin({
+            chatID: selectedMessageId!,
+            message: data.messagePin,
+          })
+        );
+      }
+    });
+
     return () => {
       socketNotification.off("There's an incoming message");
       socketNotification.off("sent message fail");
     };
-  }, [selectedMessageId, dispatch]);
+  }, [selectedMessageId]);
 
   // xử lý khi nhấn vào nút gửi tin nhắn
   const handleSendMessage = async () => {
@@ -315,20 +337,30 @@ function RightMessage() {
       if ("userID" in newMessage) {
         delete newMessage.userID; // Xóa userID trước khi gửi đến server
       }
-      // Hiển thị tin nhắn cục bộ (optimistic update)
-      // setListMesNew((prevList) => [
-      //   {
-      //     ...newMessage,
-      //     isPinned: false,
-      //     messageID: undefined,
-      //     isMessageRevoke: false,
-      //     replyMessageID: undefined,
-      //     phoneMemberDelete: [],
-      //     phoneMemberReact: [],
-      //   },
-      //   ...(prevList || []),
-      // ]);
       setMessageText("");
+    }
+  };
+
+  // ghim tin nhắn
+  const handleGhimMessage = async (messageID: string | undefined) => {
+    if (messageID) {
+      if (chatItem?.chatItem.listMessagePin.length === 3) {
+        setPopupMessage("Đã ghim tối đa 3 tin nhắn");
+        setPopupType("error");
+        setIsPopupOpen(true);
+        return;
+      }
+      socketNotification.emit("pin message", {
+        userID: currentUser.userID,
+        phoneSender: currentUser.phone,
+        chatID: selectedMessageId,
+        messageID: messageID,
+        token: token,
+      });
+      socketNotification.on("pin message fail", (errorData) => {
+        console.error("Ghim tin nhắn thất bại:", errorData);
+        // Hiển thị thông báo lỗi cho người dùng nếu cần
+      });
     }
   };
 
@@ -411,31 +443,52 @@ function RightMessage() {
             <p>Đã gửi yêu cầu tới người này</p>
           </div>
         )}
-
-        <div className={cx("pin-message")}>
-          <div className={cx("pin-message-item")}>
-            <IconWrapper icon={LuMessageSquareText} color="#000" size={18} />
-            <div>
-              <p>Tin nhắn</p>
-              <p>Nhấn vào để ghim tin nhắn</p>
+        {chatItem?.chatItem.listMessagePin.length! > 0 && (
+          <div className={cx("pin-message")}>
+            <div className={cx("pin-message-item")}>
+              <IconWrapper icon={LuMessageSquareText} color="#000" size={18} />
+              <div>
+                <p>Tin nhắn</p>
+                <p>
+                  {chatItem?.chatItem.listMessagePin.at(0)?.phoneSender
+                    .userID !== currentUser.userID
+                    ? chatItem?.chatItem.listMessagePin.at(0)?.phoneSender.name
+                    : "bạn"}{" "}
+                  : {chatItem?.chatItem.listMessagePin.at(0)?.content}
+                </p>
+              </div>
+            </div>
+            <div className={cx("pin-message-btn")}>
+              {chatItem?.chatItem.listMessagePin.length! > 1 && (
+                <button className={cx("see-more-btn")}>
+                  {chatItem?.chatItem.listMessagePin.length! - 1}
+                  {"+ "}
+                  Ghim
+                  <IconWrapper icon={IoIosArrowDown} color="#000" size={18} />
+                </button>
+              )}
+              <button onClick={() => setIsMenuPin(!isMenuPin)}>
+                <IconWrapper
+                  icon={HiMiniEllipsisHorizontal}
+                  size={20}
+                  color="#000"
+                />
+                {isMenuPin && (
+                  <div className={cx("menu-pin")}>
+                    <div className={cx("menu-item")}>
+                      <IconWrapper
+                        icon={AiOutlineDelete}
+                        color="#000"
+                        size={18}
+                      />
+                      <p>Bỏ ghim</p>
+                    </div>
+                  </div>
+                )}
+              </button>
             </div>
           </div>
-          <button onClick={() => setIsMenuPin(!isMenuPin)}>
-            <IconWrapper
-              icon={HiMiniEllipsisHorizontal}
-              size={20}
-              color="#000"
-            />
-            {isMenuPin && (
-              <div className={cx("menu-pin")}>
-                <div className={cx("menu-item")}>
-                  <IconWrapper icon={AiOutlineDelete} color="#000" size={18} />
-                  <p>Bỏ ghim</p>
-                </div>
-              </div>
-            )}
-          </button>
-        </div>
+        )}
 
         <div className={cx("container")} key={selectedMessageId}>
           <div className={cx("message-list")}>
@@ -451,7 +504,7 @@ function RightMessage() {
                     <>
                       {msg.type === "notify" ? (
                         <div className={cx("notify")} key={index}>
-                          <p>Bạn vừa kết bạn với {msg.phoneSender.name}</p>
+                          <p>{msg.content}</p>
                         </div>
                       ) : (
                         <div
@@ -530,7 +583,12 @@ function RightMessage() {
                                         />
                                         <p>Chuyển tiếp</p>
                                       </div>
-                                      <div className={cx("menu-item")}>
+                                      <div
+                                        className={cx("menu-item")}
+                                        onClick={() => {
+                                          handleGhimMessage(msg.messageID);
+                                        }}
+                                      >
                                         <IconWrapper
                                           icon={BsPinAngle}
                                           color="#000"

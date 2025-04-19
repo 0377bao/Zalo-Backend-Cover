@@ -96,6 +96,36 @@ const cartMessageSlice = createSlice({
         }
       }
     },
+    addMesPin: (
+      state,
+      action: PayloadAction<{ chatID: string; message: MessageItem }>
+    ) => {
+      const {chatID,message} = action.payload;
+      const chatItemIndex = state.listChat.findIndex(
+        (chat) => chat.chatItem.chatID === chatID
+      );
+      if (chatItemIndex !== -1) {
+        // Tạo bản sao của listChat để đảm bảo tính bất biến
+        const newListChat = [...state.listChat];
+        if (
+          newListChat[chatItemIndex].chatItem.listMessagePin.at(0)?.messageID !==
+          message.messageID
+        ) {
+          const updatedChatItem = {
+            ...newListChat[chatItemIndex],
+            chatItem: {
+              ...newListChat[chatItemIndex].chatItem,
+              listMessagePin: [
+                message,
+                ...(newListChat[chatItemIndex].chatItem.listMessagePin || []),
+              ],
+            },
+          };
+          newListChat[chatItemIndex] = updatedChatItem;
+          state.listChat = newListChat;
+        }
+      }
+    }
    },
 });
 
@@ -106,5 +136,6 @@ export const {
   setSearchFocused,
   setInputFocused,
   addMessageToChat,
+  addMesPin,
 } = cartMessageSlice.actions;
 export default cartMessageSlice.reducer;
