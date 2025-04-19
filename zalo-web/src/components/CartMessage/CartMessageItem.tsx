@@ -77,11 +77,15 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
         </span>
       </div>
       <div className={cx("time-container", { highlighted: count > 0 })}>
-        <p className={cx("time")}>
-          {calculateTimeDifference(
-            chatCard.chatItem.listMessage.at(0)?.time + ""
-          )}
-        </p>
+        {chatCard.chatItem.listMessage.at(0)?.time ? (
+          <p className={cx("time")}>
+            {calculateTimeDifference(
+              chatCard.chatItem.listMessage.at(0)?.time + ""
+            )}
+          </p>
+        ) : (
+          <></>
+        )}
         {chatCard.count > 0 &&
           chatCard.chatItem.listMessage[0].phoneSender.phone !==
             user?.phone && (

@@ -8,6 +8,7 @@ import {
   AiOutlineFontColors,
   AiOutlineUsergroupAdd,
   BsCameraVideo,
+  BsPinAngle,
   FaRegAddressCard,
   GoSmiley,
   HiMiniEllipsisHorizontal,
@@ -15,6 +16,7 @@ import {
   IoIosSearch,
   IoIosThumbsUp,
   IoMdSend,
+  LuMessageSquareText,
   LuSticker,
   MdContentCopy,
   MdOutlineQuickreply,
@@ -80,7 +82,8 @@ function RightMessage() {
   const [isAddFriendFail, setIsAddFriendFail] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
   const [showMenu, setShowMenu] = useState<boolean>(false);
-  const [isRevoke, setIsRevoke] = useState<number | null>(null);
+  const [isRevoke, setIsRevoke] = useState<string>("");
+  const [isMenuPin, setIsMenuPin] = useState<boolean>(false);
 
   // popup thông báo
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -383,6 +386,31 @@ function RightMessage() {
           </div>
         )}
 
+        <div className={cx("pin-message")}>
+          <div className={cx("pin-message-item")}>
+            <IconWrapper icon={LuMessageSquareText} color="#000" size={18} />
+            <div>
+              <p>Tin nhắn</p>
+              <p>Nhấn vào để ghim tin nhắn</p>
+            </div>
+          </div>
+          <button onClick={() => setIsMenuPin(!isMenuPin)}>
+            <IconWrapper
+              icon={HiMiniEllipsisHorizontal}
+              size={20}
+              color="#000"
+            />
+            {isMenuPin && (
+              <div className={cx("menu-pin")}>
+                <div className={cx("menu-item")}>
+                  <IconWrapper icon={AiOutlineDelete} color="#000" size={18} />
+                  <p>Bỏ ghim</p>
+                </div>
+              </div>
+            )}
+          </button>
+        </div>
+
         <div className={cx("container")} key={selectedMessageId}>
           <div className={cx("message-list")}>
             {chatItem?.chatItem.listMessage?.length === 0 ? (
@@ -396,9 +424,8 @@ function RightMessage() {
                   return (
                     <>
                       {msg.type === "notify" ? (
-                        <div className={cx("notify")}>
-                          <UserAvatar imgUrl="" />
-                          <p>{msg.content}</p>
+                        <div className={cx("notify")} key={index}>
+                          <p>Bạn vừa kết bạn với {msg.phoneSender.name}</p>
                         </div>
                       ) : (
                         <div
@@ -414,9 +441,9 @@ function RightMessage() {
                             />
                           )}
 
-                          {isRevoke === index ? (
+                          {isRevoke === msg.messageID ? (
                             <div className={cx("bubble")}>
-                              <p className={cx("content")}>
+                              <p style={{ color: "#5a6981" }}>
                                 Tin nhắn đã được thu hồi
                               </p>
                               <span className={cx("time")}>
@@ -479,23 +506,37 @@ function RightMessage() {
                                       </div>
                                       <div className={cx("menu-item")}>
                                         <IconWrapper
+                                          icon={BsPinAngle}
+                                          color="#000"
+                                          size={18}
+                                        />
+                                        <p>Ghim tin nhắn</p>
+                                      </div>
+                                      <div className={cx("menu-item")}>
+                                        <IconWrapper
                                           icon={MdContentCopy}
                                           color="#000"
                                           size={18}
                                         />
                                         <p>Sao chép</p>
                                       </div>
-                                      <div
-                                        className={cx("menu-item")}
-                                        onClick={() => setIsRevoke(index)}
-                                      >
-                                        <IconWrapper
-                                          icon={TbMessageCircleX}
-                                          color="#000"
-                                          size={18}
-                                        />
-                                        <p>Thu hồi</p>
-                                      </div>
+                                      {isMine && (
+                                        <div
+                                          className={cx("menu-item")}
+                                          onClick={() => {
+                                            if (msg.messageID)
+                                              setIsRevoke(msg.messageID);
+                                          }}
+                                        >
+                                          <IconWrapper
+                                            icon={TbMessageCircleX}
+                                            color="#000"
+                                            size={18}
+                                          />
+                                          <p>Thu hồi</p>
+                                        </div>
+                                      )}
+
                                       <div
                                         className={cx("menu-item")}
                                         style={{ color: "#c31818" }}
@@ -505,7 +546,7 @@ function RightMessage() {
                                           color="#c31818"
                                           size={18}
                                         />
-                                        <p>Xóa phía bạn</p>
+                                        <p>Xóa phía tôi</p>
                                       </div>
                                     </div>
                                   )}

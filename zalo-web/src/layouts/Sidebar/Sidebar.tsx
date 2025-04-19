@@ -69,14 +69,6 @@ function Sidebar() {
     const fetchUser = async () => {
       try {
         if (accessToken && user?.userID) {
-          // const res = await axios.get(
-          //   `http://localhost:3000/user-service/api/user/getDetailUser/${user.userID}`,
-          //   {
-          //     headers: {
-          //       token: `Bearer ${accessToken}`,
-          //     },
-          //   }
-          // );
           const res = await axiosInstance.get(
             `/user-service/api/user/getDetailUser/${user.userID}`
           );
