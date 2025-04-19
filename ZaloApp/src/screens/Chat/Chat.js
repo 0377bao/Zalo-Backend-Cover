@@ -1039,6 +1039,8 @@ const ChatScreen = ({ route, navigation }) => {
       })
     );
   });
+
+  
   
   // ------------------------------------------------------------------
   // Render Message
@@ -2417,12 +2419,7 @@ const ChatScreen = ({ route, navigation }) => {
                 }}
               >
                 {[
-                  require("../../../assets/img/Icon/red-heart-svgrepo-com.png"), 
-                  require("../../../assets/img/Icon/laughing-emoji-svgrepo-com.png"), 
-                  require("../../../assets/img/Icon/kiss-svgrepo-com.png"),
-                  require("../../../assets/img/Icon/surprised-emoji-svgrepo-com.png"),
-                  require("../../../assets/img/Icon/crying-emoji-svgrepo-com.png"),
-                  require("../../../assets/img/Icon/angry-emoji-svgrepo-com.png"),
+                  require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
                 ].map((emoji) => (
                   <TouchableOpacity
                     key={emoji}
