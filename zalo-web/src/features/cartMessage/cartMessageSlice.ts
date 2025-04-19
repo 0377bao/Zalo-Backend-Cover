@@ -44,7 +44,7 @@ const cartMessageSlice = createSlice({
               ...chatItemCard,
               count: 0, // thay đổi ở đây
             };
-          }  
+          }
           return chatItemCard;
         });
       }
@@ -93,27 +93,53 @@ const cartMessageSlice = createSlice({
             },
           };
           newListChat[chatItemIndex] = updatedChatItem;
-          setCountisZero(
-            newListChat[chatItemIndex].chatItem.chatID)
+          // setCountisZero(newListChat[chatItemIndex].chatItem.chatID);
           state.listChat = newListChat;
           console.log("updatedChatItem", updatedChatItem);
         }
       }
     },
-    setCount: (state, action: PayloadAction<string|undefined>) => {
+    setCount: (state, action: PayloadAction<string | undefined>) => {
       const chatID = action.payload;
 
       state.listChat = state.listChat.map((chatItemCard) => {
+        const user = JSON.parse(localStorage.getItem("user") || "{}");
         if (chatItemCard.chatItem.chatID === chatID) {
-          return {
-            ...chatItemCard,
-            count: chatItemCard.count + 1, // thay đổi ở đây
-          };
-        }  
+         
+            return {
+              ...chatItemCard,
+              count: chatItemCard.count + 1, // thay đổi ở đây
+            };
+          }
         return chatItemCard;
       });
     },
-    setCountisZero: (state, action: PayloadAction<string|undefined>) => {
+
+    // setCount: (state, action: PayloadAction<string | undefined>) => {
+    //   const chatID = action.payload;
+
+    //   state.listChat = state.listChat.map((chatItemCard) => {
+    //     if (chatItemCard.chatItem.chatID === chatID) {
+    //       // lấy user từ localStorage
+    //       const user = JSON.parse(localStorage.getItem("user") || "{}");
+    //       // Kiểm tra nếu tin nhắn là của người nhận (không phải người gửi)
+    //       const isReceiver = chatItemCard.chatItem.listMessage.some(
+    //         (message) => message.phoneSender.phone !== user.phone
+    //       );
+
+    //       if (isReceiver) {
+    //         // Tăng count chỉ cho người nhận
+    //         return {
+    //           ...chatItemCard,
+    //           count: chatItemCard.count + 1,
+    //         };
+    //       }
+    //     }
+    //     return chatItemCard;
+    //   });
+    // },
+
+    setCountisZero: (state, action: PayloadAction<string | undefined>) => {
       const chatID = action.payload;
 
       state.listChat = state.listChat.map((chatItemCard) => {
@@ -122,10 +148,9 @@ const cartMessageSlice = createSlice({
             ...chatItemCard,
             count: 0, // thay đổi ở đây
           };
-        }  
+        }
         return chatItemCard;
       });
-
     },
   },
 });

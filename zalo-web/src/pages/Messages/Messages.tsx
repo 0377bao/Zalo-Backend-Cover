@@ -16,7 +16,7 @@ import {
   ChatItemCard,
   setActiveTab,
   setCount,
-  setCountisZero,
+  // setCountisZero,
   setMessages,
 } from "features/cartMessage/cartMessageSlice";
 import { RootState } from "app/store";
@@ -83,6 +83,8 @@ function Messages() {
 
       const data: ChatItem[] = response.data.listChat;
       if (!data) return;
+      console.log("list chat", data);
+
       const updatedListChat: ChatItemCard[] = data.map((chat) => {
         const chatItem = listChat.find(
           (item) => item.chatItem.chatID === chat.chatID
@@ -92,20 +94,23 @@ function Messages() {
           count: chatItem ? chatItem.count : 0,
         };
       });
+      console.log("updatedListChat", updatedListChat);
       dispatch(setMessages(updatedListChat));
+
       if (updatedListChat.length > 0) {
         const chatItem = updatedListChat.find((item) =>
           item.chatItem.listMessage.some(
             (message) => message.messageID === newMesId
           )
         );
+        console.log("chatItem", chatItem);
         dispatch(setCount(chatItem?.chatItem.chatID));
       }
     };
-    dispatch(setCountisZero(seletectedMessageId!));
-    // console.log("fetchListChat");
+    // dispatch(setCountisZero(seletectedMessageId!));
     fetchListChat();
   }, [notification]);
+
   return (
     <div className={cx("messages-container")}>
       <SearchBar />

@@ -6,6 +6,7 @@ type NotificationSocket = {
   isNotificationRequestSent: boolean;
   isNotification: boolean;
   isNotificationCancel: boolean;
+  checkUser?: boolean;
 };
 const initialState: NotificationSocket = {
   isNotificationRequest: false,
@@ -13,6 +14,7 @@ const initialState: NotificationSocket = {
   isNotificationRequestSent: false,
   isNotification: false,
   isNotificationCancel: false,
+  checkUser: true,
 };
 const notificationSlice = createSlice({
   name: "notification",
@@ -33,9 +35,13 @@ const notificationSlice = createSlice({
     setNotificationCancel: (state, action: PayloadAction<boolean>) => {
       state.isNotificationCancel = action.payload;
     },
+    setCheckUserCurrent: (state, action: PayloadAction<boolean>) => {
+      state.checkUser = action.payload;
+    },
   },
 });
 export const {
+  setCheckUserCurrent,
   setNotificationAccept,
   setNotificationRequest,
   setNotificationRequestSent,

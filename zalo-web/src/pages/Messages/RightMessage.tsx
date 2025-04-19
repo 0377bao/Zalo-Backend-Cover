@@ -54,7 +54,6 @@ function RightMessage() {
   const listChat = useSelector(
     (state: RootState) => state.cartMessage.listChat
   );
-
   const chatItem = listChat.find(
     (chatItem) => chatItem.chatItem.chatID === selectedMessageId
   );
@@ -81,6 +80,7 @@ function RightMessage() {
   const [isAddFriendFail, setIsAddFriendFail] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
   const [showMenu, setShowMenu] = useState<boolean>(false);
+  const [isRevoke, setIsRevoke] = useState<number | null>(null);
 
   // popup thông báo
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -166,16 +166,15 @@ function RightMessage() {
   const isFriend = listFriend.some(
     (friend) => friend.userID === dataNotFriend?.userID
   );
-
   // kiểm tra người dùng đã gửi yêu cầu kết bạn hay chưa
   const isRequestSent = FriendRequestSents.some(
     (request) => request.receiver?.userID === dataNotFriend?.userID
   );
-
   // so sánh để tìm người mình nhắn tin
   const infoUser = chatItem?.chatItem.member.find(
     (item) => item.phone !== currentUser?.phone
   );
+
   // phần nhắn tin
   const [messageText, setMessageText] = useState<string>("");
   const [listMesNew, setListMesNew] = useState<MessageItem[] | undefined>(
@@ -304,10 +303,6 @@ function RightMessage() {
     }
   };
 
-  // tính chiều rộng của khung chat
-  const availableWidth = isConversationVisible
-    ? `calc(100% - 344 -350)`
-    : "calc(100%- 344)";
   return (
     <div className={cx("wrapper")}>
       <div
@@ -388,15 +383,9 @@ function RightMessage() {
           </div>
         )}
 
-        <div
-          className={cx("container")}
-          key={selectedMessageId}
-          style={{
-            width: availableWidth,
-          }}
-        >
+        <div className={cx("container")} key={selectedMessageId}>
           <div className={cx("message-list")}>
-            {listMesNew?.length === 0 ? (
+            {chatItem?.chatItem.listMessage?.length === 0 ? (
               <div></div>
             ) : (
               chatItem?.chatItem.listMessage
@@ -405,94 +394,128 @@ function RightMessage() {
                 .map((msg, index) => {
                   const isMine = msg.phoneSender.phone === currentUser.phone;
                   return (
-                    <div
-                      key={index}
-                      className={cx("message-wrapper", { mine: isMine })}
-                      onMouseEnter={() => setHovered(index)}
-                      onMouseLeave={() => setHovered(null)}
-                    >
-                      {!isMine && (
-                        <UserAvatar
-                          imgUrl={msg.phoneSender.avatar + ""}
-                          size={40}
-                        />
-                      )}
-
-                      <div className={cx("bubble")}>
-                        <p className={cx("content")}>{msg.content}</p>
-                        <span className={cx("time")}>
-                          {new Date(msg.time).toLocaleTimeString("vi-VN", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </span>
-                      </div>
-
-                      {/* hiện dấu 3 chấm */}
-                      {hovered === index && (
+                    <>
+                      {msg.type === "notify" ? (
+                        <div className={cx("notify")}>
+                          <UserAvatar imgUrl="" />
+                          <p>{msg.content}</p>
+                        </div>
+                      ) : (
                         <div
-                          className={cx("three-dots")}
-                          onClick={() => {
-                            setHovered(index);
-                            setShowMenu((prev) => !prev);
-                          }}
+                          key={index}
+                          className={cx("message-wrapper", { mine: isMine })}
+                          onMouseEnter={() => setHovered(index)}
+                          onMouseLeave={() => setHovered(null)}
                         >
-                          <IconWrapper
-                            icon={HiMiniEllipsisHorizontal}
-                            size={20}
-                            color="#000"
-                          />
-                          {/* hiện thị menu khi nhấn dots */}
-                          {showMenu && hovered === index && (
-                            <div className={cx("menu")}>
-                              <div className={cx("menu-item")}>
-                                <IconWrapper
-                                  icon={RiDoubleQuotesR}
-                                  color="#000"
-                                  size={18}
-                                />
-                                <p>Trả lời</p>
-                              </div>
-                              <div className={cx("menu-item")}>
-                                <IconWrapper
-                                  icon={MdOutlineReply}
-                                  color="#000"
-                                  size={18}
-                                />
-                                <p>Chuyển tiếp</p>
-                              </div>
-                              <div className={cx("menu-item")}>
-                                <IconWrapper
-                                  icon={MdContentCopy}
-                                  color="#000"
-                                  size={18}
-                                />
-                                <p>Sao chép</p>
-                              </div>
-                              <div className={cx("menu-item")}>
-                                <IconWrapper
-                                  icon={TbMessageCircleX}
-                                  color="#000"
-                                  size={18}
-                                />
-                                <p>Thu hồi</p>
-                              </div>
-                              <div
-                                className={cx("menu-item")}
-                                style={{ color: "#c31818" }}
-                              >
-                                <IconWrapper
-                                  icon={AiOutlineDelete}
-                                  color="#c31818"
-                                  size={18}
-                                />
-                                <p>Xóa phía bạn</p>
-                              </div>
+                          {!isMine && (
+                            <UserAvatar
+                              imgUrl={msg.phoneSender.avatar + ""}
+                              size={40}
+                            />
+                          )}
+
+                          {isRevoke === index ? (
+                            <div className={cx("bubble")}>
+                              <p className={cx("content")}>
+                                Tin nhắn đã được thu hồi
+                              </p>
+                              <span className={cx("time")}>
+                                {new Date(msg.time).toLocaleTimeString(
+                                  "vi-VN",
+                                  {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  }
+                                )}
+                              </span>
                             </div>
+                          ) : (
+                            <>
+                              <div className={cx("bubble")}>
+                                <p className={cx("content")}>{msg.content}</p>
+                                <span className={cx("time")}>
+                                  {new Date(msg.time).toLocaleTimeString(
+                                    "vi-VN",
+                                    {
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    }
+                                  )}
+                                </span>
+                              </div>
+
+                              {/* hiện dấu 3 chấm */}
+                              {hovered === index && (
+                                <div
+                                  className={cx("three-dots")}
+                                  onClick={() => {
+                                    setHovered(index);
+                                    setShowMenu((prev) => !prev);
+                                  }}
+                                >
+                                  <IconWrapper
+                                    icon={HiMiniEllipsisHorizontal}
+                                    size={20}
+                                    color="#000"
+                                  />
+                                  {/* hiện thị menu khi nhấn dots */}
+                                  {showMenu && hovered === index && (
+                                    <div className={cx("menu")}>
+                                      <div className={cx("menu-item")}>
+                                        <IconWrapper
+                                          icon={RiDoubleQuotesR}
+                                          color="#000"
+                                          size={18}
+                                        />
+                                        <p>Trả lời</p>
+                                      </div>
+                                      <div className={cx("menu-item")}>
+                                        <IconWrapper
+                                          icon={MdOutlineReply}
+                                          color="#000"
+                                          size={18}
+                                        />
+                                        <p>Chuyển tiếp</p>
+                                      </div>
+                                      <div className={cx("menu-item")}>
+                                        <IconWrapper
+                                          icon={MdContentCopy}
+                                          color="#000"
+                                          size={18}
+                                        />
+                                        <p>Sao chép</p>
+                                      </div>
+                                      <div
+                                        className={cx("menu-item")}
+                                        onClick={() => setIsRevoke(index)}
+                                      >
+                                        <IconWrapper
+                                          icon={TbMessageCircleX}
+                                          color="#000"
+                                          size={18}
+                                        />
+                                        <p>Thu hồi</p>
+                                      </div>
+                                      <div
+                                        className={cx("menu-item")}
+                                        style={{ color: "#c31818" }}
+                                      >
+                                        <IconWrapper
+                                          icon={AiOutlineDelete}
+                                          color="#c31818"
+                                          size={18}
+                                        />
+                                        <p>Xóa phía bạn</p>
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </>
                           )}
                         </div>
                       )}
-                    </div>
+                    </>
                   );
                 })
             )}

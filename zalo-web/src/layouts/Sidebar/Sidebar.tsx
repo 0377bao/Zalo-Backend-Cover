@@ -17,6 +17,7 @@ import axiosInstance from "config/api";
 import { useSocketRegister } from "hook/useSocket";
 import { socketNotification } from "config/socketNotification";
 import {
+  setCheckUserCurrent,
   setNotification,
   setNotificationAccept,
   setNotificationCancel,
@@ -39,9 +40,20 @@ function Sidebar() {
 
   const [openSubmenu, setOpenSubmenu] = useState<number | null>(null);
   const [isNotification, setIsNotification] = useState(false);
-  const messageCount = useSelector((state: RootState) =>
-    state.cartMessage.listChat.reduce((total, item) => total + item.count, 0)
+  const listChat = useSelector(
+    (state: RootState) => state.cartMessage.listChat
   );
+  const [checkUser, setCheckUser] = useState(true); // user đang login
+  let messageCount = 0;
+  socketNotification.on("There's an incoming message", (newMessage) => {
+    if (newMessage.phoneSender.phone !== user?.phone) {
+      console.log("Vào", user?.userID);
+      setCheckUser(false); // user đang login
+      dispatch(setCheckUserCurrent(false)); // user không phải là người gửi tin nhắn
+    }
+    console.log("Có tin nhắn mới từ:", newMessage);
+  });
+
   const notificationRequest = useSelector(
     (state: RootState) => state.notification.isNotificationRequest
   );
@@ -51,7 +63,6 @@ function Sidebar() {
   const notification = useSelector(
     (state: RootState) => state.notification.isNotification
   );
-
 
   // fetch lại dữ liệu khi mobile thay đổi thông tin
   useEffect(() => {
@@ -135,13 +146,13 @@ function Sidebar() {
     dispatch(setNotificationAccept(!notificationAccept));
     socketNotification.emit("register", {
       userID: user?.userID,
-  })});
+    });
+  });
 
   socketNotification.on(`Your friend request is declined`, (data: any) => {
     console.log("Lời mời kết bạn đã nhận bị thu hồi bởi");
     dispatch(setNotification(false));
     dispatch(setNotificationRequest(!notificationRequest));
-
   });
   return (
     <div className={cx("sidebar")}>
@@ -168,11 +179,22 @@ function Sidebar() {
                     size={item.id === 0 ? 28 : 26}
                   />
 
-                  {item.id === 1 && messageCount > 0 && (
-                    <span className={cx("badge")}>
-                      {messageCount > 5 ? "5+" : messageCount}
-                    </span>
-                  )}
+                  {item.id === 1 &&
+                    listChat.reduce((total, item) => total + item.count, 0) >
+                      0 &&
+                    checkUser == false && (
+                      <span className={cx("badge")}>
+                        {listChat.reduce(
+                          (total, item) => total + item.count,
+                          0
+                        ) > 5
+                          ? "5+"
+                          : listChat.reduce(
+                              (total, item) => total + item.count,
+                              0
+                            )}
+                      </span>
+                    )}
 
                   {item.id === 2 && notification && (
                     <span className={cx("badge")} style={{ color: "red" }}>

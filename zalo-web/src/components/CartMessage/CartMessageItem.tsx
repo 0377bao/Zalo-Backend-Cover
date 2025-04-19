@@ -18,12 +18,35 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
     (state: RootState) => state.cartMessage.selectedMessageId
   );
 
-  const count = useSelector(
-    (state: RootState) =>
-      state.cartMessage.listChat.find(
-        (item) => item.chatItem.chatID === chatCard.chatItem.chatID
-      )?.count || 0
-  );
+  // const count = useSelector(
+  //   (state: RootState) =>
+  //     state.cartMessage.listChat.find(
+  //       (item) => item.chatItem.chatID === chatCard.chatItem.chatID
+  //     )?.count || 0
+  // );
+
+  const count = useSelector((state: RootState) => {
+    const chatItemCard = state.cartMessage.listChat.find(
+      (item) => item.chatItem.chatID === chatCard.chatItem.chatID
+    );
+
+    console.log("chatItemCard", chatItemCard);
+
+    // Kiểm tra nếu chatItemCard không tồn tại
+    if (!chatItemCard) return 0;
+
+    // Kiểm tra nếu người gửi là bản thân (bạn) thì không hiển thị count
+    if (
+      chatItemCard?.chatItem.member.some((mem) => mem.phone === user?.phone)
+    ) {
+      return 0; // Trả về 0 nếu tin nhắn là của bạn
+    }
+
+    // Nếu là người nhận, trả về count
+    return chatItemCard?.count;
+  });
+
+  console.log("chatcard", chatCard.chatItem);
 
   const isSelected = selectedMessageId === chatCard.chatItem.chatID;
 
@@ -36,6 +59,11 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
   const infoUser = chatCard.chatItem.member.find(
     (item) => item.phone !== user?.phone
   );
+
+  console.log(
+    chatCard.chatItem.member.find((item) => item.phone === user?.phone)
+  );
+
   return (
     <div
       className={cx("cart-message-item-container", { selected: isSelected })}
@@ -54,9 +82,13 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
             chatCard.chatItem.listMessage.at(0)?.time + ""
           )}
         </p>
-        {count > 0 && (
-          <div className={cx("count")}>{count > 5 ? "5+" : count}</div>
-        )}
+        {chatCard.count > 0 &&
+          chatCard.chatItem.listMessage[0].phoneSender.phone !==
+            user?.phone && (
+            <div className={cx("count")}>
+              {chatCard.count > 5 ? "5+" : chatCard.count}
+            </div>
+          )}
       </div>
     </div>
   );
