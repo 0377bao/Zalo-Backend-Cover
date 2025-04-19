@@ -1038,7 +1038,11 @@ const ChatScreen = ({ route, navigation }) => {
               </View>
 
               <TouchableOpacity
-                onLongPress={() => openPopup(item)}
+                onLongPress={() => {
+                  item.isMessageRevoke
+                    ? null
+                    : openPopup(item);
+                }}
                 style={[
                   styles.messageContainer,
                   styles.otherMessage,
@@ -1449,15 +1453,15 @@ const ChatScreen = ({ route, navigation }) => {
           <View
             style={{
               position: "absolute",
-              bottom: -10,
-              left: -12,
+              bottom: item.phoneSender.userID !== user.userID ? -10 : -10,
+              right: item.phoneSender.userID !== user.userID ? 35 : -5,
               backgroundColor: "transparent",
               borderRadius: 20,
               paddingHorizontal: 4,
               paddingVertical: 1,
             }}
           >
-            <Text style={{ fontSize: 16 }}>{item.reaction}</Text>
+            <Image source={item.reaction} style={{ width: 20, height: 20 }} />
           </View>
         )}
       </View>
@@ -2371,7 +2375,14 @@ const ChatScreen = ({ route, navigation }) => {
                   marginBottom: 10,
                 }}
               >
-                {["❤️", "👍", "😆", "😮", "😭", "😡"].map((emoji) => (
+                {[
+                  require("../../../assets/img/Icon/red-heart-svgrepo-com.png"), 
+                  require("../../../assets/img/Icon/laughing-emoji-svgrepo-com.png"), 
+                  require("../../../assets/img/Icon/kiss-svgrepo-com.png"),
+                  require("../../../assets/img/Icon/surprised-emoji-svgrepo-com.png"),
+                  require("../../../assets/img/Icon/crying-emoji-svgrepo-com.png"),
+                  require("../../../assets/img/Icon/angry-emoji-svgrepo-com.png"),
+                ].map((emoji) => (
                   <TouchableOpacity
                     key={emoji}
                     onPress={() => {
@@ -2379,7 +2390,7 @@ const ChatScreen = ({ route, navigation }) => {
                       closePopup();
                     }}
                   >
-                    <Text style={{ fontSize: 26 }}>{emoji}</Text>
+                    <Image source={emoji} style={{ width: 30, height: 30 }} />
                   </TouchableOpacity>
                 ))}
               </View>
