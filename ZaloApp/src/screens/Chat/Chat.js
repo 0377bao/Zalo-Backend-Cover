@@ -210,6 +210,11 @@ const ChatScreen = ({ route, navigation }) => {
     // }
   };
 
+  // xử lý pin tin nhắn
+  const handlePinMessage = () => {
+    console.log(selectedMessage);
+  };
+
   // Recording Modal ------------------------------------------------------------------
   const [isRecordingModalVisible, setRecordingModalVisible] = useState(false);
   const [isSpeechToText, setIsSpeechToText] = React.useState(false);
@@ -2378,7 +2383,7 @@ const ChatScreen = ({ route, navigation }) => {
                   { label: "Lưu Cloud", icon: "☁️" },
                   { label: "Thu hồi", icon: "♻️", action: handleRevokeMessage },
                   { label: "Sao chép", icon: "📋" },
-                  { label: "Ghim", icon: "📌" },
+                  { label: "Ghim", icon: "📌", action: handlePinMessage },
                   { label: "Nhắc hẹn", icon: "⏰" },
                   { label: "Chọn nhiều", icon: "✅" },
                   { label: "Tạo tin nhắn nhanh", icon: "⚡" },

@@ -51,6 +51,11 @@ export const ChatReducer = createSlice({
         return chat;
       });
     },
+    resetNotifyMessage: (state, action) => {
+      state.notifyMessage = 0;
+      state.chatList = [];
+      return state;
+    },
   },
 });
 
@@ -59,6 +64,7 @@ export const {
   addNewMessage,
   updateUnreadMessage,
   markChatAsRead,
+  resetNotifyMessage,
 } = ChatReducer.actions;
 
 export default ChatReducer.reducer;

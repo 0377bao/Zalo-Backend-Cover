@@ -10,6 +10,7 @@ import {
   updateUnreadMessage,
 } from "../../redux/slice/ChatReducer";
 import store from "../../redux/store";
+import { getAllRequestAddFriend } from "../initNotification/initNotification";
 
 // getListChat
 export const getListChatUser = async (phone, dispatch) => {
@@ -66,8 +67,9 @@ export const getListChatUser = async (phone, dispatch) => {
 
 export const socketListener = (socket, user, dispatch) => {
   // lắng nghe sự kiện nhận yêu cầu kết bạn phía người nhận
-  socket.on("friend request received", (sender) => {
+  socket.on("friend request received", async (sender) => {
     dispatch(increase());
+    await getAllRequestAddFriend(user.userID, dispatch);
   });
 
   // lắng nghe sự kiện khi yêu cầu kết bạn được chấp nhận

@@ -46,9 +46,6 @@ const ChatListItem = ({ navigation }) => {
 
   const dispatch = useDispatch();
   const chatList = useSelector((state) => state.chatSlice.chatList);
-  const notifyMessage = useSelector((state) => state.chatSlice.notifyMessage);
-  console.log("notify message count:", notifyMessage);
-  //console.log("chat list moi: ", chatList);
   const [data, setData] = useState(() => [cloudItem, ...chatList]);
 
   useEffect(() => {
