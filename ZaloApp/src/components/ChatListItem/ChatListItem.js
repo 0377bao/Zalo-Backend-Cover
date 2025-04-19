@@ -166,9 +166,19 @@ const ChatListItem = ({ navigation }) => {
     );
   };
 
+  useFocusEffect(useCallback(() => {}, []));
+
   const renderItem = ({ item, navigation }) => {
     const isSpecialItem = item.key === "cloud";
     const isUnread = item.unread >= 1 || item.autoUnread;
+    const isRevoked = item.listMessage?.at(0)?.isMessageRevoke;
+
+    console.log(
+      "✅ ChatListItem:",
+      item.name,
+      item.listMessage?.at(0)?.isMessageRevoke
+    );
+    console.log("Revoked:", isRevoked);
 
     return (
       <TouchableOpacity
@@ -213,7 +223,9 @@ const ChatListItem = ({ navigation }) => {
               color: !isSpecialItem && isUnread ? "#000" : "#747373",
             }}
           >
-            {item.lastMessage}
+            {isRevoked === false
+              ? item.lastMessage
+              : "Tin nhắn đã được thu hồi"}
           </Text>
         </View>
 
@@ -261,33 +273,19 @@ const ChatListItem = ({ navigation }) => {
 
           {/* Unread indicator */}
           <View style={style.nouContainer}>
-            {!isSpecialItem &&
-              isUnread &&
-              (item.autoUnread ? (
-                <View style={[style.numberUnreadSymbol]}>
-                  <Text
-                    style={{
-                      color: "white",
-                      fontSize: 12,
-                      fontWeight: "bold",
-                    }}
-                  >
-                    {item.unread > 99 ? "99+" : item.unread}
-                  </Text>
-                </View>
-              ) : (
-                <View style={style.numberUnreadSymbol}>
-                  <Text
-                    style={{
-                      color: "white",
-                      fontSize: 15,
-                      fontWeight: "bold",
-                    }}
-                  >
-                    {item.unread > 99 ? "99+" : item.unread}
-                  </Text>
-                </View>
-              ))}
+            {!isSpecialItem && item.unread > 0 && (
+              <View style={style.numberUnreadSymbol}>
+                <Text
+                  style={{
+                    color: "white",
+                    fontSize: item.autoUnread ? 12 : 15,
+                    fontWeight: "bold",
+                  }}
+                >
+                  {item.unread > 99 ? "99+" : item.unread}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
       </TouchableOpacity>

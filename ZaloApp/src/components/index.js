@@ -17,6 +17,8 @@ import NotificationItem from "./NotificationItem/NotificationItem";
 import FriendItem from "./FriendItem/FriendItem";
 import ChooseDayOfBirth from "./ChooseDayOfBirth/ChooseDayOfBirth";
 import NotifyAcceptedFriendItem from "./NotifyAcceptedFriendItem/NotifyAcceptedFriendItem";
+import PinMessageModal from "./PinMessageModal/PinMessageModal";
+
 export {
   GlobalHeader,
   Suggest,
@@ -37,4 +39,5 @@ export {
   FriendItem,
   ChooseDayOfBirth,
   NotifyAcceptedFriendItem,
+  PinMessageModal,
 };
