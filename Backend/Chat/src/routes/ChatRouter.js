@@ -1,5 +1,6 @@
 const express = require("express");
 const ChatController = require("../controller/ChatController");
+const { authUser } = require("../middleware/AuthMiddleware");
 const router = express.Router();
 
 router.get("/", (req, res) => {
@@ -9,5 +10,6 @@ router.get("/", (req, res) => {
 router.post("/create-group-chat", ChatController.createGroupChat)
 router.get("/get-group-chat/:phone", ChatController.getGroupChat)
 router.get("/getId-group-chat/:userId", ChatController.getIdGroupChat)
+router.get("/get-message-chat/:id", authUser, ChatController.getMessageChat)
 
 module.exports = router;
