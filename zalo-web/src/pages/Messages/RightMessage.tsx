@@ -4,6 +4,7 @@ import styles from "./RightMessage.module.scss";
 import UserAvatar from "components/UserAvatar/UserAvatar";
 import IconWrapper from "components/icons/IconWrapper";
 import {
+  AiOutlineClose,
   AiOutlineDelete,
   AiOutlineFontColors,
   AiOutlineUsergroupAdd,
@@ -15,6 +16,8 @@ import {
   IoImageOutline,
   IoIosArrowDown,
   IoIosArrowUp,
+  IoIosHeart,
+  IoIosHeartEmpty,
   IoIosSearch,
   IoIosThumbsUp,
   IoMdSend,
@@ -90,6 +93,11 @@ function RightMessage() {
   const [isRevoke, setIsRevoke] = useState<string>("");
   const [showMenuPin, setShowMenuPin] = useState<string>();
   const [isExpandedMesPin, setIsExpandedMesPin] = useState<boolean>(false);
+  const [isReact, setIsReact] = useState<string>("");
+  const [reactedMessages, setReactedMessages] = useState<Set<number>>(
+    new Set()
+  );
+  const [showReply, setShowReply] = useState<string | null>(null);
 
   // popup thông báo
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -512,7 +520,7 @@ function RightMessage() {
         <div className={cx("pin-wrapper")}>
           {!isExpandedMesPin ? (
             <div className={cx("pin-summary")}>
-              <div className={cx("pin-info")}>
+              <div className={cx("pin-item")}>
                 <IconWrapper
                   icon={LuMessageSquareText}
                   color="#000"
@@ -528,13 +536,46 @@ function RightMessage() {
               </div>
               {chatItem?.chatItem.listMessagePin &&
                 chatItem?.chatItem.listMessagePin.length > 1 && (
-                  <button
-                    className={cx("pin-toggle")}
-                    onClick={() => setIsExpandedMesPin(true)}
-                  >
-                    +{chatItem?.chatItem.listMessagePin.length - 1} ghim
-                    <IconWrapper icon={IoIosArrowDown} color="#000" size={16} />
-                  </button>
+                  <div className={cx("pin-summary-more")}>
+                    <button
+                      className={cx("pin-toggle")}
+                      onClick={() => setIsExpandedMesPin(true)}
+                    >
+                      +{chatItem?.chatItem.listMessagePin.length - 1} ghim
+                      <IconWrapper
+                        icon={IoIosArrowDown}
+                        color="#000"
+                        size={16}
+                      />
+                    </button>
+                    <button
+                      className={cx("unpin-btn-container")}
+                      onClick={() =>
+                        setShowMenuPin(
+                          chatItem?.chatItem.listMessagePin[0]?.messageID
+                        )
+                      }
+                    >
+                      <IconWrapper
+                        icon={HiMiniEllipsisHorizontal}
+                        color="#000"
+                        size={20}
+                      />
+                      {showMenuPin ===
+                        chatItem?.chatItem.listMessagePin[0]?.messageID && (
+                        <div className={cx("menu-pin")}>
+                          <div className={cx("menu-item")}>
+                            <IconWrapper
+                              icon={AiOutlineDelete}
+                              color="#000"
+                              size={18}
+                            />
+                            <p>Bỏ ghim</p>
+                          </div>
+                        </div>
+                      )}
+                    </button>
+                  </div>
                 )}
             </div>
           ) : (
@@ -659,6 +700,38 @@ function RightMessage() {
                                     }
                                   )}
                                 </span>
+
+                                {(hovered === index ||
+                                  reactedMessages.has(index)) && (
+                                  <div
+                                    className={cx("reaction")}
+                                    onClick={() => {
+                                      setReactedMessages((prev) => {
+                                        const updated = new Set(prev);
+                                        if (updated.has(index)) {
+                                          updated.delete(index);
+                                        } else {
+                                          updated.add(index);
+                                        }
+                                        return updated;
+                                      });
+                                    }}
+                                  >
+                                    <IconWrapper
+                                      icon={
+                                        reactedMessages.has(index)
+                                          ? IoIosHeart
+                                          : IoIosHeartEmpty
+                                      }
+                                      color={
+                                        reactedMessages.has(index)
+                                          ? "#c31818"
+                                          : "#000"
+                                      }
+                                      size={16}
+                                    />
+                                  </div>
+                                )}
                               </div>
 
                               {/* hiện dấu 3 chấm */}
@@ -672,13 +745,19 @@ function RightMessage() {
                                 >
                                   <IconWrapper
                                     icon={HiMiniEllipsisHorizontal}
-                                    size={20}
+                                    size={18}
                                     color="#000"
                                   />
                                   {/* hiện thị menu khi nhấn dots */}
                                   {showMenu && hovered === index && (
                                     <div className={cx("menu")}>
-                                      <div className={cx("menu-item")}>
+                                      <div
+                                        className={cx("menu-item")}
+                                        onClick={() => {
+                                          setShowReply(msg.messageID + "");
+                                          setShowMenu(false);
+                                        }}
+                                      >
                                         <IconWrapper
                                           icon={RiDoubleQuotesR}
                                           color="#000"
@@ -809,39 +888,66 @@ function RightMessage() {
             </div>
           </div>
 
-          <div className={cx("chat-input")}>
-            <textarea
-              placeholder="Type a message"
-              className={cx("textarea")}
-              onInput={(event) => {
-                const target = event.currentTarget as HTMLTextAreaElement;
-                target.style.height = "auto";
-                target.style.height = `${target.scrollHeight}px`;
-              }}
-              value={messageText}
-              onChange={(e) => {
-                setMessageText(e.target.value);
-              }}
-              onKeyDown={(event) => {
-                if (
-                  event.key === "Enter" &&
-                  !event.shiftKey &&
-                  messageText.trim() !== ""
-                ) {
-                  event.preventDefault(); // Ngăn xuống dòng khi nhấn Enter
-                  handleSendMessage();
-                }
-              }}
-            />
-            <div className={cx("icons")}>
-              <div className={cx("icon")}>
-                <IconWrapper icon={GoSmiley} size={22} color="#000" />
+          <div className={cx("chat-input-container")}>
+            {/* reply mes */}
+            {showReply !== null && (
+              <div className={cx("reply-container")}>
+                <div className={cx("reply-info")}>
+                  <div className={cx("reply-border")}></div>
+                  <div className={cx("reply-content")}>
+                    <div className={cx("reply-header")}>
+                      <IconWrapper
+                        icon={RiDoubleQuotesR}
+                        size={16}
+                        color="#000"
+                      />
+                      <p>
+                        Trả lời <span>Huỳnh Quốc Bảo</span>
+                      </p>
+                    </div>
+                    <p className={cx("content-preview")}>ok</p>
+                  </div>
+                </div>
+                <button onClick={() => setShowReply(null)}>
+                  <IconWrapper icon={AiOutlineClose} size={18} color="#000" />
+                </button>
               </div>
-              <div
-                className={cx("icon")}
-                onClick={handleSendMessage} // Gọi hàm handleSendMessage khi click
-              >
-                <IconWrapper icon={IoMdSend} size={24} color="#005AE0" />
+            )}
+
+            <div className={cx("chat-input")}>
+              <textarea
+                placeholder="Type a message"
+                className={cx("textarea")}
+                onInput={(event) => {
+                  const target = event.currentTarget as HTMLTextAreaElement;
+                  target.style.height = "auto";
+                  target.style.height = `${target.scrollHeight}px`;
+                }}
+                value={messageText}
+                onChange={(e) => {
+                  setMessageText(e.target.value);
+                }}
+                onKeyDown={(event) => {
+                  if (
+                    event.key === "Enter" &&
+                    !event.shiftKey &&
+                    messageText.trim() !== ""
+                  ) {
+                    event.preventDefault(); // Ngăn xuống dòng khi nhấn Enter
+                    handleSendMessage();
+                  }
+                }}
+              />
+              <div className={cx("icons")}>
+                <div className={cx("icon")}>
+                  <IconWrapper icon={GoSmiley} size={22} color="#000" />
+                </div>
+                <div
+                  className={cx("icon")}
+                  onClick={handleSendMessage} // Gọi hàm handleSendMessage khi click
+                >
+                  <IconWrapper icon={IoMdSend} size={24} color="#005AE0" />
+                </div>
               </div>
             </div>
           </div>
