@@ -6,10 +6,13 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axiosConfig from "../../utilities/axios";
 import {
+  decreaseNotify,
+  increaseNotify,
   initChatList,
   updateUnreadMessage,
 } from "../../redux/slice/ChatReducer";
 import store from "../../redux/store";
+import { getAllRequestAddFriend } from "../initNotification/initNotification";
 
 // getListChat
 export const getListChatUser = async (phone, dispatch) => {
@@ -66,8 +69,9 @@ export const getListChatUser = async (phone, dispatch) => {
 
 export const socketListener = (socket, user, dispatch) => {
   // lắng nghe sự kiện nhận yêu cầu kết bạn phía người nhận
-  socket.on("friend request received", (sender) => {
+  socket.on("friend request received", async (sender) => {
     dispatch(increase());
+    await getAllRequestAddFriend(user.userID, dispatch);
   });
 
   // lắng nghe sự kiện khi yêu cầu kết bạn được chấp nhận
@@ -95,5 +99,19 @@ export const socketListener = (socket, user, dispatch) => {
     console.log("sender remove", sender);
     dispatch(decrease());
     dispatch(removeFriendAccepted({ id: sender.userID }));
+  });
+
+  // lắng nghe sự kiện pin tin nhắn
+  socket.on("Has message been pined", async ({ messageNotifyPin }) => {
+    if (user.phone != messageNotifyPin.phoneSender.phone)
+      dispatch(increaseNotify());
+    await getListChatUser(user.phone, dispatch);
+  });
+
+  // lắng nghe sự kiện unpin tin nhắn
+  socket.on("Message has been unpinned", async ({ messageNotifyPin }) => {
+    if (user.phone != messageNotifyPin.phoneSender.phone)
+      dispatch(decreaseNotify());
+    await getListChatUser(user.phone, dispatch);
   });
 };

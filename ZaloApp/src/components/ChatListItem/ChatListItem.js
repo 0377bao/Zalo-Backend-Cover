@@ -22,7 +22,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSocket } from "../../context/SocketProvider";
 import { useFocusEffect } from "@react-navigation/native";
 import { useSelector, useDispatch } from "react-redux";
-import { markChatAsRead } from "../../redux/slice/ChatReducer";
+import {
+  decreaseNotify,
+  markChatAsRead,
+  resetNotifyCountChat,
+} from "../../redux/slice/ChatReducer";
 
 const ChatListItem = ({ navigation }) => {
   const rowRefs = useRef({});
@@ -46,10 +50,11 @@ const ChatListItem = ({ navigation }) => {
 
   const dispatch = useDispatch();
   const chatList = useSelector((state) => state.chatSlice.chatList);
-  const notifyMessage = useSelector((state) => state.chatSlice.notifyMessage);
-  console.log("notify message count:", notifyMessage);
-  //console.log("chat list moi: ", chatList);
-  const data = [cloudItem, ...chatList];
+  const [data, setData] = useState(() => [cloudItem, ...chatList]);
+
+  useEffect(() => {
+    setData([cloudItem, ...chatList]);
+  }, [chatList]);
 
   const formatUTC7 = (time) => {
     const temp = new Date(time)
@@ -183,6 +188,7 @@ const ChatListItem = ({ navigation }) => {
       <TouchableOpacity
         onPress={async () => {
           dispatch(markChatAsRead(item.chatID));
+          dispatch(resetNotifyCountChat());
           const userJson = await AsyncStorage.getItem("userCurrent");
           const user = JSON.parse(userJson);
 

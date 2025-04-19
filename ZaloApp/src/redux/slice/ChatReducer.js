@@ -5,6 +5,7 @@ export const ChatReducer = createSlice({
   initialState: {
     notifyMessage: 0,
     chatList: [],
+    listMessagePin: [],
   },
   reducers: {
     initChatList: (state, action) => {
@@ -34,10 +35,9 @@ export const ChatReducer = createSlice({
         return chat;
       });
 
-      state.notifyMessage = state.chatList.reduce(
-        (total, itemChat) => total + itemChat.unread,
-        0
-      ) - message.count;
+      state.notifyMessage =
+        state.chatList.reduce((total, itemChat) => total + itemChat.unread, 0) -
+        message.count;
     },
     markChatAsRead: (state, action) => {
       const chatID = action.payload;
@@ -49,14 +49,22 @@ export const ChatReducer = createSlice({
         return chat;
       });
     },
+    resetNotifyMessage: (state, action) => {
+      state.notifyMessage = 0;
+      state.chatList = [];
+      return state;
+    },
     updateRevokedMessage: (state, action) => {
       const { chatID, messageID } = action.payload;
-    
+
       state.chatList = state.chatList.map((chat) => {
         if (chat.chatID === chatID) {
           // Nếu message đầu tiên trùng ID thì cập nhật
           const updatedList = [...chat.listMessage];
-          if (updatedList.length > 0 && updatedList[0].messageID === messageID) {
+          if (
+            updatedList.length > 0 &&
+            updatedList[0].messageID === messageID
+          ) {
             updatedList[0] = {
               ...updatedList[0],
               isMessageRevoke: true,
@@ -74,12 +82,58 @@ export const ChatReducer = createSlice({
     },
     resetUnreadMessage: (state, action) => {
       const chatID = action.payload;
-    
+
       state.chatList = state.chatList.map((chat) =>
         chat.chatID === chatID
           ? { ...chat, unread: 0, autoUnread: false }
           : chat
       );
+    },
+    pinMessage: (state, action) => {
+      const { chatId, messId } = action.payload;
+      // tìm chat có message được pin trong đoạn chat
+      const chatItem = state.chatList.find((item) => item.chatID == chatId);
+      // tìm message được pin trong chat
+      const messageBePin = chatItem.listMessage.find(
+        (item) => item.messageID == messId
+      );
+
+      state.listMessagePin = [
+        { ...messageBePin, isPinned: true },
+        ...state.listMessagePin,
+      ];
+
+      state.chatList = state.chatList.map(
+        (chatItem) =>
+          (chatItem.chatID = chatId
+            ? {
+                ...chatItem,
+                listMessage: chatItem.listMessage.map((messItem) =>
+                  messItem.messageID == messId
+                    ? { ...messItem, isPinned: true }
+                    : messItem
+                ),
+              }
+            : chatItem)
+      );
+    },
+    initListMessagePin: (state, action) => {
+      state.listMessagePin = [...action.payload];
+    },
+    removeMessagePin: (state, action) => {
+      state.listMessagePin = state.listMessagePin.filter(
+        (item) => item.messageID != action.payload.messId
+      );
+      return state;
+    },
+    increaseNotify: (state, action) => {
+      state.notifyMessage += 1;
+    },
+    decreaseNotify: (state, action) => {
+      state.notifyMessage -= 1;
+    },
+    resetNotifyCountChat: (state, action) => {
+      state.notifyMessage = 0;
     },
   },
 });
@@ -89,8 +143,15 @@ export const {
   addNewMessage,
   updateUnreadMessage,
   markChatAsRead,
+  resetNotifyMessage,
   updateRevokedMessage,
   resetUnreadMessage,
+  pinMessage,
+  initListMessagePin,
+  removeMessagePin,
+  increaseNotify,
+  decreaseNotify,
+  resetNotifyCountChat,
 } = ChatReducer.actions;
 
 export default ChatReducer.reducer;

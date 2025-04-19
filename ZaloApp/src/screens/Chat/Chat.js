@@ -1,4 +1,10 @@
-import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from "react";
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+  useCallback,
+} from "react";
 import {
   View,
   Text,
@@ -20,7 +26,7 @@ import {
   Easing,
   Dimensions,
 } from "react-native";
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/Ionicons";
 import AntDesign from "react-native-vector-icons/AntDesign";
 import Feather from "react-native-vector-icons/Feather";
@@ -41,7 +47,17 @@ import { getUser } from "../../redux/slice/UserReducer";
 
 import { useSocket } from "../../context/SocketProvider";
 
-import { updateUnreadMessage, updateRevokedMessage, resetUnreadMessage  } from "../../redux/slice/ChatReducer";
+import {
+  updateUnreadMessage,
+  updateRevokedMessage,
+  resetUnreadMessage,
+  pinMessage,
+  initListMessagePin,
+  removeMessagePin,
+} from "../../redux/slice/ChatReducer";
+import { PinMessageModal } from "../../components";
+import { Ionicons } from "@expo/vector-icons";
+import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 
 const ChatScreen = ({ route, navigation }) => {
   const { item } = route.params;
@@ -69,7 +85,7 @@ const ChatScreen = ({ route, navigation }) => {
   // Lấy dữ liệu người dùng từ Redux
   const dispatch = useDispatch();
   const user = useSelector((state) => state.userSlice.value);
-  // console.log("User:", user);
+  console.log("User:", user);
   const [userParsed, setUserParsed] = useState(null);
 
   // Lấy dữ liệu người dùng từ AsyncStorage
@@ -112,11 +128,52 @@ const ChatScreen = ({ route, navigation }) => {
   useEffect(() => {
     socket.on("There's an incoming message", (message) => {
       console.log(`📩 Nhận message từ socket:`, message);
-  
+
       if (message.chatID === item.chatID) {
-        setMessages((prevMessages) => [...prevMessages, { ...message, autoUnread: false, count: 0 }]);
+        setMessages((prevMessages) => [
+          ...prevMessages,
+          { ...message, autoUnread: false, count: 0 },
+        ]);
       } else {
-        dispatch(updateUnreadMessage({ ...message, autoUnread: true, count: 1 }));
+        dispatch(
+          updateUnreadMessage({ ...message, autoUnread: true, count: 1 })
+        );
+      }
+    });
+
+    socket.on(
+      "Message has been unpinned",
+      ({ messageNotifyPin, messageUnPin }) => {
+        if (
+          !messages.find(
+            (item) =>
+              item.messageID == messageNotifyPin.messageID &&
+              item.type == messageNotifyPin.type
+          )
+        )
+          setMessages((prev) => [...prev, messageNotifyPin]);
+        if (user.phone != messageNotifyPin.phoneSender.phone) {
+          dispatch(removeMessagePin({ messId: messageUnPin.messageID }));
+        }
+      }
+    );
+
+    socket.on("Has message been pined", ({ messageNotifyPin, messagePin }) => {
+      if (
+        !messages.find(
+          (item) =>
+            item.messageID == messageNotifyPin.messageID &&
+            item.type == messageNotifyPin.type
+        )
+      )
+        setMessages((prev) => [...prev, messageNotifyPin]);
+      if (user.phone != messageNotifyPin.phoneSender.phone) {
+        dispatch(
+          pinMessage({
+            chatId: messagePin.chatID,
+            messId: messagePin.messageID,
+          })
+        );
       }
     });
   }, [socket, item.chatID]);
@@ -142,7 +199,7 @@ const ChatScreen = ({ route, navigation }) => {
   // 4. Hàm gửi mọi loại tin nhắn
   const sendMessageViaSocket = (messageContent) => {
     const timeNow = new Date().toISOString();
-  
+
     const messagePayload = {
       userID: user.userID,
       time: timeNow,
@@ -152,8 +209,7 @@ const ChatScreen = ({ route, navigation }) => {
       type: "text",
       token: userParsed.accessToken,
     };
-  
-  
+
     if (socket && socket.connected) {
       socket.emit("sent message", messagePayload);
     } else {
@@ -197,6 +253,139 @@ const ChatScreen = ({ route, navigation }) => {
     //   setIsTyping(true);
     //   setTimeout(() => setIsTyping(false), 2000);
     // }
+  };
+
+  // xử lý unpinned message
+  const handleRemovePinMessage = (messageItem) => {
+    socket.emit("un pin message", {
+      userID: user.userID,
+      chatID: messageItem.chatID,
+      phoneSender: user.phone,
+      messageID: messageItem.messageID,
+      token: userParsed?.accessToken,
+    });
+    socket.on("unpin message fail", async (err) => {
+      if (err) {
+        try {
+          const res = await axiosConfig(parsedUserData.refreshToken).get(
+            "user-service/api/account/refreshToken"
+          );
+          if (res.data.status == "OK") {
+            socket.emit("un pin message", {
+              userID: user.userID,
+              chatID: selectedMessage.chatID,
+              phoneSender: user.phone,
+              messageID: selectedMessage.messageID,
+              token: res.data.accessToken,
+            });
+            // lưu lại access token mới cho user
+            const userJson = await AsyncStorage.getItem("userCurrent");
+            const user = JSON.parse(userJson);
+            const updateUser = {
+              ...user,
+              accessToken: res.data.accessToken,
+              refreshToken: res.data.refreshToken,
+            };
+            await AsyncStorage.setItem(
+              "userCurrent",
+              JSON.stringify(updateUser)
+            );
+          }
+        } catch (err) {
+          console.log(err.response);
+        }
+      }
+    });
+    dispatch(removeMessagePin({ messId: messageItem.messageID }));
+  };
+
+  // xử lý pin tin nhắn (it's me)
+  const handlePinMessage = () => {
+    if (arrMessagePinRedux.length == 3) {
+      Alert.alert(
+        "Thông báo",
+        "Đã vượt quá số lượng ghim tin nhắn, vui lòng gỡ bớt!"
+      );
+      return;
+    } else {
+      if (
+        arrMessagePinRedux.find(
+          (item) => item.messageID == selectedMessage.messageID
+        )
+      ) {
+        Alert.alert("Thông báo", "Tin nhắn đã được ghim");
+        return;
+      } else {
+        socket.emit("pin message", {
+          userID: user.userID,
+          chatID: selectedMessage.chatID,
+          phoneSender: user.phone,
+          messageID: selectedMessage.messageID,
+          token: userParsed?.accessToken,
+        });
+        socket.on("pin message fail", async (err) => {
+          if (err) {
+            try {
+              const res = await axiosConfig(parsedUserData.refreshToken).get(
+                "user-service/api/account/refreshToken"
+              );
+              if (res.data.status == "OK") {
+                socket.emit("pin message", {
+                  userID: user.userID,
+                  chatID: selectedMessage.chatID,
+                  phoneSender: user.phone,
+                  messageID: selectedMessage.messageID,
+                  token: res.data.accessToken,
+                });
+                // lưu lại access token mới cho user
+                const userJson = await AsyncStorage.getItem("userCurrent");
+                const user = JSON.parse(userJson);
+                const updateUser = {
+                  ...user,
+                  accessToken: res.data.accessToken,
+                  refreshToken: res.data.refreshToken,
+                };
+                await AsyncStorage.setItem(
+                  "userCurrent",
+                  JSON.stringify(updateUser)
+                );
+              }
+            } catch (err) {
+              console.log(err.response);
+            }
+          }
+        });
+
+        dispatch(
+          pinMessage({
+            chatId: selectedMessage.chatID,
+            messId: selectedMessage.messageID,
+          })
+        );
+      }
+    }
+  };
+
+  const [showPinModal, setShowPinModal] = useState(false);
+  const arrMessagePinRedux = useSelector(
+    (state) => state.chatSlice.listMessagePin
+  );
+
+  useEffect(() => {
+    if (arrMessagePinRedux.length == 0) {
+      const messagePin = item.listMessage.filter(
+        (item) => item.isPinned == true
+      );
+      dispatch(initListMessagePin(messagePin.slice(0, 3)));
+    }
+  }, []);
+
+  const handleCloseModal = () => {
+    setShowPinModal(false);
+  };
+
+  const handleOpenModalPinMessage = () => {
+    setShowPinModal(true);
   };
 
   // Recording Modal ------------------------------------------------------------------
@@ -1019,7 +1208,6 @@ const ChatScreen = ({ route, navigation }) => {
     closePopup();
   };
 
-
   // Sự kiện thu hồi tin nhắn
   socket.on("Has message been revoked", ({ messageRevoke }) => {
     // Cập nhật tin nhắn trong màn Chat
@@ -1030,7 +1218,7 @@ const ChatScreen = ({ route, navigation }) => {
           : msg
       )
     );
-  
+
     // Cập nhật chatList Redux để ChatListItem cũng thay đổi
     dispatch(
       updateRevokedMessage({
@@ -1040,15 +1228,17 @@ const ChatScreen = ({ route, navigation }) => {
     );
   });
 
-  
-  
   // ------------------------------------------------------------------
   // Render Message
   const renderMessage = ({ item }) => (
     <View
       style={{
         alignItems:
-          item.phoneSender.userID === user.userID ? "flex-end" : "flex-start",
+          item.type == "notify"
+            ? "center"
+            : item.phoneSender.userID === user.userID
+            ? "flex-end"
+            : "flex-start",
         marginVertical: 5,
       }}
     >
@@ -1082,9 +1272,7 @@ const ChatScreen = ({ route, navigation }) => {
 
               <TouchableOpacity
                 onLongPress={() => {
-                  item.isMessageRevoke
-                    ? null
-                    : openPopup(item);
+                  item.isMessageRevoke ? null : openPopup(item);
                 }}
                 style={[
                   styles.messageContainer,
@@ -1507,6 +1695,34 @@ const ChatScreen = ({ route, navigation }) => {
             <Image source={item.reaction} style={{ width: 20, height: 20 }} />
           </View>
         )}
+
+        {/** item thông báo đã ghim hoặc thu hồi tin nhắn */}
+        {item.type == "notify" && (
+          <View
+            style={{
+              width: "90%",
+              height: 40,
+              borderRadius: 10,
+              flexDirection: "row",
+              justifyContent: "space-around",
+              alignItems: "center",
+              backgroundColor: "white",
+              paddingHorizontal: 4,
+            }}
+          >
+            <SimpleLineIcons name="pin" size={20} />
+            <Text
+              style={{
+                fontSize: 15,
+                fontWeight: "500",
+                textAlign: "center",
+                width: "88%",
+              }}
+            >
+              {item.content}
+            </Text>
+          </View>
+        )}
       </View>
     </View>
   );
@@ -1591,21 +1807,60 @@ const ChatScreen = ({ route, navigation }) => {
 
         {/* Message Container */}
         {messages && messages.length > 0 ? (
-          <FlatList
-            ref={flatListRef}
-            data={messages}
-            renderItem={renderMessage}
-            keyExtractor={(item, index) =>
-              item.messageID || item.massageID || `msg-${index}`
-            }
-            contentContainerStyle={[
-              styles.chatList,
-              isRecordingModalVisible && styles.shiftUp,
-              isEllipsisHorizontalVisible && styles.shiftUp,
-              isChooseImageVisible && styles.shiftUp,
-              isChooseStickerVisible && styles.shiftUp,
-            ]}
-          />
+          <>
+            {arrMessagePinRedux.length > 0 && (
+              <View style={styles.card}>
+                <Ionicons
+                  name="chatbubble-ellipses-outline"
+                  size={20}
+                  color="#2E89FF"
+                  style={styles.icon}
+                />
+
+                <View style={styles.textContainer}>
+                  <Text style={styles.messageText} numberOfLines={1}>
+                    {arrMessagePinRedux[0].content}
+                  </Text>
+                  <Text style={styles.senderText}>
+                    Tin nhắn của{" "}
+                    {arrMessagePinRedux[0].phoneSender.phone == user.phone
+                      ? "Bạn"
+                      : arrMessagePinRedux[0].phoneSender.name}
+                  </Text>
+                </View>
+
+                <TouchableOpacity
+                  style={styles.likeButton}
+                  onPress={() => handleOpenModalPinMessage()}
+                >
+                  <Text style={styles.likeText}>
+                    {arrMessagePinRedux.length > 0
+                      ? `+${arrMessagePinRedux.length}`
+                      : ""}
+                  </Text>
+                  <Ionicons name="chevron-down" size={16} color="#2E89FF" />
+                </TouchableOpacity>
+              </View>
+            )}
+            <FlatList
+              ref={flatListRef}
+              data={messages}
+              renderItem={renderMessage}
+              keyExtractor={(item, index) =>
+                item.messageID || item.massageID || `msg-${index}`
+              }
+              contentContainerStyle={[
+                styles.chatList,
+                isRecordingModalVisible && styles.shiftUp,
+                isEllipsisHorizontalVisible && styles.shiftUp,
+                isChooseImageVisible && styles.shiftUp,
+                isChooseStickerVisible && styles.shiftUp,
+              ]}
+              onContentSizeChange={() =>
+                flatListRef.current.scrollToEnd({ animated: true })
+              }
+            />
+          </>
         ) : (
           <>
             <View style={[styles.emptyContainer]}>
@@ -2455,7 +2710,7 @@ const ChatScreen = ({ route, navigation }) => {
                       ]
                     : []),
                   { label: "Sao chép", icon: "📋" },
-                  { label: "Ghim", icon: "📌" },
+                  { label: "Ghim", icon: "📌", action: handlePinMessage },
                   { label: "Nhắc hẹn", icon: "⏰" },
                   { label: "Chọn nhiều", icon: "✅" },
                   { label: "Tạo tin nhắn nhanh", icon: "⚡" },
@@ -2686,6 +2941,18 @@ const ChatScreen = ({ route, navigation }) => {
           </Modal>
         )}
 
+        {/** Pin view */}
+
+        {/** Modal pin message */}
+        {showPinModal && (
+          <PinMessageModal
+            visible={showPinModal}
+            onClose={handleCloseModal}
+            pinnedMessages={arrMessagePinRedux}
+            onPressMessage={handleRemovePinMessage}
+          />
+        )}
+
         <StatusBar style="auto" />
       </KeyboardAvoidingView>
     </View>
@@ -2693,7 +2960,7 @@ const ChatScreen = ({ route, navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#e4e8f3" },
+  container: { flex: 1, backgroundColor: "#e4e8f3", position: "relative" },
   headerContainer: {
     width: "100%",
     height: Platform.OS === "ios" ? 95 : 60,
@@ -2721,7 +2988,7 @@ const styles = StyleSheet.create({
     width: "40%",
     height: "100%",
   },
-  chatList: { padding: 8 },
+  chatList: { padding: 8, position: "relative" },
   messageContainer: {
     padding: 10,
     borderRadius: 10,
@@ -3040,6 +3307,95 @@ const styles = StyleSheet.create({
     backgroundColor: "#F1F1F1",
     borderRadius: 10,
     padding: 10,
+  },
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#fff",
+    padding: 10,
+    borderRadius: 10,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 1 },
+    shadowRadius: 3,
+    elevation: 2,
+    margin: 10,
+    position: "absolute",
+    top: 0,
+  },
+  icon: {
+    marginRight: 10,
+  },
+  textContainer: {
+    flex: 1,
+  },
+  messageText: {
+    fontSize: 16,
+    color: "#000",
+    fontWeight: "500",
+  },
+  senderText: {
+    fontSize: 14,
+    color: "#777",
+    marginTop: 2,
+  },
+  likeButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#2E89FF",
+    borderRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  likeText: {
+    color: "#2E89FF",
+    fontWeight: "600",
+    marginRight: 2,
+  },
+  /** view popup message pin*/
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#fff",
+    padding: 10,
+    borderRadius: 10,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 1 },
+    shadowRadius: 3,
+    elevation: 2,
+    margin: 10,
+  },
+  icon: {
+    marginRight: 10,
+  },
+  textContainer: {
+    flex: 1,
+  },
+  messageText: {
+    fontSize: 16,
+    color: "#000",
+    fontWeight: "500",
+  },
+  senderText: {
+    fontSize: 14,
+    color: "#777",
+    marginTop: 2,
+  },
+  likeButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#2E89FF",
+    borderRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  likeText: {
+    color: "#2E89FF",
+    fontWeight: "600",
+    marginRight: 2,
   },
 });
 

@@ -11,33 +11,49 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import AntDesign from "react-native-vector-icons/AntDesign";
+import { useDispatch } from "react-redux";
+import { resetNotify } from "../../redux/slice/NotifyAddFriendReducer";
+import { resetNotifyMessage } from "../../redux/slice/ChatReducer";
 
 const flatListData = [
-  { icon: 'shield-checkmark-outline', title: 'Tài khoản và bảo mật', navigation: "AccountAndSecurity" },
-  { icon: 'lock-closed-outline', title: 'Quyền riêng tư', navigation: "" },
-  { isSpacer: true }, 
+  {
+    icon: "shield-checkmark-outline",
+    title: "Tài khoản và bảo mật",
+    navigation: "AccountAndSecurity",
+  },
+  { icon: "lock-closed-outline", title: "Quyền riêng tư", navigation: "" },
+  { isSpacer: true },
 
-  { icon: 'time-outline', title: 'Dữ liệu trên máy', navigation: "" },
-  { icon: 'sync-outline', title: 'Sao lưu và khôi phục', navigation: "" },
-  { isSpacer: true }, 
+  { icon: "time-outline", title: "Dữ liệu trên máy", navigation: "" },
+  { icon: "sync-outline", title: "Sao lưu và khôi phục", navigation: "" },
+  { isSpacer: true },
 
-  { icon: 'notifications-outline', title: 'Thông báo', navigation: "" },
-  { icon: 'chatbubble-outline', title: 'Tin nhắn', navigation: "" },
-  { icon: 'call-outline', title: 'Cuộc gọi', navigation: "" },
-  { icon: 'document-text-outline', title: 'Nhật ký', navigation: "" },
-  { icon: 'person-outline', title: 'Danh bạ', navigation: "" },
-  { isSpacer: true }, 
+  { icon: "notifications-outline", title: "Thông báo", navigation: "" },
+  { icon: "chatbubble-outline", title: "Tin nhắn", navigation: "" },
+  { icon: "call-outline", title: "Cuộc gọi", navigation: "" },
+  { icon: "document-text-outline", title: "Nhật ký", navigation: "" },
+  { icon: "person-outline", title: "Danh bạ", navigation: "" },
+  { isSpacer: true },
 
-  { icon: 'color-palette-outline', title: 'Giao diện và ngôn ngữ', navigation: "" },
-  { icon: 'information-circle-outline', title: 'Thông tin về Zalo', navigation: "" },
-  { icon: 'help-circle-outline', title: 'Liên hệ hỗ trợ', navigation: "" },
-  { isSpacer: true }, 
+  {
+    icon: "color-palette-outline",
+    title: "Giao diện và ngôn ngữ",
+    navigation: "",
+  },
+  {
+    icon: "information-circle-outline",
+    title: "Thông tin về Zalo",
+    navigation: "",
+  },
+  { icon: "help-circle-outline", title: "Liên hệ hỗ trợ", navigation: "" },
+  { isSpacer: true },
 
-  { icon: 'repeat-outline', title: 'Chuyển tài khoản', navigation: "" },
+  { icon: "repeat-outline", title: "Chuyển tài khoản", navigation: "" },
 ];
 
 const SettingsScreen = ({ navigation, route }) => {
   const [modalVisible, setModalVisible] = useState(false);
+  const dispatch = useDispatch();
 
   const handleLogout = () => {
     setModalVisible(true);
@@ -45,12 +61,13 @@ const SettingsScreen = ({ navigation, route }) => {
 
   const confirmLogout = () => {
     setModalVisible(false);
+    dispatch(resetNotify());
+    dispatch(resetNotifyMessage());
     navigation.reset({
       index: 0,
       routes: [{ name: "Login" }],
     });
   };
-
 
   return (
     <View style={styles.container}>
@@ -81,7 +98,11 @@ const SettingsScreen = ({ navigation, route }) => {
         contentContainerStyle={styles.list}
         renderItem={({ item }) => {
           if (item.isSpacer) {
-            return <View style={{ height: 3, width: "100%", backgroundColor: "#ccc" }} />;
+            return (
+              <View
+                style={{ height: 3, width: "100%", backgroundColor: "#ccc" }}
+              />
+            );
           }
 
           return (

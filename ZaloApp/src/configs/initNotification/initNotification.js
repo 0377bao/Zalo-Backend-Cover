@@ -5,9 +5,13 @@ import {
   initialValue,
   addFriendAccepted,
 } from "../../redux/slice/NotifyAddFriendReducer";
+import {
+  getListReceive,
+  getListRequest,
+} from "../../redux/slice/FriendReducer";
 
 // lời mời kết bạn
-const getAllRequestAddFriend = async (userId, dispatch) => {
+export const getAllRequestAddFriend = async (userId, dispatch) => {
   try {
     const [res, res_send] = await Promise.all([
       axiosConfig().get(`/user-service/api/friend/getAllRequest/${userId}`),
