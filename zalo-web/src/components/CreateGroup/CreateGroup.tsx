@@ -62,8 +62,6 @@ const CreateGroup = ({ onClose }: CreateGroupProps) => {
     fetchFriends();
   }, []);
 
-  console.log("allFriends", allFriends);
-
   // xử lý chọn bạn bè
   const handleSelectFriend = (friend: UserProp) => {
     const alreadySelected = selectedFriends.find(
