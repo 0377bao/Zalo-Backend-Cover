@@ -39,6 +39,7 @@ import { calculateTimeDifference, getInitials } from "utils";
 import {
   addMesPin,
   addMessageToChat,
+  setRekove,
 } from "features/cartMessage/cartMessageSlice";
 import PopupNotification from "components/Popup/PopupNotification";
 import { FriendRequest } from "pages/Contacts/RightContact";
@@ -286,6 +287,17 @@ function RightMessage() {
       }
     });
 
+    // Lắng nghe sự kiện thu hồi tin nhắn
+    socketNotification.on("Has message been revoked", (data) => {
+      console.log("messageRevoke", data.messageRevoke);
+      dispatch(
+        setRekove({
+          chatID: selectedMessageId!,
+          mesID: data.messageRevoke.messageID,
+        })
+      );
+    });
+
     return () => {
       socketNotification.off("There's an incoming message");
       socketNotification.off("sent message fail");
@@ -360,6 +372,23 @@ function RightMessage() {
       });
       socketNotification.on("pin message fail", (errorData) => {
         console.error("Ghim tin nhắn thất bại:", errorData);
+        // Hiển thị thông báo lỗi cho người dùng nếu cần
+      });
+    }
+  };
+
+  // thu hồi tin nhắn
+  const handleRevokeMessage = async (messageID: string | undefined) => {
+    if (messageID) {
+      socketNotification.emit("revoke message", {
+        userID: currentUser.userID,
+        phoneSender: currentUser.phone,
+        chatID: selectedMessageId,
+        messageID: messageID,
+        token: token,
+      });
+      socketNotification.on("revoke message fail", (errorData) => {
+        console.error("Thu hồi tin nhắn thất bại:", errorData);
         // Hiển thị thông báo lỗi cho người dùng nếu cần
       });
     }
@@ -561,7 +590,7 @@ function RightMessage() {
                             />
                           )}
 
-                          {isRevoke === msg.messageID ? (
+                          {msg.isMessageRevoke ? (
                             <div className={cx("bubble")}>
                               <p style={{ color: "#5a6981" }}>
                                 Tin nhắn đã được thu hồi
@@ -649,8 +678,7 @@ function RightMessage() {
                                         <div
                                           className={cx("menu-item")}
                                           onClick={() => {
-                                            if (msg.messageID)
-                                              setIsRevoke(msg.messageID);
+                                            handleRevokeMessage(msg.messageID);
                                           }}
                                         >
                                           <IconWrapper

@@ -125,7 +125,25 @@ const cartMessageSlice = createSlice({
           state.listChat = newListChat;
         }
       }
-    }
+    },
+    setRekove:(
+      state,
+      action: PayloadAction<{ chatID: string; mesID: string }>
+    ) => {
+      const {chatID,mesID} = action.payload;
+      const chatItemIndex = state.listChat.findIndex(
+        (chat) => chat.chatItem.chatID === chatID
+      );
+      if (chatItemIndex !== -1) {
+        // Tạo bản sao của listChat để đảm bảo tính bất biến
+        const newListChat = [...state.listChat];
+        newListChat[chatItemIndex].chatItem.listMessage.forEach(mes=>{
+          if(mes.messageID===mesID){
+            mes.isMessageRevoke=true;
+          }
+        })
+      }
+    },
    },
 });
 
@@ -137,5 +155,6 @@ export const {
   setInputFocused,
   addMessageToChat,
   addMesPin,
+  setRekove,
 } = cartMessageSlice.actions;
 export default cartMessageSlice.reducer;
