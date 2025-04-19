@@ -84,8 +84,10 @@ import { FiExternalLink } from "react-icons/fi";
 import { CiUser, CiEdit } from "react-icons/ci";
 import { HiOutlineUser } from "react-icons/hi";
 import { BiSolidFileDoc } from "react-icons/bi";
+import { TiDelete } from "react-icons/ti";
 
 export {
+  TiDelete,
   LuMessageSquareText,
   RiDoubleQuotesR,
   TbMessageCircleX,

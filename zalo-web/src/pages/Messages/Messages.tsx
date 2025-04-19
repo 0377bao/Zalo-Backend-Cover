@@ -92,7 +92,6 @@ function Messages() {
       });
       dispatch(setMessages(updatedListChat));
     };
-    console.log("idddd", seletectedMessageId);
 
     // dispatch(setCountisZero(seletectedMessageId!));
     fetchListChat();

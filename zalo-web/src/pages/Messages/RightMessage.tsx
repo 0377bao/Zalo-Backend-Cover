@@ -172,7 +172,7 @@ function RightMessage() {
   const infoUser = chatItem?.chatItem.member.find(
     (item) => item.phone !== currentUser?.phone
   );
-  // unmont de cap nhap lastRead
+  // unmount de cap nhap lastRead
   useEffect(() => {
     socketNotification.emit("update time last read", {
       userID: currentUser?.userID,

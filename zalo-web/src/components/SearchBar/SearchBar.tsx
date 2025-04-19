@@ -18,6 +18,8 @@ import axiosInstance from "config/api";
 import RightMessage from "pages/Messages/RightMessage";
 import { DataNotFriend } from "data/data";
 import UserAvatar from "components/UserAvatar/UserAvatar";
+import { getInitials } from "utils";
+import CreateGroup from "components/CreateGroup/CreateGroup";
 
 const cx = classNames.bind(styles);
 
@@ -40,8 +42,9 @@ function SearchBar() {
   const selectedMessageId = useSelector(
     (state: RootState) => state.cartMessage.selectedMessageId
   );
-  const [searchText, setSearchText] = useState("");
+  const [searchText, setSearchText] = useState<string>("");
   const [userFound, setUserFound] = useState<any | null>(null);
+  const [showAddGroup, setShowAddGroup] = useState<boolean>(false);
 
   const handleSearch = async (text: string) => {
     setSearchText(text);
@@ -69,13 +72,7 @@ function SearchBar() {
     setSearchText("");
     setUserFound(null);
   };
-  const getInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map((word) => word[0])
-      .join("")
-      .toUpperCase();
-  };
+
   return (
     <div className={cx("search-bar-container")}>
       <div className={cx("search-bar-wrapper")}>
@@ -99,13 +96,23 @@ function SearchBar() {
             <div className={cx("add-user")}>
               <IconWrapper icon={AiOutlineUserAdd} size={20} color="#000" />
             </div>
-            <div className={cx("add-group")}>
+            <div
+              className={cx("add-group")}
+              onClick={() => setShowAddGroup(true)}
+            >
               <IconWrapper
                 icon={AiOutlineUsergroupAdd}
                 size={20}
                 color="#000"
               />
             </div>
+            {showAddGroup && (
+              <CreateGroup
+                onClose={() => {
+                  setShowAddGroup(false);
+                }}
+              />
+            )}
           </>
         ) : (
           <div
