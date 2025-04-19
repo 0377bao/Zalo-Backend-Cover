@@ -216,10 +216,13 @@ const initSocket = (io) => {
                 socket.emit("pin message fail", {
                   ...responseCreateMessage.data
                 })
-              } 
+              }
+              const phoneSenderMessage = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${responsePinMessage.data.updatedMessage.phoneSender}`);
               io.to(chatID).emit("Has message been pined", {
-                chatID, phoneSender: sender.data.data, messagePin: responsePinMessage.data.updatedMessage,
-                messageNotifyPin: responseCreateMessage.data.newMessage
+                chatID, messagePin: {...responsePinMessage.data.updatedMessage,
+                  phoneSender: phoneSenderMessage
+                },
+                messageNotifyPin: {...responseCreateMessage.data.newMessage, phoneSender: sender.data.data}
               });
             }
           } catch (error) {
