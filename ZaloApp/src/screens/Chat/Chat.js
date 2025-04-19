@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -20,6 +20,7 @@ import {
   Easing,
   Dimensions,
 } from "react-native";
+import { useFocusEffect } from '@react-navigation/native';
 import Icon from "react-native-vector-icons/Ionicons";
 import AntDesign from "react-native-vector-icons/AntDesign";
 import Feather from "react-native-vector-icons/Feather";
@@ -40,7 +41,7 @@ import { getUser } from "../../redux/slice/UserReducer";
 
 import { useSocket } from "../../context/SocketProvider";
 
-import { updateUnreadMessage, updateRevokedMessage  } from "../../redux/slice/ChatReducer";
+import { updateUnreadMessage, updateRevokedMessage, resetUnreadMessage  } from "../../redux/slice/ChatReducer";
 
 const ChatScreen = ({ route, navigation }) => {
   const { item } = route.params;
@@ -113,12 +114,19 @@ const ChatScreen = ({ route, navigation }) => {
       console.log(`📩 Nhận message từ socket:`, message);
   
       if (message.chatID === item.chatID) {
-        setMessages((prevMessages) => [...prevMessages, { ...message }]);
+        setMessages((prevMessages) => [...prevMessages, { ...message, autoUnread: false, count: 0 }]);
       } else {
-        dispatch(updateUnreadMessage(message));
+        dispatch(updateUnreadMessage({ ...message, autoUnread: true, count: 1 }));
       }
     });
   }, [socket, item.chatID]);
+
+  // Khi màn hình Chat được focus, reset unread của chatID hiện tại
+  useFocusEffect(
+    useCallback(() => {
+      dispatch(resetUnreadMessage(item.chatID));
+    }, [item.chatID])
+  );
 
   // Kiểm tra kết nối socket
   useEffect(() => {
@@ -1044,7 +1052,7 @@ const ChatScreen = ({ route, navigation }) => {
                 ]}
               >
                 {item.isMessageRevoke ? (
-                  <Text style={{ fontSize: 15, color: "gray" }}>
+                  <Text style={{ fontSize: 15, color: "gray", width: 180 }}>
                     Tin nhắn đã được thu hồi
                   </Text>
                 ) : (

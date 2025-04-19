@@ -15,20 +15,18 @@ export const ChatReducer = createSlice({
     },
     updateUnreadMessage: (state, action) => {
       const message = action.payload;
-      // console.log("📥 [Redux] Incoming message for:", message.chatID);
-      state.chatList = state.chatList.map((chat) => {
-        // console.log("🧾 Checking chat:", chat.chatID);
 
+      // Nếu không phải tin chưa đọc, thì bỏ qua
+      if (!message.autoUnread || message.count === 0) return;
+      state.chatList = state.chatList.map((chat) => {
         if (
           chat.chatID === message.chatID &&
           message.phoneSender?.phone !== chat.currentUserPhone
         ) {
-          // console.log("✅ Updating unread for chat:", chat.name);
-
           return {
             ...chat,
             unread: (chat.unread || 0) + 1,
-            autoUnread: true,
+            autoUnread: message.autoUnread || true,
             lastMessage: message.content,
             time: message.time,
           };
@@ -39,7 +37,7 @@ export const ChatReducer = createSlice({
       state.notifyMessage = state.chatList.reduce(
         (total, itemChat) => total + itemChat.unread,
         0
-      );
+      ) - message.count;
     },
     markChatAsRead: (state, action) => {
       const chatID = action.payload;
@@ -73,8 +71,16 @@ export const ChatReducer = createSlice({
         }
         return chat;
       });
-    }
-      
+    },
+    resetUnreadMessage: (state, action) => {
+      const chatID = action.payload;
+    
+      state.chatList = state.chatList.map((chat) =>
+        chat.chatID === chatID
+          ? { ...chat, unread: 0, autoUnread: false }
+          : chat
+      );
+    },
   },
 });
 
@@ -84,6 +90,7 @@ export const {
   updateUnreadMessage,
   markChatAsRead,
   updateRevokedMessage,
+  resetUnreadMessage,
 } = ChatReducer.actions;
 
 export default ChatReducer.reducer;
