@@ -197,6 +197,64 @@ class MessageService {
             }
         });
     }
+    unPinMessage({ chatID, messageID }) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const queryParams = {
+                    TableName: MESSAGE_TABLE,
+                    KeyConditionExpression: 'messageID = :messageID',
+                    ExpressionAttributeValues: {
+                        ':messageID': messageID
+                    }
+                };
+    
+                const data = await docClient.query(queryParams).promise();
+                if (data.Items.length === 0) {
+                    return reject({
+                        status: "ERR",
+                        message: "Message not found"
+                    });
+                }
+    
+                const message = data.Items[0];
+    
+                const updateParams = {
+                    TableName: MESSAGE_TABLE,
+                    Key: {
+                        messageID: message.messageID,
+                        time: message.time
+                    },
+                    ConditionExpression: 'chatID = :chatID',
+                    UpdateExpression: 'set isPinned = :true',
+                    ExpressionAttributeValues: {
+                        ':true': false,
+                        ':chatID': chatID
+                    },
+                    ReturnValues: 'ALL_NEW'
+                };
+    
+                const result = await docClient.update(updateParams).promise();
+    
+                return resolve({
+                    status: "OK",
+                    message: "Message unpin successfully",
+                    updatedMessage: result.Attributes
+                });
+            } catch (error) {
+                if (error.code === "ConditionalCheckFailedException") {
+                    return reject({
+                        status: "ERR",
+                        message: "No rights or not found message"
+                    });
+                }
+    
+                return reject({
+                    status: "ERR",
+                    message: error.message || "Unknown error when unpin message"
+                });
+            }
+        });
+    }
     reactMessage({ chatID, messageID, phoneSender }) {
         return new Promise(async (resolve, reject) => {
             try {

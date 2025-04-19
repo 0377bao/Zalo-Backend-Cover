@@ -235,8 +235,8 @@ const initSocket = (io) => {
           userID, chatID, phoneSender, messageID, token
          }) => {
           try {
-            const responsePinMessage = await axios.post(
-              `${CHAT_SERVICE}message/pin-message/${userID}`,
+            const responseUnPinMessage = await axios.post(
+              `${CHAT_SERVICE}message/unpin-message/${userID}`,
               {
                 chatID, phoneSender, messageID
               },
@@ -247,9 +247,9 @@ const initSocket = (io) => {
                 }
               }
             );
-            if(responsePinMessage.data.status == "ERR") {
-              socket.emit("pin message fail", {
-                ...responsePinMessage.data
+            if(responseUnPinMessage.data.status == "ERR") {
+              socket.emit("unpin message fail", {
+                ...responseUnPinMessage.data
               })
             } else {
               const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
@@ -257,7 +257,7 @@ const initSocket = (io) => {
                 `${CHAT_SERVICE}message/create-message/${userID}`,
                 {
                   time: new Date().toISOString(), chatID,
-                  content: `${sender.data.data.name} đã ghim một tin nhắn "${responsePinMessage.data.updatedMessage.content}"`,
+                  content: `${sender.data.data.name} đã hủy ghim một tin nhắn "${responseUnPinMessage.data.updatedMessage.content}"`,
                   phoneSender, type: "notify"
                 },
                 {
@@ -270,16 +270,16 @@ const initSocket = (io) => {
               if(responseCreateMessage.data.status == "ERR") {
                 console.log(responseCreateMessage.data.message);
                 
-                socket.emit("pin message fail", {
+                socket.emit("unpin message fail", {
                   ...responseCreateMessage.data
                 })
               }
-              const phoneSenderMessage = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${responsePinMessage.data.updatedMessage.phoneSender}`);
-              io.to(chatID).emit("Has message been pined", {
-                chatID, messagePin: {...responsePinMessage.data.updatedMessage,
+              const phoneSenderMessage = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${responseUnPinMessage.data.updatedMessage.phoneSender}`);
+              io.to(chatID).emit("Has message been unpin", {
+                chatID, messageUnPin: {...responseUnPinMessage.data.updatedMessage,
                   phoneSender: phoneSenderMessage
                 },
-                messageNotifyPin: {...responseCreateMessage.data.newMessage, phoneSender: sender.data.data}
+                messageNotifyUnPin: {...responseCreateMessage.data.newMessage, phoneSender: sender.data.data}
               });
             }
           } catch (error) {

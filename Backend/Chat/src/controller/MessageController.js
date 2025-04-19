@@ -262,7 +262,7 @@ class MessageController {
             })
            }
 
-            const response = await MessageService.pinMessage({
+            const response = await MessageService.unPinMessage({
                 chatID, messageID,
                 phoneSender, 
             });
