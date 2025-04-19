@@ -15,7 +15,6 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   ChatItemCard,
   setActiveTab,
-  setCount,
   // setCountisZero,
   setMessages,
 } from "features/cartMessage/cartMessageSlice";
@@ -71,7 +70,6 @@ function Messages() {
 
   socketNotification.on("There's an incoming message", (newMessage) => {
     setNotification(!notification);
-    console.log("lis", newMessage.messageID);
     setNewMesId(newMessage.messageID);
   });
   // lấy danh sách chat từ api
@@ -83,7 +81,6 @@ function Messages() {
 
       const data: ChatItem[] = response.data.listChat;
       if (!data) return;
-      console.log("list chat", data);
 
       const updatedListChat: ChatItemCard[] = data.map((chat) => {
         const chatItem = listChat.find(
@@ -91,26 +88,36 @@ function Messages() {
         );
         return {
           chatItem: chat,
-          count: chatItem ? chatItem.count : 0,
+          count: chat.chatID === seletectedMessageId ? 0 : calculateCount(chat), // số tin nhắn chưa đọc
         };
       });
-      console.log("updatedListChat", updatedListChat);
-      dispatch(setMessages(updatedListChat));
-
-      if (updatedListChat.length > 0) {
-        const chatItem = updatedListChat.find((item) =>
-          item.chatItem.listMessage.some(
-            (message) => message.messageID === newMesId
-          )
+      console.log("chatItem", updatedListChat.at(0));
+      updatedListChat.sort((a, b) => {
+        return (
+          new Date(b.chatItem.listMessage.at(0)?.time + "").getTime() -
+          new Date(a.chatItem.listMessage.at(0)?.time + "").getTime()
         );
-        console.log("chatItem", chatItem);
-        dispatch(setCount(chatItem?.chatItem.chatID));
-      }
+      });
+      dispatch(setMessages(updatedListChat));
     };
+
     // dispatch(setCountisZero(seletectedMessageId!));
     fetchListChat();
   }, [notification]);
-
+  // lay count tin nhan chua doc
+  function calculateCount(chat: ChatItem) {
+    let count = 0;
+    chat.listMessage.forEach((message) => {
+      console.log(new Date(message.time).getTime());
+      console.log(new Date(chat.timeLastRead).getTime());
+      if (
+        new Date(message.time).getTime() > new Date(chat.timeLastRead).getTime()
+      ) {
+        count++;
+      }
+    });
+    return count;
+  }
   return (
     <div className={cx("messages-container")}>
       <SearchBar />

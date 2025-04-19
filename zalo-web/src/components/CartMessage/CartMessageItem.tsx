@@ -30,8 +30,6 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
       (item) => item.chatItem.chatID === chatCard.chatItem.chatID
     );
 
-    console.log("chatItemCard", chatItemCard);
-
     // Kiểm tra nếu chatItemCard không tồn tại
     if (!chatItemCard) return 0;
 
@@ -46,7 +44,6 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
     return chatItemCard?.count;
   });
 
-  console.log("chatcard", chatCard.chatItem);
 
   const isSelected = selectedMessageId === chatCard.chatItem.chatID;
 
@@ -60,9 +57,6 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
     (item) => item.phone !== user?.phone
   );
 
-  console.log(
-    chatCard.chatItem.member.find((item) => item.phone === user?.phone)
-  );
 
   return (
     <div

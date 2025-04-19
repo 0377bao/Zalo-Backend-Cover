@@ -77,7 +77,6 @@ const cartMessageSlice = createSlice({
       if (chatItemIndex !== -1) {
         // Tạo bản sao của listChat để đảm bảo tính bất biến
         const newListChat = [...state.listChat];
-        console.log("newListChat", message);
         if (
           newListChat[chatItemIndex].chatItem.listMessage.at(0)?.messageID !==
           message.messageID
@@ -93,66 +92,11 @@ const cartMessageSlice = createSlice({
             },
           };
           newListChat[chatItemIndex] = updatedChatItem;
-          // setCountisZero(newListChat[chatItemIndex].chatItem.chatID);
           state.listChat = newListChat;
-          console.log("updatedChatItem", updatedChatItem);
         }
       }
     },
-    setCount: (state, action: PayloadAction<string | undefined>) => {
-      const chatID = action.payload;
-
-      state.listChat = state.listChat.map((chatItemCard) => {
-        const user = JSON.parse(localStorage.getItem("user") || "{}");
-        if (chatItemCard.chatItem.chatID === chatID) {
-         
-            return {
-              ...chatItemCard,
-              count: chatItemCard.count + 1, // thay đổi ở đây
-            };
-          }
-        return chatItemCard;
-      });
-    },
-
-    // setCount: (state, action: PayloadAction<string | undefined>) => {
-    //   const chatID = action.payload;
-
-    //   state.listChat = state.listChat.map((chatItemCard) => {
-    //     if (chatItemCard.chatItem.chatID === chatID) {
-    //       // lấy user từ localStorage
-    //       const user = JSON.parse(localStorage.getItem("user") || "{}");
-    //       // Kiểm tra nếu tin nhắn là của người nhận (không phải người gửi)
-    //       const isReceiver = chatItemCard.chatItem.listMessage.some(
-    //         (message) => message.phoneSender.phone !== user.phone
-    //       );
-
-    //       if (isReceiver) {
-    //         // Tăng count chỉ cho người nhận
-    //         return {
-    //           ...chatItemCard,
-    //           count: chatItemCard.count + 1,
-    //         };
-    //       }
-    //     }
-    //     return chatItemCard;
-    //   });
-    // },
-
-    setCountisZero: (state, action: PayloadAction<string | undefined>) => {
-      const chatID = action.payload;
-
-      state.listChat = state.listChat.map((chatItemCard) => {
-        if (chatItemCard.chatItem.chatID === chatID) {
-          return {
-            ...chatItemCard,
-            count: 0, // thay đổi ở đây
-          };
-        }
-        return chatItemCard;
-      });
-    },
-  },
+   },
 });
 
 export const {
@@ -162,7 +106,5 @@ export const {
   setSearchFocused,
   setInputFocused,
   addMessageToChat,
-  setCount,
-  setCountisZero,
 } = cartMessageSlice.actions;
 export default cartMessageSlice.reducer;

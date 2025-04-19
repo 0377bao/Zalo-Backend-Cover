@@ -32,10 +32,7 @@ import axiosInstance from "config/api";
 import { socketNotification } from "config/socketNotification";
 import { setNotificationRequestSent } from "features/notification/notificationSlice";
 import { calculateTimeDifference, getInitials } from "utils";
-import {
-  addMessageToChat,
-  setCountisZero,
-} from "features/cartMessage/cartMessageSlice";
+import { addMessageToChat } from "features/cartMessage/cartMessageSlice";
 import PopupNotification from "components/Popup/PopupNotification";
 import { FriendRequest } from "pages/Contacts/RightContact";
 
@@ -122,8 +119,6 @@ function RightMessage() {
           (item) => item.receiver?.userID !== dataNotFriend?.userID
         )
       );
-      console.log(dataNotFriend);
-      console.log("FriendRequestSents", FriendRequestSents);
     }
   }, [dataNotFriend]);
   useEffect(() => {
@@ -174,7 +169,29 @@ function RightMessage() {
   const infoUser = chatItem?.chatItem.member.find(
     (item) => item.phone !== currentUser?.phone
   );
-
+  // unmont de cap nhap lastRead
+  useEffect(() => {
+    return () => {
+      socketNotification.emit("update time last read", {
+        userID: currentUser?.userID,
+        chatID: selectedMessageId,
+        phoneSender: currentUser.phone,
+        timeLastRead: new Date().toISOString(),
+        token: token,
+      });
+      console.log({
+        userID: currentUser?.userID,
+        chatID: selectedMessageId,
+        phoneSender: currentUser.phone,
+        timeLastRead: new Date().toISOString(),
+        token: token,
+      });
+      socketNotification.on("update time last read fail ", (errorData) => {
+        console.error("Gửi tin nhắn thất bại:", errorData);
+        // Hiển thị thông báo lỗi cho người dùng nếu cần
+      });
+    };
+  }, [selectedMessageId]);
   // phần nhắn tin
   const [messageText, setMessageText] = useState<string>("");
   const [listMesNew, setListMesNew] = useState<MessageItem[] | undefined>(
@@ -186,7 +203,6 @@ function RightMessage() {
   }, [chatItem]);
   useEffect(() => {
     if (chatItem) {
-      console.log("!123", chatItem.chatItem.listMessage);
       setListMesNew(chatItem.chatItem.listMessage);
     }
     if (dataNotFriend) {
@@ -224,7 +240,6 @@ function RightMessage() {
             message: formattedMessage,
           })
         );
-        dispatch(setCountisZero(selectedMessageId!));
       }
     });
 
