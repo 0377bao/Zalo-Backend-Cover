@@ -3,7 +3,7 @@ const dotenv = require('dotenv')
 dotenv.config();
 
 const generateAccessToken = async (payload) => {
-    const access_token = await jwt.sign({payload}, process.env.ACCESS_TOKEN, {expiresIn: '1h'})
+    const access_token = await jwt.sign({payload}, process.env.ACCESS_TOKEN, {expiresIn: '365d'})
     return access_token;
 }
 
