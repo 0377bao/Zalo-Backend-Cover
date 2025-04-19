@@ -113,7 +113,7 @@ const ReceivedFriendItem = ({ item }) => {
         err.response.data.message == "TokenExpired"
       ) {
         try {
-          const res = await axiosConfig(token.freshToken).get(
+          const res = await axiosConfig(token.refreshToken).get(
             "user-service/api/account/refreshToken"
           );
           if (res.data.status == "OK") {

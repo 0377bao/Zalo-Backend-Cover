@@ -18,9 +18,7 @@ const PinMessageModal = ({
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
           <View style={styles.header}>
-            <Text style={styles.headerText}>
-              Danh sách ghim ({pinnedMessages.length})
-            </Text>
+            <Text style={styles.headerText}>Danh sách ghim</Text>
             <TouchableOpacity onPress={onClose}>
               <Ionicons name="chevron-down" size={24} color="#fff" />
             </TouchableOpacity>
@@ -28,7 +26,7 @@ const PinMessageModal = ({
 
           <FlatList
             data={pinnedMessages}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item, index) => index.toString()}
             renderItem={({ item }) => (
               <TouchableOpacity
                 style={styles.messageItem}
@@ -40,12 +38,19 @@ const PinMessageModal = ({
                   color="#ccc"
                   style={{ marginRight: 10 }}
                 />
-                <View>
-                  <Text style={styles.messageAuthor}>{item.senderName}</Text>
+                <View style={{ width: "80%" }}>
+                  <Text style={styles.messageAuthor}>{item.content}</Text>
                   <Text style={styles.messageContent} numberOfLines={1}>
-                    {item.content}
+                    Tin nhắn của {item.phoneSender.name}
                   </Text>
                 </View>
+                <TouchableOpacity onPress={() => onPressMessage(item)}>
+                  <Ionicons
+                    name="close-circle-outline"
+                    size={20}
+                    color={"white"}
+                  />
+                </TouchableOpacity>
               </TouchableOpacity>
             )}
             ItemSeparatorComponent={() => <View style={styles.separator} />}
@@ -60,14 +65,16 @@ const styles = {
   overlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
-    justifyContent: "flex-end",
+    position: "relative",
   },
   modalContainer: {
+    width: "100%",
     backgroundColor: "#1f1f1f",
     padding: 16,
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
+    borderRadius: 12,
     maxHeight: "60%",
+    position: "absolute",
+    top: 80,
   },
   header: {
     flexDirection: "row",

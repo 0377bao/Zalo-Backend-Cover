@@ -6,6 +6,8 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axiosConfig from "../../utilities/axios";
 import {
+  decreaseNotify,
+  increaseNotify,
   initChatList,
   updateUnreadMessage,
 } from "../../redux/slice/ChatReducer";
@@ -97,5 +99,19 @@ export const socketListener = (socket, user, dispatch) => {
     console.log("sender remove", sender);
     dispatch(decrease());
     dispatch(removeFriendAccepted({ id: sender.userID }));
+  });
+
+  // lắng nghe sự kiện pin tin nhắn
+  socket.on("Has message been pined", async ({ messageNotifyPin }) => {
+    if (user.phone != messageNotifyPin.phoneSender.phone)
+      dispatch(increaseNotify());
+    await getListChatUser(user.phone, dispatch);
+  });
+
+  // lắng nghe sự kiện unpin tin nhắn
+  socket.on("Message has been unpinned", async ({ messageNotifyPin }) => {
+    if (user.phone != messageNotifyPin.phoneSender.phone)
+      dispatch(decreaseNotify());
+    await getListChatUser(user.phone, dispatch);
   });
 };

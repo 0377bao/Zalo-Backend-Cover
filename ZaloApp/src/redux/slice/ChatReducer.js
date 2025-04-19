@@ -5,6 +5,7 @@ export const ChatReducer = createSlice({
   initialState: {
     notifyMessage: 0,
     chatList: [],
+    listMessagePin: [],
   },
   reducers: {
     initChatList: (state, action) => {
@@ -88,6 +89,52 @@ export const ChatReducer = createSlice({
           : chat
       );
     },
+    pinMessage: (state, action) => {
+      const { chatId, messId } = action.payload;
+      // tìm chat có message được pin trong đoạn chat
+      const chatItem = state.chatList.find((item) => item.chatID == chatId);
+      // tìm message được pin trong chat
+      const messageBePin = chatItem.listMessage.find(
+        (item) => item.messageID == messId
+      );
+
+      state.listMessagePin = [
+        { ...messageBePin, isPinned: true },
+        ...state.listMessagePin,
+      ];
+
+      state.chatList = state.chatList.map(
+        (chatItem) =>
+          (chatItem.chatID = chatId
+            ? {
+                ...chatItem,
+                listMessage: chatItem.listMessage.map((messItem) =>
+                  messItem.messageID == messId
+                    ? { ...messItem, isPinned: true }
+                    : messItem
+                ),
+              }
+            : chatItem)
+      );
+    },
+    initListMessagePin: (state, action) => {
+      state.listMessagePin = [...action.payload];
+    },
+    removeMessagePin: (state, action) => {
+      state.listMessagePin = state.listMessagePin.filter(
+        (item) => item.messageID != action.payload.messId
+      );
+      return state;
+    },
+    increaseNotify: (state, action) => {
+      state.notifyMessage += 1;
+    },
+    decreaseNotify: (state, action) => {
+      state.notifyMessage -= 1;
+    },
+    resetNotifyCountChat: (state, action) => {
+      state.notifyMessage = 0;
+    },
   },
 });
 
@@ -99,6 +146,12 @@ export const {
   resetNotifyMessage,
   updateRevokedMessage,
   resetUnreadMessage,
+  pinMessage,
+  initListMessagePin,
+  removeMessagePin,
+  increaseNotify,
+  decreaseNotify,
+  resetNotifyCountChat,
 } = ChatReducer.actions;
 
 export default ChatReducer.reducer;

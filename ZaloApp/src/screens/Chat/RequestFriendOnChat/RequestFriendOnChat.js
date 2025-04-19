@@ -18,7 +18,6 @@ import { useSelector } from "react-redux";
 import axiosConfig from "../../../utilities/axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-
 const RequestFriendOnChat = ({ navigation, route }) => {
   const { item } = route.params;
   const userRedux = useSelector((state) => state.userSlice.value);
@@ -74,7 +73,7 @@ const RequestFriendOnChat = ({ navigation, route }) => {
         err.response.data.message == "TokenExpired"
       )
         try {
-          const res = await axiosConfig(token.freshToken).get(
+          const res = await axiosConfig(token.refreshToken).get(
             "user-service/api/account/refreshToken"
           );
           if (res.data.status == "OK") {
