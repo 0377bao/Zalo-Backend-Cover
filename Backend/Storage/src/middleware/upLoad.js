@@ -12,4 +12,11 @@ const upload = multer({
     }
 }).single("image");
 
-module.exports = {upload}
+const uploadFile = multer({
+    storage: storage,
+    limits: {
+        fileSize: 50 * 1024 * 1024
+    }
+}).single("file")
+
+module.exports = {upload, uploadFile}
