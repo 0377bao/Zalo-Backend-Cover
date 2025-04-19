@@ -321,6 +321,72 @@ class MessageService {
             }
         });
     }
+    removeMessage({ chatID, messageID, phoneSender }) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const queryParams = {
+                    TableName: MESSAGE_TABLE,
+                    KeyConditionExpression: 'messageID = :messageID',
+                    ExpressionAttributeValues: {
+                        ':messageID': messageID
+                    }
+                };
+    
+                const data = await docClient.query(queryParams).promise();
+                if (data.Items.length === 0) {
+                    return reject({
+                        status: "ERR",
+                        message: "Message not found"
+                    });
+                }
+    
+                const message = data.Items[0];
+                const currentList = message.phoneMemberDelete || [];
+                
+                if(currentList.indexOf(phoneSender) === - 1) {
+                    const updateParams = {
+                        TableName: MESSAGE_TABLE,
+                        Key: {
+                            messageID: message.messageID,
+                            time: message.time
+                        },
+                        ConditionExpression: 'chatID = :chatID',
+                        UpdateExpression: 'SET phoneMemberDelete = list_append(if_not_exists(memberDelete, :emptyList), :newMember)',
+                        ExpressionAttributeValues: {
+                            ':chatID': chatID,
+                            ':newMember': [...currentList, phoneSender],
+                            ':emptyList': []
+                        },
+                        ReturnValues: 'ALL_NEW'
+                    };
+        
+                    const result = await docClient.update(updateParams).promise();
+                    return resolve({
+                        status: "OK",
+                        message: "Add phoneNumber delete successfully",
+                        updatedMessage: result.Attributes
+                    });
+                }
+                return resolve({
+                    status: "OK",
+                    message: "Add phoneNumber react successfully",
+                    updatedMessage: message
+                });
+            } catch (error) {
+                if (error.code === "ConditionalCheckFailedException") {
+                    return reject({
+                        status: "ERR",
+                        message: "No rights or not found message"
+                    });
+                }
+    
+                return reject({
+                    status: "ERR",
+                    message: error.message || "Unknown error when add phoneNumber react"
+                });
+            }
+        });
+    }
     unReactMessage({ chatID, messageID, phoneSender }) {
         return new Promise(async (resolve, reject) => {
             try {

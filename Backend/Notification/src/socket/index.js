@@ -319,6 +319,38 @@ const initSocket = (io) => {
           }
         });
 
+        //Xóa tin nhắn
+        socket.on('remove message', async ({ 
+          userID, chatID, phoneSender, messageID, token
+         }) => {
+          try {
+            const responseRemoveMessage = await axios.post(
+              `${CHAT_SERVICE}message/remove-message/${userID}`,
+              {
+                chatID, phoneSender, messageID
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            if(responseRemoveMessage.data.status == "ERR") {
+              socket.emit("remove message fail", {
+                ...responseRemoveMessage.data
+              })
+            } else {
+              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+              socket.emit("Has message been removed", {
+                chatID, phoneSender: sender.data.data, message: responseRemoveMessage.data.updatedMessage,
+              });
+            }
+          } catch (error) {
+            console.error(`Error fetching user data for ${userID}:`, error.message);
+          }
+        });
+
         //Thu hồi bày tỏ cảm xúc tin nhắn
         socket.on('un react message', async ({ 
           userID, chatID, phoneSender, messageID, token
