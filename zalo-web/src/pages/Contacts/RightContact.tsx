@@ -19,7 +19,10 @@ import {
   setListFriend,
   setListFriendRequestSent,
 } from "features/contact/contactListSlice";
-import { setNotification, setNotificationCancel } from "features/notification/notificationSlice";
+import {
+  setNotification,
+  setNotificationCancel,
+} from "features/notification/notificationSlice";
 import { useSocketRegister } from "hook/useSocket";
 
 const cx = classNames.bind(styles);
@@ -120,7 +123,6 @@ function RightContact() {
     requestId: number | undefined,
     senderId: number | undefined
   ) => {
-     
     dispatch(setNotification(false));
     try {
       const response = await axiosInstance.post(
@@ -133,7 +135,8 @@ function RightContact() {
           senderID: senderId,
           receiverID: user?.userID,
         });
-        socketNotification.emit("register",user?.userID);
+        console.log("register socketNotification", user?.userID);
+        socketNotification.emit("register", user?.userID);
       }
       // Cập nhật lại danh sách bạn bè và lời mời kết bạn sau khi chấp nhận
       getFriends(user?.userID).then((data) => {
@@ -221,7 +224,7 @@ function RightContact() {
           receiverID: receiverId,
         });
       }
-      dispatch(setNotificationCancel(!notificationRequestCancel))
+      dispatch(setNotificationCancel(!notificationRequestCancel));
       // Cập nhật lại danh sách lời mời đã gửi sau khi thu hồi
       getFriendRequestSent(user?.userID).then((data) => {
         setFriendRequestSent(data.listRequest);

@@ -47,7 +47,6 @@ function Sidebar() {
   let messageCount = 0;
   socketNotification.on("There's an incoming message", (newMessage) => {
     if (newMessage.phoneSender.phone !== user?.phone) {
-      console.log("Vào", user?.userID);
       setCheckUser(false); // user đang login
       dispatch(setCheckUserCurrent(false)); // user không phải là người gửi tin nhắn
     }
@@ -127,6 +126,9 @@ function Sidebar() {
     // capaj nhap redux notification
     dispatch(setNotificationRequest(!notificationRequest));
   });
+  useEffect(() => {
+    socketNotification.emit("register", user?.userID);
+  }, [notification]);
 
   socketNotification.on(`Your friend request is declined`, (data: any) => {
     console.log("Lời mời kết bạn của bạn đã bị hủy");
@@ -136,9 +138,7 @@ function Sidebar() {
   socketNotification.on(`Your friend request is accepted`, (data: any) => {
     console.log("Lời mời kết bạn của bạn đã được chấp nhận");
     dispatch(setNotificationAccept(!notificationAccept));
-    socketNotification.emit("register", {
-      userID: user?.userID,
-    });
+    socketNotification.emit("register", user?.userID);
   });
 
   socketNotification.on(`Your friend request is declined`, (data: any) => {

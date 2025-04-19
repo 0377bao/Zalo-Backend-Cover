@@ -165,7 +165,6 @@ function Profile({ isOpen, onClose }: ProfileProps) {
         reset();
       }
     } catch (error) {
-      console.log(error);
       setPopupMessage("Cập nhật thông tin thất bại");
       setPopupType("error");
       setIsPopupOpen(true);
@@ -180,7 +179,6 @@ function Profile({ isOpen, onClose }: ProfileProps) {
 
   // reset lại thông tin khi đóng modal
   const reset = () => {
-    console.log(1);
     setName(user?.name ?? "");
     setGender(user?.gender ?? false);
     setSelectedYear(dob.getFullYear());
