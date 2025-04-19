@@ -16,28 +16,25 @@ export const ChatReducer = createSlice({
     },
     updateUnreadMessage: (state, action) => {
       const message = action.payload;
-
-      // Nếu không phải tin chưa đọc, thì bỏ qua
-      if (!message.autoUnread || message.count === 0) return;
+    
       state.chatList = state.chatList.map((chat) => {
-        if (
-          chat.chatID === message.chatID &&
-          message.phoneSender?.phone !== chat.currentUserPhone
-        ) {
+        if (chat.chatID === message.chatID) {
           return {
             ...chat,
             unread: (chat.unread || 0) + 1,
-            autoUnread: message.autoUnread || true,
+            autoUnread: chat.autoUnread,
             lastMessage: message.content,
             time: message.time,
           };
         }
         return chat;
       });
-
-      state.notifyMessage =
-        state.chatList.reduce((total, itemChat) => total + itemChat.unread, 0) -
-        message.count;
+    
+      // Cập nhật notify tổng
+      state.notifyMessage = state.chatList.reduce(
+        (total, itemChat) => total + (itemChat.unread || 0),
+        0
+      );
     },
     markChatAsRead: (state, action) => {
       const chatID = action.payload;

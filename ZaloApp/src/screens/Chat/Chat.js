@@ -85,7 +85,7 @@ const ChatScreen = ({ route, navigation }) => {
   // Lấy dữ liệu người dùng từ Redux
   const dispatch = useDispatch();
   const user = useSelector((state) => state.userSlice.value);
-  console.log("User:", user);
+  // console.log("User:", user);
   const [userParsed, setUserParsed] = useState(null);
 
   // Lấy dữ liệu người dùng từ AsyncStorage
@@ -132,11 +132,11 @@ const ChatScreen = ({ route, navigation }) => {
       if (message.chatID === item.chatID) {
         setMessages((prevMessages) => [
           ...prevMessages,
-          { ...message, autoUnread: false, count: 0 },
+          { ...message, autoUnread: false, unread: 1 },
         ]);
       } else {
         dispatch(
-          updateUnreadMessage({ ...message, autoUnread: true, count: 1 })
+          updateUnreadMessage({ ...message, autoUnread: true, unread: 0 })
         );
       }
     });
@@ -179,11 +179,11 @@ const ChatScreen = ({ route, navigation }) => {
   }, [socket, item.chatID]);
 
   // Khi màn hình Chat được focus, reset unread của chatID hiện tại
-  useFocusEffect(
-    useCallback(() => {
+  useEffect(() => {
+    return () => {
       dispatch(resetUnreadMessage(item.chatID));
-    }, [item.chatID])
-  );
+    };
+  }, []);
 
   // Kiểm tra kết nối socket
   useEffect(() => {

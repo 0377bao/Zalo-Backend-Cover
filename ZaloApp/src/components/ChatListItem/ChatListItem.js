@@ -50,11 +50,7 @@ const ChatListItem = ({ navigation }) => {
 
   const dispatch = useDispatch();
   const chatList = useSelector((state) => state.chatSlice.chatList);
-  const [data, setData] = useState(() => [cloudItem, ...chatList]);
-
-  useEffect(() => {
-    setData([cloudItem, ...chatList]);
-  }, [chatList]);
+  const data = [cloudItem, ...chatList];
 
   const formatUTC7 = (time) => {
     const temp = new Date(time)
@@ -174,15 +170,20 @@ const ChatListItem = ({ navigation }) => {
 
   const renderItem = ({ item, navigation }) => {
     const isSpecialItem = item.key === "cloud";
-    const isUnread = item.unread >= 1 || item.autoUnread;
+    const isUnread = item.unread >= 1 || item.autoUnread === true;
     const isRevoked = item.listMessage?.at(0)?.isMessageRevoke;
 
-    console.log(
-      "✅ ChatListItem:",
-      item.name,
-      item.listMessage?.at(0)?.isMessageRevoke
-    );
-    console.log("Revoked:", isRevoked);
+    // console.log(
+    //   "✅ ChatListItem:",
+    //   item.name,
+    //   item.listMessage?.at(0)?.isMessageRevoke
+    // );
+    // console.log("Revoked:", isRevoked);
+
+    console.log("Chat:", item.name);
+    console.log("Unread:", item.unread);
+    console.log("Auto Unread:", item.autoUnread);
+
 
     return (
       <TouchableOpacity
@@ -196,6 +197,7 @@ const ChatListItem = ({ navigation }) => {
             item: {
               ...item,
               currentUserId: user.userID,
+              currentUserPhone: user.phone,
               chatID: item.chatID,
               listMessage: item.listMessage,
             },
@@ -287,7 +289,7 @@ const ChatListItem = ({ navigation }) => {
                     fontWeight: "bold",
                   }}
                 >
-                  {item.unread > 99 ? "99+" : item.unread}
+                  {item.unread}
                 </Text>
               </View>
             )}
