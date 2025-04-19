@@ -46,6 +46,8 @@ import {
   IoMdArrowDropdown,
   IoMdSend,
   IoIosArrowUp,
+  IoIosHeart,
+  IoIosHeartEmpty,
 } from "react-icons/io";
 import {
   BsCameraVideo,
@@ -88,6 +90,8 @@ import { BiSolidFileDoc } from "react-icons/bi";
 import { TiDelete } from "react-icons/ti";
 
 export {
+  IoIosHeart,
+  IoIosHeartEmpty,
   IoIosArrowUp,
   TiDelete,
   LuMessageSquareText,

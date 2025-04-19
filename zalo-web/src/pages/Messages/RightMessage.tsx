@@ -15,6 +15,8 @@ import {
   IoImageOutline,
   IoIosArrowDown,
   IoIosArrowUp,
+  IoIosHeart,
+  IoIosHeartEmpty,
   IoIosSearch,
   IoIosThumbsUp,
   IoMdSend,
@@ -89,6 +91,10 @@ function RightMessage() {
   const [isRevoke, setIsRevoke] = useState<string>("");
   const [showMenuPin, setShowMenuPin] = useState<string>();
   const [isExpandedMesPin, setIsExpandedMesPin] = useState<boolean>(false);
+  const [isReact, setIsReact] = useState<string>("");
+  const [reactedMessages, setReactedMessages] = useState<Set<number>>(
+    new Set()
+  );
 
   // popup thông báo
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -618,6 +624,38 @@ function RightMessage() {
                                     }
                                   )}
                                 </span>
+
+                                {(hovered === index ||
+                                  reactedMessages.has(index)) && (
+                                  <div
+                                    className={cx("reaction")}
+                                    onClick={() => {
+                                      setReactedMessages((prev) => {
+                                        const updated = new Set(prev);
+                                        if (updated.has(index)) {
+                                          updated.delete(index);
+                                        } else {
+                                          updated.add(index);
+                                        }
+                                        return updated;
+                                      });
+                                    }}
+                                  >
+                                    <IconWrapper
+                                      icon={
+                                        reactedMessages.has(index)
+                                          ? IoIosHeart
+                                          : IoIosHeartEmpty
+                                      }
+                                      color={
+                                        reactedMessages.has(index)
+                                          ? "#c31818"
+                                          : "#000"
+                                      }
+                                      size={16}
+                                    />
+                                  </div>
+                                )}
                               </div>
 
                               {/* hiện dấu 3 chấm */}
@@ -631,7 +669,7 @@ function RightMessage() {
                                 >
                                   <IconWrapper
                                     icon={HiMiniEllipsisHorizontal}
-                                    size={20}
+                                    size={18}
                                     color="#000"
                                   />
                                   {/* hiện thị menu khi nhấn dots */}
