@@ -310,6 +310,11 @@ const initSocket = (io) => {
               })
             } else {
               const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+              const reactPhoneMember = await Promise.all(responseReactMessage.data.updatedMessage.phoneMemberReact.map(async (itemMember) => {
+                const result =  await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${itemMember}`);
+                return result.data.data;
+              }));
+              responseReactMessage.data.updatedMessage.phoneMemberReact = reactPhoneMember;
               io.to(chatID).emit("Has message been reacted", {
                 chatID, phoneSender: sender.data.data, message: responseReactMessage.data.updatedMessage,
               });
