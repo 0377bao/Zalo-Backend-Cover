@@ -218,7 +218,7 @@ const initSocket = (io) => {
                 })
               }
               const phoneSenderMessage = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${responsePinMessage.data.updatedMessage.phoneSender}`);
-              responsePinMessage.data.updatedMessage.phoneSender = phoneSenderMessage;
+              responsePinMessage.data.updatedMessage.phoneSender = phoneSenderMessage.data.data;
               responseCreateMessage.data.newMessage.phoneSender = sender.data.data;
               io.to(chatID).emit("Has message been pined", {
                 chatID, messagePin: responsePinMessage.data.updatedMessage,
