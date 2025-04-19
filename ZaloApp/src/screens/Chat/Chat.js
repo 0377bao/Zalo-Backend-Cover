@@ -947,6 +947,15 @@ const ChatScreen = ({ route, navigation }) => {
   };
   // React emoji
   const handleReactToMessage = (emoji) => {
+
+    socket.emit("react message", {
+        userID: user.userID,
+        chatID: selectedMessage.chatID,
+        phoneSender: user.phone,
+        messageID: selectedMessage.messageID,
+        token: userParsed?.accessToken,
+    });
+
     setMessages((prevMessages) =>
       prevMessages.map((msg) =>
         msg.messageID === selectedMessage?.messageID
@@ -955,6 +964,8 @@ const ChatScreen = ({ route, navigation }) => {
       )
     );
   };
+
+  
 
   // Revoke message
   const handleRevokeMessage = () => {
@@ -974,7 +985,37 @@ const ChatScreen = ({ route, navigation }) => {
       token: userParsed?.accessToken,
     });
 
-
+    socket.on("revoke message fail", async (message) => {
+      try {
+        const res = await axiosConfig(token.freshToken).get(
+          "user-service/api/account/refreshToken"
+        );
+        if (res.data.status == "OK") {
+          socket.emit("revoke message", {
+            userID: user.userID,
+            chatID: selectedMessage.chatID,
+            phoneSender: user.phone,
+            messageID: selectedMessage.messageID,
+            token: userParsed?.accessToken,
+          });
+          // lưu lại access token mới cho user
+          const userJson = await AsyncStorage.getItem("userCurrent");
+          const user = JSON.parse(userJson);
+          const updateUser = {
+            ...user,
+            accessToken: res.data.accessToken,
+            refreshToken: res.data.refreshToken,
+          };
+          await AsyncStorage.setItem(
+            "userCurrent",
+            JSON.stringify(updateUser)
+          );
+        }
+      } catch (err) {
+        console.log(err.response);
+      }
+  });
+  
     closePopup();
   };
 
@@ -2658,7 +2699,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#e4e8f3" },
   headerContainer: {
     width: "100%",
-    height: Platform.OS === "ios" ? 95 : 80,
+    height: Platform.OS === "ios" ? 95 : 60,
     backgroundColor: "#008efc",
     justifyContent: "flex-end",
     padding: 10,
