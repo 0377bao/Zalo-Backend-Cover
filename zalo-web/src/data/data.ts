@@ -58,6 +58,7 @@ export type ChatItem = {
   isPin: boolean;
   phone: string;
   listMessage: MessageItem[];
+  listMessagePin: MessageItem[];
 };
 export type MessageItem = {
   content: string;
