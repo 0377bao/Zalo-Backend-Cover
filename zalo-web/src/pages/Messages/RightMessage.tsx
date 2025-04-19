@@ -39,6 +39,7 @@ import { calculateTimeDifference, getInitials } from "utils";
 import {
   addMesPin,
   addMessageToChat,
+  RemoveMesPin,
   setRekove,
 } from "features/cartMessage/cartMessageSlice";
 import PopupNotification from "components/Popup/PopupNotification";
@@ -298,6 +299,23 @@ function RightMessage() {
       );
     });
 
+    // Lắng nghe sự kiện bỏ ghim tin nhắn
+    socketNotification.on("Message has been unpinned", (data) => {
+      console.log("messageUnPin", data.messageUnPin);
+      dispatch(
+        RemoveMesPin({
+          chatID: selectedMessageId!,
+          message: data.messageUnPin,
+        })
+      );
+      dispatch(
+        addMessageToChat({
+          chatID: selectedMessageId!,
+          message: data.messageNotifyPin,
+        })
+      );
+    });
+
     return () => {
       socketNotification.off("There's an incoming message");
       socketNotification.off("sent message fail");
@@ -372,6 +390,23 @@ function RightMessage() {
       });
       socketNotification.on("pin message fail", (errorData) => {
         console.error("Ghim tin nhắn thất bại:", errorData);
+        // Hiển thị thông báo lỗi cho người dùng nếu cần
+      });
+    }
+  };
+
+  // bỏ ghim tin nhắn
+  const handleUnPinMessage = async (messageID: string | undefined) => {
+    if (messageID) {
+      socketNotification.emit("un pin message", {
+        userID: currentUser.userID,
+        phoneSender: currentUser.phone,
+        chatID: selectedMessageId,
+        messageID: messageID,
+        token: token,
+      });
+      socketNotification.on("unpin message fail", (errorData) => {
+        console.error("Bỏ ghim tin nhắn thất bại:", errorData);
         // Hiển thị thông báo lỗi cho người dùng nếu cần
       });
     }
@@ -534,6 +569,7 @@ function RightMessage() {
                     <button
                       className={cx("unpin-btn-container")}
                       onClick={() => setShowMenuPin(msg.messageID)}
+                      onMouseLeave={() => setShowMenuPin("")}
                     >
                       <IconWrapper
                         icon={HiMiniEllipsisHorizontal}
@@ -542,7 +578,12 @@ function RightMessage() {
                       />
                       {showMenuPin === msg.messageID && (
                         <div className={cx("menu-pin")}>
-                          <div className={cx("menu-item")}>
+                          <div
+                            className={cx("menu-item")}
+                            onClick={() => {
+                              handleUnPinMessage(msg.messageID);
+                            }}
+                          >
                             <IconWrapper
                               icon={AiOutlineDelete}
                               color="#000"
