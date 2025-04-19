@@ -44,7 +44,6 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
     return chatItemCard?.count;
   });
 
-
   const isSelected = selectedMessageId === chatCard.chatItem.chatID;
 
   const handleClick: () => void = () => {
@@ -57,7 +56,6 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
     (item) => item.phone !== user?.phone
   );
 
-
   return (
     <div
       className={cx("cart-message-item-container", { selected: isSelected })}
@@ -67,7 +65,15 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
       <div className={cx("info", { highlighted: count > 0 })}>
         <p className={cx("name")}>{infoUser?.name}</p>
         <span className={cx("content")}>
-          {chatCard.chatItem.listMessage.at(0)?.content}
+          {" "}
+          {chatCard.chatItem.listMessage.at(0)?.phoneSender.userID ===
+          infoUser?.userID
+            ? chatCard.chatItem.listMessage.at(0)?.phoneSender.name
+            : "bạn"}
+          {": "}
+          {!chatCard.chatItem.listMessage.at(0)?.isMessageRevoke
+            ? chatCard.chatItem.listMessage.at(0)?.content
+            : "Tin nhắn đã bị thu hồi"}
         </span>
       </div>
       <div className={cx("time-container", { highlighted: count > 0 })}>
