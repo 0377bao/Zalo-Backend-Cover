@@ -155,6 +155,17 @@ class ChatService {
                             message.phoneMemberReact = phoneMemberReactConvert;
                             return message;
                         }));
+                        item.listMessagePin = await Promise.all(item.listMessagePin.map(async (message) => {
+                            if(message.replyMessageID) {
+                                message.replyMessageID = await MessageService.findMessageById(message.replyMessageID);
+                            }
+                            message.phoneSender = await getUserDetailByPhone(message.phoneSender);
+                            const phoneMemberReactConvert = await Promise.all(message.phoneMemberReact.map(async (memberReact) => {
+                                return await getUserDetailByPhone(memberReact);
+                            }));
+                            message.phoneMemberReact = phoneMemberReactConvert;
+                            return message;
+                        }));
                         return item;
                     }));
                     return resolve({
