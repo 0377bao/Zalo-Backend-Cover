@@ -218,6 +218,63 @@ const initSocket = (io) => {
                 })
               }
               const phoneSenderMessage = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${responsePinMessage.data.updatedMessage.phoneSender}`);
+              responsePinMessage.data.updatedMessage.phoneSender = phoneSenderMessage;
+              responseCreateMessage.data.newMessage.phoneSender = sender.data.data;
+              io.to(chatID).emit("Has message been pined", {
+                chatID, messagePin: responsePinMessage.data.updatedMessage,
+                messageNotifyPin:  responseCreateMessage.data.newMessage
+              });
+            }
+          } catch (error) {
+            console.error(`Error fetching user data for ${userID}:`, error.message);
+          }
+        });
+
+        //Hủy ghim tin nhắn
+        socket.on('un pin message', async ({ 
+          userID, chatID, phoneSender, messageID, token
+         }) => {
+          try {
+            const responsePinMessage = await axios.post(
+              `${CHAT_SERVICE}message/pin-message/${userID}`,
+              {
+                chatID, phoneSender, messageID
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            if(responsePinMessage.data.status == "ERR") {
+              socket.emit("pin message fail", {
+                ...responsePinMessage.data
+              })
+            } else {
+              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+              const responseCreateMessage = await axios.post(
+                `${CHAT_SERVICE}message/create-message/${userID}`,
+                {
+                  time: new Date().toISOString(), chatID,
+                  content: `${sender.data.data.name} đã ghim một tin nhắn "${responsePinMessage.data.updatedMessage.content}"`,
+                  phoneSender, type: "notify"
+                },
+                {
+                  headers: {
+                    Token: `Beare ${token}`,
+                    'Content-Type': 'application/json'
+                  }
+                }
+              );
+              if(responseCreateMessage.data.status == "ERR") {
+                console.log(responseCreateMessage.data.message);
+                
+                socket.emit("pin message fail", {
+                  ...responseCreateMessage.data
+                })
+              }
+              const phoneSenderMessage = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${responsePinMessage.data.updatedMessage.phoneSender}`);
               io.to(chatID).emit("Has message been pined", {
                 chatID, messagePin: {...responsePinMessage.data.updatedMessage,
                   phoneSender: phoneSenderMessage

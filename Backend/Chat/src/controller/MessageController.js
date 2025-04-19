@@ -209,6 +209,73 @@ class MessageController {
             })
         }
     }
+    // post /unpin-message
+    async unPinMessage(req, res) {
+        try {
+            const {
+                chatID,
+                messageID,
+                phoneSender
+           } = req.body;
+           
+            if(!chatID) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "chatID is require"
+                })
+            }
+            if(!phoneSender) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "phoneSender is require"
+                })
+            }
+            if(!messageID) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "messageID is require"
+                })
+            }
+
+           const groupChat = await ChatService.getGroupChatById(chatID);
+           
+           if(groupChat.message == "Group chat not found") {
+                return res.status(404).json({
+                    status: "ERR",
+                    message: "Group chat not found"
+                })
+           }
+           
+           if(groupChat.chat.member.indexOf(phoneSender) == -1) {
+            return res.status(400).json({
+                status: "ERR",
+                message: "Sender is not a member of the group"
+            })
+           }
+
+           const messageFind = await MessageService.findMessageById(messageID);
+
+           if(messageFind.status === "ERR") {
+            return res.status(400).json({
+                status: "ERR",
+                message: messageFind.massage
+            })
+           }
+
+            const response = await MessageService.pinMessage({
+                chatID, messageID,
+                phoneSender, 
+            });
+            return res.status(200).json(response)
+            
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
     // post /react-message
     async reactMessage(req, res) {
         try {
