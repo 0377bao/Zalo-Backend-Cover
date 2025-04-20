@@ -134,8 +134,24 @@ const initSocket = (io) => {
               })
             } else {
               const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+              let responseFindMessage;
+              if(replyMessageID) {
+                responseFindMessage = await axios.post(
+                  `${CHAT_SERVICE}message/get-message/${userID}`,
+                  {
+                    phoneSender, messageID: replyMessageID
+                  },
+                  {
+                    headers: {
+                      Token: `Beare ${token}`,
+                      'Content-Type': 'application/json'
+                    }
+                  }
+                );
+              }
               io.to(chatID).emit("There's an incoming message", {
-                time, chatID, content, phoneSender: sender.data.data, type, messageID: responseCreateMessage.data.newMessage.messageID
+                time, chatID, content, phoneSender: sender.data.data, type, messageID: responseCreateMessage.data.newMessage.messageID,
+                replyMessageID: responseFindMessage.data
               });
             }
           } catch (error) {

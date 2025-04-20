@@ -477,6 +477,38 @@ class MessageController {
             })
         }
     }
+    //post /get-message-chat/:id
+    async getMessage(req, res) {
+        try {
+            const {
+                messageID
+           } = req.body;
+           
+            if(!messageID) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "messageID is require"
+                })
+            }
+
+           const messageFind = await MessageService.findMessageById(messageID);
+
+           if(messageFind.status === "ERR") {
+            return res.status(400).json({
+                status: "ERR",
+                message: messageFind.massage
+            })
+           }
+            return res.status(200).json(messageFind)
+            
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
 }
 
 module.exports = new MessageController();
