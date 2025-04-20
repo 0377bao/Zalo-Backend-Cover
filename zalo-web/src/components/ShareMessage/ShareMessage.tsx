@@ -4,7 +4,9 @@ import IconWrapper from "components/icons/IconWrapper";
 import { AiOutlineClose, IoSearchOutline, TiDelete } from "../icons/icons";
 import UserAvatar from "components/UserAvatar/UserAvatar";
 import { useState } from "react";
-import { UserProp } from "data/data";
+import { ChatItem, UserProp } from "data/data";
+import { useSelector } from "react-redux";
+import { RootState } from "app/store";
 
 const cx = classNames.bind(styles);
 
@@ -12,42 +14,17 @@ type ShareMessageProps = {
   onClose: () => void;
 };
 
-const friendList = [
-  {
-    userID: 16,
-    name: "Thúy Kiều",
-    dob: "2025-04-14T00:00:00.000Z",
-    gender: false,
-    avatar:
-      "https://zaloclone.s3.ap-southeast-1.amazonaws.com/1744209073927-Discord-SD-640.jpg",
-    phone: "0353426939",
-  },
-  {
-    userID: 17,
-    name: "Thúy Vân",
-    dob: "2025-04-14T00:00:00.000Z",
-    gender: false,
-    avatar:
-      "https://zaloclone.s3.ap-southeast-1.amazonaws.com/1744209073927-Discord-SD-640.jpg",
-    phone: "0353426939",
-  },
-];
-
 const ShareMessage = ({ onClose }: ShareMessageProps) => {
-  const [selectedFriends, setSelectedFriends] = useState<UserProp[]>([]);
-
+  const [selectedChat, setSelectedChat] = useState<ChatItem[]>([]);
+  const { listChat } = useSelector((state: RootState) => state.cartMessage);
   // xử lý chọn bạn bè
-  const handleSelectFriend = (friend: UserProp) => {
-    const alreadySelected = selectedFriends.find(
-      (f) => f.userID === friend.userID
-    );
+  const handleSelectFriend = (chat: ChatItem) => {
+    const alreadySelected = selectedChat.find((c) => c.chatID === chat.chatID);
 
     if (alreadySelected) {
-      setSelectedFriends((prev) =>
-        prev.filter((f) => f.userID !== friend.userID)
-      );
+      setSelectedChat((prev) => prev.filter((c) => c.chatID !== chat.chatID));
     } else {
-      setSelectedFriends((prev) => [...prev, friend]);
+      setSelectedChat((prev) => [...prev, chat]);
     }
   };
 
@@ -68,35 +45,37 @@ const ShareMessage = ({ onClose }: ShareMessageProps) => {
 
           <div className={cx("select-member")}>
             <div className={cx("friend-list")}>
-              {friendList.map((friend, i) => (
+              {listChat.map((chat, i) => (
                 <label key={i} className={cx("friend-item")}>
                   <input
                     type="checkbox"
-                    checked={selectedFriends.some(
-                      (f) => f.userID === friend.userID
+                    checked={selectedChat.some(
+                      (c) => c.chatID === chat.chatItem.chatID
                     )}
-                    onChange={() => handleSelectFriend(friend)}
+                    onChange={() => handleSelectFriend(chat.chatItem)}
                   />
-                  <UserAvatar imgUrl={friend.avatar} size={40} />
-                  <div className={cx("friend-name")}>{friend.name}</div>
+                  <UserAvatar imgUrl={chat.chatItem.avatar + ""} size={40} />
+                  <div className={cx("friend-name")}>
+                    {chat.chatItem.nameChat}
+                  </div>
                 </label>
               ))}
             </div>
 
-            {selectedFriends.length > 0 && (
+            {selectedChat.length > 0 && (
               <div className={cx("select-friend-list")}>
                 <h3>Đã chọn</h3>
 
-                {selectedFriends.map((friend, index) => (
+                {selectedChat.map((chat, index) => (
                   <div className={cx("select-friend-item")} key={index}>
                     <div className={cx("select-friend-item-content")}>
-                      <UserAvatar imgUrl={friend.avatar} size={20} />
-                      <span className={cx("member-name")}>{friend.name}</span>
+                      <UserAvatar imgUrl={chat.avatar + ""} size={20} />
+                      <span className={cx("member-name")}>{chat.nameChat}</span>
                     </div>
                     <button
                       onClick={() =>
-                        setSelectedFriends((prev) =>
-                          prev.filter((f) => f.userID !== friend.userID)
+                        setSelectedChat((prev) =>
+                          prev.filter((c) => c.chatID !== chat.chatID)
                         )
                       }
                     >
