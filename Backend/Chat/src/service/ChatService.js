@@ -250,6 +250,71 @@ class ChatService {
             }
         })
     }
+    updateTypeChat(update) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const {chatID, type, phoneSender, userID} = update;
+                try {
+                    const queryParams = {
+                        TableName: CHAT_TABLE,
+                        IndexName: "chatID-index",
+                        KeyConditionExpression: "chatID = :chatID",
+                        ExpressionAttributeValues: {
+                          ":chatID": chatID,
+                        },
+                        Limit: 1,
+                    };
+                
+                    const queryResult = await docClient.query(queryParams).promise();
+                    const chatItem = queryResult.Items?.[0];
+
+                    if (!chatItem) {
+                        return resolve({
+                          status: "ERR",
+                          message: "Not found chat group",
+                        });
+                    }
+                    const updateParams = {
+                        TableName: CHAT_TABLE,
+                        Key: {
+                          chatID: chatItem.chatID,
+                          updateAt: chatItem.updateAt,
+                        },
+                        UpdateExpression: "SET #typeField = :newType",
+                        ExpressionAttributeNames: {
+                          "#typeField": "type", // Đặt tên tạm thay cho 'type'
+                        },
+                        ExpressionAttributeValues: {
+                          ":newType": type,
+                        },
+                        ReturnValues: "ALL_NEW",
+                      };                      
+                
+                    const updateResult = await docClient.update(updateParams).promise();
+                    return resolve({
+                        status: "OK",
+                        message: "Update type chat successfully",
+                        chatUpdate: updateResult.Attributes,
+                    });
+                } catch (error) {
+                    if (error.code === "ConditionalCheckFailedException") {
+                        return reject({
+                            status: "ERR",
+                            message: "Data already exist (phone + chatId)"
+                        });
+                    }
+            
+                    return reject({
+                        status: "ERR",
+                        message: error.message || "Lỗi không xác định"
+                    });
+                }
+            } catch (e) {
+                console.log(e);
+                reject(e)
+            }
+        })
+    }
     getGroupChat(phone) {
         return new Promise(async (resolve, reject) => {
             try {

@@ -222,10 +222,10 @@ class ChatController {
                     message: "phoneSender is require"
                 })
             }
-            if(!background) {
+            if(!type) {
                 return res.status(400).json({
                     status: "ERR",
-                    message: "background is require"
+                    message: "type is require"
                 })
             }
 
@@ -244,8 +244,14 @@ class ChatController {
                     message: "Sender is not a member of the group"
                 })
             }
-            const response = await ChatService.updateBackgroundChat({
-                chatID, background, phoneSender, userID
+            if(groupChat.chat.phoneLeader != phoneSender) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "The sender is not the leader."
+                })
+            }
+            const response = await ChatService.updateTypeChat({
+                chatID, type, phoneSender, userID
             });
             return res.status(200).json(response)
         } catch(e) {
