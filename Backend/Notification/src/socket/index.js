@@ -151,7 +151,7 @@ const initSocket = (io) => {
               }
               io.to(chatID).emit("There's an incoming message", {
                 time, chatID, content, phoneSender: sender.data.data, type, messageID: responseCreateMessage.data.newMessage.messageID,
-                replyMessageID: responseFindMessage.data
+                replyMessageID: responseFindMessage?.data
               });
             }
           } catch (error) {
@@ -586,6 +586,8 @@ const initSocket = (io) => {
             console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
+        // Thêm thành viên vào group
+        
 
 
         socket.on('disconnect', () => {

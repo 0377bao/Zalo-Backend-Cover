@@ -13,7 +13,10 @@ router.post("/update-name-chat/:id", authUser, ChatController.updateNameChat)
 router.post("/update-background-chat/:id", authUser, ChatController.updateBackgroundChat)
 router.post("/update-type-chat/:id", authUser, ChatController.updateTypeChat)
 router.get("/get-group-chat/:phone", ChatController.getGroupChat)
+router.get("/get-group-chat-byID/:chatID", ChatController.getGroupChatByID)
 router.get("/getId-group-chat/:userId", ChatController.getIdGroupChat)
 router.post("/get-message-chat/:id", authUser, ChatController.getMessageChat)
+router.post("/add-member/:id", authUser, ChatController.addMemberChat)
+router.post("/add-member-approval/:id", authUser, ChatController.addMemberApprovalChat)
 
 module.exports = router;

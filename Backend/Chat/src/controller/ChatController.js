@@ -284,6 +284,28 @@ class ChatController {
             })
         }
     }
+    // get /get-group-chat-byID
+    async getGroupChatByID(req, res) {
+        try {
+            const {chatID} = req.params;
+            
+            if(!chatID) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "chatID is require"
+                })
+            } else {
+                const response = await ChatService.getGroupChatById(chatID);
+                return res.status(200).json(response)
+            }
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
     // get /getId-group-chat
     async getIdGroupChat(req, res) {
         try {
@@ -358,6 +380,118 @@ class ChatController {
                 const response = await ChatService.getMessageChat({id, chatID, phoneSender, skipItem});
                 return res.status(200).json(response)
             }
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
+    // post /add-member/:id
+    async addMemberChat(req, res) {
+        try {
+            const userID = req.params.id;
+            const {
+                    chatID,
+                    phoneSender,
+                    phoneMemberAdd
+                } = req.body;
+                
+            if(!chatID) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "chatID is require"
+                })
+            }
+            if(!phoneSender) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "phoneSender is require"
+                })
+            }
+            if(!phoneMemberAdd) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "phoneMemberAdd is require"
+                })
+            }
+
+            const groupChat = await ChatService.getGroupChatById(chatID);
+            
+            if(groupChat.message == "Group chat not found") {
+                return res.status(404).json({
+                    status: "ERR",
+                    message: "Group chat not found"
+                })
+            }
+            
+            if(groupChat.chat.member.indexOf(phoneSender) == -1) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Sender is not a member of the group"
+                })
+            }
+            const response = await ChatService.addMemberChat({
+                chatID, phoneMemberAdd, phoneSender, userID
+            });
+            return res.status(200).json(response)
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
+    // post /add-member-approval/:id
+    async addMemberApprovalChat(req, res) {
+        try {
+            const userID = req.params.id;
+            const {
+                    chatID,
+                    phoneSender,
+                    phoneMemberAdd
+                } = req.body;
+                
+            if(!chatID) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "chatID is require"
+                })
+            }
+            if(!phoneSender) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "phoneSender is require"
+                })
+            }
+            if(!phoneMemberAdd) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "phoneMemberAdd is require"
+                })
+            }
+
+            const groupChat = await ChatService.getGroupChatById(chatID);
+            
+            if(groupChat.message == "Group chat not found") {
+                return res.status(404).json({
+                    status: "ERR",
+                    message: "Group chat not found"
+                })
+            }
+            
+            if(groupChat.chat.member.indexOf(phoneSender) == -1) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Sender is not a member of the group"
+                })
+            }
+            const response = await ChatService.addMemberApprovalChat({
+                chatID, phoneMemberAdd, phoneSender, userID
+            });
+            return res.status(200).json(response)
         } catch(e) {
             console.log(e);
             return res.status(404).json({

@@ -557,7 +557,136 @@ class ChatService {
             }
         });
     }
+    addMemberChat({ chatID, phoneMemberAdd, phoneSender, userID }) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const paramsGetChat = {
+                    TableName: CHAT_TABLE,
+                    IndexName: "chatID-index",
+                    KeyConditionExpression: "#chatID = :cid",
+                    ExpressionAttributeNames: {
+                      "#chatID": "chatID"
+                    },
+                    ExpressionAttributeValues: {
+                      ":cid": chatID
+                    },
+                };
+
+                const result = await docClient.query(paramsGetChat).promise();
+                const chatGroupFind = result.Items[0];
+                
+                const memberList = chatGroupFind.member || [];
+
+                if(memberList.indexOf(phoneMemberAdd) === - 1) {
+                    const updateParams = {
+                        TableName: CHAT_TABLE,
+                        Key: {
+                          chatID: chatGroupFind.chatID,
+                          updateAt: chatGroupFind.updateAt
+                        },
+                        UpdateExpression: 'SET #member = list_append(if_not_exists(#member, :emptyList), :newMember)',
+                        ExpressionAttributeNames: {
+                            '#member': 'member'
+                        },
+                        ExpressionAttributeValues: {
+                          ':newMember': [phoneMemberAdd],
+                          ':emptyList': []
+                        },
+                        ReturnValues: 'ALL_NEW'
+                    };
+        
+                    const result = await docClient.update(updateParams).promise();
+                    return resolve({
+                        status: "OK",
+                        message: "Add phoneNumber to member successfully",
+                        updatedMessage: result.Attributes
+                    });
+                }
+                return resolve({
+                    status: "OK",
+                    message: "Add phoneNumber to member successfully",
+                    updatedMessage: chatGroupFind
+                });
+            } catch (error) {
+                if (error.code === "ConditionalCheckFailedException") {
+                    return reject({
+                        status: "ERR",
+                        message: "No rights or not found message"
+                    });
+                }
     
+                return reject({
+                    status: "ERR",
+                    message: error.message || "Unknown error when add phoneNumber  to member"
+                });
+            }
+        });
+    }
+    addMemberApprovalChat({ chatID, phoneMemberAdd, phoneSender, userID }) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const paramsGetChat = {
+                    TableName: CHAT_TABLE,
+                    IndexName: "chatID-index",
+                    KeyConditionExpression: "#chatID = :cid",
+                    ExpressionAttributeNames: {
+                      "#chatID": "chatID"
+                    },
+                    ExpressionAttributeValues: {
+                      ":cid": chatID
+                    },
+                };
+
+                const result = await docClient.query(paramsGetChat).promise();
+                const chatGroupFind = result.Items[0];
+                
+                const memberList = chatGroupFind.memberWaitApproval || [];
+
+                if(memberList.indexOf(phoneMemberAdd) === - 1) {
+                    const updateParams = {
+                        TableName: CHAT_TABLE,
+                        Key: {
+                          chatID: chatGroupFind.chatID,
+                          updateAt: chatGroupFind.updateAt
+                        },
+                        UpdateExpression: 'SET #memberWaitApproval = list_append(if_not_exists(#memberWaitApproval, :emptyList), :newMember)',
+                        ExpressionAttributeNames: {
+                            '#memberWaitApproval': 'memberWaitApproval'
+                        },
+                        ExpressionAttributeValues: {
+                          ':newMember': [phoneMemberAdd],
+                          ':emptyList': []
+                        },
+                        ReturnValues: 'ALL_NEW'
+                    };
+        
+                    const result = await docClient.update(updateParams).promise();
+                    return resolve({
+                        status: "OK",
+                        message: "Add phoneNumber to memberApproval successfully",
+                        updatedMessage: result.Attributes
+                    });
+                }
+                return resolve({
+                    status: "OK",
+                    message: "Add phoneNumber to memberApproval successfully",
+                    updatedMessage: chatGroupFind
+                });
+            } catch (error) {
+                if (error.code === "ConditionalCheckFailedException") {
+                    return reject({
+                        status: "ERR",
+                        message: "No rights or not found message"
+                    });
+                }
+    
+                return reject({
+                    status: "ERR",
+                    message: error.message || "Unknown error when add phoneNumber  to memberApproval"
+                });
+            }
+        });
+    }
 }
 
 module.exports = new ChatService();
