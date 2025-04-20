@@ -216,6 +216,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
+  position: relative;
 
   .icon {
     display: flex;
@@ -233,6 +234,89 @@
 
   .icon.active {
     background-color: #dbebff;
+  }
+}
+
+// sticker
+.sticker-container {
+  position: absolute;
+  bottom: 120%;
+  left: 0;
+  background: white;
+  border: 1px solid #ccc;
+  padding: 0;
+  border-radius: 5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  z-index: 5;
+  height: 300px;
+  width: 260px;
+  overflow-y: auto;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #dadada;
+    border-radius: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: #aeafb1;
+  }
+
+  .sticker-header {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    padding: 6px;
+    z-index: 10;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .sticker-tabs {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .sticker-tab-img {
+    width: 36px;
+    height: 36px;
+    border-radius: 5px;
+    cursor: pointer;
+    object-fit: cover;
+    transition: border 0.2s;
+    border: 2px solid transparent;
+
+    &.active {
+      border-color: #007aff;
+    }
+  }
+
+  .sticker-picker {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    padding: 10px;
+  }
+
+  .sticker-img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: transform 0.2s;
+    padding: 5px;
+
+    &:hover {
+      background-color: var(--color-hover);
+    }
   }
 }
 
@@ -484,7 +568,7 @@
     padding: 0px 3px;
     border: 1px solid var(--border-color);
     cursor: pointer;
-    z-index: 10;
+    z-index: 7;
   }
 
   /* Hiển thị dấu ba chấm khi hover vào bubble */

@@ -1,4 +1,4 @@
-import React, { use, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import classNames from "classnames/bind";
 import styles from "./RightMessage.module.scss";
 import UserAvatar from "components/UserAvatar/UserAvatar";
@@ -19,7 +19,6 @@ import {
   IoIosHeart,
   IoIosHeartEmpty,
   IoIosSearch,
-  IoIosThumbsUp,
   IoMdSend,
   LuMessageSquareText,
   LuSticker,
@@ -46,12 +45,48 @@ import {
 } from "features/cartMessage/cartMessageSlice";
 import PopupNotification from "components/Popup/PopupNotification";
 import { FriendRequest } from "pages/Contacts/RightContact";
+import ShareMessage from "components/ShareMessage/ShareMessage";
 
 const cx = classNames.bind(styles);
 
+const stickerSets = [
+  {
+    id: 0,
+    avatar:
+      "https://i.pinimg.com/736x/38/e8/d2/38e8d299e1c2995cc810072a42dda757.jpg",
+    stickers: [
+      "https://i.pinimg.com/originals/7e/85/83/7e85839c9f701134f1213debb1d92e25.gif",
+      "https://gifdb.com/images/thumbnail/calm-tonton-friends-thinking-3rrk8frj4oj0j48r.gif",
+    ],
+  },
+  {
+    id: 1,
+    avatar:
+      "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg",
+    stickers: [
+      "https://i.pinimg.com/736x/4e/66/f8/4e66f8eea355d5c51c7798da94e9f468.jpg",
+    ],
+  },
+  {
+    id: 2,
+    avatar: "https://cdn-icons-png.flaticon.com/512/742/742753.png",
+    stickers: [
+      "https://cdn-icons-png.flaticon.com/512/742/742764.png",
+      "https://cdn-icons-png.flaticon.com/512/742/742766.png",
+      "https://cdn-icons-png.flaticon.com/512/742/742768.png",
+      "https://cdn-icons-png.flaticon.com/512/742/742755.png",
+      "https://cdn-icons-png.flaticon.com/512/742/742752.png",
+      "https://cdn-icons-png.flaticon.com/512/742/742755.png",
+      "https://cdn-icons-png.flaticon.com/512/742/742756.png",
+      "https://cdn-icons-png.flaticon.com/512/742/742758.png",
+      "https://cdn-icons-png.flaticon.com/512/742/742760.png",
+    ],
+  },
+];
+
 function RightMessage() {
   const dispatch = useDispatch();
-  const [isConversationVisible, setIsConversationVisible] = useState(false);
+  const [isConversationVisible, setIsConversationVisible] = useState(true);
   const [isAddFriend, setIsAddFriend] = useState(false);
   const currentUser = useSelector((state: RootState) => state.user) as UserProp;
   const token = localStorage.getItem("accessToken") || null;
@@ -97,6 +132,9 @@ function RightMessage() {
     new Set()
   );
   const [showReply, setShowReply] = useState<string | null>(null);
+  const [showStickerPicker, setShowStickerPicker] = useState(false);
+  const [activeTabSticker, setActiveTabSticker] = useState<number>(0);
+  const [showModalForward, setShowModalForward] = useState<string | null>(null);
 
   // popup thông báo
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -241,6 +279,7 @@ function RightMessage() {
       setListMesNew([]);
     }
   }, [selectedMessageId, dataNotFriend]);
+
   useEffect(() => {
     // Lắng nghe tin nhắn mới đến
     socketNotification.on("There's an incoming message", (newMessage) => {
@@ -724,7 +763,14 @@ function RightMessage() {
                                         />
                                         <p>Trả lời</p>
                                       </div>
-                                      <div className={cx("menu-item")}>
+                                      <div
+                                        className={cx("menu-item")}
+                                        onClick={() => {
+                                          console.log(msg.messageID);
+                                          if (msg.messageID)
+                                            setShowModalForward(msg.messageID);
+                                        }}
+                                      >
                                         <IconWrapper
                                           icon={MdOutlineReply}
                                           color="#000"
@@ -732,6 +778,7 @@ function RightMessage() {
                                         />
                                         <p>Chuyển tiếp</p>
                                       </div>
+
                                       <div
                                         className={cx("menu-item")}
                                         onClick={() => {
@@ -784,6 +831,13 @@ function RightMessage() {
                                   )}
                                 </div>
                               )}
+
+                              {/* modal share mes */}
+                              {showModalForward === msg.messageID && (
+                                <ShareMessage
+                                  onClose={() => setShowModalForward(null)}
+                                />
+                              )}
                             </>
                           )}
                         </div>
@@ -798,10 +852,39 @@ function RightMessage() {
 
         <div className={cx("chat-container")}>
           <div className={cx("chat-bar")}>
+            {/* sticker */}
             <div className={cx("icons")}>
-              <div className={cx("icon")}>
+              <div
+                className={cx("icon")}
+                onClick={() => setShowStickerPicker(!showStickerPicker)}
+              >
                 <IconWrapper icon={LuSticker} size={20} color="#000" />
               </div>
+
+              {showStickerPicker && (
+                <div className={cx("sticker-container")}>
+                  <div className={cx("sticker-header")}>
+                    <div className={cx("sticker-tabs")}>
+                      {stickerSets.map((set, index) => (
+                        <img
+                          key={index}
+                          src={set.avatar}
+                          className={cx("sticker-tab-img", {
+                            active: index === activeTabSticker,
+                          })}
+                          onClick={() => setActiveTabSticker(index)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className={cx("sticker-picker")}>
+                    {stickerSets[activeTabSticker].stickers.map((src, idx) => (
+                      <img key={idx} src={src} className={cx("sticker-img")} />
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* image */}
               <label htmlFor="file-input">

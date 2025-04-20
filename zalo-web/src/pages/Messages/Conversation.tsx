@@ -13,16 +13,19 @@ import {
   GoLink,
   GoQuestion,
   HiOutlineUsers,
+  IoSettingsOutline,
   LuAlarmClock,
   LuClock12,
   MdOutlineReportProblem,
   PiToggleRightFill,
+  SlArrowLeft,
 } from "components/icons/icons";
 import { DataNotFriend, sharedMedia, UserProp } from "data/data";
 import CollapsibleSection from "components/CollapsibleSection/CollapsibleSection";
 import { useSelector } from "react-redux";
 import { RootState } from "app/store";
 import { getInitials } from "utils";
+import { useState } from "react";
 
 const cx = classNames.bind(styles);
 
@@ -36,6 +39,9 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
   const listChat = useSelector(
     (state: RootState) => state.cartMessage.listChat
   );
+
+  const [showSettingGroup, setShowSettingGroup] = useState<boolean>(false);
+
   let message;
   if (messageId) {
     message = listChat.find(
@@ -43,199 +49,250 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
     );
   }
 
+  console.log("message", message);
+
   // so sánh để tìm người mình nhắn tin
   const infoUser = message?.chatItem.member.find(
     (item) => item.phone !== user?.phone
   );
 
-  const handleViewAll = (id: number) => {
-    console.log(`View all clicked for ID: ${id}`);
-  };
-
   return (
     <div className={cx("conversation-container")}>
       <div className={cx("header")}>
-        <p>Conversation Info</p>
+        {showSettingGroup ? (
+          <div className={cx("header-setting-group")}>
+            <button
+              onClick={() => {
+                setShowSettingGroup(false);
+              }}
+              className={cx("icon-btn")}
+            >
+              <IconWrapper icon={SlArrowLeft} size={16} color="#000" />
+            </button>
+            <p>Thông tin nhóm</p>
+          </div>
+        ) : (
+          <p>Thông tin hội thoại</p>
+        )}
       </div>
 
-      <div className={cx("main")}>
-        <div className={cx("header-info")}>
-          {infoUser ? (
-            <UserAvatar imgUrl={infoUser.avatar + ""} />
-          ) : dataNotFriend?.avatar ? (
-            <UserAvatar imgUrl={dataNotFriend.avatar + ""} />
-          ) : (
-            <span className={cx("avatar")}>
-              {getInitials(dataNotFriend?.name + "")}
-            </span>
-          )}
-          <div className={cx("name")}>
-            <p>{message ? infoUser.name : dataNotFriend?.name}</p>
-            <div className={cx("icon")}>
-              <IconWrapper icon={AiOutlineEdit} size={16} color="#000" />
-            </div>
-          </div>
-          <div className={cx("tools")}>
-            <div className={cx("tool-item")}>
+      {showSettingGroup ? (
+        <div></div>
+      ) : (
+        <div className={cx("main")}>
+          <div className={cx("header-info")}>
+            {infoUser ? (
+              <UserAvatar imgUrl={infoUser.avatar + ""} />
+            ) : dataNotFriend?.avatar ? (
+              <UserAvatar imgUrl={dataNotFriend.avatar + ""} />
+            ) : (
+              <span className={cx("avatar")}>
+                {getInitials(dataNotFriend?.name + "")}
+              </span>
+            )}
+            <div className={cx("name")}>
+              <p>{message ? infoUser.name : dataNotFriend?.name}</p>
               <div className={cx("icon")}>
-                <IconWrapper icon={FaRegBell} size={20} color="#000" />
+                <IconWrapper icon={AiOutlineEdit} size={16} color="#000" />
               </div>
-              <p>Mute</p>
             </div>
-            <div className={cx("tool-item")}>
-              <div className={cx("icon")}>
-                <IconWrapper icon={BsPinAngle} size={20} color="#000" />
-              </div>
-              <p>Pin</p>
-            </div>
-            <div className={cx("tool-item")}>
-              <div className={cx("icon")}>
-                <IconWrapper
-                  icon={AiOutlineUsergroupAdd}
-                  size={20}
-                  color="#000"
-                />
-              </div>
-              <p>
-                Create <br /> group
-              </p>
-            </div>
-          </div>
-        </div>
 
-        <div className={cx("general-info")}>
-          <div className={cx("general-info-item")}>
-            <IconWrapper icon={LuAlarmClock} size={24} color="#000" />
-            <p>Reminder board</p>
+            {/* tool */}
+            <div className={cx("tools")}>
+              <div className={cx("tool-item")}>
+                <div className={cx("icon")}>
+                  <IconWrapper icon={FaRegBell} size={20} color="#000" />
+                </div>
+                <p>Tắt thông báo</p>
+              </div>
+              <div className={cx("tool-item")}>
+                <div className={cx("icon")}>
+                  <IconWrapper icon={BsPinAngle} size={20} color="#000" />
+                </div>
+                <p>Ghim hội thoại</p>
+              </div>
+              <div className={cx("tool-item")}>
+                <div className={cx("icon")}>
+                  <IconWrapper
+                    icon={AiOutlineUsergroupAdd}
+                    size={20}
+                    color="#000"
+                  />
+                </div>
+                <p>
+                  {message?.type === "group" ? "Thêm thành viên" : "Tạo nhóm"}
+                </p>
+              </div>
+              <div
+                className={cx("tool-item")}
+                onClick={() => setShowSettingGroup(true)}
+              >
+                <div className={cx("icon")}>
+                  <IconWrapper
+                    icon={IoSettingsOutline}
+                    size={20}
+                    color="#000"
+                  />
+                </div>
+                <p>Quản lý nhóm</p>
+              </div>
+              {/* {message.type === "group" && (
+              <div className={cx("tool-item")}>
+                <div className={cx("icon")}>
+                  <IconWrapper
+                    icon={IoSettingsOutline}
+                    size={20}
+                    color="#000"
+                  />
+                </div>
+                <p>Quản lý nhóm</p>
+              </div>
+            )} */}
+            </div>
           </div>
-          <div className={cx("general-info-item")}>
-            <IconWrapper icon={HiOutlineUsers} size={24} color="#000" />
-            <p>8 mutual groups</p>
-          </div>
-        </div>
 
-        {sharedMedia.map((media) => (
-          <div className={cx("general-info")} key={media.id}>
-            <CollapsibleSection title={media.title}>
-              <div className={cx("media-container")}>
-                <div
-                  className={cx(
-                    "media-content",
-                    media.title.toLowerCase().replace(/[^a-z0-9-]+/g, "-")
-                  )}
-                >
-                  {Array.isArray(media.children) &&
-                  media.children.length > 0 ? (
-                    media.children
-                      .slice(0, media.title === "Photos/Videos" ? 8 : 3)
-                      .map((child) => {
-                        if (media.id === 1 && "urlImg" in child) {
-                          return (
-                            <img
-                              key={child.id}
-                              src={child.urlImg}
-                              alt="media"
-                            />
-                          );
-                        } else if (media.id === 2 && "file" in child) {
-                          return (
-                            <div key={child.id} className={cx("file-item")}>
-                              <IconWrapper
-                                icon={BiSolidFileDoc}
-                                size={50}
-                                color={"#23B4E5"}
+          <div className={cx("general-info")}>
+            <div className={cx("general-info-item")}>
+              <IconWrapper icon={LuAlarmClock} size={24} color="#000" />
+              <p>Reminder board</p>
+            </div>
+            <div className={cx("general-info-item")}>
+              <IconWrapper icon={HiOutlineUsers} size={24} color="#000" />
+              <p>8 mutual groups</p>
+            </div>
+          </div>
+
+          {sharedMedia.map((media) => (
+            <div className={cx("general-info")} key={media.id}>
+              <CollapsibleSection title={media.title}>
+                <div className={cx("media-container")}>
+                  <div
+                    className={cx(
+                      "media-content",
+                      media.title.toLowerCase().replace(/[^a-z0-9-]+/g, "-")
+                    )}
+                  >
+                    {Array.isArray(media.children) &&
+                    media.children.length > 0 ? (
+                      media.children
+                        .slice(0, media.title === "Photos/Videos" ? 8 : 3)
+                        .map((child) => {
+                          if (media.id === 1 && "urlImg" in child) {
+                            return (
+                              <img
+                                key={child.id}
+                                src={child.urlImg}
+                                alt="media"
                               />
-                              <div className={cx("file-info")}>
-                                <p>{child.file}</p>
-                                <div className={cx("file-info-detail")}>
-                                  <span>{child.capacity}</span>
-                                  <span>{child.date}</span>
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        } else if (media.id === 3 && "link" in child) {
-                          return (
-                            <div key={child.id} className={cx("link-item")}>
-                              <div className={cx("link-icon")}>
+                            );
+                          } else if (media.id === 2 && "file" in child) {
+                            return (
+                              <div key={child.id} className={cx("file-item")}>
                                 <IconWrapper
-                                  icon={GoLink}
-                                  size={16}
-                                  color={"#081b3a"}
+                                  icon={BiSolidFileDoc}
+                                  size={50}
+                                  color={"#23B4E5"}
                                 />
-                              </div>
-                              <div className={cx("link-info")}>
-                                <p>{child.title}</p>
-                                <div className={cx("link-detail")}>
-                                  <a
-                                    href={child.link}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                  >
-                                    {child.link}
-                                  </a>
-                                  <span>{child.date}</span>
+                                <div className={cx("file-info")}>
+                                  <p>{child.file}</p>
+                                  <div className={cx("file-info-detail")}>
+                                    <span>{child.capacity}</span>
+                                    <span>{child.date}</span>
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                          );
-                        }
-                        return null;
-                      })
-                  ) : (
-                    <div className={cx("no-content")}>No content available</div>
+                            );
+                          } else if (media.id === 3 && "link" in child) {
+                            return (
+                              <div key={child.id} className={cx("link-item")}>
+                                <div className={cx("link-icon")}>
+                                  <IconWrapper
+                                    icon={GoLink}
+                                    size={16}
+                                    color={"#081b3a"}
+                                  />
+                                </div>
+                                <div className={cx("link-info")}>
+                                  <p>{child.title}</p>
+                                  <div className={cx("link-detail")}>
+                                    <a
+                                      href={child.link}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      {child.link}
+                                    </a>
+                                    <span>{child.date}</span>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          }
+                          return null;
+                        })
+                    ) : (
+                      <div className={cx("no-content")}>
+                        No content available
+                      </div>
+                    )}
+                  </div>
+
+                  {media.children.length > 0 && (
+                    <div className={cx("view-all")}>
+                      <button>View all</button>
+                    </div>
                   )}
                 </div>
+              </CollapsibleSection>
+            </div>
+          ))}
 
-                {media.children.length > 0 && (
-                  <div className={cx("view-all")}>
-                    <button onClick={() => handleViewAll(media.id)}>
-                      View all
-                    </button>
+          <div className={cx("general-info")}>
+            <CollapsibleSection title="Privacy settings">
+              <div className={cx("general-info-item")}>
+                <IconWrapper icon={LuClock12} size={24} color="#000" />
+                <div className={cx("pri1")}>
+                  <div className={cx("pri2")}>
+                    <p>Disappearing messages</p>
+                    <IconWrapper icon={GoQuestion} size={16} color="#000" />
                   </div>
-                )}
+                  <span>Never</span>
+                </div>
+              </div>
+              <div className={cx("pri3")}>
+                <div className={cx("pri4")}>
+                  <IconWrapper
+                    icon={AiOutlineEyeInvisible}
+                    size={24}
+                    color="#000"
+                  />
+                  <p>Hide conversation</p>
+                </div>
+                <IconWrapper
+                  icon={PiToggleRightFill}
+                  size={28}
+                  color="#5a6981"
+                />
               </div>
             </CollapsibleSection>
           </div>
-        ))}
 
-        <div className={cx("general-info")}>
-          <CollapsibleSection title="Privacy settings">
+          <div className={cx("general-info")}>
             <div className={cx("general-info-item")}>
-              <IconWrapper icon={LuClock12} size={24} color="#000" />
-              <div className={cx("pri1")}>
-                <div className={cx("pri2")}>
-                  <p>Disappearing messages</p>
-                  <IconWrapper icon={GoQuestion} size={16} color="#000" />
-                </div>
-                <span>Never</span>
-              </div>
+              <IconWrapper
+                icon={MdOutlineReportProblem}
+                size={24}
+                color="#000"
+              />
+              <p>Report</p>
             </div>
-            <div className={cx("pri3")}>
-              <div className={cx("pri4")}>
-                <IconWrapper
-                  icon={AiOutlineEyeInvisible}
-                  size={24}
-                  color="#000"
-                />
-                <p>Hide conversation</p>
-              </div>
-              <IconWrapper icon={PiToggleRightFill} size={28} color="#5a6981" />
+            <div className={cx("general-info-item", "danger")}>
+              <IconWrapper icon={AiOutlineDelete} size={24} color="#c31818" />
+              <p>Delete chat history</p>
             </div>
-          </CollapsibleSection>
-        </div>
-
-        <div className={cx("general-info")}>
-          <div className={cx("general-info-item")}>
-            <IconWrapper icon={MdOutlineReportProblem} size={24} color="#000" />
-            <p>Report</p>
-          </div>
-          <div className={cx("general-info-item", "danger")}>
-            <IconWrapper icon={AiOutlineDelete} size={24} color="#c31818" />
-            <p>Delete chat history</p>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
