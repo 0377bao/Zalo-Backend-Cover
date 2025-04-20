@@ -111,13 +111,13 @@ const initSocket = (io) => {
 
         // Gửi tin nhắn
         socket.on('sent message', async ({ 
-          userID, time, chatID, content, phoneSender, type, token
+          userID, time, chatID, content, phoneSender, type, token, replyMessageID
          }) => {
           try {
             const responseCreateMessage = await axios.post(
               `${CHAT_SERVICE}message/create-message/${userID}`,
               {
-                time, chatID, content, phoneSender, type
+                time, chatID, content, phoneSender, type, replyMessageID
               },
               {
                 headers: {
