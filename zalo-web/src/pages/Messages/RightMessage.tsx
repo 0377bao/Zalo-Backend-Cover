@@ -595,7 +595,7 @@ function RightMessage() {
     const isAtTop = container.scrollTop === 0;
 
     if (isAtTop) {
-      loadMoreMessages();
+      //loadMoreMessages();
     }
   };
 
@@ -618,48 +618,48 @@ function RightMessage() {
   }, [isLoading, hasMore]);
 
   // hàm load thêm tin nhắn
-  const loadMoreMessages = async () => {
-    if (!chatContainerRef.current) return;
+  // const loadMoreMessages = async () => {
+  //   if (!chatContainerRef.current) return;
 
-    setIsLoading(true);
+  //   setIsLoading(true);
 
-    const prevScrollHeight = chatContainerRef.current.scrollHeight;
+  //   const prevScrollHeight = chatContainerRef.current.scrollHeight;
 
-    const requestData = {
-      chatID: selectedMessageId,
-      phoneSender: currentUser.phone,
-      skipItem: chatItem?.chatItem.listMessage.length,
-    };
-    console.log("requestData", requestData);
-    // Gọi API để lấy thêm tin nhắn
-    const reponse = await axiosInstance.post(
-      `/chat-service/api/chat/get-message-chat/${currentUser.userID}`,
-      { requestData }
-    );
-    const newMessages: MessageItem[] = reponse.data.listChat;
-    console.log("newMessages", newMessages);
-    if (!newMessages) return;
-    if (newMessages.length === 0) {
-      setHasMore(false);
-    } else {
-      dispatch(
-        addListMessage({
-          chatID: selectedMessageId + "",
-          messages: newMessages,
-        })
-      );
+  //   const requestData = {
+  //     chatID: selectedMessageId,
+  //     phoneSender: currentUser.phone,
+  //     skipItem: chatItem?.chatItem.listMessage.length,
+  //   };
+  //   console.log("requestData", requestData);
+  //   // Gọi API để lấy thêm tin nhắn
+  //   const reponse = await axiosInstance.post(
+  //     `/chat-service/api/chat/get-message-chat/${currentUser.userID}`,
+  //     { requestData }
+  //   );
+  //   const newMessages: MessageItem[] = reponse.data.listChat;
+  //   console.log("newMessages", newMessages);
+  //   if (!newMessages) return;
+  //   if (newMessages.length === 0) {
+  //     setHasMore(false);
+  //   } else {
+  //     dispatch(
+  //       addListMessage({
+  //         chatID: selectedMessageId + "",
+  //         messages: newMessages,
+  //       })
+  //     );
 
-      // Đảm bảo không bị nhảy xuống dưới
-      setTimeout(() => {
-        const container = chatContainerRef.current;
-        if (container) {
-          const newScrollHeight = container.scrollHeight;
-          container.scrollTop = newScrollHeight - prevScrollHeight;
-        }
-      }, 1000);
-    }
-    setIsLoading(false);
-  };
+  //     // Đảm bảo không bị nhảy xuống dưới
+  //     setTimeout(() => {
+  //       const container = chatContainerRef.current;
+  //       if (container) {
+  //         const newScrollHeight = container.scrollHeight;
+  //         container.scrollTop = newScrollHeight - prevScrollHeight;
+  //       }
+  //     }, 1000);
+  //   }
+  //   setIsLoading(false);
+  // };
 
   return (
     <div className={cx("wrapper")}>
@@ -922,17 +922,15 @@ function RightMessage() {
                           ) : (
                             <>
                               <div className={cx("bubble")}>
-                                <p>
+                                <p className={cx("content")}>
                                   {msg.type === "image" ? (
                                     <img
                                       src={msg.content}
-                                      alt={msg.content}
-                                      className={cx("chat-image")}
+                                      alt=""
+                                      className={cx("image")}
                                     />
                                   ) : (
-                                    <p className={cx("content")}>
-                                      {msg.content}
-                                    </p>
+                                    msg.content
                                   )}
                                 </p>
                                 <span className={cx("time")}>
