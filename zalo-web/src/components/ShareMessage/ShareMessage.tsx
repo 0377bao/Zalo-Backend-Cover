@@ -4,53 +4,86 @@ import IconWrapper from "components/icons/IconWrapper";
 import { AiOutlineClose, IoSearchOutline, TiDelete } from "../icons/icons";
 import UserAvatar from "components/UserAvatar/UserAvatar";
 import { useState } from "react";
-import { UserProp } from "data/data";
+import { ChatItem, MessageItem, UserProp } from "data/data";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "app/store";
+import { addMessageToChat, selectMessage } from "features/cartMessage/cartMessageSlice";
+import { socketNotification } from "config/socketNotification";
 
 const cx = classNames.bind(styles);
 
 type ShareMessageProps = {
+  mes : MessageItem;
   onClose: () => void;
 };
 
-const friendList = [
-  {
-    userID: 16,
-    name: "Thúy Kiều",
-    dob: "2025-04-14T00:00:00.000Z",
-    gender: false,
-    avatar:
-      "https://zaloclone.s3.ap-southeast-1.amazonaws.com/1744209073927-Discord-SD-640.jpg",
-    phone: "0353426939",
-  },
-  {
-    userID: 17,
-    name: "Thúy Vân",
-    dob: "2025-04-14T00:00:00.000Z",
-    gender: false,
-    avatar:
-      "https://zaloclone.s3.ap-southeast-1.amazonaws.com/1744209073927-Discord-SD-640.jpg",
-    phone: "0353426939",
-  },
-];
-
-const ShareMessage = ({ onClose }: ShareMessageProps) => {
-  const [selectedFriends, setSelectedFriends] = useState<UserProp[]>([]);
-
+const ShareMessage = ( {mes, onClose }: ShareMessageProps ) => {
+  const [selectedChat, setSelectedChat] = useState<ChatItem[]>([]);
+  const { listChat,selectedMessageId } = useSelector((state: RootState) => state.cartMessage);
+  const currentUser = useSelector((state: RootState) => state.user) as UserProp;
+  const token = localStorage.getItem("accessToken");
+  const dispatch = useDispatch();
   // xử lý chọn bạn bè
-  const handleSelectFriend = (friend: UserProp) => {
-    const alreadySelected = selectedFriends.find(
-      (f) => f.userID === friend.userID
-    );
+  const handleSelectFriend = (chat: ChatItem) => {
+    const alreadySelected = selectedChat.find((c) => c.chatID === chat.chatID);
 
     if (alreadySelected) {
-      setSelectedFriends((prev) =>
-        prev.filter((f) => f.userID !== friend.userID)
-      );
+      setSelectedChat((prev) => prev.filter((c) => c.chatID !== chat.chatID));
     } else {
-      setSelectedFriends((prev) => [...prev, friend]);
+      setSelectedChat((prev) => [...prev, chat]);
     }
   };
 
+  // hàm xử lý khi nhấn nút chia sẻ
+  const handleShare = ()=>{
+    // xử lý chia sẻ tin nhắn ở đây
+    console.log("Chia sẻ tin nhắn đến các bạn:", selectedChat);
+    // gửi tin nhắn đến các bạn đã chọn
+    selectedChat.forEach((chat) => {
+      
+      // thực hiện gửi tin nhắn đến từng bạn
+      console.log(`Gửi tin nhắn đến ${chat.nameChat}`);
+      const newMessage: {
+        userID?: number;
+        time: string;
+        chatID: string;
+        content: string;
+        phoneSender: {
+          phone?: string;
+          name?: string;
+          avatar: string;
+          userID?: number;
+        };
+        type: string;
+        token?: string;
+        replyMessageID?: string;
+      } = {
+        userID: currentUser.userID,
+        time: new Date().toISOString(),
+        chatID: chat.chatID!,
+        content: mes.content,
+        phoneSender: {
+          phone: currentUser.phone,
+          name: currentUser.name,
+          avatar: currentUser.avatar,
+          userID: currentUser.userID,
+        },
+        type: "text", // Mặc định là tin nhắn văn bản
+        token: token!,
+        replyMessageID: mes.replyMessageID?.messageID,
+      };
+      // gửi tin nhắn đến từng bạn
+      socketNotification.emit("sent message", {
+              ...newMessage,
+              phoneSender: newMessage.phoneSender.phone,
+            });
+      // dispatch(addMessageToChat({ chatID: chat.chatID, message: mes }));
+          
+    });
+    // reset lại danh sách đã chọn
+    setSelectedChat([]);
+    onClose();
+  }
   return (
     <div className={cx("share-message")}>
       <div className={cx("modal-content")} onClick={(e) => e.stopPropagation()}>
@@ -68,35 +101,37 @@ const ShareMessage = ({ onClose }: ShareMessageProps) => {
 
           <div className={cx("select-member")}>
             <div className={cx("friend-list")}>
-              {friendList.map((friend, i) => (
+              {listChat.map((chat, i) => (
                 <label key={i} className={cx("friend-item")}>
                   <input
                     type="checkbox"
-                    checked={selectedFriends.some(
-                      (f) => f.userID === friend.userID
+                    checked={selectedChat.some(
+                      (c) => c.chatID === chat.chatItem.chatID
                     )}
-                    onChange={() => handleSelectFriend(friend)}
+                    onChange={() => handleSelectFriend(chat.chatItem)}
                   />
-                  <UserAvatar imgUrl={friend.avatar} size={40} />
-                  <div className={cx("friend-name")}>{friend.name}</div>
+                  <UserAvatar imgUrl={chat.chatItem.avatar + ""} size={40} />
+                  <div className={cx("friend-name")}>
+                    {chat.chatItem.nameChat}
+                  </div>
                 </label>
               ))}
             </div>
 
-            {selectedFriends.length > 0 && (
+            {selectedChat.length > 0 && (
               <div className={cx("select-friend-list")}>
                 <h3>Đã chọn</h3>
 
-                {selectedFriends.map((friend, index) => (
+                {selectedChat.map((chat, index) => (
                   <div className={cx("select-friend-item")} key={index}>
                     <div className={cx("select-friend-item-content")}>
-                      <UserAvatar imgUrl={friend.avatar} size={20} />
-                      <span className={cx("member-name")}>{friend.name}</span>
+                      <UserAvatar imgUrl={chat.avatar + ""} size={20} />
+                      <span className={cx("member-name")}>{chat.nameChat}</span>
                     </div>
                     <button
                       onClick={() =>
-                        setSelectedFriends((prev) =>
-                          prev.filter((f) => f.userID !== friend.userID)
+                        setSelectedChat((prev) =>
+                          prev.filter((c) => c.chatID !== chat.chatID)
                         )
                       }
                     >
@@ -127,7 +162,7 @@ const ShareMessage = ({ onClose }: ShareMessageProps) => {
           <button className={cx("cancel-btn")} onClick={onClose}>
             Hủy
           </button>
-          <button className={cx("create-btn")}>Chia sẻ</button>
+          <button className={cx("create-btn")} onClick={handleShare}>Chia sẻ</button>
         </div>
       </div>
     </div>

@@ -257,7 +257,33 @@ state.listChat = newListChat;
 
       }
     },
+    removeMes: (
+      state,
+      action: PayloadAction<{ chatID: string;  messageRemove: MessageItem|undefined }>
+    ) => {
+      const { chatID,  messageRemove } = action.payload;
+      const chatItemIndex = state.listChat.findIndex(
+        (chat) => chat.chatItem.chatID === chatID
+      );
+      if (chatItemIndex !== -1 && messageRemove) {
+
+          const newListChat = [...state.listChat];
+          const updatedMessages = newListChat[chatItemIndex].chatItem.listMessage.filter(
+            (mes) => mes.messageID !== messageRemove.messageID
+          );
+          const updatedChatItem = {
+            ...newListChat[chatItemIndex],
+            chatItem: {
+              ...newListChat[chatItemIndex].chatItem,
+              listMessage: updatedMessages,
+            },
+          };
+          newListChat[chatItemIndex] = updatedChatItem;
+          state.listChat = newListChat;
+        
+      }
    },
+  },
 });
 
 export const {
@@ -272,5 +298,6 @@ export const {
   setRekove,
   addReactMes,
   addListMessage,
+  removeMes,
 } = cartMessageSlice.actions;
 export default cartMessageSlice.reducer;

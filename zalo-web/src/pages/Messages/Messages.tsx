@@ -75,11 +75,17 @@ function Messages() {
       if (!data) return;
 
       const updatedListChat: ChatItemCard[] = data.map((chat) => {
-        const chatItem = listChat.find(
-          (item) => item.chatItem.chatID === chat.chatID
+        const filteredMes = chat.listMessage.filter(
+          (mes) => !mes.phoneMemberDelete?.includes(user?.phone + "")
         );
+        console.log("filteredMes", filteredMes);
+        console.log("chat", chat);
+        const filteredChat = {
+          ...chat,
+          listMessage: filteredMes, // gán lại danh sách tin nhắn đã lọc
+        };
         return {
-          chatItem: chat,
+          chatItem: filteredChat,
           count: chat.chatID === seletectedMessageId ? 0 : calculateCount(chat), // số tin nhắn chưa đọc
         };
       });
@@ -108,6 +114,8 @@ function Messages() {
     });
     return count;
   }
+  // xoa tin nhan da xoa
+
   return (
     <div className={cx("messages-container")}>
       <SearchBar />

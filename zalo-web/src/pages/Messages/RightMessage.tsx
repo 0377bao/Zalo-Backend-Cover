@@ -43,6 +43,7 @@ import {
   addMesPin,
   addMessageToChat,
   addReactMes,
+  removeMes,
   RemoveMesPin,
   setRekove,
 } from "features/cartMessage/cartMessageSlice";
@@ -132,7 +133,7 @@ function RightMessage() {
   const [reactedMessages, setReactedMessages] = useState<Set<Number>>(
     new Set()
   );
-  const [showReply, setShowReply] = useState<string | null>(null);
+  const [showReply, setShowReply] = useState<MessageItem | null>(null);
   const [showStickerPicker, setShowStickerPicker] = useState(false);
   const [activeTabSticker, setActiveTabSticker] = useState<number>(0);
   const [showModalForward, setShowModalForward] = useState<string | null>(null);
@@ -304,11 +305,12 @@ function RightMessage() {
           phoneSender: newMessage.phoneSender,
           time: newMessage.time,
           type: newMessage.type,
-          isPinned: false,
+          isPinned: newMessage.isPinned,
           messageID: newMessage.messageID,
-          isMessageRevoke: false,
-          phoneMemberDelete: [],
-          phoneMemberReact: [],
+          isMessageRevoke: newMessage.isMessageRevoke,
+          phoneMemberDelete: newMessage.phoneMemberDelete,
+          phoneMemberReact: newMessage.phoneMemberReact,
+          replyMessageID: newMessage.replyMessageID,
         };
         dispatch(
           addMessageToChat({
@@ -408,6 +410,10 @@ function RightMessage() {
         })
       );
     });
+    // Lắng nghe sự kiện xóa tin nhắn
+    socketNotification.on("Has message been removed", (data) => {
+      console.log("messageDelete", data);
+    });
 
     return () => {
       // Ngắt kết nối sự kiện khi component bị hủy
@@ -418,6 +424,7 @@ function RightMessage() {
       socketNotification.off("Message has been unpinned");
       socketNotification.off("Has message been reacted");
       socketNotification.off("Has message been un reacted");
+      socketNotification.off("Has message been removed");
     };
   }, [selectedMessageId]);
 
@@ -442,6 +449,7 @@ function RightMessage() {
         };
         type: string;
         token?: string;
+        replyMessageID?: string;
       } = {
         userID: currentUser.userID,
         time: new Date().toISOString(),
@@ -455,6 +463,7 @@ function RightMessage() {
         },
         type: "text", // Mặc định là tin nhắn văn bản
         token: token,
+        replyMessageID: showReply ? showReply.messageID : "",
       };
       // Phát sự kiện 'sent message' lên server
       socketNotification.emit("sent message", {
@@ -468,6 +477,7 @@ function RightMessage() {
         delete newMessage.userID; // Xóa userID trước khi gửi đến server
       }
       setMessageText("");
+      setShowReply(null); // Đặt lại showReply về null sau khi gửi tin nhắn
     }
   };
 
@@ -536,6 +546,43 @@ function RightMessage() {
 
     // Reset input để cho phép upload lại file giống
     e.target.value = "";
+  };
+
+  // xử lý khi nhấn vào nút gửi sticker
+  const handleSendSticker = (stickerUrl: string) => {
+    if (selectedMessageId && currentUser?.userID && token) {
+      const newMessage: {
+        userID?: number;
+        time: string;
+        chatID: string;
+        content: string;
+        phoneSender: {
+          phone?: string;
+          name?: string;
+          avatar: string;
+          userID?: number;
+        };
+        type: string;
+        token?: string;
+      } = {
+        userID: currentUser.userID,
+        time: new Date().toISOString(),
+        chatID: selectedMessageId,
+        content: stickerUrl,
+        phoneSender: {
+          phone: currentUser.phone,
+          name: currentUser.name,
+          avatar: currentUser.avatar,
+          userID: currentUser.userID,
+        },
+        type: "image",
+        token: token,
+      };
+      socketNotification.emit("sent message", {
+        ...newMessage,
+        phoneSender: newMessage.phoneSender.phone,
+      });
+    }
   };
 
   // ghim tin nhắn
@@ -623,6 +670,7 @@ function RightMessage() {
         });
       }
     }
+    console.log("mes", mes);
   };
 
   // xử lý khi cuộn để lấy thêm tin nhắn
@@ -630,74 +678,79 @@ function RightMessage() {
     const container = chatContainerRef.current;
     if (!container || isLoading || !hasMore) return;
 
-    const isAtTop = container.scrollTop === 0;
+    const isAtTop = container.scrollTop === 20; // Kiểm tra nếu cuộn đến đầu
 
     if (isAtTop) {
-      //loadMoreMessages();
+      loadMoreMessages();
     }
   };
 
-  const debounce = (func: Function, delay: number) => {
-    let timeout: ReturnType<typeof setTimeout>;
-    return (...args: any) => {
-      clearTimeout(timeout);
-      timeout = setTimeout(() => func(...args), delay);
-    };
-  };
-
-  useEffect(() => {
-    const container = chatContainerRef.current;
-    if (!container) return;
-
-    const debouncedScroll = debounce(handleScroll, 300);
-
-    container.addEventListener("scroll", debouncedScroll);
-    return () => container.removeEventListener("scroll", debouncedScroll);
-  }, [isLoading, hasMore]);
-
   // hàm load thêm tin nhắn
-  // const loadMoreMessages = async () => {
-  //   if (!chatContainerRef.current) return;
+  const loadMoreMessages = async () => {
+    if (!chatContainerRef.current) return;
 
-  //   setIsLoading(true);
+    setIsLoading(true);
 
-  //   const prevScrollHeight = chatContainerRef.current.scrollHeight;
+    const prevScrollHeight = chatContainerRef.current.scrollHeight;
 
-  //   const requestData = {
-  //     chatID: selectedMessageId,
-  //     phoneSender: currentUser.phone,
-  //     skipItem: chatItem?.chatItem.listMessage.length,
-  //   };
-  //   console.log("requestData", requestData);
-  //   // Gọi API để lấy thêm tin nhắn
-  //   const reponse = await axiosInstance.post(
-  //     `/chat-service/api/chat/get-message-chat/${currentUser.userID}`,
-  //     { requestData }
-  //   );
-  //   const newMessages: MessageItem[] = reponse.data.listChat;
-  //   console.log("newMessages", newMessages);
-  //   if (!newMessages) return;
-  //   if (newMessages.length === 0) {
-  //     setHasMore(false);
-  //   } else {
-  //     dispatch(
-  //       addListMessage({
-  //         chatID: selectedMessageId + "",
-  //         messages: newMessages,
-  //       })
-  //     );
+    const requestData = {
+      chatID: selectedMessageId,
+      phoneSender: currentUser.phone,
+      skipItem: chatItem?.chatItem.listMessage.length,
+    };
+    console.log("requestData", requestData);
+    console.log("currentUser", currentUser.userID);
+    // Gọi API để lấy thêm tin nhắn
+    const reponse = await axiosInstance.post(
+      `/chat-service/api/chat/get-message-chat/${currentUser.userID}`,
+      requestData
+    );
+    const newMessages: MessageItem[] = reponse.data.listChat;
+    console.log("newMessages", newMessages);
+    if (!newMessages) return;
+    if (newMessages.length === 0) {
+      setHasMore(false);
+    } else {
+      dispatch(
+        addListMessage({
+          chatID: selectedMessageId + "",
+          messages: newMessages,
+        })
+      );
 
-  //     // Đảm bảo không bị nhảy xuống dưới
-  //     setTimeout(() => {
-  //       const container = chatContainerRef.current;
-  //       if (container) {
-  //         const newScrollHeight = container.scrollHeight;
-  //         container.scrollTop = newScrollHeight - prevScrollHeight;
-  //       }
-  //     }, 1000);
-  //   }
-  //   setIsLoading(false);
-  // };
+      // Đảm bảo không bị nhảy xuống dưới
+      setTimeout(() => {
+        const container = chatContainerRef.current;
+        if (container) {
+          const newScrollHeight = container.scrollHeight;
+          container.scrollTop = newScrollHeight - prevScrollHeight;
+        }
+      }, 0);
+    }
+    setIsLoading(false);
+  };
+  // xử lý khi nhấn vào nút xóa tin nhắn
+  const handleDeleteMessage = async (message: MessageItem | undefined) => {
+    if (message) {
+      socketNotification.emit("remove message", {
+        userID: currentUser.userID,
+        phoneSender: currentUser.phone,
+        chatID: selectedMessageId,
+        messageID: message.messageID,
+        token: token,
+      });
+      socketNotification.on("delete message fail", (errorData) => {
+        console.error("Xóa tin nhắn thất bại:", errorData);
+        // Hiển thị thông báo lỗi cho người dùng nếu cần
+      });
+    }
+    dispatch(
+      removeMes({
+        chatID: selectedMessageId!,
+        messageRemove: message,
+      })
+    );
+  };
 
   return (
     <div className={cx("wrapper")}>
@@ -920,7 +973,7 @@ function RightMessage() {
         <div
           className={cx("container")}
           key={selectedMessageId}
-          //onScroll={handleScroll}
+          onScroll={handleScroll}
           ref={chatContainerRef}
         >
           <div className={cx("message-list")}>
@@ -978,6 +1031,22 @@ function RightMessage() {
                                 className={cx("bubble")}
                                 style={{ backgroundColor: "#fff" }}
                               >
+                                {msg.replyMessageID && (
+                                  <div className={cx("reply-container")}>
+                                    <div className={cx("reply-info")}>
+                                      <div className={cx("reply-border")}></div>
+                                      <div className={cx("reply-content")}>
+                                        <div className={cx("reply-header")}>
+                                          {msg.phoneSender.name}
+                                        </div>
+                                        <p className={cx("content-preview")}>
+                                          {msg.replyMessageID.content}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  </div>
+                                )}
+
                                 <p className={cx("content")}>
                                   {msg.type === "image" ? (
                                     <img
@@ -1015,8 +1084,8 @@ function RightMessage() {
                                   <p></p>
                                 )}
                                 {(hovered === index ||
-                                  reactedMessages.has(
-                                    Number(msg.messageID?.slice(8))
+                                  msg.phoneMemberReact?.some(
+                                    (item) => item.phone === currentUser.phone
                                   )) && (
                                   <div
                                     className={cx("reaction")}
@@ -1072,7 +1141,7 @@ function RightMessage() {
                                       <div
                                         className={cx("menu-item")}
                                         onClick={() => {
-                                          setShowReply(msg.messageID + "");
+                                          setShowReply(msg);
                                           setShowMenu(false);
                                         }}
                                       >
@@ -1139,6 +1208,9 @@ function RightMessage() {
                                       <div
                                         className={cx("menu-item")}
                                         style={{ color: "#c31818" }}
+                                        onClick={() => {
+                                          handleDeleteMessage(msg);
+                                        }}
                                       >
                                         <IconWrapper
                                           icon={AiOutlineDelete}
@@ -1154,7 +1226,7 @@ function RightMessage() {
 
                               {/* modal share mes */}
                               {showModalForward === msg.messageID && (
-                                <ShareMessage
+                                <ShareMessage mes = {msg}
                                   onClose={() => setShowModalForward(null)}
                                 />
                               )}
@@ -1200,7 +1272,14 @@ function RightMessage() {
 
                   <div className={cx("sticker-picker")}>
                     {stickerSets[activeTabSticker].stickers.map((src, idx) => (
-                      <img key={idx} src={src} className={cx("sticker-img")} />
+                      <div onClick={() => handleSendSticker(src)} key={idx}>
+                        {" "}
+                        <img
+                          key={idx}
+                          src={src}
+                          className={cx("sticker-img")}
+                        />
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -1214,6 +1293,7 @@ function RightMessage() {
                     id="file-input"
                     type="file"
                     accept="image/*"
+                    multiple
                     style={{ display: "none" }}
                     onChange={(e) => {
                       handleSendImgs(e);
@@ -1256,7 +1336,10 @@ function RightMessage() {
           <div className={cx("chat-input-container")}>
             {/* reply mes */}
             {showReply !== null && (
-              <div className={cx("reply-container")}>
+              <div
+                className={cx("reply-container")}
+                style={{ margin: " 10px 15px" }}
+              >
                 <div className={cx("reply-info")}>
                   <div className={cx("reply-border")}></div>
                   <div className={cx("reply-content")}>
@@ -1267,10 +1350,21 @@ function RightMessage() {
                         color="#000"
                       />
                       <p>
-                        Trả lời <span>Huỳnh Quốc Bảo</span>
+                        Trả lời{" "}
+                        <span>
+                          {showReply.phoneSender.userID === currentUser.userID
+                            ? "Bạn"
+                            : showReply.phoneSender.name}
+                        </span>
                       </p>
                     </div>
-                    <p className={cx("content-preview")}>ok</p>
+                    <p className={cx("content-preview")}>
+                      {showReply.type === "image"
+                        ? "hình ảnh"
+                        : showReply.type === "file"
+                        ? "file"
+                        : showReply.content}
+                    </p>
                   </div>
                 </div>
                 <button onClick={() => setShowReply(null)}>

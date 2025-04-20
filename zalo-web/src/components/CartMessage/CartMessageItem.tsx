@@ -70,7 +70,7 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
           infoUser?.userID
             ? chatCard.chatItem.listMessage.at(0)?.phoneSender.name
             : chatCard.chatItem.listMessage.at(0)
-            ? "Bạn :"
+            ? "Bạn : "
             : ""}
         
           {!chatCard.chatItem.listMessage.at(0)?.isMessageRevoke
