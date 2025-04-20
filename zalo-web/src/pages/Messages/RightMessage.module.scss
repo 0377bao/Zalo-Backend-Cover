@@ -358,7 +358,7 @@
 }
 
 // đoạn chat
-.container {
+.content {
   height: calc(100% - var(--height-header));
   overflow-y: auto;
   overflow-x: hidden;
@@ -392,7 +392,21 @@
   justify-content: flex-end;
   flex-grow: 1;
 }
+.chat-image {
+  max-width: 100%;        /* Không vượt quá khung chứa */
+  max-height: 300px;      /* Giới hạn chiều cao (có thể tuỳ chỉnh) */
+  border-radius: 12px;    /* Bo góc */
+  object-fit: cover;      /* Cắt ảnh vừa vặn trong khung */
+  display: block;
+  margin: 4px 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* đổ bóng nhẹ */
+  cursor: pointer;        /* Gợi ý là ảnh có thể phóng to khi click (nếu cần) */
+  transition: transform 0.2s ease;
+}
 
+.chat-image:hover {
+  transform: scale(1.02); /* Hiệu ứng nhẹ khi hover */
+}
 .notify {
   width: fit-content;
   display: flex;
