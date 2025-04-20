@@ -73,6 +73,7 @@ import {
   LuAlarmClock,
   LuClock12,
   LuMessageSquareText,
+  LuLogOut
 } from "react-icons/lu";
 import { SlPaperClip, SlArrowLeft } from "react-icons/sl";
 import { FaRegAddressCard } from "react-icons/fa6";
@@ -90,6 +91,7 @@ import { BiSolidFileDoc } from "react-icons/bi";
 import { TiDelete } from "react-icons/ti";
 
 export {
+  LuLogOut,
   IoIosHeart,
   IoIosHeartEmpty,
   IoIosArrowUp,

@@ -10,6 +10,8 @@
   height: 100vh;
   width: calc(100% - var(--width-left-content));
   background-color: white;
+  position: relative;
+
   &.isConversationVisible {
     width: 100%;
   }
@@ -337,6 +339,11 @@
 // Pin message styles
 .pin-wrapper {
   padding: 10px;
+  position: absolute;
+  background-color: #fff;
+  width: 100%;
+  top: 65px;
+  z-index: 7;
 
   .pin-summary,
   .pin-item {
@@ -526,6 +533,7 @@
     padding: 8px 14px;
     border-radius: 9px 9px 9px 0;
     position: relative;
+    min-width: 70px;
 
     .content {
       margin: 0;
@@ -559,16 +567,28 @@
   }
 
   .reaction {
-    // opacity: 0;
     position: absolute;
     bottom: -10px;
     right: -7px;
     background-color: #fff;
     border-radius: 50%;
-    padding: 0px 3px;
+    padding: 3px;
     border: 1px solid var(--border-color);
     cursor: pointer;
     z-index: 7;
+  }
+
+  .reaction-view {
+    position: absolute;
+    bottom: -12px;
+    right: 27px;
+    background-color: #fff;
+    color: var(--text-secondary);
+    padding: 3px 7px;
+    border-radius: 40%;
+    border: 1px solid var(--border-color);
+    font-size: 12px;
+    min-width: 40px;
   }
 
   /* Hiển thị dấu ba chấm khi hover vào bubble */

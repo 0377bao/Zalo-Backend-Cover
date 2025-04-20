@@ -16,6 +16,7 @@ import {
   IoSettingsOutline,
   LuAlarmClock,
   LuClock12,
+  LuLogOut,
   MdOutlineReportProblem,
   PiToggleRightFill,
   SlArrowLeft,
@@ -26,6 +27,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "app/store";
 import { getInitials } from "utils";
 import { useState } from "react";
+import { m } from "react-router/dist/development/fog-of-war-DLtn2OLr";
 
 const cx = classNames.bind(styles);
 
@@ -41,6 +43,7 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
   );
 
   const [showSettingGroup, setShowSettingGroup] = useState<boolean>(false);
+  const [isCheckedApproval, setIsCheckedApproval] = useState<boolean>(false);
 
   let message;
   if (messageId) {
@@ -48,8 +51,6 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
       (chatItem) => chatItem.chatItem.chatID === messageId
     );
   }
-
-  console.log("message", message);
 
   // so sánh để tìm người mình nhắn tin
   const infoUser = message?.chatItem.member.find(
@@ -59,6 +60,24 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
   return (
     <div className={cx("conversation-container")}>
       <div className={cx("header")}>
+        {/* {message?.type === "group" && showSettingGroup ? (
+          <div className={cx("header-setting-group")}>
+            <button
+              onClick={() => {
+                setShowSettingGroup(false);
+              }}
+              className={cx("icon-btn")}
+            >
+              <IconWrapper icon={SlArrowLeft} size={16} color="#000" />
+            </button>
+            <p>Quản lý nhóm</p>
+          </div>
+        ) : message?.type === "group" && !showSettingGroup ? (
+          <p>Thông tin nhóm</p>
+        ) : (
+          <p>Thông tin hội thoại</p>
+        )} */}
+
         {showSettingGroup ? (
           <div className={cx("header-setting-group")}>
             <button
@@ -69,15 +88,28 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
             >
               <IconWrapper icon={SlArrowLeft} size={16} color="#000" />
             </button>
-            <p>Thông tin nhóm</p>
+            <p>Quản lý nhóm</p>
           </div>
         ) : (
-          <p>Thông tin hội thoại</p>
+          <p>Thông tin nhóm</p>
         )}
       </div>
 
       {showSettingGroup ? (
-        <div></div>
+        <div className={cx("main")}>
+          <div className={cx("view-wrapper")}>
+            <label className="approval-label">
+              Chế độ phê duyệt thành viên mới
+            </label>
+            <label className={cx("switch")}>
+              <input type="checkbox" id="approvalToggle" />
+              <span className={cx("slider")}></span>
+            </label>
+          </div>
+          <div className={cx("view-wrapper")}>
+            <button className={cx("delete-group-btn")}>Giải tán nhóm</button>
+          </div>
+        </div>
       ) : (
         <div className={cx("main")}>
           <div className={cx("header-info")}>
@@ -120,7 +152,9 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
                   />
                 </div>
                 <p>
-                  {message?.type === "group" ? "Thêm thành viên" : "Tạo nhóm"}
+                  {message?.type === "group"
+                    ? "Thêm thành viên"
+                    : "Tạo nhóm trò chuyện"}
                 </p>
               </div>
               <div
@@ -247,7 +281,7 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
             </div>
           ))}
 
-          <div className={cx("general-info")}>
+          {/* <div className={cx("general-info")}>
             <CollapsibleSection title="Privacy settings">
               <div className={cx("general-info-item")}>
                 <IconWrapper icon={LuClock12} size={24} color="#000" />
@@ -275,7 +309,7 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
                 />
               </div>
             </CollapsibleSection>
-          </div>
+          </div> */}
 
           <div className={cx("general-info")}>
             <div className={cx("general-info-item")}>
@@ -284,11 +318,15 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
                 size={24}
                 color="#000"
               />
-              <p>Report</p>
+              <p>Báo xấu</p>
             </div>
             <div className={cx("general-info-item", "danger")}>
               <IconWrapper icon={AiOutlineDelete} size={24} color="#c31818" />
-              <p>Delete chat history</p>
+              <p>Xóa lịch sử trò chuyện</p>
+            </div>
+            <div className={cx("general-info-item", "danger")}>
+              <IconWrapper icon={LuLogOut} size={24} color="#c31818" />
+              <p>Rời nhóm</p>
             </div>
           </div>
         </div>

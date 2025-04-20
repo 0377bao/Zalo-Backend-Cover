@@ -127,7 +127,6 @@ function RightMessage() {
   const [isAddFriendFail, setIsAddFriendFail] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
   const [showMenu, setShowMenu] = useState<boolean>(false);
-  const [isRevoke, setIsRevoke] = useState<string>("");
   const [showMenuPin, setShowMenuPin] = useState<string>();
   const [isExpandedMesPin, setIsExpandedMesPin] = useState<boolean>(false);
   const [reactedMessages, setReactedMessages] = useState<Set<Number>>(
@@ -780,37 +779,40 @@ function RightMessage() {
         )}
 
         {/* hiển thị tin nhắn ghim */}
-        <div className={cx("pin-wrapper")}>
-          {!isExpandedMesPin ? (
-            <div className={cx("pin-summary")}>
-              <div className={cx("pin-item")}>
-                <IconWrapper
-                  icon={LuMessageSquareText}
-                  color="#000"
-                  size={18}
-                />
-                <div>
-                  <p className={cx("pin-title")}>Tin nhắn</p>
-                  <p className={cx("pin-preview")}>
-                    {chatItem?.chatItem.listMessagePin[0]?.phoneSender.name}:{" "}
-                    {chatItem?.chatItem.listMessagePin[0]?.content}
-                  </p>
-                </div>
-              </div>
-              {chatItem?.chatItem.listMessagePin &&
-                chatItem?.chatItem.listMessagePin.length > 1 && (
+        {chatItem?.chatItem.listMessagePin &&
+          chatItem?.chatItem.listMessagePin.length > 0 && (
+            <div className={cx("pin-wrapper")}>
+              {!isExpandedMesPin ? (
+                <div className={cx("pin-summary")}>
+                  <div className={cx("pin-item")}>
+                    <IconWrapper
+                      icon={LuMessageSquareText}
+                      color="#000"
+                      size={18}
+                    />
+                    <div>
+                      <p className={cx("pin-title")}>Tin nhắn</p>
+                      <p className={cx("pin-preview")}>
+                        {chatItem?.chatItem.listMessagePin[0]?.phoneSender.name}
+                        : {chatItem?.chatItem.listMessagePin[0]?.content}
+                      </p>
+                    </div>
+                  </div>
                   <div className={cx("pin-summary-more")}>
-                    <button
-                      className={cx("pin-toggle")}
-                      onClick={() => setIsExpandedMesPin(true)}
-                    >
-                      +{chatItem?.chatItem.listMessagePin.length - 1} ghim
-                      <IconWrapper
-                        icon={IoIosArrowDown}
-                        color="#000"
-                        size={16}
-                      />
-                    </button>
+                    {chatItem?.chatItem.listMessagePin &&
+                      chatItem?.chatItem.listMessagePin.length > 1 && (
+                        <button
+                          className={cx("pin-toggle")}
+                          onClick={() => setIsExpandedMesPin(true)}
+                        >
+                          +{chatItem?.chatItem.listMessagePin.length - 1} ghim
+                          <IconWrapper
+                            icon={IoIosArrowDown}
+                            color="#000"
+                            size={16}
+                          />
+                        </button>
+                      )}
                     <button
                       className={cx("unpin-btn-container")}
                       onClick={() =>
@@ -818,6 +820,7 @@ function RightMessage() {
                           chatItem?.chatItem.listMessagePin[0]?.messageID
                         )
                       }
+                      onMouseLeave={() => setShowMenuPin("")}
                     >
                       <IconWrapper
                         icon={HiMiniEllipsisHorizontal}
@@ -827,65 +830,12 @@ function RightMessage() {
                       {showMenuPin ===
                         chatItem?.chatItem.listMessagePin[0]?.messageID && (
                         <div className={cx("menu-pin")}>
-                          <div className={cx("menu-item")}>
-                            <IconWrapper
-                              icon={AiOutlineDelete}
-                              color="#000"
-                              size={18}
-                            />
-                            <p>Bỏ ghim</p>
-                          </div>
-                        </div>
-                      )}
-                    </button>
-                  </div>
-                )}
-            </div>
-          ) : (
-            <div className={cx("pin-expanded")}>
-              <div className={cx("pin-expanded-header")}>
-                <p>
-                  Danh sách ghim ({chatItem?.chatItem.listMessagePin.length})
-                </p>
-                <button
-                  className={cx("pin-toggle")}
-                  onClick={() => setIsExpandedMesPin(false)}
-                >
-                  Thu gọn{" "}
-                  <IconWrapper icon={IoIosArrowUp} size={16} color="#000" />
-                </button>
-              </div>
-
-              <div className={cx("pin-list")}>
-                {chatItem?.chatItem.listMessagePin.map((msg, idx) => (
-                  <div className={cx("pin-item")} key={idx}>
-                    <IconWrapper
-                      icon={LuMessageSquareText}
-                      color="#000"
-                      size={18}
-                    />
-                    <div className={cx("pin-info")}>
-                      <p className={cx("pin-title")}>Tin nhắn</p>
-                      <p className={cx("pin-preview")}>
-                        {msg.phoneSender.name}: {msg.content}
-                      </p>
-                    </div>
-                    <button
-                      className={cx("unpin-btn-container")}
-                      onClick={() => setShowMenuPin(msg.messageID)}
-                      onMouseLeave={() => setShowMenuPin("")}
-                    >
-                      <IconWrapper
-                        icon={HiMiniEllipsisHorizontal}
-                        color="#000"
-                        size={20}
-                      />
-                      {showMenuPin === msg.messageID && (
-                        <div className={cx("menu-pin")}>
                           <div
                             className={cx("menu-item")}
                             onClick={() => {
-                              handleUnPinMessage(msg.messageID);
+                              handleUnPinMessage(
+                                chatItem?.chatItem.listMessagePin[0]?.messageID
+                              );
                             }}
                           >
                             <IconWrapper
@@ -899,12 +849,74 @@ function RightMessage() {
                       )}
                     </button>
                   </div>
-                ))}
-              </div>
+                </div>
+              ) : (
+                <div className={cx("pin-expanded")}>
+                  <div className={cx("pin-expanded-header")}>
+                    <p>
+                      Danh sách ghim ({chatItem?.chatItem.listMessagePin.length}
+                      )
+                    </p>
+                    <button
+                      className={cx("pin-toggle")}
+                      onClick={() => setIsExpandedMesPin(false)}
+                    >
+                      Thu gọn{" "}
+                      <IconWrapper icon={IoIosArrowUp} size={16} color="#000" />
+                    </button>
+                  </div>
+
+                  <div className={cx("pin-list")}>
+                    {chatItem?.chatItem.listMessagePin.map((msg, idx) => (
+                      <div className={cx("pin-item")} key={idx}>
+                        <IconWrapper
+                          icon={LuMessageSquareText}
+                          color="#000"
+                          size={18}
+                        />
+                        <div className={cx("pin-info")}>
+                          <p className={cx("pin-title")}>Tin nhắn</p>
+                          <p className={cx("pin-preview")}>
+                            {msg.phoneSender.name}: {msg.content}
+                          </p>
+                        </div>
+                        <button
+                          className={cx("unpin-btn-container")}
+                          onClick={() => setShowMenuPin(msg.messageID)}
+                          onMouseLeave={() => setShowMenuPin("")}
+                        >
+                          <IconWrapper
+                            icon={HiMiniEllipsisHorizontal}
+                            color="#000"
+                            size={20}
+                          />
+                          {showMenuPin === msg.messageID && (
+                            <div className={cx("menu-pin")}>
+                              <div
+                                className={cx("menu-item")}
+                                onClick={() => {
+                                  handleUnPinMessage(msg.messageID);
+                                }}
+                              >
+                                <IconWrapper
+                                  icon={AiOutlineDelete}
+                                  color="#000"
+                                  size={18}
+                                />
+                                <p>Bỏ ghim</p>
+                              </div>
+                            </div>
+                          )}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
-        </div>
 
+        {/* hiển thị tin nhắn */}
         <div
           className={cx("container")}
           key={selectedMessageId}
@@ -922,6 +934,7 @@ function RightMessage() {
                   const isMine = msg.phoneSender.phone === currentUser.phone;
                   return (
                     <>
+                      {/* tin nhắn thông báo */}
                       {msg.type === "notify" ? (
                         <div
                           className={cx("notify")}
@@ -943,6 +956,7 @@ function RightMessage() {
                             />
                           )}
 
+                          {/* tin nhắn thu hồi */}
                           {msg.isMessageRevoke ? (
                             <div className={cx("bubble")}>
                               <p style={{ color: "#5a6981" }}>
@@ -960,13 +974,19 @@ function RightMessage() {
                             </div>
                           ) : (
                             <>
-                              <div className={cx("bubble")}>
+                              <div
+                                className={cx("bubble")}
+                                style={{ backgroundColor: "#fff" }}
+                              >
                                 <p className={cx("content")}>
                                   {msg.type === "image" ? (
                                     <img
                                       src={msg.content}
                                       alt=""
-                                      className={cx("image")}
+                                      style={{
+                                        maxWidth: "400px",
+                                        objectFit: "cover",
+                                      }}
                                     />
                                   ) : (
                                     msg.content
@@ -983,14 +1003,14 @@ function RightMessage() {
                                 </span>
                                 {msg.phoneMemberReact?.length &&
                                 msg.phoneMemberReact.length > 0 ? (
-                                  <p style={{ marginRight: "4px" }}>
+                                  <div className={cx("reaction-view")}>
                                     {msg.phoneMemberReact?.length}
                                     <IconWrapper
                                       icon={IoIosHeart}
                                       color={"#c31818"}
                                       size={16}
                                     />
-                                  </p>
+                                  </div>
                                 ) : (
                                   <p></p>
                                 )}

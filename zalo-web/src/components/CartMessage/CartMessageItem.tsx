@@ -69,8 +69,10 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
           {chatCard.chatItem.listMessage.at(0)?.phoneSender.userID ===
           infoUser?.userID
             ? chatCard.chatItem.listMessage.at(0)?.phoneSender.name
-            : "bạn"}
-          {": "}
+            : chatCard.chatItem.listMessage.at(0)
+            ? "Bạn :"
+            : ""}
+        
           {!chatCard.chatItem.listMessage.at(0)?.isMessageRevoke
             ? chatCard.chatItem.listMessage.at(0)?.content
             : "Tin nhắn đã bị thu hồi"}
