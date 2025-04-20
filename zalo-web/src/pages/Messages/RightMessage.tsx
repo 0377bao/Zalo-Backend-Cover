@@ -585,6 +585,7 @@ function RightMessage() {
         });
       }
     }
+    console.log("mes", mes);
   };
 
   // xử lý khi cuộn để lấy thêm tin nhắn
@@ -595,71 +596,54 @@ function RightMessage() {
     const isAtTop = container.scrollTop === 0;
 
     if (isAtTop) {
-      //loadMoreMessages();
+      loadMoreMessages();
     }
   };
 
-  const debounce = (func: Function, delay: number) => {
-    let timeout: ReturnType<typeof setTimeout>;
-    return (...args: any) => {
-      clearTimeout(timeout);
-      timeout = setTimeout(() => func(...args), delay);
-    };
-  };
-
-  useEffect(() => {
-    const container = chatContainerRef.current;
-    if (!container) return;
-
-    const debouncedScroll = debounce(handleScroll, 300);
-
-    container.addEventListener("scroll", debouncedScroll);
-    return () => container.removeEventListener("scroll", debouncedScroll);
-  }, [isLoading, hasMore]);
-
   // hàm load thêm tin nhắn
-  // const loadMoreMessages = async () => {
-  //   if (!chatContainerRef.current) return;
+  const loadMoreMessages = async () => {
+    if (!chatContainerRef.current) return;
 
-  //   setIsLoading(true);
+    setIsLoading(true);
 
-  //   const prevScrollHeight = chatContainerRef.current.scrollHeight;
+    const prevScrollHeight = chatContainerRef.current.scrollHeight;
 
-  //   const requestData = {
-  //     chatID: selectedMessageId,
-  //     phoneSender: currentUser.phone,
-  //     skipItem: chatItem?.chatItem.listMessage.length,
-  //   };
-  //   console.log("requestData", requestData);
-  //   // Gọi API để lấy thêm tin nhắn
-  //   const reponse = await axiosInstance.post(
-  //     `/chat-service/api/chat/get-message-chat/${currentUser.userID}`,
-  //     { requestData }
-  //   );
-  //   const newMessages: MessageItem[] = reponse.data.listChat;
-  //   console.log("newMessages", newMessages);
-  //   if (!newMessages) return;
-  //   if (newMessages.length === 0) {
-  //     setHasMore(false);
-  //   } else {
-  //     dispatch(
-  //       addListMessage({
-  //         chatID: selectedMessageId + "",
-  //         messages: newMessages,
-  //       })
-  //     );
+    const requestData = {
+      chatID: selectedMessageId,
+      phoneSender: currentUser.phone,
+      skipItem: chatItem?.chatItem.listMessage.length,
+    };
+    console.log("requestData", requestData);
+    console.log("currentUser", currentUser.userID);
+    // Gọi API để lấy thêm tin nhắn
+    const reponse = await axiosInstance.post(
+      `/chat-service/api/chat/get-message-chat/${currentUser.userID}`,
+      requestData
+    );
+    const newMessages: MessageItem[] = reponse.data.listChat;
+    console.log("newMessages", newMessages);
+    if (!newMessages) return;
+    if (newMessages.length === 0) {
+      setHasMore(false);
+    } else {
+      dispatch(
+        addListMessage({
+          chatID: selectedMessageId + "",
+          messages: newMessages,
+        })
+      );
 
-  //     // Đảm bảo không bị nhảy xuống dưới
-  //     setTimeout(() => {
-  //       const container = chatContainerRef.current;
-  //       if (container) {
-  //         const newScrollHeight = container.scrollHeight;
-  //         container.scrollTop = newScrollHeight - prevScrollHeight;
-  //       }
-  //     }, 1000);
-  //   }
-  //   setIsLoading(false);
-  // };
+      // Đảm bảo không bị nhảy xuống dưới
+      setTimeout(() => {
+        const container = chatContainerRef.current;
+        if (container) {
+          const newScrollHeight = container.scrollHeight;
+          container.scrollTop = newScrollHeight - prevScrollHeight;
+        }
+      }, 0);
+    }
+    setIsLoading(false);
+  };
 
   return (
     <div className={cx("wrapper")}>
@@ -869,7 +853,7 @@ function RightMessage() {
         <div
           className={cx("container")}
           key={selectedMessageId}
-          //onScroll={handleScroll}
+          onScroll={handleScroll}
           ref={chatContainerRef}
         >
           <div className={cx("message-list")}>
@@ -956,8 +940,8 @@ function RightMessage() {
                                   <p></p>
                                 )}
                                 {(hovered === index ||
-                                  reactedMessages.has(
-                                    Number(msg.messageID?.slice(8))
+                                  msg.phoneMemberReact?.some(
+                                    (item) => item.phone === currentUser.phone
                                   )) && (
                                   <div
                                     className={cx("reaction")}
