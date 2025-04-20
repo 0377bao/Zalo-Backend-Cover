@@ -200,6 +200,62 @@ class ChatController {
             })
         }
     }
+    // post /update-type-chat
+    async updateTypeChat(req, res) {
+        try {
+            const userID = req.params.id;
+            const {
+                    chatID,
+                    type,
+                    phoneSender
+                } = req.body;
+                
+            if(!chatID) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "chatID is require"
+                })
+            }
+            if(!phoneSender) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "phoneSender is require"
+                })
+            }
+            if(!background) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "background is require"
+                })
+            }
+
+            const groupChat = await ChatService.getGroupChatById(chatID);
+            
+            if(groupChat.message == "Group chat not found") {
+                return res.status(404).json({
+                    status: "ERR",
+                    message: "Group chat not found"
+                })
+            }
+            
+            if(groupChat.chat.member.indexOf(phoneSender) == -1) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Sender is not a member of the group"
+                })
+            }
+            const response = await ChatService.updateBackgroundChat({
+                chatID, background, phoneSender, userID
+            });
+            return res.status(200).json(response)
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
     // get /get-group-chat
     async getGroupChat(req, res) {
         try {

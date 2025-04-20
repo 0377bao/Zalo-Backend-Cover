@@ -16,9 +16,9 @@ class MessageService {
                 const result = await docClient.query(params).promise();
                 if(result.Items[0]) {
                     const {
-                        content, messageID, isMessageRevoke, time, type
+                        content, messageID, isMessageRevoke, time, type, phoneSender
                     } = result.Items[0];
-                    resolve({content, messageID, isMessageRevoke, time, type})
+                    resolve({content, messageID, isMessageRevoke, time, type, phoneSender})
                 } else {
                     resolve({status: "ERR", massage: "Not found message by id"})
                 }

@@ -334,6 +334,8 @@ class ChatService {
                         item.listMessage = await Promise.all(item.listMessage.map(async (message) => {
                             if(message.replyMessageID) {
                                 message.replyMessageID = await MessageService.findMessageById(message.replyMessageID);
+                                const phoneDetail = await getUserDetailByPhone(itemMemberWaitApproval);
+                                message.replyMessageID.phoneSender = phoneDetail;
                             }
                             message.phoneSender = await getUserDetailByPhone(message.phoneSender);
                             const phoneMemberReactConvert = await Promise.all(message.phoneMemberReact.map(async (memberReact) => {
@@ -435,6 +437,8 @@ class ChatService {
                     listChat = await Promise.all(listChat.map(async (message) => {
                         if(message.replyMessageID) {
                             message.replyMessageID = await MessageService.findMessageById(message.replyMessageID);
+                            const phoneDetail = await getUserDetailByPhone(itemMemberWaitApproval);
+                            message.replyMessageID.phoneSender = phoneDetail;
                         }
                         message.phoneSender = await getUserDetailByPhone(message.phoneSender);
                         const phoneMemberReactConvert = await Promise.all(message.phoneMemberReact.map(async (memberReact) => {
