@@ -135,6 +135,32 @@ export const ChatReducer = createSlice({
     resetNotifyCountChat: (state, action) => {
       state.notifyMessage = 0;
     },
+    removeMessageChat: (state, action) => {
+      const { chatId, messId, phoneRemove } = action.payload;
+      // tìm chat item có tin nhắn remove
+      const chatItem = state.chatList.find((item) => item.chatID == chatId);
+
+      // tìm message được remove
+      const updateListMessageChatItem = chatItem.listMessage.map((item) =>
+        item.messageID == messId
+          ? {
+              ...item,
+              phoneMemberDelete: [...item.phoneMemberDelete, phoneRemove],
+            }
+          : item
+      );
+
+      // update lại chatList
+      state.chatList = state.chatList.map((item) =>
+        item.chatID == chatId
+          ? {
+              ...item,
+              listMessage: [...updateListMessageChatItem],
+            }
+          : item
+      );
+      return state;
+    },
   },
 });
 
@@ -152,6 +178,7 @@ export const {
   increaseNotify,
   decreaseNotify,
   resetNotifyCountChat,
+  removeMessageChat,
 } = ChatReducer.actions;
 
 export default ChatReducer.reducer;
