@@ -5,9 +5,13 @@ import { AiOutlineClose, IoSearchOutline, TiDelete } from "../icons/icons";
 import UserAvatar from "components/UserAvatar/UserAvatar";
 import { useEffect, useState } from "react";
 import { UserProp } from "data/data";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "app/store";
 import axiosInstance from "config/api";
+import { socketNotification } from "config/socketNotification";
+import { setMessages } from "features/cartMessage/cartMessageSlice";
+import { r } from "react-router/dist/development/fog-of-war-DLtn2OLr";
+import PopupNotification from "components/Popup/PopupNotification";
 
 const cx = classNames.bind(styles);
 
@@ -42,6 +46,13 @@ const CreateGroup = ({ onClose }: CreateGroupProps) => {
   const [allFriends, setAllFriends] = useState<UserProp[]>([]);
   const [selectedFriends, setSelectedFriends] = useState<UserProp[]>([]);
 
+  // popup thông báo
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [popupMessage, setPopupMessage] = useState("");
+  const [popupType, setPopupType] = useState<
+    "success" | "error" | "info" | "confirm"
+  >("info");
+
   // gọi api lấy danh sách bạn bè
   useEffect(() => {
     const fetchFriends = async () => {
@@ -71,6 +82,39 @@ const CreateGroup = ({ onClose }: CreateGroupProps) => {
       setSelectedFriends([...selectedFriends, friend]);
     }
   };
+
+  // xử lý tạo nhóm
+  const handleCreateGroup = async () => {
+    // lấy mảng số điện thoại thành viên và số điện thoại người tạo nhóm
+    const member = [
+      user?.phone,
+      ...selectedFriends.map((friend) => friend.phone),
+    ];
+    const phoneLeader = user?.phone;
+
+
+    // tạo nhóm
+    try {
+      socketNotification.emit("create group", {
+        member,
+        phoneLeader,
+      });
+
+      
+
+      socketNotification.on("create group fail", (errorData) => {
+        console.error("Tạo nhóm thất bại:", errorData);
+        setPopupMessage("Tạo nhóm thất bại");
+        setPopupType("error");
+        setIsPopupOpen(true);
+      });
+
+      onClose();
+    } catch (error) {
+      console.error("Lỗi khi tạo nhóm:", error);
+    }
+  };
+
   return (
     <div className={cx("create-group")}>
       <div className={cx("modal-content")} onClick={(e) => e.stopPropagation()}>
@@ -143,7 +187,17 @@ const CreateGroup = ({ onClose }: CreateGroupProps) => {
                   <div className={cx("select-friend-item")} key={index}>
                     <div className={cx("select-friend-item-content")}>
                       <UserAvatar imgUrl={friend.avatar} size={20} />
-                      <span className={cx("member-name")}>{friend.name}</span>
+                      <span
+                        className={cx("member-name")}
+                        style={{
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                          maxWidth: "100px",
+                        }}
+                      >
+                        {friend.name}
+                      </span>
                     </div>
                     <button
                       onClick={() =>
@@ -164,9 +218,19 @@ const CreateGroup = ({ onClose }: CreateGroupProps) => {
           <button className={cx("cancel-btn")} onClick={onClose}>
             Hủy
           </button>
-          <button className={cx("create-btn")}>Tạo nhóm</button>
+          <button className={cx("create-btn")} onClick={handleCreateGroup}>
+            Tạo nhóm
+          </button>
         </div>
       </div>
+
+      {/* Hiển thị thông báo popup */}
+      <PopupNotification
+        message={popupMessage}
+        type={popupType}
+        isOpen={isPopupOpen}
+        onClose={() => setIsPopupOpen(false)}
+      />
     </div>
   );
 };

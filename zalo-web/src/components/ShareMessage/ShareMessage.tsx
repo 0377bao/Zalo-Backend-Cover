@@ -7,19 +7,24 @@ import { useState } from "react";
 import { ChatItem, MessageItem, UserProp } from "data/data";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "app/store";
-import { addMessageToChat, selectMessage } from "features/cartMessage/cartMessageSlice";
+import {
+  addMessageToChat,
+  selectMessage,
+} from "features/cartMessage/cartMessageSlice";
 import { socketNotification } from "config/socketNotification";
 
 const cx = classNames.bind(styles);
 
 type ShareMessageProps = {
-  mes : MessageItem;
+  mes: MessageItem;
   onClose: () => void;
 };
 
-const ShareMessage = ( {mes, onClose }: ShareMessageProps ) => {
+const ShareMessage = ({ mes, onClose }: ShareMessageProps) => {
   const [selectedChat, setSelectedChat] = useState<ChatItem[]>([]);
-  const { listChat,selectedMessageId } = useSelector((state: RootState) => state.cartMessage);
+  const { listChat, selectedMessageId } = useSelector(
+    (state: RootState) => state.cartMessage
+  );
   const currentUser = useSelector((state: RootState) => state.user) as UserProp;
   const token = localStorage.getItem("accessToken");
   const dispatch = useDispatch();
@@ -35,12 +40,11 @@ const ShareMessage = ( {mes, onClose }: ShareMessageProps ) => {
   };
 
   // hàm xử lý khi nhấn nút chia sẻ
-  const handleShare = ()=>{
+  const handleShare = () => {
     // xử lý chia sẻ tin nhắn ở đây
     console.log("Chia sẻ tin nhắn đến các bạn:", selectedChat);
     // gửi tin nhắn đến các bạn đã chọn
     selectedChat.forEach((chat) => {
-      
       // thực hiện gửi tin nhắn đến từng bạn
       console.log(`Gửi tin nhắn đến ${chat.nameChat}`);
       const newMessage: {
@@ -74,16 +78,15 @@ const ShareMessage = ( {mes, onClose }: ShareMessageProps ) => {
       };
       // gửi tin nhắn đến từng bạn
       socketNotification.emit("sent message", {
-              ...newMessage,
-              phoneSender: newMessage.phoneSender.phone,
-            });
+        ...newMessage,
+        phoneSender: newMessage.phoneSender.phone,
+      });
       // dispatch(addMessageToChat({ chatID: chat.chatID, message: mes }));
-          
     });
     // reset lại danh sách đã chọn
     setSelectedChat([]);
     onClose();
-  }
+  };
   return (
     <div className={cx("share-message")}>
       <div className={cx("modal-content")} onClick={(e) => e.stopPropagation()}>
@@ -162,7 +165,9 @@ const ShareMessage = ( {mes, onClose }: ShareMessageProps ) => {
           <button className={cx("cancel-btn")} onClick={onClose}>
             Hủy
           </button>
-          <button className={cx("create-btn")} onClick={handleShare}>Chia sẻ</button>
+          <button className={cx("create-btn")} onClick={handleShare}>
+            Chia sẻ
+          </button>
         </div>
       </div>
     </div>

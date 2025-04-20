@@ -23,6 +23,7 @@ import {
   setNotificationCancel,
   setNotificationRequest,
 } from "features/notification/notificationSlice";
+import { setMessages } from "features/cartMessage/cartMessageSlice";
 
 const cx = classNames.bind(styles);
 
@@ -146,6 +147,13 @@ function Sidebar() {
     dispatch(setNotification(false));
     dispatch(setNotificationRequest(!notificationRequest));
   });
+
+  socketNotification.on("you have joined the group", ({ chat }) => {
+    console.log("Bạn đã được thêm vào nhóm:", chat.nameChat);
+    console.log("Thông tin nhóm:", chat);
+    socketNotification.emit("register", user?.userID);
+  });
+
   return (
     <div className={cx("sidebar")}>
       <div className={cx("sidebarTop")}>

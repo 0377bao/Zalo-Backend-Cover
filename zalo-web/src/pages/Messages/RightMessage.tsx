@@ -134,7 +134,7 @@ function RightMessage() {
     new Set()
   );
   const [showReply, setShowReply] = useState<MessageItem | null>(null);
-  const [showStickerPicker, setShowStickerPicker] = useState(false);
+  const [showStickerPicker, setShowStickerPicker] = useState<boolean>(false);
   const [activeTabSticker, setActiveTabSticker] = useState<number>(0);
   const [showModalForward, setShowModalForward] = useState<string | null>(null);
 
@@ -292,7 +292,7 @@ function RightMessage() {
     if (dataNotFriend) {
       setListMesNew([]);
     }
-  }, [selectedMessageId, dataNotFriend]);
+  }, [selectedMessageId, dataNotFriend, dispatch]);
 
   useEffect(() => {
     // Lắng nghe tin nhắn mới đến
@@ -582,6 +582,7 @@ function RightMessage() {
         ...newMessage,
         phoneSender: newMessage.phoneSender.phone,
       });
+      setShowStickerPicker(false);
     }
   };
 
@@ -777,11 +778,11 @@ function RightMessage() {
               </p>
               {chatItem ? (
                 <p className={cx("status")}>
-                  Last seen{" "}
+                  Truy cập{" "}
                   {calculateTimeDifference(
                     chatItem.chatItem.listMessage.at(0)?.time + ""
-                  )}
-                  ago
+                  )}{" "}
+                  trước
                 </p>
               ) : (
                 <p></p>
@@ -847,7 +848,17 @@ function RightMessage() {
                       <p className={cx("pin-title")}>Tin nhắn</p>
                       <p className={cx("pin-preview")}>
                         {chatItem?.chatItem.listMessagePin[0]?.phoneSender.name}
-                        : {chatItem?.chatItem.listMessagePin[0]?.content}
+                        :{" "}
+                        {chatItem?.chatItem.listMessagePin[0].type ===
+                        "image" ? (
+                          <img
+                            src={chatItem?.chatItem.listMessagePin[0]?.content}
+                            alt="img"
+                            width={50}
+                          />
+                        ) : (
+                          chatItem?.chatItem.listMessagePin[0]?.content
+                        )}
                       </p>
                     </div>
                   </div>
@@ -930,7 +941,12 @@ function RightMessage() {
                         <div className={cx("pin-info")}>
                           <p className={cx("pin-title")}>Tin nhắn</p>
                           <p className={cx("pin-preview")}>
-                            {msg.phoneSender.name}: {msg.content}
+                            {msg.phoneSender.name}:{" "}
+                            {msg.type === "image" ? (
+                              <img src={msg.content} width={50} />
+                            ) : (
+                              msg.content
+                            )}
                           </p>
                         </div>
                         <button
@@ -1031,16 +1047,26 @@ function RightMessage() {
                                 className={cx("bubble")}
                                 style={{ backgroundColor: "#fff" }}
                               >
+                                {/* hiện tin nhắn reply */}
                                 {msg.replyMessageID && (
                                   <div className={cx("reply-container")}>
                                     <div className={cx("reply-info")}>
                                       <div className={cx("reply-border")}></div>
+                                      {msg.replyMessageID.type === "image" && (
+                                        <img
+                                          src={msg.replyMessageID.content}
+                                          alt="img"
+                                          width={50}
+                                        />
+                                      )}
                                       <div className={cx("reply-content")}>
                                         <div className={cx("reply-header")}>
                                           {msg.phoneSender.name}
                                         </div>
                                         <p className={cx("content-preview")}>
-                                          {msg.replyMessageID.content}
+                                          {msg.replyMessageID.type === "image"
+                                            ? "[Hình ảnh]"
+                                            : msg.replyMessageID.content}
                                         </p>
                                       </div>
                                     </div>
@@ -1053,7 +1079,7 @@ function RightMessage() {
                                       src={msg.content}
                                       alt=""
                                       style={{
-                                        maxWidth: "400px",
+                                        maxWidth: "300px",
                                         objectFit: "cover",
                                       }}
                                     />
@@ -1127,7 +1153,7 @@ function RightMessage() {
                                   className={cx("three-dots")}
                                   onClick={() => {
                                     setHovered(index);
-                                    setShowMenu((prev) => !prev);
+                                    setShowMenu(!showMenu);
                                   }}
                                 >
                                   <IconWrapper
@@ -1155,7 +1181,7 @@ function RightMessage() {
                                       <div
                                         className={cx("menu-item")}
                                         onClick={() => {
-                                          console.log(msg.messageID);
+                                          setShowMenu(false);
                                           if (msg.messageID)
                                             setShowModalForward(msg.messageID);
                                         }}
@@ -1226,7 +1252,8 @@ function RightMessage() {
 
                               {/* modal share mes */}
                               {showModalForward === msg.messageID && (
-                                <ShareMessage mes = {msg}
+                                <ShareMessage
+                                  mes={msg}
                                   onClose={() => setShowModalForward(null)}
                                 />
                               )}
@@ -1342,6 +1369,9 @@ function RightMessage() {
               >
                 <div className={cx("reply-info")}>
                   <div className={cx("reply-border")}></div>
+                  {showReply.type === "image" && (
+                    <img src={showReply.content} alt="img" width={50} />
+                  )}
                   <div className={cx("reply-content")}>
                     <div className={cx("reply-header")}>
                       <IconWrapper
@@ -1360,7 +1390,7 @@ function RightMessage() {
                     </div>
                     <p className={cx("content-preview")}>
                       {showReply.type === "image"
-                        ? "hình ảnh"
+                        ? "Hình ảnh"
                         : showReply.type === "file"
                         ? "file"
                         : showReply.content}
