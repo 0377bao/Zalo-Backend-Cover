@@ -1,0 +1,58 @@
+import React from "react";
+import { View, Text, StyleSheet } from "react-native";
+
+export default function MessageReplyItem() {
+  return (
+    <View style={styles.container}>
+      <View style={{ flexDirection: "row", width: "100%" }}>
+        <View style={styles.sideLine} />
+        <View style={styles.content}>
+          <Text style={styles.name}>Bảo K17</Text>
+          <Text style={styles.subText}>mất 50k</Text>
+        </View>
+      </View>
+      <Text style={styles.bottomText}>Khó</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: "#DDF3FF", // xanh nhạt
+    borderRadius: 10,
+    padding: 10,
+    margin: 10,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 3,
+    elevation: 3, // Android
+    alignItems: "flex-start",
+    width: 200,
+  },
+  sideLine: {
+    width: 3,
+    height: "100%",
+    backgroundColor: "#2196F3", // màu xanh đậm
+    borderRadius: 2,
+    marginRight: 8,
+  },
+  content: {
+    width: "100%",
+  },
+  name: {
+    fontWeight: "bold",
+    fontSize: 16,
+    marginBottom: 2,
+  },
+  subText: {
+    color: "gray",
+    fontSize: 14,
+    marginBottom: 4,
+  },
+  bottomText: {
+    marginTop: 4,
+    fontSize: 16,
+    fontWeight: "500",
+  },
+});

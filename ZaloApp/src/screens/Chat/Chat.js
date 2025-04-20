@@ -33,7 +33,11 @@ import Feather from "react-native-vector-icons/Feather";
 import FontAwesome5 from "react-native-vector-icons/FontAwesome5";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import Octicons from "react-native-vector-icons/Octicons";
-import { StatusBarIOS, ChooseImageItem } from "../../components";
+import {
+  StatusBarIOS,
+  ChooseImageItem,
+  MessageReplyItem,
+} from "../../components";
 import * as MediaLibrary from "expo-media-library";
 import { Audio, Video } from "expo-av";
 import * as FileSystem from "expo-file-system";
@@ -56,7 +60,7 @@ import {
   removeMessagePin,
   removeMessageChat,
 } from "../../redux/slice/ChatReducer";
-import { PinMessageModal } from "../../components";
+import { PinMessageModal, ModalReplyMessage } from "../../components";
 import { Ionicons } from "@expo/vector-icons";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 
@@ -194,10 +198,10 @@ const ChatScreen = ({ route, navigation }) => {
   }, [socket]);
 
   // 4. Hàm gửi mọi loại tin nhắn
-  const sendMessageViaSocket = (messageContent) => {
+  const sendMessageViaSocket = (messageContent, messageReply = null) => {
     const timeNow = new Date().toISOString();
 
-    const messagePayload = {
+    let messagePayload = {
       userID: user.userID,
       time: timeNow,
       chatID: item.chatID,
@@ -206,6 +210,9 @@ const ChatScreen = ({ route, navigation }) => {
       type: "text",
       token: userParsed.accessToken,
     };
+    if (messageReply) {
+      messagePayload.replyMessageID = messageReply.messageID.toString;
+    }
 
     if (socket && socket.connected) {
       socket.emit("sent message", messagePayload);
@@ -424,6 +431,18 @@ const ChatScreen = ({ route, navigation }) => {
       }
     }
   };
+
+  // xử lý reply tin nhắn
+  const handleReplyMessage = () => {};
+
+  const openPopupReply = () => {
+    setMessageReply(selectedMessage);
+    setShowPopupReplyMessage(true);
+    closePopup();
+  };
+
+  const [showPopupReplyMessage, setShowPopupReplyMessage] = useState(false);
+  const [messageReply, setMessageReply] = useState(null);
 
   const [showPinModal, setShowPinModal] = useState(false);
   const arrMessagePinRedux = useSelector(
@@ -1315,6 +1334,8 @@ const ChatScreen = ({ route, navigation }) => {
                       <Text style={{ fontSize: 15, color: "gray", width: 180 }}>
                         Tin nhắn đã được thu hồi
                       </Text>
+                    ) : item.replyMessageID ? (
+                      <MessageReplyItem item={item} />
                     ) : (
                       <View>
                         <Text>{item.content}</Text>
@@ -1364,6 +1385,8 @@ const ChatScreen = ({ route, navigation }) => {
                       <Text style={{ fontSize: 15, color: "gray" }}>
                         Tin nhắn đã được thu hồi
                       </Text>
+                    ) : item.replyMessageID ? (
+                      <MessageReplyItem item={item} />
                     ) : (
                       <View>
                         <Text>{item.content}</Text>
@@ -1790,6 +1813,15 @@ const ChatScreen = ({ route, navigation }) => {
       });
       setNewMessage("");
     }
+    if (newMessage.trim() && messageReply) {
+      sendMessageViaSocket({
+        text: newMessage,
+        messageReply: messageReply,
+      });
+      setNewMessage("");
+      setMessageReply(null);
+      setShowPopupReplyMessage(false);
+    }
   };
 
   // Load 10 tin nhắn cũ từ db
@@ -2025,6 +2057,12 @@ const ChatScreen = ({ route, navigation }) => {
             isChooseStickerVisible && styles.shiftUp,
           ]}
         >
+          {showPopupReplyMessage == true && (
+            <ModalReplyMessage
+              item={messageReply}
+              onClose={() => setShowPopupReplyMessage(false)}
+            />
+          )}
           {/* // Nếu có ảnh đã chọn, hiển thị UI mới */}
           {isSelectedImage.length > 0 ? (
             <View style={styles.selectedImageContainer}>
@@ -2757,7 +2795,7 @@ const ChatScreen = ({ route, navigation }) => {
                 }}
               >
                 {[
-                  { label: "Trả lời", icon: "↩️" },
+                  { label: "Trả lời", icon: "↩️", action: openPopupReply },
                   { label: "Chuyển tiếp", icon: "📤" },
                   { label: "Lưu Cloud", icon: "☁️" },
                   ...(selectedMessage?.phoneSender?.userID === user.userID
