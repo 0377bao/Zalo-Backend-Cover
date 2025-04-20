@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { ChatItem, MessageItem } from "data/data";
+import { ChatItem, Member, MessageItem } from "data/data";
 
 export type ChatItemCard = {
   chatItem: ChatItem;
@@ -96,6 +96,33 @@ const cartMessageSlice = createSlice({
         }
       }
     },
+    addListMessage: (
+      state,
+      action: PayloadAction<{ chatID: string; messages: MessageItem[] }>
+    ) => {
+      const { chatID, messages } = action.payload;
+      const chatItemIndex = state.listChat.findIndex(
+        (chat) => chat.chatItem.chatID === chatID
+      );
+      if (chatItemIndex !== -1) {
+        // Tạo bản sao của listChat để đảm bảo tính bất biến
+        const newListChat = [...state.listChat];
+        const updatedChatItem = {
+          ...newListChat[chatItemIndex],
+          chatItem: {
+            ...newListChat[chatItemIndex].chatItem,
+            listMessage: [
+              ...(newListChat[chatItemIndex].chatItem.listMessage || []),
+              ...messages,
+            ],
+          },
+        };
+        newListChat[chatItemIndex] = updatedChatItem;
+        state.listChat = newListChat;
+      }
+    }
+    ,
+
     addMesPin: (
       state,
       action: PayloadAction<{ chatID: string; message: MessageItem }>
@@ -144,6 +171,92 @@ const cartMessageSlice = createSlice({
         })
       }
     },
+    RemoveMesPin: (
+      state,
+      action: PayloadAction<{ chatID: string; message: MessageItem }>
+    ) => {
+      const {chatID,message} = action.payload;
+      const chatItemIndex = state.listChat.findIndex(
+        (chat) => chat.chatItem.chatID === chatID
+      );
+      if (chatItemIndex !== -1) {
+        // Tạo bản sao của listChat để đảm bảo tính bất biến
+        const newListChat = [...state.listChat];
+        const updatedListMessagePin = newListChat[chatItemIndex].chatItem.listMessagePin.filter(mes => {
+          return mes.messageID !== message.messageID;
+        });
+        const updatedChatItem = {
+          ...newListChat[chatItemIndex],
+          chatItem: {
+            ...newListChat[chatItemIndex].chatItem,
+            listMessagePin: updatedListMessagePin,
+          },
+        };
+        newListChat[chatItemIndex] = updatedChatItem;
+        state.listChat = newListChat;
+      }
+    },
+    addReactMes: (
+      state,
+      action: PayloadAction<{ chatID: string; phoneSender: Member, mesID:string }>
+    ) => {
+      const {chatID,phoneSender,mesID} = action.payload;
+      const chatItemIndex = state.listChat.findIndex(
+        (chat) => chat.chatItem.chatID === chatID
+      );
+      if (chatItemIndex !== -1) {
+        // Tạo bản sao của listChat để đảm bảo tính bất biến
+        const newListChat = [...state.listChat];
+
+        const updatedMessages = newListChat[chatItemIndex].chatItem.listMessage.map(mes => {
+          if (mes.messageID === mesID) {
+            let currentReactList = [...(mes.phoneMemberReact || [])];
+            console.log("currentReactList",currentReactList)
+            console.log("phoneSender",phoneSender.userID)
+            const indexReacted = currentReactList.findIndex(
+              member => {console.log(member.userID === phoneSender.userID); return member.userID === phoneSender.userID} // Tìm vị trí của phoneSender trong danh sách react
+            );
+            console.log("indexReacted",indexReacted)
+            if (indexReacted !== -1) {
+              // Bỏ react
+              currentReactList = currentReactList.filter(
+                (member) => member.userID !== phoneSender.userID // Loại bỏ phoneSender khỏi danh sách react
+              );
+              
+            } else {
+              // Thả react
+              const newReactMember = {
+                userID: phoneSender.userID,
+                name: phoneSender.name,
+                avatar: phoneSender.avatar,
+                phone: phoneSender.phone,
+              };
+              currentReactList = [...currentReactList, newReactMember]; // Thêm phoneSender vào danh sách react
+            }
+            console.log("currentReactList",currentReactList)
+            
+            return {
+              ...mes,
+              phoneMemberReact: currentReactList
+            };
+          }
+          return mes;
+        });
+        console.log("123",updatedMessages)
+
+const updatedChatItem = {
+  ...newListChat[chatItemIndex],
+  chatItem: {
+    ...newListChat[chatItemIndex].chatItem,
+    listMessage: updatedMessages,
+  },
+};
+
+newListChat[chatItemIndex] = updatedChatItem;
+state.listChat = newListChat;
+
+      }
+    },
    },
 });
 
@@ -155,6 +268,9 @@ export const {
   setInputFocused,
   addMessageToChat,
   addMesPin,
+  RemoveMesPin,
   setRekove,
+  addReactMes,
+  addListMessage,
 } = cartMessageSlice.actions;
 export default cartMessageSlice.reducer;

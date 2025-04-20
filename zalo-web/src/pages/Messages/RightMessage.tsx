@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { use, useCallback, useEffect, useRef, useState } from "react";
 import classNames from "classnames/bind";
 import styles from "./RightMessage.module.scss";
 import UserAvatar from "components/UserAvatar/UserAvatar";
@@ -39,8 +39,11 @@ import { socketNotification } from "config/socketNotification";
 import { setNotificationRequestSent } from "features/notification/notificationSlice";
 import { calculateTimeDifference, getInitials } from "utils";
 import {
+  addListMessage,
   addMesPin,
   addMessageToChat,
+  addReactMes,
+  RemoveMesPin,
   setRekove,
 } from "features/cartMessage/cartMessageSlice";
 import PopupNotification from "components/Popup/PopupNotification";
@@ -127,14 +130,18 @@ function RightMessage() {
   const [isRevoke, setIsRevoke] = useState<string>("");
   const [showMenuPin, setShowMenuPin] = useState<string>();
   const [isExpandedMesPin, setIsExpandedMesPin] = useState<boolean>(false);
-  const [isReact, setIsReact] = useState<string>("");
-  const [reactedMessages, setReactedMessages] = useState<Set<number>>(
+  const [reactedMessages, setReactedMessages] = useState<Set<Number>>(
     new Set()
   );
   const [showReply, setShowReply] = useState<string | null>(null);
   const [showStickerPicker, setShowStickerPicker] = useState(false);
   const [activeTabSticker, setActiveTabSticker] = useState<number>(0);
   const [showModalForward, setShowModalForward] = useState<string | null>(null);
+
+  // lấy thêm tin nhắn khi cuộn
+  const chatContainerRef = useRef<HTMLDivElement | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
 
   // popup thông báo
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -274,6 +281,13 @@ function RightMessage() {
     if (chatItem) {
       setListMesNew(chatItem.chatItem.listMessage);
       setListMesPin(chatItem?.chatItem.listMessagePin);
+      const newReactedMessages = new Set(reactedMessages);
+      const listMesReact = chatItem?.chatItem.listMessage.forEach((msg) => {
+        if (msg.phoneMemberReact && msg.phoneMemberReact.length > 0) {
+          newReactedMessages.add(Number(msg.messageID?.slice(8)));
+        }
+      });
+      setReactedMessages(newReactedMessages);
     }
     if (dataNotFriend) {
       setListMesNew([]);
@@ -345,9 +359,66 @@ function RightMessage() {
       );
     });
 
+    // Lắng nghe sự kiện bỏ ghim tin nhắn
+    socketNotification.on("Message has been unpinned", (data) => {
+      console.log("messageUnPin", data.messageUnPin);
+      dispatch(
+        RemoveMesPin({
+          chatID: selectedMessageId!,
+          message: data.messageUnPin,
+        })
+      );
+      dispatch(
+        addMessageToChat({
+          chatID: selectedMessageId!,
+          message: data.messageNotifyPin,
+        })
+      );
+    });
+
+    // Lắng nghe sự kiện phản ứng tin nhắn
+    socketNotification.on("Has message been reacted", (data) => {
+      console.log("messageReact", data.message);
+      console.log("mes", selectedMessageId);
+      dispatch(
+        addReactMes({
+          chatID: selectedMessageId!,
+          mesID: data.message.messageID,
+          phoneSender: {
+            avatar: data.phoneSender.avatar,
+            name: data.phoneSender.name,
+            phone: data.phoneSender.phone,
+            userID: data.phoneSender.userID,
+          },
+        })
+      );
+    });
+    // Lắng nghe sự kiện bỏ react tin nhắn
+    socketNotification.on("Has message been un reacted", (data) => {
+      console.log("messageUnReact", data);
+      dispatch(
+        addReactMes({
+          chatID: selectedMessageId!,
+          mesID: data.message.messageID,
+          phoneSender: {
+            avatar: data.phoneSender.avatar,
+            name: data.phoneSender.name,
+            phone: data.phoneSender.phone,
+            userID: data.phoneSender.userID,
+          },
+        })
+      );
+    });
+
     return () => {
+      // Ngắt kết nối sự kiện khi component bị hủy
       socketNotification.off("There's an incoming message");
       socketNotification.off("sent message fail");
+      socketNotification.off("Has message been pined");
+      socketNotification.off("Has message been revoked");
+      socketNotification.off("Message has been unpinned");
+      socketNotification.off("Has message been reacted");
+      socketNotification.off("Has message been un reacted");
     };
   }, [selectedMessageId]);
 
@@ -401,6 +472,73 @@ function RightMessage() {
     }
   };
 
+  // xử lý khi gửi hình ảnh
+  const handleSendImgs = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!selectedMessageId || !currentUser?.userID || !token) return;
+
+    const files: FileList | null = e.target.files;
+    if (!files || files.length === 0) return;
+
+    // Duyệt từng file
+    for (let i = 0; i < files.length; i++) {
+      const file: File = files[i];
+      const formData = new FormData();
+      formData.append("file", file);
+      console.log(formData.get("file"));
+      try {
+        const response = await axiosInstance.post(
+          `/storage-service/api/file/post-file`, // thay bằng endpoint thật
+          formData,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+
+        const imageUrl = response.data.fileUrl; // tùy theo backend trả gì
+        console.log("imageUrl", imageUrl);
+        // Gửi ảnh qua socket sau khi upload xong
+        const newMessage: {
+          userID?: number;
+          time: string;
+          chatID: string;
+          content: string;
+          phoneSender: {
+            phone?: string;
+            name?: string;
+            avatar: string;
+            userID?: number;
+          };
+          type: string;
+          token?: string;
+        } = {
+          userID: currentUser.userID,
+          time: new Date().toISOString(),
+          chatID: selectedMessageId,
+          content: imageUrl,
+          phoneSender: {
+            phone: currentUser.phone,
+            name: currentUser.name,
+            avatar: currentUser.avatar,
+            userID: currentUser.userID,
+          },
+          type: "image",
+          token: token,
+        };
+        socketNotification.emit("sent message", {
+          ...newMessage,
+          phoneSender: newMessage.phoneSender.phone,
+        });
+      } catch (err) {
+        console.error("Upload thất bại", err);
+      }
+    }
+
+    // Reset input để cho phép upload lại file giống
+    e.target.value = "";
+  };
+
   // ghim tin nhắn
   const handleGhimMessage = async (messageID: string | undefined) => {
     if (messageID) {
@@ -424,6 +562,23 @@ function RightMessage() {
     }
   };
 
+  // bỏ ghim tin nhắn
+  const handleUnPinMessage = async (messageID: string | undefined) => {
+    if (messageID) {
+      socketNotification.emit("un pin message", {
+        userID: currentUser.userID,
+        phoneSender: currentUser.phone,
+        chatID: selectedMessageId,
+        messageID: messageID,
+        token: token,
+      });
+      socketNotification.on("unpin message fail", (errorData) => {
+        console.error("Bỏ ghim tin nhắn thất bại:", errorData);
+        // Hiển thị thông báo lỗi cho người dùng nếu cần
+      });
+    }
+  };
+
   // thu hồi tin nhắn
   const handleRevokeMessage = async (messageID: string | undefined) => {
     if (messageID) {
@@ -440,6 +595,110 @@ function RightMessage() {
       });
     }
   };
+
+  // xử lý phản ứng tin nhắn
+  const handleReactMessage = async (
+    messageID: number | null,
+    mes: MessageItem | undefined
+  ) => {
+    console.log("messageID", messageID);
+    if (messageID) {
+      const mesID = "massage_" + messageID;
+      if (
+        mes?.phoneMemberReact?.some((item) => item.phone === currentUser.phone)
+      ) {
+        socketNotification.emit("un react message", {
+          userID: currentUser.userID,
+          phoneSender: currentUser.phone,
+          chatID: selectedMessageId,
+          messageID: mesID,
+          token: token,
+        });
+      } else {
+        socketNotification.emit("react message", {
+          userID: currentUser.userID,
+          phoneSender: currentUser.phone,
+          chatID: selectedMessageId,
+          messageID: mesID,
+          token: token,
+        });
+      }
+    }
+  };
+
+  // xử lý khi cuộn để lấy thêm tin nhắn
+  const handleScroll = () => {
+    const container = chatContainerRef.current;
+    if (!container || isLoading || !hasMore) return;
+
+    const isAtTop = container.scrollTop === 0;
+
+    if (isAtTop) {
+      //loadMoreMessages();
+    }
+  };
+
+  const debounce = (func: Function, delay: number) => {
+    let timeout: ReturnType<typeof setTimeout>;
+    return (...args: any) => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => func(...args), delay);
+    };
+  };
+
+  useEffect(() => {
+    const container = chatContainerRef.current;
+    if (!container) return;
+
+    const debouncedScroll = debounce(handleScroll, 300);
+
+    container.addEventListener("scroll", debouncedScroll);
+    return () => container.removeEventListener("scroll", debouncedScroll);
+  }, [isLoading, hasMore]);
+
+  // hàm load thêm tin nhắn
+  // const loadMoreMessages = async () => {
+  //   if (!chatContainerRef.current) return;
+
+  //   setIsLoading(true);
+
+  //   const prevScrollHeight = chatContainerRef.current.scrollHeight;
+
+  //   const requestData = {
+  //     chatID: selectedMessageId,
+  //     phoneSender: currentUser.phone,
+  //     skipItem: chatItem?.chatItem.listMessage.length,
+  //   };
+  //   console.log("requestData", requestData);
+  //   // Gọi API để lấy thêm tin nhắn
+  //   const reponse = await axiosInstance.post(
+  //     `/chat-service/api/chat/get-message-chat/${currentUser.userID}`,
+  //     { requestData }
+  //   );
+  //   const newMessages: MessageItem[] = reponse.data.listChat;
+  //   console.log("newMessages", newMessages);
+  //   if (!newMessages) return;
+  //   if (newMessages.length === 0) {
+  //     setHasMore(false);
+  //   } else {
+  //     dispatch(
+  //       addListMessage({
+  //         chatID: selectedMessageId + "",
+  //         messages: newMessages,
+  //       })
+  //     );
+
+  //     // Đảm bảo không bị nhảy xuống dưới
+  //     setTimeout(() => {
+  //       const container = chatContainerRef.current;
+  //       if (container) {
+  //         const newScrollHeight = container.scrollHeight;
+  //         container.scrollTop = newScrollHeight - prevScrollHeight;
+  //       }
+  //     }, 1000);
+  //   }
+  //   setIsLoading(false);
+  // };
 
   return (
     <div className={cx("wrapper")}>
@@ -614,6 +873,7 @@ function RightMessage() {
                     <button
                       className={cx("unpin-btn-container")}
                       onClick={() => setShowMenuPin(msg.messageID)}
+                      onMouseLeave={() => setShowMenuPin("")}
                     >
                       <IconWrapper
                         icon={HiMiniEllipsisHorizontal}
@@ -622,7 +882,12 @@ function RightMessage() {
                       />
                       {showMenuPin === msg.messageID && (
                         <div className={cx("menu-pin")}>
-                          <div className={cx("menu-item")}>
+                          <div
+                            className={cx("menu-item")}
+                            onClick={() => {
+                              handleUnPinMessage(msg.messageID);
+                            }}
+                          >
                             <IconWrapper
                               icon={AiOutlineDelete}
                               color="#000"
@@ -640,7 +905,12 @@ function RightMessage() {
           )}
         </div>
 
-        <div className={cx("container")} key={selectedMessageId}>
+        <div
+          className={cx("container")}
+          key={selectedMessageId}
+          //onScroll={handleScroll}
+          ref={chatContainerRef}
+        >
           <div className={cx("message-list")}>
             {chatItem?.chatItem.listMessage?.length === 0 ? (
               <div></div>
@@ -653,12 +923,15 @@ function RightMessage() {
                   return (
                     <>
                       {msg.type === "notify" ? (
-                        <div className={cx("notify")} key={index}>
+                        <div
+                          className={cx("notify")}
+                          key={Number(msg.messageID?.slice(8))}
+                        >
                           <p>{msg.content}</p>
                         </div>
                       ) : (
                         <div
-                          key={index}
+                          key={Number(msg.messageID?.slice(8))}
                           className={cx("message-wrapper", { mine: isMine })}
                           onMouseEnter={() => setHovered(index)}
                           onMouseLeave={() => setHovered(null)}
@@ -688,7 +961,17 @@ function RightMessage() {
                           ) : (
                             <>
                               <div className={cx("bubble")}>
-                                <p className={cx("content")}>{msg.content}</p>
+                                <p className={cx("content")}>
+                                  {msg.type === "image" ? (
+                                    <img
+                                      src={msg.content}
+                                      alt=""
+                                      className={cx("image")}
+                                    />
+                                  ) : (
+                                    msg.content
+                                  )}
+                                </p>
                                 <span className={cx("time")}>
                                   {new Date(msg.time).toLocaleTimeString(
                                     "vi-VN",
@@ -698,36 +981,53 @@ function RightMessage() {
                                     }
                                   )}
                                 </span>
-
+                                {msg.phoneMemberReact?.length &&
+                                msg.phoneMemberReact.length > 0 ? (
+                                  <p style={{ marginRight: "4px" }}>
+                                    {msg.phoneMemberReact?.length}
+                                    <IconWrapper
+                                      icon={IoIosHeart}
+                                      color={"#c31818"}
+                                      size={16}
+                                    />
+                                  </p>
+                                ) : (
+                                  <p></p>
+                                )}
                                 {(hovered === index ||
-                                  reactedMessages.has(index)) && (
+                                  reactedMessages.has(
+                                    Number(msg.messageID?.slice(8))
+                                  )) && (
                                   <div
                                     className={cx("reaction")}
                                     onClick={() => {
-                                      setReactedMessages((prev) => {
-                                        const updated = new Set(prev);
-                                        if (updated.has(index)) {
-                                          updated.delete(index);
-                                        } else {
-                                          updated.add(index);
-                                        }
-                                        return updated;
-                                      });
+                                      handleReactMessage(
+                                        Number(msg.messageID?.slice(8)),
+                                        msg
+                                      );
                                     }}
                                   >
-                                    <IconWrapper
-                                      icon={
-                                        reactedMessages.has(index)
-                                          ? IoIosHeart
-                                          : IoIosHeartEmpty
-                                      }
-                                      color={
-                                        reactedMessages.has(index)
-                                          ? "#c31818"
-                                          : "#000"
-                                      }
-                                      size={16}
-                                    />
+                                    <p style={{ display: "flex" }}>
+                                      <IconWrapper
+                                        icon={
+                                          msg.phoneMemberReact?.some(
+                                            (item) =>
+                                              item.phone === currentUser.phone
+                                          )
+                                            ? IoIosHeart
+                                            : IoIosHeartEmpty
+                                        }
+                                        color={
+                                          msg.phoneMemberReact?.some(
+                                            (item) =>
+                                              item.phone === currentUser.phone
+                                          )
+                                            ? "#c31818"
+                                            : "#000"
+                                        }
+                                        size={16}
+                                      />
+                                    </p>
                                   </div>
                                 )}
                               </div>
@@ -895,6 +1195,9 @@ function RightMessage() {
                     type="file"
                     accept="image/*"
                     style={{ display: "none" }}
+                    onChange={(e) => {
+                      handleSendImgs(e);
+                    }}
                   />
                 </div>
               </label>
