@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -13,33 +13,32 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import axiosConfig from "../../utilities/axios";
 import { useDispatch, useSelector } from "react-redux";
 import { getUser } from "../../redux/slice/UserReducer";
+import { useFocusEffect } from '@react-navigation/native';
 
 const Profile = ({ navigation, route }) => {
   const user = useSelector((state) => state.userSlice.value);
   const dispatch = useDispatch();
-  const [currentUser, setCurrentUser] = useState(user);
+  console.log("User: ", user);
 
-  // useEffect(() => {
-  //   // khi web thay doi profile thi se cap nhat lai
-  //   (async () => {
-  //     try {
-  //       const userInfo = await axiosConfig().get(
-  //         `/user-service/api/user/getDetailUser/${user.userID}`
-  //       );
-  //       if(userInfo.data.status === "OK") {
-  //         // dùng redux lưu thông tin user
-  //         setCurrentUser(userInfo.data.data);
-  //       }
-  //   }
-  //   catch (error) {
-  //     // console.log("Error fetching user info: ", error);
-  //   }
-  //   })();
-  // });
+   // Fetch lại user info mỗi lần màn hình được focus
+   useFocusEffect(
+    useCallback(() => {
+      const fetchUserInfo = async () => {
+        try {
+          const res = await axiosConfig().get(
+            `/user-service/api/user/getDetailUser/${user.userID}`
+          );
+          if (res.data.status === 'OK') {
+            dispatch(getUser(res.data.data));
+          }
+        } catch (err) {
+          console.log('Failed to fetch user info', err);
+        }
+      };
 
-  // useEffect(() => {
-  //   dispatch(getUser(currentUser));
-  // }, [currentUser])
+      fetchUserInfo();
+    }, [user.userID]) // Gọi lại nếu userID thay đổi
+  );
 
   return (
     <>
