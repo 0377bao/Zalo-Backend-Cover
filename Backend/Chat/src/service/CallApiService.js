@@ -13,7 +13,7 @@ const getUserDetailByPhone = async (phone) => {
                 // console.log(`${USER_SERVICE}getDetailUserByPhone/${phone}`);
                 
                 const userFind = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${phone}`);
-                if(userFind) {
+                if(userFind.data.status != "ERR") {
                     const {dob, gender, background, bio, ...rest} = userFind.data.data;
                     return rest
                 } else {

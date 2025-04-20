@@ -34,7 +34,6 @@ class ChatService {
                         phoneLeader
                     },
                     // Điều kiện để không bị ghi đè nếu đã tồn tại
-                    ConditionExpression: "attribute_not_exists(phone) AND attribute_not_exists(chatId)"
                 };
                 try {
                     const data = await docClient.put(params).promise();
@@ -399,7 +398,7 @@ class ChatService {
                         item.listMessage = await Promise.all(item.listMessage.map(async (message) => {
                             if(message.replyMessageID) {
                                 message.replyMessageID = await MessageService.findMessageById(message.replyMessageID);
-                                const phoneDetail = await getUserDetailByPhone(itemMemberWaitApproval);
+                                const phoneDetail = await getUserDetailByPhone(message.replyMessageID.phoneSender);
                                 message.replyMessageID.phoneSender = phoneDetail;
                             }
                             message.phoneSender = await getUserDetailByPhone(message.phoneSender);
