@@ -413,7 +413,7 @@ const initSocket = (io) => {
               })
             } else {
               const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
-              io.to(chatID).emit("update time last read successfully", {
+              socket.emit("update time last read successfully", {
                 chatID, phoneSender: sender.data.data, userEffectChat: responseUpdateTimeLastRead.data.userEffectChat,
               });
             }
@@ -424,7 +424,7 @@ const initSocket = (io) => {
 
         // PHẦN GROUP
         // Tạo group
-        socket.on('create group', async ({member}) => {
+        socket.on('create group', async ({member, phoneLeader}) => {
           try {
             const membersDetail = [];
 
@@ -442,7 +442,7 @@ const initSocket = (io) => {
             }
             const nameGroupString = membersDetail.map(item => item.name).join(" ,");
             const dataGroupChat = await axios.post(`${CHAT_SERVICE}chat/create-group-chat`, {
-              member, nameChat: nameGroupString, typeChat: "group"
+              member, nameChat: nameGroupString, typeChat: "group", phoneLeader
             });
 
             if(dataGroupChat.data.status != "OK") {
@@ -468,8 +468,110 @@ const initSocket = (io) => {
             console.error(`Error fetching user data for ${senderID}:`, error.message);
           }
         });
+        // Cập nhật avatar
+        socket.on('update avatar group', async ({
+          userID,
+          token,
+          chatID,
+          avatar,
+          phoneSender}) => {
+          try {
+            const responseUpdateAvatar = await axios.post(
+              `${CHAT_SERVICE}chat/update-avatar-chat/${userID}`,
+              {
+                chatID, phoneSender, avatar
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            if(responseUpdateAvatar.data.status == "ERR") {
+              socket.emit("update avatar chat fail", {
+                ...responseUpdateAvatar.data
+              })
+            } else {
+              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+              io.to(chatID).emit("avatar has been updated", {
+                chatID, phoneSender: sender.data.data, chat: responseUpdateAvatar.data.chatUpdate,
+              });
+            }
+          } catch (error) {
+            console.error(`Error fetching user data for ${userID}:`, error.message);
+          }
+        });
+        // Cập nhật name
+        socket.on('update name group', async ({
+          userID,
+          token,
+          chatID,
+          name,
+          phoneSender}) => {
+          try {
+            const responseUpdateName = await axios.post(
+              `${CHAT_SERVICE}chat/update-name-chat/${userID}`,
+              {
+                chatID, phoneSender, name
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            if(responseUpdateName.data.status == "ERR") {
+              socket.emit("update name chat fail", {
+                ...responseUpdateName.data
+              })
+            } else {
+              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+              io.to(chatID).emit("name chat has been updated", {
+                chatID, phoneSender: sender.data.data, chat: responseUpdateName.data.chatUpdate,
+              });
+            }
+          } catch (error) {
+            console.error(`Error fetching user data for ${userID}:`, error.message);
+          }
+        });
+        // Cập nhật background
+        socket.on('update background group', async ({
+          userID,
+          token,
+          chatID,
+          background,
+          phoneSender}) => {
+          try {
+            const responseUpdateBackground = await axios.post(
+              `${CHAT_SERVICE}chat/update-background-chat/${userID}`,
+              {
+                chatID, phoneSender, background
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            if(responseUpdateBackground.data.status == "ERR") {
+              socket.emit("update background chat fail", {
+                ...responseUpdateBackground.data
+              })
+            } else {
+              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+              io.to(chatID).emit("background chat has been updated", {
+                chatID, phoneSender: sender.data.data, chat: responseUpdateBackground.data.chatUpdate,
+              });
+            }
+          } catch (error) {
+            console.error(`Error fetching user data for ${userID}:`, error.message);
+          }
+        });
 
-      
+
         socket.on('disconnect', () => {
           console.log('Socket disconnected:', socket.id);
           // Xóa user nào đang dùng socket này

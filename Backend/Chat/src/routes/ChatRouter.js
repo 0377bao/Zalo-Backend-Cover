@@ -8,6 +8,9 @@ router.get("/", (req, res) => {
 })
 
 router.post("/create-group-chat", ChatController.createGroupChat)
+router.post("/update-avatar-chat/:id", authUser, ChatController.updateAvatarChat)
+router.post("/update-name-chat/:id", authUser, ChatController.updateNameChat)
+router.post("/update-background-chat/:id", authUser, ChatController.updateBackgroundChat)
 router.get("/get-group-chat/:phone", ChatController.getGroupChat)
 router.get("/getId-group-chat/:userId", ChatController.getIdGroupChat)
 router.post("/get-message-chat/:id", authUser, ChatController.getMessageChat)

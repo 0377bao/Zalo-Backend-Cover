@@ -8,7 +8,7 @@ class ChatController {
         try {
             const {member, nameChat = "null", type = "public", typeChat = "single",
                 avatar = "null", background= "null", createAt = new Date().toISOString(),
-                memberWaitApproval=[], updateAt = new Date().toISOString()
+                memberWaitApproval=[], updateAt = new Date().toISOString(), phoneLeader=""
             } = req.body;
             
             
@@ -20,10 +20,178 @@ class ChatController {
             } else {
                 const response = await ChatService.createGroupChat({
                     member, nameChat, type, typeChat, avatar, background, createAt,
-                    memberWaitApproval, updateAt
+                    memberWaitApproval, updateAt, phoneLeader
                 });
                 return res.status(200).json(response)
             }
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
+    // post /update-avatar-chat
+    async updateAvatarChat(req, res) {
+        try {
+            const userID = req.params.id;
+            const {
+                    chatID,
+                    avatar,
+                    phoneSender
+                } = req.body;
+                
+            if(!chatID) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "chatID is require"
+                })
+            }
+            if(!phoneSender) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "phoneSender is require"
+                })
+            }
+            if(!avatar) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "avatar is require"
+                })
+            }
+
+            const groupChat = await ChatService.getGroupChatById(chatID);
+            
+            if(groupChat.message == "Group chat not found") {
+                return res.status(404).json({
+                    status: "ERR",
+                    message: "Group chat not found"
+                })
+            }
+            
+            if(groupChat.chat.member.indexOf(phoneSender) == -1) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Sender is not a member of the group"
+                })
+            }
+            const response = await ChatService.updateAvatarChat({
+                chatID, avatar, phoneSender, userID
+            });
+            return res.status(200).json(response)
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
+    // post /update-name-chat
+    async updateNameChat(req, res) {
+        try {
+            const userID = req.params.id;
+            const {
+                    chatID,
+                    name,
+                    phoneSender
+                } = req.body;
+                
+            if(!chatID) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "chatID is require"
+                })
+            }
+            if(!phoneSender) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "phoneSender is require"
+                })
+            }
+            if(!name) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "name is require"
+                })
+            }
+
+            const groupChat = await ChatService.getGroupChatById(chatID);
+            
+            if(groupChat.message == "Group chat not found") {
+                return res.status(404).json({
+                    status: "ERR",
+                    message: "Group chat not found"
+                })
+            }
+            
+            if(groupChat.chat.member.indexOf(phoneSender) == -1) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Sender is not a member of the group"
+                })
+            }
+            const response = await ChatService.updateNameChat({
+                chatID, name, phoneSender, userID
+            });
+            return res.status(200).json(response)
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
+    // post /update-background-chat
+    async updateBackgroundChat(req, res) {
+        try {
+            const userID = req.params.id;
+            const {
+                    chatID,
+                    background,
+                    phoneSender
+                } = req.body;
+                
+            if(!chatID) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "chatID is require"
+                })
+            }
+            if(!phoneSender) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "phoneSender is require"
+                })
+            }
+            if(!background) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "background is require"
+                })
+            }
+
+            const groupChat = await ChatService.getGroupChatById(chatID);
+            
+            if(groupChat.message == "Group chat not found") {
+                return res.status(404).json({
+                    status: "ERR",
+                    message: "Group chat not found"
+                })
+            }
+            
+            if(groupChat.chat.member.indexOf(phoneSender) == -1) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Sender is not a member of the group"
+                })
+            }
+            const response = await ChatService.updateBackgroundChat({
+                chatID, background, phoneSender, userID
+            });
+            return res.status(200).json(response)
         } catch(e) {
             console.log(e);
             return res.status(404).json({
