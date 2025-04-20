@@ -8,7 +8,8 @@ const CHAT_SERVICE = process.env.CHAT_SERVICE;
 const initSocket = (io) => {
     io.on('connection', (socket) => {
         console.log('New socket connected:', socket.id);
-      
+
+        // PHẦN FRIEND
         // Lưu thông tin người dùng khi họ đăng nhập vào hệ thống
         socket.on('register', async (userId) => {
           users[userId] = socket.id;
@@ -109,6 +110,7 @@ const initSocket = (io) => {
           }
         });
 
+        // PHẦN TIN NHẮN
         // Gửi tin nhắn
         socket.on('sent message', async ({ 
           userID, time, chatID, content, phoneSender, type, token, replyMessageID
@@ -419,6 +421,54 @@ const initSocket = (io) => {
             console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
+
+        // PHẦN GROUP
+        // Tạo group
+        socket.on('create group', async ({member}) => {
+          try {
+            const membersDetail = [];
+
+            for (const memberItem of member) {
+              const responseSender = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${memberItem}`);
+              
+              if (responseSender.data.status === "ERR") {
+                socket.emit("create group fail", {
+                  message: `Không tìm thấy người dùng với số điện thoại: ${memberItem}`,
+                });
+                return;
+              }
+
+              membersDetail.push(responseSender.data.data);
+            }
+            const nameGroupString = membersDetail.map(item => item.name).join(" ,");
+            const dataGroupChat = await axios.post(`${CHAT_SERVICE}chat/create-group-chat`, {
+              member, nameChat: nameGroupString, typeChat: "group"
+            });
+
+            if(dataGroupChat.data.status != "OK") {
+              socket.emit("create group fail", {
+                message: dataGroupChat.data.message,
+              });
+              return;
+            }
+
+            member.forEach( async (item) => {
+              const responseFindUser = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${item}`);
+              const targetSocketId = users[responseFindUser.data.data.userID];
+              await axios.post(`${CHAT_SERVICE}userEffectChat/create-usereffect-chat`, {
+                chatID: dataGroupChat.data.newChat.chatID,
+                phone: item
+              });
+              // Thông báo cho người được tham gia group vừa mới được tạo
+              io.to(targetSocketId).emit(`you have joined the group`, {
+                chat: {...dataGroupChat.data.newChat, member: membersDetail}
+               });
+            })
+          } catch (error) {
+            console.error(`Error fetching user data for ${senderID}:`, error.message);
+          }
+        });
+
       
         socket.on('disconnect', () => {
           console.log('Socket disconnected:', socket.id);
