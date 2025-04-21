@@ -80,7 +80,7 @@ export default function ModalTransferMessage({
             >
               <ModalReplyMessage
                 item={selectedMessage}
-                otherStyle={{ left: 0 }}
+                otherStyle={{ left: 0, top: -77 }}
               />
               <TextInput
                 placeholder="Nhập tin nhắn..."

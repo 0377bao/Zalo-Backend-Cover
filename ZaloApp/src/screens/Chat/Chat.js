@@ -65,6 +65,9 @@ import { PinMessageModal, ModalReplyMessage } from "../../components";
 import { Ionicons } from "@expo/vector-icons";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import { getListChatUser } from "../../configs";
+import axios from "axios";
+
+const BASE_URL = "http://172.20.81.213:3000";
 
 const ChatScreen = ({ route, navigation }) => {
   const { item } = route.params;
@@ -215,6 +218,7 @@ const ChatScreen = ({ route, navigation }) => {
   // 4. Hàm gửi mọi loại tin nhắn
   const sendMessageViaSocket = (messageContent) => {
     const timeNow = new Date().toISOString();
+    console.log("message content", messageContent);
 
     const messagePayload = {
       userID: user.userID,
@@ -222,7 +226,7 @@ const ChatScreen = ({ route, navigation }) => {
       chatID: item.chatID,
       content: messageContent.text,
       phoneSender: user.phone,
-      type: "text",
+      type: messageContent?.type || "text",
       token: userParsed.accessToken,
       replyMessageID: messageReply != null ? messageReply.messageID : "",
     };
@@ -456,9 +460,7 @@ const ChatScreen = ({ route, navigation }) => {
 
   // xử lý reply tin nhắn
   const handleReplyMessage = () => {
-    sendMessageViaSocket({
-      text: newMessage,
-    });
+    sendMessageViaSocket({ text: newMessage });
     setMessageReply(null);
     setNewMessage("");
     setShowPopupReplyMessage(false);
@@ -481,10 +483,12 @@ const ChatScreen = ({ route, navigation }) => {
 
   useEffect(() => {
     if (arrMessagePinRedux.length == 0) {
-      const messagePin = item.listMessage.filter(
-        (item) => item.isPinned == true
-      );
-      dispatch(initListMessagePin(messagePin.slice(0, 3)));
+      if (item?.listMessage.length > 0) {
+        const messagePin = item.listMessage.filter(
+          (item) => item.isPinned == true
+        );
+        dispatch(initListMessagePin(messagePin.slice(0, 3)));
+      }
     }
   }, []);
 
@@ -818,12 +822,41 @@ const ChatScreen = ({ route, navigation }) => {
       const item = isSelectedImage[0];
       const type = item.type === "photo" ? "image" : "video";
 
-      sendMessageViaSocket({
-        type,
-        imageUri: type === "image" ? item.uri : undefined,
-        uri: type === "video" ? item.uri : undefined,
-        duration: item.duration || 0,
+      const formData = new FormData();
+      formData.append("image", {
+        uri: item.image,
+        name: "photo.jpg",
+        type: "image/jpg",
       });
+
+      (async () => {
+        try {
+          const res = await axios.post(
+            `${BASE_URL}/storage-service/api/image/post-image`,
+            formData,
+            {
+              headers: {
+                "Content-Type": "multipart/form-data",
+              },
+            }
+          );
+          if (res.data.status == "OK") {
+            sendMessageViaSocket({
+              type: type,
+              text: res.data.imageUrl,
+            });
+          }
+        } catch (err) {
+          console.log("Send photo failed", err);
+        }
+      })();
+
+      // sendMessageViaSocket({
+      //   type,
+      //   imageUri: type === "image" ? item.uri : undefined,
+      //   uri: type === "video" ? item.uri : undefined,
+      //   duration: item.duration || 0,
+      // });
     } else if (isSelectedImage.length > 1) {
       const mediaList = isSelectedImage.map((item) => ({
         uri: item.uri,
@@ -1191,6 +1224,14 @@ const ChatScreen = ({ route, navigation }) => {
         const file = result.assets[0];
         console.log("Document selected:", file);
 
+        const formData = new FormData();
+        console.log(file);
+        formData.append("file", {
+          uri: result.assets[0].uri,
+          name: result.assets[0].name,
+          type: "file/.pdf",
+        });
+
         Alert.alert(
           "Gửi tài liệu",
           `Bạn có muốn gửi tài liệu "${file.name}" không?`,
@@ -1202,15 +1243,27 @@ const ChatScreen = ({ route, navigation }) => {
             {
               text: "Gửi",
               onPress: () => {
-                const newDocumentMessage = {
-                  type: "document",
-                  uri: file.uri,
-                  name: file.name,
-                  mimeType: file.mimeType,
-                  icon: getFileTypeIcon(file.mimeType),
-                };
-
-                sendMessageViaSocket(newDocumentMessage);
+                (async () => {
+                  try {
+                    const res = await axios.post(
+                      `${BASE_URL}/storage-service/api/file/post-file`,
+                      formData,
+                      {
+                        headers: {
+                          "Content-Type": "multipart/form-data",
+                        },
+                      }
+                    );
+                    if (res.data.status == "OK") {
+                      sendMessageViaSocket({
+                        type: "document",
+                        text: res.data.fileUrl,
+                      });
+                    }
+                  } catch (err) {
+                    console.log("Send file failed", err);
+                  }
+                })();
               },
             },
           ]
@@ -1496,11 +1549,11 @@ const ChatScreen = ({ route, navigation }) => {
                 ) : (
                   <>
                     <Image
-                      source={{ uri: item.imageUri }}
+                      source={{ uri: item.content }}
                       style={{ width: 200, height: 200, borderRadius: 10 }}
                     />
                     <Text style={{ fontSize: 12, color: "gray", marginTop: 7 }}>
-                      {item.time}
+                      {formatUTC7(item.time)}
                     </Text>
                   </>
                 )}
@@ -1533,7 +1586,7 @@ const ChatScreen = ({ route, navigation }) => {
                 ) : (
                   <>
                     <Video
-                      source={{ uri: item.uri?.split("#")[0] }}
+                      source={{ uri: item.content }}
                       style={{
                         width: 220,
                         height: 220,
@@ -1549,7 +1602,7 @@ const ChatScreen = ({ route, navigation }) => {
                       }
                     />
                     <Text style={{ fontSize: 12, color: "gray", marginTop: 5 }}>
-                      {item.time}
+                      {formatUTC7(item.time)}
                     </Text>
                   </>
                 )}
@@ -1646,7 +1699,7 @@ const ChatScreen = ({ route, navigation }) => {
                     left: 15,
                   }}
                 >
-                  {item.time}
+                  {formatUTC7(item.time)}
                 </Text>
               </TouchableOpacity>
             ) : item.type === "sticker" ? (
@@ -1680,11 +1733,11 @@ const ChatScreen = ({ route, navigation }) => {
                 ) : (
                   <>
                     <Image
-                      source={{ uri: item.imageUri }}
+                      source={{ uri: item.content }}
                       style={{ width: 140, height: 140, borderRadius: 10 }}
                     />
                     <Text style={{ fontSize: 12, color: "gray", marginTop: 7 }}>
-                      {item.time}
+                      {formatUTC7(item.time)}
                     </Text>
                   </>
                 )}
@@ -1716,7 +1769,7 @@ const ChatScreen = ({ route, navigation }) => {
                       onPress={() => {
                         Sharing.isAvailableAsync().then((available) => {
                           if (available) {
-                            Sharing.shareAsync(item.uri);
+                            Sharing.shareAsync(item.content);
                           } else {
                             Alert.alert("Thiết bị không hỗ trợ mở tài liệu.");
                           }
@@ -1742,12 +1795,12 @@ const ChatScreen = ({ route, navigation }) => {
                             width: 150,
                           }}
                         >
-                          {item.name}
+                          {item.content}
                         </Text>
                       </View>
                     </TouchableOpacity>
                     <Text style={{ fontSize: 12, color: "gray", marginTop: 7 }}>
-                      {item.time}
+                      {formatUTC7(item.time)}
                     </Text>
                   </>
                 )}
@@ -3167,7 +3220,7 @@ const ChatScreen = ({ route, navigation }) => {
                     chatID: item,
                     content: seletedMessage.content,
                     phoneSender: user.phone,
-                    type: "text",
+                    type: seletedMessage.type,
                     token: userParsed.accessToken,
                     replyMessageID:
                       messageReply != null ? messageReply.messageID : "",

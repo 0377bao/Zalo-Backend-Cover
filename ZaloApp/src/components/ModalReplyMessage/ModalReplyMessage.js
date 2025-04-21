@@ -30,6 +30,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: -61,
     left: 10,
+    height: 50,
   },
   modalContent: {
     flexDirection: "row",
