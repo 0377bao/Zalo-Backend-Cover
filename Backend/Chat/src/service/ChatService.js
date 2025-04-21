@@ -474,29 +474,22 @@ class ChatService {
     getMessageChat({chatID, phoneSender, skipItem}) {
             return new Promise(async (resolve, reject) => {
                 try {
-                    const firstParams = {
-                        TableName: MESSAGE_TABLE,
-                        IndexName: "chatID-time-index",
-                        KeyConditionExpression: "#chatID = :cid",
-                        ExpressionAttributeNames: {
-                            "#chatID": "chatID"
-                        },
-                        ExpressionAttributeValues: {
-                            ":cid": chatID
-                        },
-                        ScanIndexForward: false, // lấy mới nhất trước
-                        Limit: skipItem
-                    };
-                    const firstResult = await docClient.query(firstParams).promise();
-                    const skipKey = firstResult.LastEvaluatedKey;
-                    const secondParams = {
-                        ...firstParams,
-                        ExclusiveStartKey: skipKey,
-                        Limit: 20
-                    };
-                    if(skipKey) {
-                        const secondResult = await docClient.query(secondParams).promise();
-                        let listChat = secondResult.Items;
+                    if(skipItem == 0) {
+                        const firstParams = {
+                            TableName: MESSAGE_TABLE,
+                            IndexName: "chatID-time-index",
+                            KeyConditionExpression: "#chatID = :cid",
+                            ExpressionAttributeNames: {
+                                "#chatID": "chatID"
+                            },
+                            ExpressionAttributeValues: {
+                                ":cid": chatID
+                            },
+                            ScanIndexForward: false, // lấy mới nhất trước
+                            Limit: 10
+                        };
+                        const firstResult = await docClient.query(firstParams).promise();
+                        let listChat = firstResult.Items;
                         // ghép thông tin của các member
                         listChat = await Promise.all(listChat.map(async (message) => {
                             if(message.replyMessageID) {
@@ -515,11 +508,54 @@ class ChatService {
                             status: "OK",
                             listChat: listChat
                         });
+                    } else {
+                        const firstParams = {
+                            TableName: MESSAGE_TABLE,
+                            IndexName: "chatID-time-index",
+                            KeyConditionExpression: "#chatID = :cid",
+                            ExpressionAttributeNames: {
+                                "#chatID": "chatID"
+                            },
+                            ExpressionAttributeValues: {
+                                ":cid": chatID
+                            },
+                            ScanIndexForward: false, // lấy mới nhất trước
+                            Limit: skipItem
+                        };
+                        const firstResult = await docClient.query(firstParams).promise();
+                        const skipKey = firstResult.LastEvaluatedKey;
+                        const secondParams = {
+                            ...firstParams,
+                            ExclusiveStartKey: skipKey,
+                            Limit: 20
+                        };
+                        if(skipKey) {
+                            const secondResult = await docClient.query(secondParams).promise();
+                            let listChat = secondResult.Items;
+                            // ghép thông tin của các member
+                            listChat = await Promise.all(listChat.map(async (message) => {
+                                if(message.replyMessageID) {
+                                    message.replyMessageID = await MessageService.findMessageById(message.replyMessageID);
+                                    const phoneDetail = await getUserDetailByPhone(itemMemberWaitApproval);
+                                    message.replyMessageID.phoneSender = phoneDetail;
+                                }
+                                message.phoneSender = await getUserDetailByPhone(message.phoneSender);
+                                const phoneMemberReactConvert = await Promise.all(message.phoneMemberReact.map(async (memberReact) => {
+                                    return await getUserDetailByPhone(memberReact);
+                                }));
+                                message.phoneMemberReact = phoneMemberReactConvert;
+                                return message;
+                            }));
+                            return resolve({
+                                status: "OK",
+                                listChat: listChat
+                            });
+                        }
+                        return resolve({
+                            status: "OK",
+                            listChat: []
+                        });
                     }
-                    return resolve({
-                        status: "OK",
-                        listChat: []
-                    });
                 } catch (e) {
                     console.log(e);
                     reject(e)

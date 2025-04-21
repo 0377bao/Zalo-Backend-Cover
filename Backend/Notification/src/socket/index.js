@@ -631,7 +631,7 @@ const initSocket = (io) => {
               })
               return;
             }
-            if(chat.type == "public") {
+            if(chat.type == "public" || chat.phoneLeader == phoneSender) {
               const responseAddMember = await axios.post(
                 `${CHAT_SERVICE}chat/add-member/${userID}`,
                 {
@@ -677,8 +677,57 @@ const initSocket = (io) => {
                     time: newMessage.time, chatID, content: newMessage.content, phoneSender: userSender, type: newMessage.type, messageID: newMessage.messageID,
                     replyMessageID: newMessage.replyMessageID
                   });
-
+                  const targetUserAdd = users[userAdd.userID];
+                  const responseGetMessage = await axios.post(
+                    `${CHAT_SERVICE}chat/get-message-chat/${userID}`,
+                    {
+                      phoneSender,
+                      chatID,
+                      skipItem: 0
+                    },
+                    {
+                      headers: {
+                        Token: `Beare ${token}`,
+                        'Content-Type': 'application/json'
+                      }
+                    }
+                  );
+                  if(responseGetMessage.data.status == "ERR") {
+                    console.log(responseGetMessage.data.message);
+                    socket.emit("add member fail", {
+                      ...responseGetMessage.data
+                    })
+                  }
+                  chat.listMessage = responseGetMessage.data.listChat;
+                  io.to(targetUserAdd).emit("you have been added to the group chat", {
+                    chat, phoneSender: userAdd
+                  })
                 }
+              }
+            } else {
+              const responseAddMemberApproval = await axios.post(
+                `${CHAT_SERVICE}chat/add-member-approval/${userID}`,
+                {
+                  chatID, phoneSender, phoneMemberAdd
+                },
+                {
+                  headers: {
+                    Token: `Beare ${token}`,
+                    'Content-Type': 'application/json'
+                  }
+                }
+              );
+              if(responseAddMemberApproval.data.status == "ERR") {
+                console.log(responseAddMemberApproval.data.message);
+                socket.emit("add member fail", {
+                 ...responseAddMemberApproval.data
+                })
+                return;
+              } else {
+                const responseLeader = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${chat.phoneLeader}`);
+                io.to(responseLeader.data.data.userID).emit("There are member waiting to be approval", {
+                  chat, userAdd
+                })
               }
             }
           } catch (error) {
