@@ -842,7 +842,158 @@ const initSocket = (io) => {
           }
         });
         // Phê duyệt thành viên
-
+        socket.on('approval member to group chat', async ({ phoneSender, chatID, phoneApproval, userID, token }) => {
+          try {
+            if(!phoneSender) socket.emit("add member fail", {message: "phoneSender is require"});
+            if(!chatID) socket.emit("add member fail", {message: "chatID is require"});
+            if(!phoneApproval) socket.emit("add member fail", {message: "phoneApproval is require"});
+            if(!userID) socket.emit("add member fail", {message: "userID is require"});
+            if(!token) socket.emit("add member fail", {message: "token is require"});
+            const responseFindChat = await axios.get(
+              `${CHAT_SERVICE}chat/get-group-chat-byID/${chatID}`
+            );
+            const chat = responseFindChat.data.chat;
+            const responseFindUser = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${phoneApproval}`);
+            const responseFindSender = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${phoneSender}`);
+            const userApproval = responseFindUser.data.data;
+            const userSender = responseFindSender.data.data;
+            const responseApproval = await axios.post(
+              `${CHAT_SERVICE}chat/approval-member/${userID}`,
+              {
+                chatID, phoneSender, phoneApproval
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            const responseCreateMessage = await axios.post(
+              `${CHAT_SERVICE}message/create-message/${userID}`,
+              {
+                time: new Date().toISOString(), chatID,
+                content: `${userSender.name} đã phê duyệt "${userApproval.name} vào nhóm"`,
+                phoneSender, type: "notify"
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            const newMessage = responseCreateMessage.data.newMessage;
+            io.to(chatID).emit("There's an incoming message", {
+              time: newMessage.time, chatID, content: newMessage.content, phoneSender: userSender, type: newMessage.type, messageID: newMessage.messageID,
+              replyMessageID: newMessage.replyMessageID
+            });
+            const targetUserApproval = users[userApproval.userID];
+            const responseGetMessage = await axios.post(
+              `${CHAT_SERVICE}chat/get-message-chat/${userID}`,
+              {
+                phoneSender,
+                chatID,
+                skipItem: 0
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            chat.listMessage = responseGetMessage.data.listChat;
+            io.to(targetUserApproval).emit("you have been approved into the chat group", {
+              chat, phoneSender: userAdd
+            })
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
+              socket.emit("add member fail", {
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
+            } else {
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("add member fail", {
+                status: "ERR",
+                message: "Unexpected network error"
+              });
+            }
+          }
+        });
+        // Xóa thành viên
+        socket.on('delete member to group chat', async ({ phoneSender, chatID, phoneDelete, userID, token }) => {
+          try {
+            if(!phoneSender) socket.emit("add member fail", {message: "phoneSender is require"});
+            if(!chatID) socket.emit("add member fail", {message: "chatID is require"});
+            if(!phoneDelete) socket.emit("add member fail", {message: "phoneDelete is require"});
+            if(!userID) socket.emit("add member fail", {message: "userID is require"});
+            if(!token) socket.emit("add member fail", {message: "token is require"});
+            const responseFindChat = await axios.get(
+              `${CHAT_SERVICE}chat/get-group-chat-byID/${chatID}`
+            );
+            const chat = responseFindChat.data.chat;
+            const responseFindUser = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${phoneDelete}`);
+            const responseFindSender = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${phoneSender}`);
+            const userDelete = responseFindUser.data.data;
+            const userSender = responseFindSender.data.data;
+            const responseDelete = await axios.post(
+              `${CHAT_SERVICE}chat/delete-member/${userID}`,
+              {
+                chatID, phoneSender, phoneDelete
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            const responseCreateMessage = await axios.post(
+              `${CHAT_SERVICE}message/create-message/${userID}`,
+              {
+                time: new Date().toISOString(), chatID,
+                content: `${userSender.name} đã xóa "${userDelete.name} ra khỏi nhóm"`,
+                phoneSender, type: "notify"
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            const newMessage = responseCreateMessage.data.newMessage;
+            io.to(chatID).emit("There's an incoming message", {
+              time: newMessage.time, chatID, content: newMessage.content, phoneSender: userSender, type: newMessage.type, messageID: newMessage.messageID,
+              replyMessageID: newMessage.replyMessageID
+            });
+            const targetUserDelete = users[userDelete.userID];
+            io.to(targetUserDelete).emit("you have been removed from the group", {
+              chat, phoneSender: userSender
+            })
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
+              socket.emit("add member fail", {
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
+            } else {
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("add member fail", {
+                status: "ERR",
+                message: "Unexpected network error"
+              });
+            }
+          }
+        });
         socket.on('disconnect', () => {
           console.log('Socket disconnected:', socket.id);
           // Xóa user nào đang dùng socket này

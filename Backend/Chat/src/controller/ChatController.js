@@ -22,6 +22,7 @@ class ChatController {
                     member, nameChat, type, typeChat, avatar, background, createAt,
                     memberWaitApproval, updateAt, phoneLeader
                 });
+                if(response.status == "ERR") return res.status(400).json(response);
                 return res.status(200).json(response)
             }
         } catch(e) {
@@ -79,6 +80,7 @@ class ChatController {
             const response = await ChatService.updateAvatarChat({
                 chatID, avatar, phoneSender, userID
             });
+            if(response.status == "ERR") return res.status(400).json(response);
             return res.status(200).json(response)
         } catch(e) {
             console.log(e);
@@ -135,6 +137,7 @@ class ChatController {
             const response = await ChatService.updateNameChat({
                 chatID, name, phoneSender, userID
             });
+            if(response.status == "ERR") return res.status(400).json(response);
             return res.status(200).json(response)
         } catch(e) {
             console.log(e);
@@ -191,6 +194,7 @@ class ChatController {
             const response = await ChatService.updateBackgroundChat({
                 chatID, background, phoneSender, userID
             });
+            if(response.status == "ERR") return res.status(400).json(response);
             return res.status(200).json(response)
         } catch(e) {
             console.log(e);
@@ -253,6 +257,7 @@ class ChatController {
             const response = await ChatService.updateTypeChat({
                 chatID, type, phoneSender, userID
             });
+            if(response.status == "ERR") return res.status(400).json(response);
             return res.status(200).json(response)
         } catch(e) {
             console.log(e);
@@ -274,6 +279,7 @@ class ChatController {
                 })
             } else {
                 const response = await ChatService.getGroupChat(phone);
+                if(response.status == "ERR") return res.status(400).json(response);
                 return res.status(200).json(response)
             }
         } catch(e) {
@@ -296,6 +302,7 @@ class ChatController {
                 })
             } else {
                 const response = await ChatService.getGroupChatById(chatID);
+                if(response.status == "ERR") return res.status(400).json(response);
                 return res.status(200).json(response)
             }
         } catch(e) {
@@ -318,6 +325,7 @@ class ChatController {
                 })
             } else {
                 const response = await ChatService.getIdGroupChat(userId);
+                if(response.status == "ERR") return res.status(400).json(response);
                 return res.status(200).json(response)
             }
         } catch(e) {
@@ -378,6 +386,7 @@ class ChatController {
                 })
             } else {
                 const response = await ChatService.getMessageChat({id, chatID, phoneSender, skipItem});
+                if(response.status == "ERR") return res.status(400).json(response);
                 return res.status(200).json(response)
             }
         } catch(e) {
@@ -435,6 +444,7 @@ class ChatController {
             const response = await ChatService.addMemberChat({
                 chatID, phoneMemberAdd, phoneSender, userID
             });
+            if(response.status == "ERR") return res.status(400).json(response);
             return res.status(200).json(response)
         } catch(e) {
             console.log(e);
@@ -491,6 +501,7 @@ class ChatController {
             const response = await ChatService.addMemberApprovalChat({
                 chatID, phoneMemberAdd, phoneSender, userID
             });
+            if(response.status == "ERR") return res.status(400).json(response);
             return res.status(200).json(response)
         } catch(e) {
             console.log(e);
@@ -548,12 +559,77 @@ class ChatController {
             if(groupChat.chat.phoneLeader != phoneSender) {
                 return res.status(400).json({
                     status: "ERR",
-                    message: "Sender is not leader of chat"
+                    message: "You are not the group leader"
                 })
             }
             const response = await ChatService.approvalMemberChat({
                 chatID, phoneApproval, phoneSender, userID
             });
+            if(response.status == "ERR") return res.status(400).json(response);
+            return res.status(200).json(response)
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
+    // post /delete-member/:id
+    async deleteMemberChat(req, res) {
+        try {
+            const userID = req.params.id;
+            const {
+                    chatID,
+                    phoneSender,
+                    phoneDelete
+                } = req.body;
+                
+            if(!chatID) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "chatID is require"
+                })
+            }
+            if(!phoneSender) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "phoneSender is require"
+                })
+            }
+            if(!phoneDelete) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "phoneDelete is require"
+                })
+            }
+
+            const groupChat = await ChatService.getGroupChatById(chatID);
+            
+            if(groupChat.message == "Group chat not found") {
+                return res.status(404).json({
+                    status: "ERR",
+                    message: "Group chat not found"
+                })
+            }
+            
+            if(groupChat.chat.member.indexOf(phoneSender) == -1) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Sender is not a member of the group"
+                })
+            }
+            
+            if(groupChat.chat.phoneLeader != phoneSender) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "You are not the group leader"
+                })
+            }
+            const response = await ChatService.deleteMemberChat({
+                chatID, phoneDelete, phoneSender, userID
+            });
+            if(response.status == "ERR") return res.status(400).json(response);
             return res.status(200).json(response)
         } catch(e) {
             console.log(e);

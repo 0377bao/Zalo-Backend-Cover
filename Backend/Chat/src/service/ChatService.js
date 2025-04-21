@@ -805,6 +805,83 @@ class ChatService {
             }
         });
     }
+    deleteMemberChat({ chatID, phoneDelete, phoneSender, userID }) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const paramsGetChat = {
+                    TableName: CHAT_TABLE,
+                    IndexName: "chatID-index",
+                    KeyConditionExpression: "#chatID = :cid",
+                    ExpressionAttributeNames: {
+                        "#chatID": "chatID"
+                    },
+                    ExpressionAttributeValues: {
+                        ":cid": chatID
+                    },
+                };
+    
+                const result = await docClient.query(paramsGetChat).promise();
+                const chatGroup = result.Items[0];
+    
+                if (!chatGroup) {
+                    return resolve({
+                        status: "ERR",
+                        message: "Chat group not found"
+                    });
+                }
+    
+                const members = chatGroup.member || [];
+                const phoneLeader = chatGroup.phoneLeader;
+    
+                if (phoneSender !== phoneLeader) {
+                    return resolve({
+                        status: "ERR",
+                        message: "You are not the group leader"
+                    });
+                }
+    
+                if (!members.includes(phoneDelete)) {
+                    return resolve({
+                        status: "ERR",
+                        message: "PhoneDelete number not found in member list"
+                    });
+                }
+    
+                const updatedMembers = members.filter(phone => phone !== phoneDelete);
+    
+                const updateParams = {
+                    TableName: CHAT_TABLE,
+                    Key: {
+                        chatID: chatGroup.chatID,
+                        updateAt: chatGroup.updateAt
+                    },
+                    UpdateExpression: 'SET #member = :updatedMembers',
+                    ExpressionAttributeNames: {
+                        '#member': 'member'
+                    },
+                    ExpressionAttributeValues: {
+                        ':updatedMembers': updatedMembers
+                    },
+                    ReturnValues: 'ALL_NEW'
+                };
+    
+                const updateResult = await docClient.update(updateParams).promise();
+    
+                return resolve({
+                    status: "OK",
+                    message: `Deleted ${phoneDelete} from member successfully`,
+                    updatedChat: updateResult.Attributes
+                });
+    
+            } catch (error) {
+                return reject({
+                    status: "ERR",
+                    message: error.message || "Unknown error while deleting member"
+                });
+            }
+        });
+    }
+    
 }
 
 module.exports = new ChatService();
