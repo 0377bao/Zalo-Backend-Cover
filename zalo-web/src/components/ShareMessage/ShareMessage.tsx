@@ -72,7 +72,7 @@ const ShareMessage = ({ mes, onClose }: ShareMessageProps) => {
           avatar: currentUser.avatar,
           userID: currentUser.userID,
         },
-        type: "text", // Mặc định là tin nhắn văn bản
+        type: mes.type, // Mặc định là tin nhắn văn bản
         token: token!,
         replyMessageID: mes.replyMessageID?.messageID,
       };

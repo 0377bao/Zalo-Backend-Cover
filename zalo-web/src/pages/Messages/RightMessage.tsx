@@ -95,7 +95,7 @@ function RightMessage() {
   const currentUser = useSelector((state: RootState) => state.user) as UserProp;
   const token = localStorage.getItem("accessToken") || null;
   const [listMesPin, setListMesPin] = useState<MessageItem[] | undefined>([]);
-  const [typeMessage, setTypeMessage] = useState<string>("image");
+  const [isUploading, setIsUploading] = useState(false);
   const selectedMessageId = useSelector(
     (state: RootState) => state.cartMessage.selectedMessageId
   );
@@ -276,8 +276,10 @@ function RightMessage() {
   );
   const bottomRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    if (isSendMessage)
+    if (isSendMessage) {
       bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+      setIsSendMessage(false);
+    }
   }, [chatItem]);
   // khi có tin nhắn mới
   useEffect(() => {
@@ -322,6 +324,7 @@ function RightMessage() {
           })
         );
       }
+      setIsUploading(false);
     });
 
     //(Tùy chọn) Lắng nghe lỗi gửi tin nhắn
@@ -487,6 +490,16 @@ function RightMessage() {
 
   // xử lý khi gửi hình ảnh
   const handleSendImgs = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    setIsUploading(true);
+    let type;
+    if (e.target.files) {
+      const file = e.target.files[0];
+      if (file.type.startsWith("image/")) {
+        type = "image";
+      } else {
+        type = "file";
+      }
+    }
     if (!selectedMessageId || !currentUser?.userID || !token) return;
 
     const files: FileList | null = e.target.files;
@@ -536,7 +549,7 @@ function RightMessage() {
             avatar: currentUser.avatar,
             userID: currentUser.userID,
           },
-          type: typeMessage,
+          type: type,
           token: token,
         };
         socketNotification.emit("sent message", {
@@ -556,6 +569,7 @@ function RightMessage() {
 
   // xử lý khi nhấn vào nút gửi sticker
   const handleSendSticker = (stickerUrl: string) => {
+    setIsUploading(true);
     if (selectedMessageId && currentUser?.userID && token) {
       const newMessage: {
         userID?: number;
@@ -686,7 +700,7 @@ function RightMessage() {
     const container = chatContainerRef.current;
     if (!container || isLoading || !hasMore) return;
 
-    const isAtTop = container.scrollTop === 20; // Kiểm tra nếu cuộn đến đầu
+    const isAtTop = container.scrollTop === 0; // Kiểm tra nếu cuộn đến đầu
 
     if (isAtTop) {
       loadMoreMessages();
@@ -696,7 +710,7 @@ function RightMessage() {
   // hàm load thêm tin nhắn
   const loadMoreMessages = async () => {
     if (!chatContainerRef.current) return;
-
+    console.log("object");
     setIsLoading(true);
 
     const prevScrollHeight = chatContainerRef.current.scrollHeight;
@@ -1096,6 +1110,18 @@ function RightMessage() {
                                         objectFit: "cover",
                                       }}
                                     />
+                                  ) : msg.type === "file" &&
+                                    msg.content.substring(
+                                      msg.content.lastIndexOf(".") + 1
+                                    ) === "mp4" ? (
+                                    <video
+                                      controls
+                                      style={{
+                                        maxWidth: "300px",
+                                        objectFit: "cover",
+                                      }}
+                                      src={msg.content}
+                                    ></video>
                                   ) : msg.type === "file" ? (
                                     <div className="">
                                       <div className="">📄</div>
@@ -1120,6 +1146,7 @@ function RightMessage() {
                                     msg.content
                                   )}
                                 </p>
+
                                 <span className={cx("time")}>
                                   {new Date(msg.time).toLocaleTimeString(
                                     "vi-VN",
@@ -1298,6 +1325,11 @@ function RightMessage() {
                   );
                 })
             )}
+            {isUploading && (
+              <div className={cx("loading-overlay")}>
+                <div className={cx("spinner")} />
+              </div>
+            )}
             <div ref={bottomRef} />
           </div>
         </div>
@@ -1358,7 +1390,6 @@ function RightMessage() {
                     style={{ display: "none" }}
                     onChange={(e) => {
                       handleSendImgs(e);
-                      setTypeMessage("image");
                     }}
                   />
                 </div>
@@ -1376,7 +1407,6 @@ function RightMessage() {
                     style={{ display: "none" }}
                     onChange={(e) => {
                       handleSendImgs(e);
-                      setTypeMessage("file");
                     }}
                   />
                 </div>
