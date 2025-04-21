@@ -22,5 +22,6 @@ router.post("/approval-member/:id", authUser, ChatController.approvalMemberChat)
 router.post("/delete-member/:id", authUser, ChatController.deleteMemberChat)
 router.post("/leave-chat/:id", authUser, ChatController.leaveChat)
 router.post("/switch-leader/:id", authUser, ChatController.switchLeader)
+router.post("/delete-chat/:id", authUser, ChatController.deleteChat)
 
 module.exports = router;

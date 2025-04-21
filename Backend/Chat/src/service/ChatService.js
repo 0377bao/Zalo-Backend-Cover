@@ -985,6 +985,46 @@ class ChatService {
             }
         });
     }
+    deleteChat({ chatID, phoneSender, userID }) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const paramsGetChat = {
+                    TableName: CHAT_TABLE,
+                    IndexName: "chatID-index",
+                    KeyConditionExpression: "#chatID = :cid",
+                    ExpressionAttributeNames: {
+                        "#chatID": "chatID"
+                    },
+                    ExpressionAttributeValues: {
+                        ":cid": chatID
+                    }
+                };
+    
+                const result = await docClient.query(paramsGetChat).promise();
+                const chat = result.Items[0];
+    
+                const paramsDelete = {
+                    TableName: CHAT_TABLE,
+                    Key: {
+                        chatID: chat.chatID,
+                        updateAt: chat.updateAt
+                    }
+                };
+    
+                await docClient.delete(paramsDelete).promise(); 
+    
+                return resolve({
+                    status: "OK",
+                    message: `Chat ${chatID} has been deleted successfully`
+                });
+            } catch (error) {
+                return reject({
+                    status: "ERR",
+                    message: error.message || "Unknown error while deleting member"
+                });
+            }
+        });
+    }
     
 }
 
