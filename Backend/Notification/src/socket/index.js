@@ -1007,6 +1007,20 @@ const initSocket = (io) => {
             const chat = responseFindChat.data.chat;
             const responseFindSender = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${phoneSender}`);
             const userSender = responseFindSender.data.data;
+            const responseCreateMessage = await axios.post(
+              `${CHAT_SERVICE}message/create-message/${userID}`,
+              {
+                time: new Date().toISOString(), chatID,
+                content: `${userSender.name} đã rời khỏi nhóm`,
+                phoneSender, type: "notify"
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
             const responseLeave = await axios.post(
               `${CHAT_SERVICE}chat/leave-chat/${userID}`,
               {
@@ -1019,20 +1033,7 @@ const initSocket = (io) => {
                 }
               }
             );
-            const responseCreateMessage = await axios.post(
-              `${CHAT_SERVICE}message/create-message/${userID}`,
-              {
-                time: new Date().toISOString(), chatID,
-                content: `${userSender.name} đã xóa rời khỏi nhóm`,
-                phoneSender, type: "notify"
-              },
-              {
-                headers: {
-                  Token: `Beare ${token}`,
-                  'Content-Type': 'application/json'
-                }
-              }
-            );
+            
             const newMessage = responseCreateMessage.data.newMessage;
             io.to(chatID).emit("There's an incoming message", {
               time: newMessage.time, chatID, content: newMessage.content, phoneSender: userSender, type: newMessage.type, messageID: newMessage.messageID,
