@@ -13,6 +13,7 @@ import {
 } from "../../redux/slice/ChatReducer";
 import store from "../../redux/store";
 import { getAllRequestAddFriend } from "../initNotification/initNotification";
+import { addMemberWatingAprove } from "../../redux/slice/FriendReducer";
 
 // getListChat
 export const getListChatUser = async (phone, dispatch) => {
@@ -65,6 +66,9 @@ export const getListChatUser = async (phone, dispatch) => {
             nameChat: friend?.nameChat,
             member: friend?.member,
             background: friend?.background,
+            phoneLeader: friend?.phoneLeader,
+            type: friend?.type,
+            memberWaitApproval: friend?.memberWaitApproval,
           };
         })
         .sort((a, b) => {
@@ -128,7 +132,6 @@ export const socketListener = (socket, user, dispatch) => {
   });
 
   socket.on("you have joined the group", async ({ chat }) => {
-    console.log("member chat", chat.member);
     socket.emit("register", user.userID);
     await getListChatUser(user.phone, dispatch);
   });
@@ -141,6 +144,24 @@ export const socketListener = (socket, user, dispatch) => {
     console.log("🖼 Avatar nhóm đã cập nhật:", chatID);
 
     // Cập nhật lại danh sách chat
+    await getListChatUser(user.phone, dispatch);
+  });
+
+  socket.on("you have been added to the group chat", async (message) => {
+    socket.emit("register", user.userID);
+    await getListChatUser(user.phone, dispatch);
+  });
+
+  socket.on(
+    "There are member waiting to be approval",
+    async ({ chat, userAdd }) => {
+      // gọi reducer add friend member
+      await getListChatUser(user.phone, dispatch);
+    }
+  );
+
+  socket.on("you have been removed from the group", async () => {
+    console.log("-----nghe chat ngoài---------");
     await getListChatUser(user.phone, dispatch);
   });
 };

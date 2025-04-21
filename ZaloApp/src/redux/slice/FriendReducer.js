@@ -29,14 +29,6 @@ export const FriendReducer = createSlice({
         ),
       };
     },
-    removeReceive: (state, action) => {
-      state.value = {
-        ...state.value,
-        receiveList: state.value.receiveList.filter(
-          (receive) => receive.requestId != action.payload
-        ),
-      };
-    },
   },
 });
 

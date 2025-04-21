@@ -19,9 +19,9 @@ import axios from "axios";
 import { BASE_URL } from "../../utilities/axios";
 import { getListChatUser } from "../../configs";
 
-function MenuItem({ title, color = "#000" }) {
+function MenuItem({ title, color = "#000", onPress }) {
   return (
-    <TouchableOpacity style={styles.menuItem}>
+    <TouchableOpacity style={styles.menuItem} onPress={onPress}>
       <Text style={[styles.menuText, { color }]}>{title}</Text>
     </TouchableOpacity>
   );
@@ -110,7 +110,7 @@ export default function GroupSettingsScreen({ navigation, route }) {
             phoneSender: userParsed.phone,
           });
           setChooseAvatar(response.data.imageUrl);
-          console.log("Image uploaded successfully:", response.data);
+          //console.log("Image uploaded successfully:", response.data);
           // await getListChatUser(user.phone, dispatch);
         }
       } catch (error) {
@@ -161,10 +161,10 @@ export default function GroupSettingsScreen({ navigation, route }) {
     }
   };
 
-  useEffect(() => {
-    console.log("Avatar item nhận được:", item?.avatar);
-    console.log("Avatar chọn mới:", chooseAvatar);
-  }, [chooseAvatar]);
+  // useEffect(() => {
+  //   console.log("Avatar item nhận được:", item?.avatar);
+  //   console.log("Avatar chọn mới:", chooseAvatar);
+  // }, [chooseAvatar]);
 
   return (
     <View style={styles.container}>
@@ -238,7 +238,14 @@ export default function GroupSettingsScreen({ navigation, route }) {
           {/* <MenuItem title="Tin nhắn đã ghim" /> */}
           {/* <MenuItem title="Bình chọn" /> */}
           {/* <MenuItem title="Cài đặt nhóm" /> */}
-          <MenuItem title="Xem thành viên (4)" />
+          <MenuItem
+            title="Xem thành viên (4)"
+            onPress={() =>
+              navigation.navigate("ListMember", {
+                item,
+              })
+            }
+          />
           <MenuItem title="Phê duyệt thành viên mới" />
         </View>
 

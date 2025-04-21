@@ -77,6 +77,7 @@ const ChatScreen = ({ route, navigation }) => {
   const flatListRef = useRef(null);
   const [newMessage, setNewMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const chatList = useSelector((state) => state.chatSlice.chatList);
   const [messages, setMessages] = useState(
     item?.listMessage ? [...item.listMessage].reverse() : []
   );
@@ -95,6 +96,11 @@ const ChatScreen = ({ route, navigation }) => {
       flatListRef.current.scrollToEnd({ animated: true });
     }
   };
+
+  // useEffect(() => {
+  //   const chatItem = chatList.find(itemChat => itemChat.chatID == item.chatID)
+  //   setMessages()
+  // }, [])
 
   // Lấy dữ liệu người dùng từ Redux
   const dispatch = useDispatch();
@@ -215,9 +221,17 @@ const ChatScreen = ({ route, navigation }) => {
     });
 
     socket.on("background chat has been updated", ({ chat }) => {
-      console.log("chat update", chat);
       setBackgroundChat(chat.background);
     });
+
+    socket.on(
+      "you have been removed from the group",
+      async ({ chat, phoneSender }) => {
+        console.log("nghe sự kiện bên trong", chat);
+        await getListChatUser(user.phone, dispatch);
+      }
+    );
+
     // return () => {
     //   socket.off("There's an incoming message");
     //   socket.off("Message has been unpinned");

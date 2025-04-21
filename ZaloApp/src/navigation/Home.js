@@ -42,6 +42,7 @@ import {
   BaseProfile,
   RequestFriendOnChat,
   GroupSettingsScreen,
+  ListMember,
 } from "../screens";
 
 // Tab
@@ -133,12 +134,13 @@ const Home = () => {
           }}
         />
         <Stack.Screen
-        name="GroupSettingsScreen"
-        component={GroupSettingsScreen}
-        // options={{
-        //   animation: "slide_from_bottom",
-        // }}
-      />
+          name="GroupSettingsScreen"
+          component={GroupSettingsScreen}
+          // options={{
+          //   animation: "slide_from_bottom",
+          // }}
+        />
+        <Stack.Screen name="ListMember" component={ListMember} />
       </Stack.Navigator>
     </NavigationContainer>
   );
