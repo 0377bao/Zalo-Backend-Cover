@@ -173,7 +173,6 @@ const CreateGroup = ({ onClose, chat }: CreateGroupProps) => {
       user?.phone,
       ...selectedFriends.map((friend) => friend.phone),
     ];
-    const phoneLeader = user?.phone;
     try {
       console.log("member", addMember);
       console.log("chatID", chat.chatID);

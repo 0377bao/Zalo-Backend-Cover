@@ -153,6 +153,22 @@ function Sidebar() {
     dispatch(setNotification(false));
     dispatch(setNotificationRequest(!notificationRequest));
   });
+  socketNotification.on("you have been added to the group chat", (data) => {
+    console.log("Bạn đã được thêm vào nhóm chat:", data.chat);
+    let newChatGr: ChatItem = {
+      ...data.chat,
+      isHidden: false,
+      listMessage: data.chat.listMessage,
+      isPin: false,
+      timeJoinChat: new Date().toISOString(),
+      timeLastRead: new Date().toISOString(),
+      phone: user?.phone,
+      listMessagePin: [],
+    };
+
+    socketNotification.emit("register", user?.userID);
+    dispatch(addChat(newChatGr)); // thêm nhóm chat vào redux
+  });
 
   socketNotification.on("you have joined the group", ({ chat }) => {
     console.log("Bạn đã được thêm vào nhóm:", chat.nameChat);
