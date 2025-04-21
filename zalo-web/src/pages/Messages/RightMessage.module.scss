@@ -546,7 +546,9 @@ button {
       margin: 0;
       word-break: break-word;
       flex-grow: 1;
+      
     }
+    
 
     .time {
       font-size: 11px;
@@ -597,6 +599,7 @@ button {
     font-size: 12px;
     min-width: 40px;
   }
+ 
 
   /* Hiển thị dấu ba chấm khi hover vào bubble */
   &:hover .reaction,

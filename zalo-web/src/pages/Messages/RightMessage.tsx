@@ -95,6 +95,7 @@ function RightMessage() {
   const currentUser = useSelector((state: RootState) => state.user) as UserProp;
   const token = localStorage.getItem("accessToken") || null;
   const [listMesPin, setListMesPin] = useState<MessageItem[] | undefined>([]);
+  const [typeMessage, setTypeMessage] = useState<string>("image");
   const selectedMessageId = useSelector(
     (state: RootState) => state.cartMessage.selectedMessageId
   );
@@ -137,6 +138,7 @@ function RightMessage() {
   const [showStickerPicker, setShowStickerPicker] = useState<boolean>(false);
   const [activeTabSticker, setActiveTabSticker] = useState<number>(0);
   const [showModalForward, setShowModalForward] = useState<string | null>(null);
+  const [isSendMessage, setIsSendMessage] = useState(true);
 
   // lấy thêm tin nhắn khi cuộn
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
@@ -274,7 +276,8 @@ function RightMessage() {
   );
   const bottomRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (isSendMessage)
+      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatItem]);
   // khi có tin nhắn mới
   useEffect(() => {
@@ -479,6 +482,7 @@ function RightMessage() {
       setMessageText("");
       setShowReply(null); // Đặt lại showReply về null sau khi gửi tin nhắn
     }
+    setIsSendMessage(true);
   };
 
   // xử lý khi gửi hình ảnh
@@ -532,13 +536,14 @@ function RightMessage() {
             avatar: currentUser.avatar,
             userID: currentUser.userID,
           },
-          type: "image",
+          type: typeMessage,
           token: token,
         };
         socketNotification.emit("sent message", {
           ...newMessage,
           phoneSender: newMessage.phoneSender.phone,
         });
+        console.log("files", newMessage);
       } catch (err) {
         console.error("Upload thất bại", err);
       }
@@ -546,6 +551,7 @@ function RightMessage() {
 
     // Reset input để cho phép upload lại file giống
     e.target.value = "";
+    setIsSendMessage(true);
   };
 
   // xử lý khi nhấn vào nút gửi sticker
@@ -584,6 +590,7 @@ function RightMessage() {
       });
       setShowStickerPicker(false);
     }
+    setIsSendMessage(true);
   };
 
   // ghim tin nhắn
@@ -943,9 +950,15 @@ function RightMessage() {
                           <p className={cx("pin-preview")}>
                             {msg.phoneSender.name}:{" "}
                             {msg.type === "image" ? (
-                              <img src={msg.content} width={50} />
+                              <img
+                                src={msg.content}
+                                width={50}
+                                alt="Hình ảnh gửi"
+                              />
+                            ) : msg.type === "text" ? (
+                              <div className="text-message">{msg.content}</div>
                             ) : (
-                              msg.content
+                              ""
                             )}
                           </p>
                         </div>
@@ -1083,6 +1096,26 @@ function RightMessage() {
                                         objectFit: "cover",
                                       }}
                                     />
+                                  ) : msg.type === "file" ? (
+                                    <div className="">
+                                      <div className="">📄</div>
+                                      <div className="">
+                                        <div className="">
+                                          {msg.content.substring(
+                                            msg.content.lastIndexOf("-") + 1
+                                          )}
+                                        </div>
+                                        <div className="file-size">1.5 MB</div>
+                                        <a
+                                          href={msg.content}
+                                          download
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                        >
+                                          Tải xuống
+                                        </a>
+                                      </div>
+                                    </div>
                                   ) : (
                                     msg.content
                                   )}
@@ -1313,26 +1346,41 @@ function RightMessage() {
               )}
 
               {/* image */}
-              <label htmlFor="file-input">
+
+              <label htmlFor="image-input">
                 <div className={cx("icon")}>
                   <IconWrapper icon={IoImageOutline} size={20} color="#000" />
                   <input
-                    id="file-input"
+                    id="image-input"
                     type="file"
                     accept="image/*"
                     multiple
                     style={{ display: "none" }}
                     onChange={(e) => {
                       handleSendImgs(e);
+                      setTypeMessage("image");
                     }}
                   />
                 </div>
               </label>
 
               {/* file */}
-              <div className={cx("icon")}>
-                <IconWrapper icon={SlPaperClip} size={20} color="#000" />
-              </div>
+              <label htmlFor="file-input">
+                <div className={cx("icon")}>
+                  <IconWrapper icon={SlPaperClip} size={20} color="#000" />
+                  <input
+                    id="file-input"
+                    type="file"
+                    accept="*"
+                    multiple
+                    style={{ display: "none" }}
+                    onChange={(e) => {
+                      handleSendImgs(e);
+                      setTypeMessage("file");
+                    }}
+                  />
+                </div>
+              </label>
               <div className={cx("icon")}>
                 <IconWrapper icon={FaRegAddressCard} size={20} color="#000" />
               </div>
