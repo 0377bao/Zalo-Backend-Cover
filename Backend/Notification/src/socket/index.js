@@ -442,20 +442,20 @@ const initSocket = (io) => {
         // Tạo group
         socket.on('create group', async ({member, phoneLeader, avatar, nameChat}) => {
           try {
-            if(!nameChat) {
-              const membersDetail = [];
-              for (const memberItem of member) {
-                const responseSender = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${memberItem}`);
-                
-                if (responseSender.data.status === "ERR") {
-                  socket.emit("create group fail", {
-                    message: `Không tìm thấy người dùng với số điện thoại: ${memberItem}`,
-                  });
-                  return;
-                }
-  
-                membersDetail.push(responseSender.data.data);
+            const membersDetail = [];
+            for (const memberItem of member) {
+              const responseSender = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${memberItem}`);
+              
+              if (responseSender.data.status === "ERR") {
+                socket.emit("create group fail", {
+                  message: `Không tìm thấy người dùng với số điện thoại: ${memberItem}`,
+                });
+                return;
               }
+
+              membersDetail.push(responseSender.data.data);
+            }
+            if(!nameChat) {
               nameChat = membersDetail.map(item => item.name).join(" ,");
             }
             const dataGroupChat = await axios.post(`${CHAT_SERVICE}chat/create-group-chat`, {
