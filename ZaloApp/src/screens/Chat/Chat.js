@@ -216,7 +216,7 @@ const ChatScreen = ({ route, navigation }) => {
     //   socket.off("Message has been unpinned");
     //   socket.off("Has message been pined");
     // };
-  }, [item.chatID]);
+  }, [socket, item.chatID]);
 
   // Khi màn hình Chat được focus, reset unread của chatID hiện tại
   useEffect(() => {
@@ -504,10 +504,8 @@ const ChatScreen = ({ route, navigation }) => {
 
   useEffect(() => {
     if (arrMessagePinRedux.length == 0) {
-      if(messages.length > 0) {
-        const messagePin = messages.filter(
-          (item) => item.isPinned == true
-        );
+      if (messages.length > 0) {
+        const messagePin = messages.filter((item) => item.isPinned == true);
         dispatch(initListMessagePin(messagePin.slice(0, 3)));
       }
     }
@@ -789,7 +787,7 @@ const ChatScreen = ({ route, navigation }) => {
 
     const media = await MediaLibrary.getAssetsAsync({
       mediaType: ["photo", "video"],
-      first: 500,
+      first: 21,
       sortBy: MediaLibrary.SortBy.creationTime,
     });
 
@@ -1403,7 +1401,6 @@ const ChatScreen = ({ route, navigation }) => {
             }
             // console.log("MSG:", messageReactors);
             return msg;
-            
           })
         );
         setLocalReactions((prevReactions) => {
@@ -1469,7 +1466,8 @@ const ChatScreen = ({ route, navigation }) => {
   }, []);
 
   // State để theo dõi tin nhắn đang hiển thị modal
-  const [selectedMessageForReaction, setSelectedMessageForReaction] = useState(null);
+  const [selectedMessageForReaction, setSelectedMessageForReaction] =
+    useState(null);
   // Thu hồi emoji
   const handleUnreactMessage = (messageID) => {
     if (!socket || !user || !selectedMessageForReaction) return;
@@ -1483,29 +1481,32 @@ const ChatScreen = ({ route, navigation }) => {
     });
 
     setMessages((prevMessages) =>
-      prevMessages.map((msg) =>
-        msg.messageID === messageID
-          ? {
-              ...msg,
-    
-              // Kiểm tra nếu còn người khác thả cảm xúc thì giữ hasReacted là true
-              hasReacted: msg.reactions
-                ? msg.reactions.filter((r) => r.userID !== user.userID).length > 0
-                : false,
-    
-              // Cập nhật lại mảng reactions bằng cách loại bỏ người dùng hiện tại
-              reactions: msg.reactions
-                ? msg.reactions.filter((r) => r.userID !== user.userID)
-                : [],
-    
-              // Nếu vẫn còn người khác thả tim thì giữ icon trái tim, ngược lại xoá icon
-              reaction:
-                msg.reactions &&
-                msg.reactions.filter((r) => r.userID !== user.userID).length > 0
-                  ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
-                  : null,
-            }
-          : msg // Nếu không đúng messageID thì giữ nguyên
+      prevMessages.map(
+        (msg) =>
+          msg.messageID === messageID
+            ? {
+                ...msg,
+
+                // Kiểm tra nếu còn người khác thả cảm xúc thì giữ hasReacted là true
+                hasReacted: msg.reactions
+                  ? msg.reactions.filter((r) => r.userID !== user.userID)
+                      .length > 0
+                  : false,
+
+                // Cập nhật lại mảng reactions bằng cách loại bỏ người dùng hiện tại
+                reactions: msg.reactions
+                  ? msg.reactions.filter((r) => r.userID !== user.userID)
+                  : [],
+
+                // Nếu vẫn còn người khác thả tim thì giữ icon trái tim, ngược lại xoá icon
+                reaction:
+                  msg.reactions &&
+                  msg.reactions.filter((r) => r.userID !== user.userID).length >
+                    0
+                    ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
+                    : null,
+              }
+            : msg // Nếu không đúng messageID thì giữ nguyên
       )
     );
     setReactorsModalVisible(false);
@@ -1527,18 +1528,25 @@ const ChatScreen = ({ route, navigation }) => {
                   ...msg,
                   hasReacted: message.phoneMemberReact?.length > 0,
                   reactions: message.phoneMemberReact || [],
-                  reaction: message.phoneMemberReact?.length > 0
-                    ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
-                    : null,
+                  reaction:
+                    message.phoneMemberReact?.length > 0
+                      ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
+                      : null,
                 }
               : msg
           )
         );
 
         // Directly update messageReactors if the modal is open for this message
-        if (reactorsModalVisible && selectedMessageForReaction?.messageID === message.messageID) {
+        if (
+          reactorsModalVisible &&
+          selectedMessageForReaction?.messageID === message.messageID
+        ) {
           setMessageReactors(message.phoneMemberReact || []);
-          console.log("Updated messageReactors (on unreact):", message.phoneMemberReact);
+          console.log(
+            "Updated messageReactors (on unreact):",
+            message.phoneMemberReact
+          );
         }
       } else {
         console.warn("RECEIVED invalid unreact event payload:", { message });
@@ -2194,12 +2202,13 @@ const ChatScreen = ({ route, navigation }) => {
                   color="white"
                   // () => navigation.goBack()
                   onPress={() => {
-                    {item?.typeChat === "group"
-                      ? navigation.reset({
-                          index: 0,
-                          routes: [{ name: "Tab" }],
-                      })
-                      : navigation.goBack()
+                    {
+                      item?.typeChat === "group"
+                        ? navigation.reset({
+                            index: 0,
+                            routes: [{ name: "Tab" }],
+                          })
+                        : navigation.goBack();
                     }
                   }}
                 />
@@ -2216,8 +2225,8 @@ const ChatScreen = ({ route, navigation }) => {
                     }}
                   >
                     {item?.typeChat === "group"
-                    ? item?.nameChat || "Nhóm Zalo"
-                    : item?.name || "Người dùng Zalo"}
+                      ? item?.nameChat || "Nhóm Zalo"
+                      : item?.name || "Người dùng Zalo"}
                   </Text>
                 </TouchableOpacity>
                 {/* Status when add user */}
@@ -2230,10 +2239,11 @@ const ChatScreen = ({ route, navigation }) => {
                   }}
                 >
                   <Text style={{ color: "#fff", fontSize: 12 }}>
-                  {item?.typeChat === "group"
-                    ? `${member != null ? member.length : item.member.length} thành viên` :
-                      "Đang hoạt động"
-                  }
+                    {item?.typeChat === "group"
+                      ? `${
+                          member != null ? member.length : item.member.length
+                        } thành viên`
+                      : "Đang hoạt động"}
                   </Text>
                 </View>
               </View>
@@ -2249,7 +2259,15 @@ const ChatScreen = ({ route, navigation }) => {
               <TouchableOpacity>
                 <Feather name="video" size={24} color="white" />
               </TouchableOpacity>
-              <TouchableOpacity>
+              <TouchableOpacity
+              onPress={() => {
+                {item.typeChat === "group"
+                // Setting chat nhóm
+                ? navigation.navigate("GroupSettingsScreen", { item: item, member: member })
+                // Setting chat đơn
+                : navigation.navigate("", { item: item });
+              }}}
+              >
                 <Feather name="list" size={24} color="white" />
               </TouchableOpacity>
             </View>
@@ -2353,7 +2371,11 @@ const ChatScreen = ({ route, navigation }) => {
                   {/* Image Top */}
                   <View style={{ width: "100%", height: 100 }}>
                     <Image
-                      source={item.coverImage || {uri: "https://th.bing.com/th/id/OIP.Cdm86CJYnCUROjPy9iXs1AHaE8?rs=1&pid=ImgDetMain"}}
+                      source={
+                        item.coverImage || {
+                          uri: "https://th.bing.com/th/id/OIP.Cdm86CJYnCUROjPy9iXs1AHaE8?rs=1&pid=ImgDetMain",
+                        }
+                      }
                       style={styles.defaultImage}
                     />
                   </View>
@@ -2375,7 +2397,10 @@ const ChatScreen = ({ route, navigation }) => {
                       }}
                     >
                       <Image
-                        source={item.image || require("../../../assets/img/Profile/Default profile.jpg")}
+                        source={
+                          item.image ||
+                          require("../../../assets/img/Profile/Default profile.jpg")
+                        }
                         style={{ width: 40, height: 40, borderRadius: 50 }}
                       />
                     </TouchableOpacity>
@@ -2384,9 +2409,9 @@ const ChatScreen = ({ route, navigation }) => {
                     <View style={{ width: "65%", height: "100%" }}>
                       <Text style={styles.userName}>
                         {item?.typeChat === "group"
-                        ? item?.nameChat || "Nhóm Zalo"
-                        : item?.name || "Người dùng Zalo"}
-                    </Text>
+                          ? item?.nameChat || "Nhóm Zalo"
+                          : item?.name || "Người dùng Zalo"}
+                      </Text>
                       <Text style={styles.subMessage}>
                         Let start this conversations with great stories!
                       </Text>
@@ -3506,145 +3531,151 @@ const ChatScreen = ({ route, navigation }) => {
 
         {reactorsModalVisible && selectedMessageForReaction && (
           <Modal
-          transparent
-          visible={reactorsModalVisible}
-          animationType="slide"
-          onRequestClose={() => setReactorsModalVisible(false)}
-        >
-          <View
-            style={{
-              flex: 1,
-              justifyContent: "flex-end",
-              backgroundColor: "rgba(0, 0, 0, 0.5)",
-            }}
+            transparent
+            visible={reactorsModalVisible}
+            animationType="slide"
+            onRequestClose={() => setReactorsModalVisible(false)}
           >
             <View
               style={{
-                backgroundColor: "white",
-                padding: 16,
-                borderTopLeftRadius: 10,
-                borderTopRightRadius: 10,
-                width: "100%",
+                flex: 1,
+                justifyContent: "flex-end",
+                backgroundColor: "rgba(0, 0, 0, 0.5)",
               }}
             >
-              <Text
+              <View
                 style={{
-                  fontSize: 18,
-                  fontWeight: "bold",
-                  marginBottom: 12,
-                  textAlign: "center",
+                  backgroundColor: "white",
+                  padding: 16,
+                  borderTopLeftRadius: 10,
+                  borderTopRightRadius: 10,
+                  width: "100%",
                 }}
               >
-                Đã thả tim
-              </Text>
+                <Text
+                  style={{
+                    fontSize: 18,
+                    fontWeight: "bold",
+                    marginBottom: 12,
+                    textAlign: "center",
+                  }}
+                >
+                  Đã thả tim
+                </Text>
 
-              {messageReactors.length > 0 ? (
-                <FlatList
-                  data={messageReactors}
-                  keyExtractor={(item, index) => item.userID?.toString() || index.toString()}
-                  renderItem={({ item }) => (
-                    <View
-                      style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        paddingVertical: 8,
-                        width: "100%",
-                        justifyContent: "space-between",
-                      }}
-                    >
+                {messageReactors.length > 0 ? (
+                  <FlatList
+                    data={messageReactors}
+                    keyExtractor={(item, index) =>
+                      item.userID?.toString() || index.toString()
+                    }
+                    renderItem={({ item }) => (
                       <View
-                        style={{ flexDirection: "row", alignItems: "center" }}
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          paddingVertical: 8,
+                          width: "100%",
+                          justifyContent: "space-between",
+                        }}
                       >
                         <View
-                          style={{
-                            width: 30,
-
-                            height: 30,
-
-                            borderRadius: 15,
-
-                            overflow: "hidden",
-
-                            marginRight: 12,
-
-                            justifyContent: "center",
-
-                            alignItems: "center",
-
-                            backgroundColor: "#f0f0f0",
-                          }}
+                          style={{ flexDirection: "row", alignItems: "center" }}
                         >
-                          {item.avatar ? (
-                            <Image
-                              source={{ uri: item.avatar }}
-                              style={{ width: 30, height: 30 }}
-                            />
-                          ) : (
-                            <Text
-                              style={{
-                                fontSize: 12,
-                                fontWeight: "bold",
-                                color: "#333",
-                              }}
-                            >
-                              {item.name
-                                ? item.name.charAt(0).toUpperCase()
-                                : ""}
-                            </Text>
-                          )}
+                          <View
+                            style={{
+                              width: 30,
+
+                              height: 30,
+
+                              borderRadius: 15,
+
+                              overflow: "hidden",
+
+                              marginRight: 12,
+
+                              justifyContent: "center",
+
+                              alignItems: "center",
+
+                              backgroundColor: "#f0f0f0",
+                            }}
+                          >
+                            {item.avatar ? (
+                              <Image
+                                source={{ uri: item.avatar }}
+                                style={{ width: 30, height: 30 }}
+                              />
+                            ) : (
+                              <Text
+                                style={{
+                                  fontSize: 12,
+                                  fontWeight: "bold",
+                                  color: "#333",
+                                }}
+                              >
+                                {item.name
+                                  ? item.name.charAt(0).toUpperCase()
+                                  : ""}
+                              </Text>
+                            )}
+                          </View>
+
+                          <Text style={{ fontSize: 16 }}>{item.name}</Text>
                         </View>
 
-                        <Text style={{ fontSize: 16 }}>{item.name}</Text>
-                      </View>
-
-                      <View>
-                        {item.userID === user.userID && (
-                          <TouchableOpacity
-                            onPress={() =>
-                              handleUnreactMessage(
-                                selectedMessageForReaction?.messageID
-                              )
-                            }
-                          >
-
-                            <Text
-                              style={{
-                                color: "red",
-                                fontWeight: "bold",
-                                fontSize: 16,
-                              }}
+                        <View>
+                          {item.userID === user.userID && (
+                            <TouchableOpacity
+                              onPress={() =>
+                                handleUnreactMessage(
+                                  selectedMessageForReaction?.messageID
+                                )
+                              }
                             >
-                              X
-                            </Text>
-                          </TouchableOpacity>
-                        )}
+                              <Text
+                                style={{
+                                  color: "red",
+                                  fontWeight: "bold",
+                                  fontSize: 16,
+                                }}
+                              >
+                                X
+                              </Text>
+                            </TouchableOpacity>
+                          )}
+                        </View>
                       </View>
-                    </View>
-                  )}
-                />
-              ) : (
-                <Text
-                  style={{ textAlign: "center", color: "#777", marginTop: 10 }}
-                >
-                  Chưa có ai thả tim tin nhắn này.
-                </Text>
-              )}
+                    )}
+                  />
+                ) : (
+                  <Text
+                    style={{
+                      textAlign: "center",
+                      color: "#777",
+                      marginTop: 10,
+                    }}
+                  >
+                    Chưa có ai thả tim tin nhắn này.
+                  </Text>
+                )}
 
-              <TouchableOpacity
-                onPress={() => setReactorsModalVisible(false)}
-                style={{
-                  marginTop: 15,
-                  alignItems: "center",
-                  paddingVertical: 10,
-                }}
-              >
-                <Text style={{ color: "blue", fontWeight: "bold" }}>Đóng</Text>
-              </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setReactorsModalVisible(false)}
+                  style={{
+                    marginTop: 15,
+                    alignItems: "center",
+                    paddingVertical: 10,
+                  }}
+                >
+                  <Text style={{ color: "blue", fontWeight: "bold" }}>
+                    Đóng
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
-        </Modal>
+          </Modal>
         )}
-        
 
         <StatusBar style="auto" />
       </KeyboardAvoidingView>

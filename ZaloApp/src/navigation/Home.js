@@ -41,6 +41,7 @@ import {
   ChangePassword,
   BaseProfile,
   RequestFriendOnChat,
+  GroupSettingsScreen,
 } from "../screens";
 
 // Tab
@@ -131,6 +132,13 @@ const Home = () => {
             animation: "slide_from_bottom",
           }}
         />
+        <Stack.Screen
+        name="GroupSettingsScreen"
+        component={GroupSettingsScreen}
+        // options={{
+        //   animation: "slide_from_bottom",
+        // }}
+      />
       </Stack.Navigator>
     </NavigationContainer>
   );

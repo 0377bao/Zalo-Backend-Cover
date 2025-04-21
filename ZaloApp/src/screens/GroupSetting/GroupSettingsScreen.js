@@ -1,0 +1,202 @@
+import React, {useState} from 'react';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Switch, Platform } from 'react-native';
+import AntDesign from 'react-native-vector-icons/AntDesign';
+import * as ImagePicker from "expo-image-picker";
+
+function MenuItem({ title, color = '#000' }) {
+  return (
+    <TouchableOpacity style={styles.menuItem}>
+      <Text style={[styles.menuText, { color }]}>{title}</Text>
+    </TouchableOpacity>
+  );
+}
+
+function MenuSwitch({ title }) {
+  const [value, setValue] = React.useState(false);
+  return (
+    <View style={styles.menuItem}>
+      <Text style={styles.menuText}>{title}</Text>
+      <Switch value={value} onValueChange={setValue} />
+    </View>
+  );
+}
+
+export default function GroupSettingsScreen({navigation}) {
+
+  const [chooseAvatar, setChooseAvatar] = useState(false);
+
+ const handleChooseAvatarGroup = async () => {
+     const image = await ImagePicker.launchImageLibraryAsync({
+       mediaTypes: ["images"],
+       quality: 1,
+       allowsEditing: true,
+       selectionLimit: 21,
+     });
+ 
+     if (!image.canceled) {
+       const file = {
+         uri: image.assets[0].uri,
+         name: image.assets[0].fileName || "photo.jpg",
+         type: image.assets[0].mimeType || "image/jpeg",
+       };
+       // console.log(file);
+       setChooseAvatar(file);
+     }
+   };
+
+  return (
+    <View style={styles.container}>
+      {/* Header cố định */}
+      <View
+              style={[
+                styles.header,
+                {
+                  height: Platform.OS === "ios" ? 90 : 50,
+                  alignItems: Platform.OS === "ios" ? "flex-end" : "center",
+                },
+              ]}
+            >
+              <TouchableOpacity onPress={() => navigation.goBack()}>
+                <AntDesign
+                  name="left"
+                  size={20}
+                  color="white"
+                  style={{ marginBottom: 2 }}
+                />
+              </TouchableOpacity>
+              <Text style={styles.headerText}>Tùy chọn</Text>
+            </View>
+
+      {/* Nội dung cuộn */}
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        {/* Phần tên nhóm và avatar */}
+        <TouchableOpacity style={styles.profileSection}>
+          <TouchableOpacity onPress={handleChooseAvatarGroup}>
+            <View style={styles.avatar} />
+          </TouchableOpacity>
+          <TouchableOpacity>
+            <Text style={styles.groupName}>Đặt tên nhóm ✎</Text>
+          </TouchableOpacity>
+        </TouchableOpacity>
+
+        {/* Các nút chức năng hàng đầu */}
+        <View style={styles.iconRow}>
+          <Text style={styles.icon}>🔍 Tìm tin nhắn</Text>
+          <Text style={styles.icon}>➕ Thêm thành viên</Text>
+          <Text style={styles.icon}>🎨 Đổi hình nền</Text>
+          <Text style={styles.icon}>🔕 Tắt thông báo</Text>
+        </View>
+
+        {/* Các mục menu phần 1 */}
+        <View style={styles.menu}>
+          {/* <MenuItem title="Thêm mô tả nhóm" /> */}
+          {/* <MenuItem title="Ảnh, file, link" /> */}
+          {/* <MenuItem title="Lịch nhóm" /> */}
+          {/* <MenuItem title="Tin nhắn đã ghim" /> */}
+          {/* <MenuItem title="Bình chọn" /> */}
+          {/* <MenuItem title="Cài đặt nhóm" /> */}
+          <MenuItem title="Xem thành viên (4)" />
+          <MenuItem title="Phê duyệt thành viên mới" />
+        </View>
+
+        {/* Divider */}
+        <View style={styles.divider} />
+
+        {/* Các mục menu phần 2 (ảnh mới gửi) */}
+        <View style={styles.menu}>
+          {/* <MenuSwitch title="Ghim trò chuyện" /> */}
+          {/* <MenuItem title="Thẻ phân loại\nChưa gắn thẻ" /> */}
+          {/* <MenuSwitch title="Ẩn trò chuyện" /> */}
+          {/* <MenuItem title="Cài đặt cá nhân" /> */}
+          {/* <MenuItem title="Tin nhắn tự xoá\nKhông tự xoá" /> */}
+          {/* <MenuItem title="Báo xấu" /> */}
+          <MenuItem title="Chuyển quyền trưởng nhóm" />
+          {/* <MenuItem title="Dung lượng trò chuyện" /> */}
+          {/* <MenuItem title="Xoá lịch sử trò chuyện" /> */}
+          <MenuItem title="Rời nhóm" color="red" />
+          <MenuItem title="Giải tán nhóm" color="red" />
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  header: {
+    backgroundColor: "#0099FF",
+    padding: 10,
+    paddingLeft: 15,
+    alignItems: "center",
+    justifyContent: "flex-start",
+    width: "100%",
+    gap: 12,
+    flexDirection: "row",
+  },
+  headerText: {
+    color: "white",
+    fontSize: 18,
+    fontWeight: "500",
+  },
+headerTitle: {
+  color: '#fff',
+  fontSize: 18,
+  fontWeight: 'bold',
+},
+scrollContent: {
+  padding: 16,
+  paddingBottom: 100,
+},
+profileSection: {
+  alignItems: 'center',
+  marginBottom: 20,
+},
+avatar: {
+  width: 72,
+  height: 72,
+  borderRadius: 36,
+  backgroundColor: '#eee',
+  marginBottom: 8,
+},
+groupName: {
+  fontSize: 16,
+  fontWeight: '600',
+},
+iconRow: {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  justifyContent: 'space-around',
+  marginVertical: 12,
+},
+icon: {
+  width: '45%',
+  marginVertical: 6,
+  backgroundColor: '#f1f1f1',
+  textAlign: 'center',
+  padding: 10,
+  borderRadius: 10,
+},
+menu: {
+  marginTop: 10,
+},
+menuItem: {
+  paddingVertical: 16,
+  borderBottomColor: '#eee',
+  borderBottomWidth: 1,
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+},
+menuText: {
+  fontSize: 16,
+  flex: 1,
+},
+divider: {
+  height: 20,
+},
+});

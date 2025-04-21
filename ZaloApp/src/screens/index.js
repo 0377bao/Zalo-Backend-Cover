@@ -39,6 +39,7 @@ import ChangePassword from "./ChangePassword/ChangePassword";
 import BaseProfile from "./BaseProfile/BaseProfile";
 import RequestFriendOnChat from "./Chat/RequestFriendOnChat/RequestFriendOnChat";
 import RequestFriendContact from "./Contact/RequestFriendContact/RequestFriendContact";
+import GroupSettingsScreen from "./GroupSetting/GroupSettingsScreen";
 export {
   Contact,
   RequestFriendContact,
@@ -76,4 +77,5 @@ export {
   ChangePassword,
   BaseProfile,
   RequestFriendOnChat,
+  GroupSettingsScreen,
 };

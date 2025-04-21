@@ -119,9 +119,9 @@ export const socketListener = (socket, user, dispatch) => {
     await getListChatUser(user.phone, dispatch);
   });
 
-  socket.on(`you have joined the group`, async (chat) => {
-    console.log("Nghe socket join group ngoai", chat)
-    dispatch(increaseNotify());
-    await getListChatUser(user.phone, dispatch)
-  })
+  socket.on("you have joined the group", async ({ chat }) => {
+    console.log("member chat", chat.member);
+    socket.emit("register", user.userID);
+    await getListChatUser(user.phone, dispatch);
+  });
 };
