@@ -29,7 +29,11 @@ import {
   setNotificationCancel,
   setNotificationRequest,
 } from "features/notification/notificationSlice";
-import { addChat, setMessages } from "features/cartMessage/cartMessageSlice";
+import {
+  addChat,
+  setChangeInfoGroup,
+  setMessages,
+} from "features/cartMessage/cartMessageSlice";
 
 const cx = classNames.bind(styles);
 
@@ -186,6 +190,24 @@ function Sidebar() {
 
     socketNotification.emit("register", user?.userID);
     dispatch(addChat(newChatGr)); // thêm nhóm chat vào redux
+  });
+
+  socketNotification.on("name chat has been updated", ({ chatID, chat }) => {
+    dispatch(
+      setChangeInfoGroup({
+        chatID: chatID,
+        nameChat: chat.nameChat,
+      })
+    );
+  });
+
+  socketNotification.on("avatar has been updated", ({ chatID, chat }) => {
+    dispatch(
+      setChangeInfoGroup({
+        chatID: chatID,
+        avatar: chat.avatar,
+      })
+    );
   });
 
   return (

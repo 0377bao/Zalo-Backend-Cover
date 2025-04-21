@@ -87,8 +87,6 @@ function Messages() {
         const filteredMes = chat.listMessage.filter(
           (mes) => !mes.phoneMemberDelete?.includes(user?.phone + "")
         );
-        console.log("filteredMes", filteredMes);
-        console.log("chat", chat);
         const filteredChat = {
           ...chat,
           listMessage: filteredMes, // gán lại danh sách tin nhắn đã lọc
@@ -98,7 +96,6 @@ function Messages() {
           count: chat.chatID === seletectedMessageId ? 0 : calculateCount(chat), // số tin nhắn chưa đọc
         };
       });
-      console.log("chatItem", updatedListChat.at(1));
       updatedListChat.sort((a, b) => {
         return (
           new Date(b.chatItem.listMessage.at(0)?.time + "").getTime() -
@@ -123,7 +120,6 @@ function Messages() {
     });
     return count;
   }
-  // xoa tin nhan da xoa
 
   return (
     <div className={cx("messages-container")}>

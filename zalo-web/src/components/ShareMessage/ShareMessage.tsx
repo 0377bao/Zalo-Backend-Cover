@@ -1,7 +1,12 @@
 import classNames from "classnames/bind";
 import styles from "./ShareMessage.module.scss";
 import IconWrapper from "components/icons/IconWrapper";
-import { AiOutlineClose, IoSearchOutline, TiDelete } from "../icons/icons";
+import {
+  AiOutlineClose,
+  BiSolidFileDoc,
+  IoSearchOutline,
+  TiDelete,
+} from "../icons/icons";
 import UserAvatar from "components/UserAvatar/UserAvatar";
 import { useState } from "react";
 import { ChatItem, MessageItem, UserProp } from "data/data";
@@ -210,9 +215,35 @@ const ShareMessage = ({ mes, onClose }: ShareMessageProps) => {
           </div>
 
           <div className={cx("mes-send-container")}>
-            <div className={cx("mes-preview")}>
-              <span>Chia sẻ tin nhắn</span>
-              <p>Tin nhắn cần chia sẻ</p>
+            <div className={cx("mes-preview-container")}>
+              {mes.type === "file" ? (
+                <div>
+                  <IconWrapper
+                    icon={BiSolidFileDoc}
+                    size={50}
+                    color={"#23B4E5"}
+                  />
+                </div>
+              ) : mes.type === "image" ? (
+                <img src={mes.content} alt="preview" width={40} height={40} />
+              ) : (
+                <></>
+              )}
+              <div className={cx("mes-preview")}>
+                <span>
+                  Chia sẻ{" "}
+                  {mes.type === "file"
+                    ? "file"
+                    : mes.type === "image"
+                    ? "hình ảnh"
+                    : "tin nhắn"}
+                </span>
+                {mes.type === "image" ? (
+                  <></>
+                ) : (
+                  <p className={cx("mes-content")}>{mes.content}</p>
+                )}
+              </div>
             </div>
 
             <div className={cx("mes-send")}>
