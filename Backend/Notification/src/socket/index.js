@@ -24,6 +24,11 @@ const initSocket = (io) => {
             console.error(`Error userID: ${userId} join room socket. Err: ${error}`);
           }
         });
+
+        socket.on("leave room", (chatID) => {
+          socket.leave(chatID);
+          console.log(`Socket ${socket.id} has left room ${chatID}`);
+        });
       
         // Gửi lời mời kết bạn
         socket.on('send friend request', async ({ senderID, receiverID }) => {
@@ -1033,7 +1038,7 @@ const initSocket = (io) => {
                 }
               }
             );
-            
+            socket.leave(chatID);
             const newMessage = responseCreateMessage.data.newMessage;
             io.to(chatID).emit("There's an incoming message", {
               time: newMessage.time, chatID, content: newMessage.content, phoneSender: userSender, type: newMessage.type, messageID: newMessage.messageID,
