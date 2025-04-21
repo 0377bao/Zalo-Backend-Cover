@@ -48,6 +48,7 @@ import { socketNotification } from "config/socketNotification";
 import PopupNotification from "components/Popup/PopupNotification";
 import { removeChat } from "features/cartMessage/cartMessageSlice";
 import RemoveMemberGroup from "components/RemoveMemberGroup/RemoveMemberGroup";
+import TransferLeader from "components/TransferLeader/TransferLeader";
 
 const cx = classNames.bind(styles);
 
@@ -68,7 +69,7 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
   const [showModalChangeName, setShowModalChangeName] =
     useState<boolean>(false);
   const [showMemberGroup, setShowMemberGroup] = useState<boolean>(false);
-
+  const [showTransferLeader, setShowTransferLeader] = useState<boolean>(false);
   const [showRemoveMemberGroup, setShowRemoveMemberGroup] =
     useState<boolean>(false);
 
@@ -265,6 +266,22 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
               />
               <span className={cx("slider")}></span>
             </label>
+          </div>
+          <div className={cx("view-wrapper")}>
+            <button
+              className="approval-label"
+              onClick={() => {
+                setShowTransferLeader(true);
+              }}
+            >
+              Chuyển quyền nhóm trường
+            </button>
+            {showTransferLeader && (
+              <TransferLeader
+                onClose={() => setShowTransferLeader(false)}
+                chat={message?.chatItem}
+              />
+            )}
           </div>
           <div className={cx("actions-container")}>
             <button
