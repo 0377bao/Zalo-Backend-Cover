@@ -178,6 +178,10 @@
     font-size: 13px;
     color: var(--text-secondary);
     margin: 0;
+    max-width: 600px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
@@ -342,8 +346,9 @@ button {
   position: absolute;
   background-color: #fff;
   width: 100%;
-  top: 65px;
+  top: 64px;
   z-index: 8;
+  border-bottom: 1px solid #c3c3c3;
 
   .pin-summary,
   .pin-item {
@@ -370,7 +375,7 @@ button {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 300px;
+    max-width: 550px;
   }
 
   .pin-summary-more {

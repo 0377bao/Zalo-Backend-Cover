@@ -33,7 +33,7 @@ function CartMessage() {
       activeTab === "unread" ? tempUnreadMessages : listChat
     );
   }, [listChat, tempUnreadMessages]);
-  console.log("object1", displayedMessages);
+  
   return (
     <div>
       {displayedMessages.map((chat) => (

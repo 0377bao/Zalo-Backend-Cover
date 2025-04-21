@@ -60,24 +60,12 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
     (item) => item.phone !== user?.phone
   );
 
+  // kiểm tra xem có phải trưởng nhóm không
+  const isLeader = message?.chatItem.phoneLeader === user?.phone;
+
   return (
     <div className={cx("conversation-container")}>
       <div className={cx("header")}>
-        {/* {message &&
-          message.chatItem.typeChat === "group" &&
-          showMemberGroup && (
-            <div className={cx("header-setting-group")}>
-              <button
-                onClick={() => {
-                  setShowMemberGroup(false);
-                }}
-                className={cx("icon-btn")}
-              >
-                <IconWrapper icon={SlArrowLeft} size={16} color="#000" />
-              </button>
-              <p>Thành viên nhóm</p>
-            </div>
-          )} */}
         {message &&
         message.chatItem.typeChat === "group" &&
         showSettingGroup ? (
@@ -94,7 +82,22 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
           </div>
         ) : message &&
           message.chatItem.typeChat === "group" &&
-          !showSettingGroup ? (
+          showMemberGroup ? (
+          <div className={cx("header-setting-group")}>
+            <button
+              onClick={() => {
+                setShowMemberGroup(false);
+              }}
+              className={cx("icon-btn")}
+            >
+              <IconWrapper icon={SlArrowLeft} size={16} color="#000" />
+            </button>
+            <p>Thành viên</p>
+          </div>
+        ) : message &&
+          message.chatItem.typeChat === "group" &&
+          !showSettingGroup &&
+          !showMemberGroup ? (
           <p>Thông tin nhóm</p>
         ) : (
           <p>Thông tin hội thoại</p>
@@ -112,8 +115,44 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
               <span className={cx("slider")}></span>
             </label>
           </div>
-          <div className={cx("view-wrapper")}>
+          <div className={cx("actions-container")}>
+            <button className={cx("delete-member")}>Xóa thành viên khỏi nhóm</button>
             <button className={cx("delete-group-btn")}>Giải tán nhóm</button>
+          </div>
+        </div>
+      ) : showMemberGroup ? (
+        <div className={cx("member-group-view")}>
+          <div className={cx("member-approval")}>
+            <h4>Yêu cầu tham gia nhóm</h4>
+            <div className={cx("member-item")}>
+              <UserAvatar imgUrl={dataNotFriend?.avatar + ""} size={45} />
+              <div style={{ flex: 1 }}>
+                <p>Thúy Kiều</p>
+                <div className={cx("actions")}>
+                  <button className={cx("decline-button")}>Từ chối</button>
+                  <button className={cx("accept-button")}>Đồng ý</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className={cx("member-list")}>
+            <h4>Danh sách thành viên ({message.chatItem.member.length})</h4>
+            <div>
+              {message?.chatItem.member.map((item) => {
+                const isLeader = item.phone === message.chatItem.phoneLeader;
+                return (
+                  <div key={item.phone} className={cx("member-item")}>
+                    <UserAvatar imgUrl={item.avatar + ""} size={45} />
+                    <div>
+                      <p>{item.name}</p>
+                      {isLeader && (
+                        <span className={cx("leader-label")}>Trưởng nhóm</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       ) : (
@@ -187,7 +226,13 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
               {message && message.chatItem.typeChat === "group" && (
                 <div
                   className={cx("tool-item")}
-                  onClick={() => setShowSettingGroup(true)}
+                  onClick={() => {
+                    if (isLeader) {
+                      setShowSettingGroup(true);
+                    } else {
+                      alert("Bạn không phải là trưởng nhóm");
+                    }
+                  }}
                 >
                   <div className={cx("icon")}>
                     <IconWrapper

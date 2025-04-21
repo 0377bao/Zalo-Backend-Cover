@@ -29,7 +29,11 @@ import {
   setNotificationCancel,
   setNotificationRequest,
 } from "features/notification/notificationSlice";
-import { addChat, setMessages } from "features/cartMessage/cartMessageSlice";
+import {
+  addChat,
+  setChangeInfoGroup,
+  setMessages,
+} from "features/cartMessage/cartMessageSlice";
 
 const cx = classNames.bind(styles);
 
@@ -189,8 +193,21 @@ function Sidebar() {
   });
 
   socketNotification.on("name chat has been updated", ({ chatID, chat }) => {
-    console.log("Tên nhóm đã được cập nhật:", chatID);
-    console.log("cập nhật:", chat);
+    dispatch(
+      setChangeInfoGroup({
+        chatID: chatID,
+        nameChat: chat.nameChat,
+      })
+    );
+  });
+
+  socketNotification.on("avatar has been updated", ({ chatID, chat }) => {
+    dispatch(
+      setChangeInfoGroup({
+        chatID: chatID,
+        avatar: chat.avatar,
+      })
+    );
   });
 
   return (

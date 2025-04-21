@@ -27,7 +27,7 @@
     display: flex;
     align-items: center;
     width: 100%;
-    gap: 50px;
+    gap: 10px;
     text-align: center;
 
     button {
@@ -463,20 +463,104 @@
   border-radius: 50%;
 }
 
+.actions-container {
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 15px 20px;
+  width: 100%;
+  color: var(--color-error);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.delete-member,
 .delete-group-btn {
-  height: 40px;
+  height: 35px;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   border: none;
-  background-color: #f8cdcd;
   border-radius: 5px;
   color: var(--color-error);
   font-weight: 500;
+}
 
+.delete-group-btn {
+  background-color: #f8cdcd;
   &:hover {
     background-color: #f3b3b3;
+  }
+}
+
+// xem thành viên nhóm
+.member-group-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .member-list,
+  .member-approval {
+    padding: 10px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .member-approval {
+    border-bottom: 10px solid var(--border-color);
+  }
+
+  .member-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+
+    p {
+      font-weight: 500;
+    }
+  }
+
+  .leader-label {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+
+    button {
+      width: 100%;
+      flex: 1;
+      padding: 7px 0;
+      border: none;
+      border-radius: 5px;
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .decline-button {
+      background-color: #f0f0f0;
+      color: #333;
+
+      &:hover {
+        background-color: #e0e0e0;
+      }
+    }
+
+    .accept-button {
+      background-color: #e5f1ff;
+      color: var(--btn-main-hover);
+
+      &:hover {
+        background-color: var(--btn-second-hover);
+      }
+    }
   }
 }

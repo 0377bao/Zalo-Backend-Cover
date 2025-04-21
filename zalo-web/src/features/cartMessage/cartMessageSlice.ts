@@ -120,14 +120,12 @@ const cartMessageSlice = createSlice({
         newListChat[chatItemIndex] = updatedChatItem;
         state.listChat = newListChat;
       }
-    }
-    ,
-
+    },
     addMesPin: (
       state,
       action: PayloadAction<{ chatID: string; message: MessageItem }>
     ) => {
-      const {chatID,message} = action.payload;
+      const { chatID, message } = action.payload;
       const chatItemIndex = state.listChat.findIndex(
         (chat) => chat.chatItem.chatID === chatID
       );
@@ -135,8 +133,8 @@ const cartMessageSlice = createSlice({
         // Tạo bản sao của listChat để đảm bảo tính bất biến
         const newListChat = [...state.listChat];
         if (
-          newListChat[chatItemIndex].chatItem.listMessagePin.at(0)?.messageID !==
-          message.messageID
+          newListChat[chatItemIndex].chatItem.listMessagePin.at(0)
+            ?.messageID !== message.messageID
         ) {
           const updatedChatItem = {
             ...newListChat[chatItemIndex],
@@ -153,36 +151,38 @@ const cartMessageSlice = createSlice({
         }
       }
     },
-    setRekove:(
+    setRekove: (
       state,
       action: PayloadAction<{ chatID: string; mesID: string }>
     ) => {
-      const {chatID,mesID} = action.payload;
+      const { chatID, mesID } = action.payload;
       const chatItemIndex = state.listChat.findIndex(
         (chat) => chat.chatItem.chatID === chatID
       );
       if (chatItemIndex !== -1) {
         // Tạo bản sao của listChat để đảm bảo tính bất biến
         const newListChat = [...state.listChat];
-        newListChat[chatItemIndex].chatItem.listMessage.forEach(mes=>{
-          if(mes.messageID===mesID){
-            mes.isMessageRevoke=true;
+        newListChat[chatItemIndex].chatItem.listMessage.forEach((mes) => {
+          if (mes.messageID === mesID) {
+            mes.isMessageRevoke = true;
           }
-        })
+        });
       }
     },
     RemoveMesPin: (
       state,
       action: PayloadAction<{ chatID: string; message: MessageItem }>
     ) => {
-      const {chatID,message} = action.payload;
+      const { chatID, message } = action.payload;
       const chatItemIndex = state.listChat.findIndex(
         (chat) => chat.chatItem.chatID === chatID
       );
       if (chatItemIndex !== -1) {
         // Tạo bản sao của listChat để đảm bảo tính bất biến
         const newListChat = [...state.listChat];
-        const updatedListMessagePin = newListChat[chatItemIndex].chatItem.listMessagePin.filter(mes => {
+        const updatedListMessagePin = newListChat[
+          chatItemIndex
+        ].chatItem.listMessagePin.filter((mes) => {
           return mes.messageID !== message.messageID;
         });
         const updatedChatItem = {
@@ -198,9 +198,13 @@ const cartMessageSlice = createSlice({
     },
     addReactMes: (
       state,
-      action: PayloadAction<{ chatID: string; phoneSender: Member, mesID:string }>
+      action: PayloadAction<{
+        chatID: string;
+        phoneSender: Member;
+        mesID: string;
+      }>
     ) => {
-      const {chatID,phoneSender,mesID} = action.payload;
+      const { chatID, phoneSender, mesID } = action.payload;
       const chatItemIndex = state.listChat.findIndex(
         (chat) => chat.chatItem.chatID === chatID
       );
@@ -208,21 +212,25 @@ const cartMessageSlice = createSlice({
         // Tạo bản sao của listChat để đảm bảo tính bất biến
         const newListChat = [...state.listChat];
 
-        const updatedMessages = newListChat[chatItemIndex].chatItem.listMessage.map(mes => {
+        const updatedMessages = newListChat[
+          chatItemIndex
+        ].chatItem.listMessage.map((mes) => {
           if (mes.messageID === mesID) {
             let currentReactList = [...(mes.phoneMemberReact || [])];
-            console.log("currentReactList",currentReactList)
-            console.log("phoneSender",phoneSender.userID)
+            console.log("currentReactList", currentReactList);
+            console.log("phoneSender", phoneSender.userID);
             const indexReacted = currentReactList.findIndex(
-              member => {console.log(member.userID === phoneSender.userID); return member.userID === phoneSender.userID} // Tìm vị trí của phoneSender trong danh sách react
+              (member) => {
+                console.log(member.userID === phoneSender.userID);
+                return member.userID === phoneSender.userID;
+              } // Tìm vị trí của phoneSender trong danh sách react
             );
-            console.log("indexReacted",indexReacted)
+            console.log("indexReacted", indexReacted);
             if (indexReacted !== -1) {
               // Bỏ react
               currentReactList = currentReactList.filter(
                 (member) => member.userID !== phoneSender.userID // Loại bỏ phoneSender khỏi danh sách react
               );
-              
             } else {
               // Thả react
               const newReactMember = {
@@ -233,77 +241,101 @@ const cartMessageSlice = createSlice({
               };
               currentReactList = [...currentReactList, newReactMember]; // Thêm phoneSender vào danh sách react
             }
-            console.log("currentReactList",currentReactList)
-            
+            console.log("currentReactList", currentReactList);
+
             return {
               ...mes,
-              phoneMemberReact: currentReactList
+              phoneMemberReact: currentReactList,
             };
           }
           return mes;
         });
-        console.log("123",updatedMessages)
+        console.log("123", updatedMessages);
 
-const updatedChatItem = {
-  ...newListChat[chatItemIndex],
-  chatItem: {
-    ...newListChat[chatItemIndex].chatItem,
-    listMessage: updatedMessages,
-  },
-};
+        const updatedChatItem = {
+          ...newListChat[chatItemIndex],
+          chatItem: {
+            ...newListChat[chatItemIndex].chatItem,
+            listMessage: updatedMessages,
+          },
+        };
 
-newListChat[chatItemIndex] = updatedChatItem;
-state.listChat = newListChat;
-
+        newListChat[chatItemIndex] = updatedChatItem;
+        state.listChat = newListChat;
       }
     },
     removeMes: (
       state,
-      action: PayloadAction<{ chatID: string;  messageRemove: MessageItem|undefined }>
+      action: PayloadAction<{
+        chatID: string;
+        messageRemove: MessageItem | undefined;
+      }>
     ) => {
-      const { chatID,  messageRemove } = action.payload;
+      const { chatID, messageRemove } = action.payload;
       const chatItemIndex = state.listChat.findIndex(
         (chat) => chat.chatItem.chatID === chatID
       );
       if (chatItemIndex !== -1 && messageRemove) {
-
-          const newListChat = [...state.listChat];
-          const updatedMessages = newListChat[chatItemIndex].chatItem.listMessage.filter(
-            (mes) => mes.messageID !== messageRemove.messageID
-          );
-          const updatedChatItem = {
-            ...newListChat[chatItemIndex],
-            chatItem: {
-              ...newListChat[chatItemIndex].chatItem,
-              listMessage: updatedMessages,
-            },
-          };
-          newListChat[chatItemIndex] = updatedChatItem;
-          state.listChat = newListChat;
-        
+        const newListChat = [...state.listChat];
+        const updatedMessages = newListChat[
+          chatItemIndex
+        ].chatItem.listMessage.filter(
+          (mes) => mes.messageID !== messageRemove.messageID
+        );
+        const updatedChatItem = {
+          ...newListChat[chatItemIndex],
+          chatItem: {
+            ...newListChat[chatItemIndex].chatItem,
+            listMessage: updatedMessages,
+          },
+        };
+        newListChat[chatItemIndex] = updatedChatItem;
+        state.listChat = newListChat;
       }
-   },
-   addChat:( state, action: PayloadAction<ChatItem>) =>{
-    const chatItem = action.payload;
-    const chatItemIndex = state.listChat.findIndex(
-      (chat) => chat.chatItem.chatID === chatItem.chatID
-    );
-    if (chatItemIndex === -1) {
-      // Tạo bản sao của listChat để đảm bảo tính bất biến
-      let newListChat = [...state.listChat];
-      const newChatItemCard: ChatItemCard = {
-        chatItem: chatItem,
-        count: 0, // số tin nhắn chưa đọc
-      };
-      newListChat = [newChatItemCard, ...newListChat];
-      state.listChat = newListChat;
-    }
-   }
+    },
+    addChat: (state, action: PayloadAction<ChatItem>) => {
+      const chatItem = action.payload;
+      const chatItemIndex = state.listChat.findIndex(
+        (chat) => chat.chatItem.chatID === chatItem.chatID
+      );
+      if (chatItemIndex === -1) {
+        // Tạo bản sao của listChat để đảm bảo tính bất biến
+        let newListChat = [...state.listChat];
+        const newChatItemCard: ChatItemCard = {
+          chatItem: chatItem,
+          count: 0, // số tin nhắn chưa đọc
+        };
+        newListChat = [newChatItemCard, ...newListChat];
+        state.listChat = newListChat;
+      }
+    },
+    setChangeInfoGroup: (
+      state,
+      action: PayloadAction<{
+        chatID: string;
+        nameChat?: string;
+        avatar?: string;
+      }>
+    ) => {
+      const { chatID, nameChat, avatar } = action.payload;
+      const chatItem = state.listChat.find(
+        (chat) => chat.chatItem.chatID === chatID
+      );
 
+      if (chatItem) {
+        if (nameChat !== undefined) {
+          chatItem.chatItem.nameChat = nameChat;
+        }
+        if (avatar !== undefined) {
+          chatItem.chatItem.avatar = avatar;
+        }
+      }
+    },
   },
 });
 
 export const {
+  setChangeInfoGroup,
   setMessages,
   selectMessage,
   setActiveTab,

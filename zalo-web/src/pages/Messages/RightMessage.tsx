@@ -11,6 +11,7 @@ import {
   BiSolidFileDoc,
   BsCameraVideo,
   BsPinAngle,
+  FaFileAlt,
   FaRegAddressCard,
   GoDownload,
   GoSmiley,
@@ -897,6 +898,16 @@ function RightMessage() {
                             alt="img"
                             width={50}
                           />
+                        ) : chatItem?.chatItem.listMessagePin[0].type ===
+                          "file" ? (
+                          <div>
+                            <IconWrapper
+                              icon={FaFileAlt}
+                              size={20}
+                              color={"#23B4E5"}
+                            />
+                            {chatItem?.chatItem.listMessagePin[0]?.content}
+                          </div>
                         ) : (
                           chatItem?.chatItem.listMessagePin[0]?.content
                         )}
@@ -989,10 +1000,17 @@ function RightMessage() {
                                 width={50}
                                 alt="Hình ảnh gửi"
                               />
-                            ) : msg.type === "text" ? (
-                              <div className="text-message">{msg.content}</div>
+                            ) : msg.type === "file" ? (
+                              <div>
+                                <IconWrapper
+                                  icon={FaFileAlt}
+                                  size={20}
+                                  color={"#23B4E5"}
+                                />
+                                {msg.content}
+                              </div>
                             ) : (
-                              ""
+                              <div className="text-message">{msg.content}</div>
                             )}
                           </p>
                         </div>
@@ -1147,7 +1165,7 @@ function RightMessage() {
                                     <div className={cx("file-message")}>
                                       <div className={cx("file-container")}>
                                         <IconWrapper
-                                          icon={BiSolidFileDoc}
+                                          icon={FaFileAlt}
                                           size={50}
                                           color={"#23B4E5"}
                                         />
@@ -1485,6 +1503,15 @@ function RightMessage() {
                   {showReply.type === "image" && (
                     <img src={showReply.content} alt="img" width={50} />
                   )}
+                  {showReply.type === "file" && (
+                    <div>
+                      <IconWrapper
+                        icon={FaFileAlt}
+                        size={50}
+                        color={"#23B4E5"}
+                      />
+                    </div>
+                  )}
                   <div className={cx("reply-content")}>
                     <div className={cx("reply-header")}>
                       <IconWrapper
@@ -1503,9 +1530,9 @@ function RightMessage() {
                     </div>
                     <p className={cx("content-preview")}>
                       {showReply.type === "image"
-                        ? "Hình ảnh"
+                        ? "[Hình ảnh]"
                         : showReply.type === "file"
-                        ? "file"
+                        ? "[File] " + showReply.content
                         : showReply.content}
                     </p>
                   </div>

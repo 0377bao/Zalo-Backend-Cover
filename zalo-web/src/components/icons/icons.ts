@@ -96,8 +96,10 @@ import { HiOutlineUser } from "react-icons/hi";
 import { BiSolidFileDoc } from "react-icons/bi";
 import { TiDelete } from "react-icons/ti";
 import { GrGroup } from "react-icons/gr";
+import { FaFileAlt } from "react-icons/fa";
 
 export {
+  FaFileAlt,
   GrGroup,
   GoDownload,
   LuLogOut,
