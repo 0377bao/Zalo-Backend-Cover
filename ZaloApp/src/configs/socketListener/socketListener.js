@@ -118,13 +118,9 @@ export const socketListener = (socket, user, dispatch) => {
     await getListChatUser(user.phone, dispatch);
   });
 
-  socket.on("you have joined the group", (chat) => {
+  socket.on("you have joined the group", async ({ chat }) => {
     console.log("member chat", chat.member);
-    chat.member.map(item => {
-      socket.emit("register", item.userID)
-      (async () => {
-        await getListChatUser(item.phone, dispatch)
-    })();
+    socket.emit("register", user.userID);
+    await getListChatUser(user.phone, dispatch);
   });
-  })
 };
