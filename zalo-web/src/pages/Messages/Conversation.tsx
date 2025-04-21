@@ -22,14 +22,26 @@ import {
   PiToggleRightFill,
   SlArrowLeft,
 } from "components/icons/icons";
-import { DataNotFriend, sharedMedia, UserProp } from "data/data";
+import {
+  ChatItem,
+  DataNotFriend,
+  Member,
+  sharedMedia,
+  UserProp,
+} from "data/data";
 import CollapsibleSection from "components/CollapsibleSection/CollapsibleSection";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "app/store";
 import { getInitials } from "utils";
-import { useState } from "react";
+import { use, useEffect, useState } from "react";
 import { m } from "react-router/dist/development/fog-of-war-DLtn2OLr";
 import ChangeNameChat from "components/ChangeNameChat/ChangeNameChat";
+import axiosInstance from "config/api";
+import {
+  changeType,
+  ChatItemCard,
+} from "features/cartMessage/cartMessageSlice";
+import { socketNotification } from "config/socketNotification";
 
 const cx = classNames.bind(styles);
 
@@ -40,15 +52,18 @@ type ConversationProps = {
 
 function Conversation({ messageId, dataNotFriend }: ConversationProps) {
   const user = useSelector((state: RootState) => state.user) as UserProp;
+  const token = localStorage.getItem("accessToken") || null;
   const listChat = useSelector(
     (state: RootState) => state.cartMessage.listChat
   );
+  const [chatItem, setChatItem] = useState<ChatItem | null>(null);
   const [showSettingGroup, setShowSettingGroup] = useState<boolean>(false);
   const [showModalChangeName, setShowModalChangeName] =
     useState<boolean>(false);
   const [showMemberGroup, setShowMemberGroup] = useState<boolean>(false);
-
-  let message;
+  const currentUser = useSelector((state: RootState) => state.user) as UserProp;
+  const dispatch = useDispatch();
+  let message: ChatItemCard | undefined = undefined;
   if (messageId) {
     message = listChat.find(
       (chatItem) => chatItem.chatItem.chatID === messageId
@@ -62,6 +77,49 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
 
   // kiểm tra xem có phải trưởng nhóm không
   const isLeader = message?.chatItem.phoneLeader === user?.phone;
+
+  // hàm xử lý thay đổi phê duyệt thành viên mới
+  const handleChangeApproval = (isChecked: boolean) => {
+    // Gửi yêu cầu cập nhật chế độ phê duyệt thành viên mới đến server
+    // axiosInstance.post("/update-approval", { isChecked });
+    console.log("Chế độ phê duyệt thành viên mới:", isChecked);
+    const response = async () => {
+      const typeChat = isChecked ? "private" : "public";
+      console.log("chatID", message?.chatItem.chatID);
+      try {
+        const res = await axiosInstance.post(
+          `/chat-service/api/chat/update-type-chat/${currentUser.userID}`,
+          {
+            type: typeChat,
+            chatID: message?.chatItem.chatID,
+            phoneSender: currentUser.phone,
+          }
+        );
+        dispatch(
+          changeType({ type: typeChat, chatID: message?.chatItem.chatID + "" })
+        );
+        console.log("Response:", res.data);
+      } catch (error) {
+        console.error("Error:", error);
+      }
+    };
+    response();
+  };
+
+  // hàm xử lý phê duyệt thành viên mới
+  const handleApproval = (member: Member) => {
+    console.log("Phê duyệt thành viên mới");
+    socketNotification.emit("approval member to group chat", {
+      phoneSender: currentUser.phone,
+      chatID: message?.chatItem.chatID,
+      phoneApproval: member.phone,
+      userID: currentUser.userID,
+      token: token,
+    });
+    socketNotification.on("add member fail", (data: any) => {
+      console.log("Thêm thành viên thất bại", data);
+    });
+  };
 
   return (
     <div className={cx("conversation-container")}>
@@ -111,35 +169,58 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
               Chế độ phê duyệt thành viên mới
             </label>
             <label className={cx("switch")}>
-              <input type="checkbox" id="approvalToggle" />
+              <input
+                type="checkbox"
+                id="approvalToggle"
+                onChange={(e) => {
+                  handleChangeApproval(e.target.checked);
+                }}
+              />
               <span className={cx("slider")}></span>
             </label>
           </div>
           <div className={cx("actions-container")}>
-            <button className={cx("delete-member")}>Xóa thành viên khỏi nhóm</button>
+            <button className={cx("delete-member")}>
+              Xóa thành viên khỏi nhóm
+            </button>
             <button className={cx("delete-group-btn")}>Giải tán nhóm</button>
           </div>
         </div>
       ) : showMemberGroup ? (
         <div className={cx("member-group-view")}>
-          <div className={cx("member-approval")}>
-            <h4>Yêu cầu tham gia nhóm</h4>
-            <div className={cx("member-item")}>
-              <UserAvatar imgUrl={dataNotFriend?.avatar + ""} size={45} />
-              <div style={{ flex: 1 }}>
-                <p>Thúy Kiều</p>
-                <div className={cx("actions")}>
-                  <button className={cx("decline-button")}>Từ chối</button>
-                  <button className={cx("accept-button")}>Đồng ý</button>
-                </div>
-              </div>
+          {isLeader && (
+            <div className={cx("member-approval")}>
+              <h4>Yêu cầu tham gia nhóm</h4>
+              {message?.chatItem.memberWaitApproval.map((item) => {
+                return (
+                  <div className={cx("member-item")}>
+                    <UserAvatar imgUrl={item.avatar + ""} size={45} />
+                    <div style={{ flex: 1 }}>
+                      <p>{item.name}</p>
+                      <div className={cx("actions")}>
+                        <button className={cx("decline-button")}>
+                          Từ chối
+                        </button>
+                        <button
+                          className={cx("accept-button")}
+                          onClick={() => {
+                            handleApproval(item);
+                          }}
+                        >
+                          Đồng ý
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          </div>
+          )}
           <div className={cx("member-list")}>
-            <h4>Danh sách thành viên ({message.chatItem.member.length})</h4>
+            <h4>Danh sách thành viên ({message?.chatItem.member.length})</h4>
             <div>
               {message?.chatItem.member.map((item) => {
-                const isLeader = item.phone === message.chatItem.phoneLeader;
+                const isLeader = item.phone === message?.chatItem.phoneLeader;
                 return (
                   <div key={item.phone} className={cx("member-item")}>
                     <UserAvatar imgUrl={item.avatar + ""} size={45} />

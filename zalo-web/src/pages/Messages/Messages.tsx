@@ -73,6 +73,7 @@ function Messages() {
     dispatch(setNotificationAccept(!notificationAccept));
     socketNotification.emit("register", user?.userID);
   });
+
   // lấy danh sách chat từ api
   useEffect(() => {
     const fetchListChat = async () => {
