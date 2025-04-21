@@ -12,6 +12,7 @@ import {
   FaRegBell,
   GoLink,
   GoQuestion,
+  GrGroup,
   HiOutlineUsers,
   IoSettingsOutline,
   LuAlarmClock,
@@ -28,6 +29,7 @@ import { RootState } from "app/store";
 import { getInitials } from "utils";
 import { useState } from "react";
 import { m } from "react-router/dist/development/fog-of-war-DLtn2OLr";
+import ChangeNameChat from "components/ChangeNameChat/ChangeNameChat";
 
 const cx = classNames.bind(styles);
 
@@ -41,8 +43,10 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
   const listChat = useSelector(
     (state: RootState) => state.cartMessage.listChat
   );
-
   const [showSettingGroup, setShowSettingGroup] = useState<boolean>(false);
+  const [showModalChangeName, setShowModalChangeName] =
+    useState<boolean>(false);
+  const [showMemberGroup, setShowMemberGroup] = useState<boolean>(false);
 
   let message;
   if (messageId) {
@@ -50,8 +54,6 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
       (chatItem) => chatItem.chatItem.chatID === messageId
     );
   }
-
-  console.log("message", message);
 
   // so sánh để tìm người mình nhắn tin
   const infoUser = message?.chatItem.member.find(
@@ -61,6 +63,21 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
   return (
     <div className={cx("conversation-container")}>
       <div className={cx("header")}>
+        {/* {message &&
+          message.chatItem.typeChat === "group" &&
+          showMemberGroup && (
+            <div className={cx("header-setting-group")}>
+              <button
+                onClick={() => {
+                  setShowMemberGroup(false);
+                }}
+                className={cx("icon-btn")}
+              >
+                <IconWrapper icon={SlArrowLeft} size={16} color="#000" />
+              </button>
+              <p>Thành viên nhóm</p>
+            </div>
+          )} */}
         {message &&
         message.chatItem.typeChat === "group" &&
         showSettingGroup ? (
@@ -117,16 +134,25 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
             )}
 
             <div className={cx("name")}>
-              <p>
+              <p className={cx("name-text")}>
                 {message && message?.chatItem.typeChat === "group"
                   ? message && message.chatItem.nameChat
                   : message && message?.chatItem.typeChat === "single"
                   ? infoUser?.name
                   : dataNotFriend?.name}
               </p>
-              <div className={cx("icon")}>
+              <div
+                className={cx("icon")}
+                onClick={() => setShowModalChangeName(true)}
+              >
                 <IconWrapper icon={AiOutlineEdit} size={16} color="#000" />
               </div>
+              {showModalChangeName && (
+                <ChangeNameChat
+                  onClose={() => setShowModalChangeName(false)}
+                  chat={message}
+                />
+              )}
             </div>
 
             {/* tool */}
@@ -152,7 +178,7 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
                   />
                 </div>
                 <p>
-                  {message && message?.type === "group"
+                  {message && message.chatItem.typeChat === "group"
                     ? "Thêm thành viên"
                     : "Tạo nhóm trò chuyện"}
                 </p>
@@ -175,6 +201,22 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
               )}
             </div>
           </div>
+
+          {message && message.chatItem.typeChat === "group" && (
+            <div className={cx("general-info")}>
+              <CollapsibleSection title="Thành viên nhóm">
+                <div
+                  className={cx("general-info-item")}
+                  onClick={() => {
+                    setShowMemberGroup(true);
+                  }}
+                >
+                  <IconWrapper icon={GrGroup} size={22} color="#000" />
+                  <p>Thành viên nhóm</p>
+                </div>
+              </CollapsibleSection>
+            </div>
+          )}
 
           <div className={cx("general-info")}>
             <div className={cx("general-info-item")}>

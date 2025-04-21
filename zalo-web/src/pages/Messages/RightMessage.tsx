@@ -819,13 +819,15 @@ function RightMessage() {
             </div>
           </div>
           <div className={cx("function")}>
-            <div className={cx("icon")}>
-              <IconWrapper
-                icon={AiOutlineUsergroupAdd}
-                size={20}
-                color="#000"
-              />
-            </div>
+            {chatItem?.chatItem.typeChat === "group" && (
+              <div className={cx("icon")}>
+                <IconWrapper
+                  icon={AiOutlineUsergroupAdd}
+                  size={20}
+                  color="#000"
+                />
+              </div>
+            )}
             <div className={cx("icon")}>
               <IconWrapper icon={BsCameraVideo} size={20} color="#000" />
             </div>

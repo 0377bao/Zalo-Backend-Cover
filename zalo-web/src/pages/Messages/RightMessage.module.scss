@@ -343,7 +343,7 @@ button {
   background-color: #fff;
   width: 100%;
   top: 65px;
-  z-index: 7;
+  z-index: 8;
 
   .pin-summary,
   .pin-item {
@@ -363,6 +363,8 @@ button {
   }
 
   .pin-preview {
+    display: flex;
+    gap: 5px;
     font-size: 13px;
     color: #555;
     white-space: nowrap;

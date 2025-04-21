@@ -154,6 +154,11 @@ function Sidebar() {
     socketNotification.emit("register", user?.userID);
   });
 
+  socketNotification.on("name chat has been updated", ({ chatID, chat }) => {
+    console.log("Tên nhóm đã được cập nhật:", chatID);
+    console.log("cập nhật:", chat);
+  });
+
   return (
     <div className={cx("sidebar")}>
       <div className={cx("sidebarTop")}>

@@ -2,13 +2,7 @@ import { useEffect, useState } from "react";
 import CartMessageItem from "./CartMessageItem";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "app/store";
-import {
-  ChatItemCard,
-  selectMessage,
-  setMessages,
-} from "features/cartMessage/cartMessageSlice";
-import axiosInstance from "config/api";
-import { ChatItem } from "data/data";
+import { selectMessage } from "features/cartMessage/cartMessageSlice";
 
 function CartMessage() {
   const dispatch = useDispatch<AppDispatch>();
