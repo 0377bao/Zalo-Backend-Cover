@@ -440,25 +440,26 @@ const initSocket = (io) => {
 
         // PHẦN GROUP
         // Tạo group
-        socket.on('create group', async ({member, phoneLeader}) => {
+        socket.on('create group', async ({member, phoneLeader, avatar, nameChat}) => {
           try {
-            const membersDetail = [];
-
-            for (const memberItem of member) {
-              const responseSender = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${memberItem}`);
-              
-              if (responseSender.data.status === "ERR") {
-                socket.emit("create group fail", {
-                  message: `Không tìm thấy người dùng với số điện thoại: ${memberItem}`,
-                });
-                return;
+            if(!nameChat) {
+              const membersDetail = [];
+              for (const memberItem of member) {
+                const responseSender = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${memberItem}`);
+                
+                if (responseSender.data.status === "ERR") {
+                  socket.emit("create group fail", {
+                    message: `Không tìm thấy người dùng với số điện thoại: ${memberItem}`,
+                  });
+                  return;
+                }
+  
+                membersDetail.push(responseSender.data.data);
               }
-
-              membersDetail.push(responseSender.data.data);
+              nameChat = membersDetail.map(item => item.name).join(" ,");
             }
-            const nameGroupString = membersDetail.map(item => item.name).join(" ,");
             const dataGroupChat = await axios.post(`${CHAT_SERVICE}chat/create-group-chat`, {
-              member, nameChat: nameGroupString, typeChat: "group", phoneLeader
+              member, nameChat, typeChat: "group", phoneLeader, avatar
             });
 
             if(dataGroupChat.data.status != "OK") {
@@ -598,12 +599,88 @@ const initSocket = (io) => {
               `${CHAT_SERVICE}chat/get-group-chat-byID/${chatID}`
             );
             if(responseFindChat.data.status == "ERR") {
+              console.log(responseFindChat.data.message);
+              
               socket.emit("add member fail", {
                 ...responseFindChat.data
               })
               return;
             }
-            if(responseFindChat.data.chat){}
+            const chat = responseFindChat.data.chat;
+            const responseFindUser = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${phoneMemberAdd}`);
+            const responseFindSender = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${phoneSender}`);
+            if(responseFindUser.data.status == "ERR") {
+              console.log(responseFindUser.data.message);
+              socket.emit("add member fail", {
+                ...responseFindUser.data
+              })
+              return;
+            }
+            if(responseFindSender.data.status == "ERR") {
+              console.log(responseFindSender.data.message);
+              socket.emit("add member fail", {
+                ...responseFindSender.data
+              })
+              return;
+            }
+            const userAdd = responseFindUser.data.data;
+            const userSender = responseFindSender.data.data;
+            if(chat.member.indexOf(phoneMemberAdd) != -1){
+              socket.emit("add member fail", {
+                message: "member already exists in member chat"
+              })
+              return;
+            }
+            if(chat.type == "public") {
+              const responseAddMember = await axios.post(
+                `${CHAT_SERVICE}chat/add-member/${userID}`,
+                {
+                  chatID, phoneSender, phoneMemberAdd
+                },
+                {
+                  headers: {
+                    Token: `Beare ${token}`,
+                    'Content-Type': 'application/json'
+                  }
+                }
+              );
+              if(responseAddMember.data.status == "ERR") {
+                console.log(responseAddMember.data.message);
+                socket.emit("add member fail", {
+                 ...responseAddMember.data
+                })
+                return;
+              } else {
+                const responseCreateMessage = await axios.post(
+                  `${CHAT_SERVICE}message/create-message/${userID}`,
+                  {
+                    time: new Date().toISOString(), chatID,
+                    content: `${userSender.name} đã thêm "${userAdd.name} vào nhóm"`,
+                    phoneSender, type: "notify"
+                  },
+                  {
+                    headers: {
+                      Token: `Beare ${token}`,
+                      'Content-Type': 'application/json'
+                    }
+                  }
+                );
+                if(responseCreateMessage.data.status == "ERR") {
+                  console.log(responseCreateMessage.data.message);
+                  
+                  socket.emit("add member fail", {
+                    ...responseCreateMessage.data
+                  })
+                } else {
+                  const newMessage = responseCreateMessage.data.newMessage;
+                  io.to(chatID).emit("There's an incoming message", {
+                    time: newMessage.time, chatID, content: newMessage.content, phoneSender: userSender, type: newMessage.type, messageID: newMessage.messageID,
+                    replyMessageID: newMessage.replyMessageID
+                  });
+
+                }
+              }
+            }
           } catch (error) {
             console.error(`Error fetching user data for ${senderID}:`, error.message);
           }
