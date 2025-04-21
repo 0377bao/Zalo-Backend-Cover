@@ -2,9 +2,13 @@ import classNames from "classnames/bind";
 import styles from "./RemoveMemberGroup.module.scss";
 import IconWrapper from "components/icons/IconWrapper";
 import { AiOutlineClose, TiDelete } from "../icons/icons";
-import { ChatItem, Member } from "data/data";
+import { ChatItem, Member, UserProp } from "data/data";
 import UserAvatar from "components/UserAvatar/UserAvatar";
 import { useState } from "react";
+import { useSelector } from "react-redux";
+import { RootState } from "app/store";
+import { f } from "react-router/dist/development/fog-of-war-DLtn2OLr";
+import { socketNotification } from "config/socketNotification";
 
 const cx = classNames.bind(styles);
 
@@ -14,11 +18,10 @@ type RemoveMemberGroupProps = {
 };
 
 const RemoveMemberGroup = ({ onClose, chat }: RemoveMemberGroupProps) => {
-  const [selectedFriends, setSelectedFriends] = useState<Member[]>(
-    chat?.member || []
-  );
-
-  // xử lý chọn bạn bè
+  const [selectedFriends, setSelectedFriends] = useState<Member[]>([]);
+  const currentUser = useSelector((state: RootState) => state.user) as UserProp;
+  const token = localStorage.getItem("accessToken") || null;
+  // xử lý chọn thành viên
   const handleSelectFriend = (friend: Member) => {
     const alreadySelected = selectedFriends.find(
       (f) => f.userID === friend.userID
@@ -26,6 +29,33 @@ const RemoveMemberGroup = ({ onClose, chat }: RemoveMemberGroupProps) => {
     if (!alreadySelected) {
       setSelectedFriends([...selectedFriends, friend]);
     }
+  };
+  // xử lý xóa thành viên
+  const handleDeleteMember = (friend: Member) => {
+    setSelectedFriends((prev) =>
+      prev.filter((f) => f.userID !== friend.userID)
+    );
+  };
+
+  // xử lý xác nhận xóa thành viên
+  const handleConfirmDelete = () => {
+    // Gửi yêu cầu xóa thành viên đến server
+    // axiosInstance.post("/remove-member", { members: selectedFriends });
+    // Sau khi xóa thành công, đóng modal
+    if (selectedFriends.length === 0) {
+      alert("Vui lòng chọn thành viên để xóa.");
+      return;
+    }
+    selectedFriends.forEach((friend) => {
+      socketNotification.emit("delete member to group chat", {
+        phoneSender: currentUser.phone,
+        chatID: chat?.chatID,
+        phoneDelete: friend.phone,
+        userID: currentUser.userID,
+        token,
+      });
+    });
+    onClose();
   };
 
   return (
@@ -44,13 +74,18 @@ const RemoveMemberGroup = ({ onClose, chat }: RemoveMemberGroupProps) => {
                 <div className={cx("friend-item")} key={index}>
                   <input
                     type="radio"
+                    disabled={friend.userID === currentUser.userID}
+                    onChange={() => handleSelectFriend(friend)}
                     checked={selectedFriends.some(
                       (f) => f.userID === friend.userID
                     )}
-                    onChange={() => handleSelectFriend(friend)}
                   />
                   <UserAvatar imgUrl={friend.avatar + ""} size={40} />
-                  <span className={cx("member-name")}>{friend.name}</span>
+                  <span className={cx("member-name")}>
+                    {friend.userID === currentUser.userID
+                      ? friend.name + "  -(NT)"
+                      : friend.name}
+                  </span>
                 </div>
               ))}
             </div>
@@ -75,7 +110,12 @@ const RemoveMemberGroup = ({ onClose, chat }: RemoveMemberGroupProps) => {
                         {friend.name}
                       </span>
                     </div>
-                    <button>
+
+                    <button
+                      onClick={() => {
+                        handleDeleteMember(friend);
+                      }}
+                    >
                       <IconWrapper icon={TiDelete} color="#0045ad" />
                     </button>
                   </div>
@@ -88,7 +128,9 @@ const RemoveMemberGroup = ({ onClose, chat }: RemoveMemberGroupProps) => {
           <button className={cx("cancel-btn")} onClick={onClose}>
             Hủy
           </button>
-          <button className={cx("create-btn")}>Xác nhận</button>
+          <button className={cx("create-btn")} onClick={handleConfirmDelete}>
+            Xác nhận
+          </button>
         </div>
       </div>
     </div>
