@@ -32,6 +32,7 @@ import {
 import {
   addChat,
   addMessageToChat,
+  removeChat,
   setChangeInfoGroup,
   setMessages,
 } from "features/cartMessage/cartMessageSlice";
@@ -229,6 +230,11 @@ function Sidebar() {
         avatar: chat.avatar,
       })
     );
+  });
+  // thong bao nhom chat bi xoa
+  socketNotification.on("chat has been deleted", ({ chat }) => {
+    console.log("Nhóm chat đã bị xóa:", chat);
+    dispatch(removeChat(chat.chatID)); // xóa nhóm chat khỏi redux
   });
 
   return (
