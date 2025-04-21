@@ -180,9 +180,9 @@ const ChatListItem = ({ navigation }) => {
     // );
     // console.log("Revoked:", isRevoked);
 
-    console.log("Chat:", item.name);
-    console.log("Unread:", item.unread);
-    console.log("Auto Unread:", item.autoUnread);
+    // console.log("Chat:", item.name);
+    // console.log("Unread:", item.unread);
+    // console.log("Auto Unread:", item.autoUnread);
 
 
     return (

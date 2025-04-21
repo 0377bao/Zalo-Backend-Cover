@@ -370,7 +370,7 @@ useEffect(() => {
     });
   
     socket.on(`you have joined the group`, ({ chat }) => {
-      console.log("🎉 Nhóm đã tạo:", chat.nameChat);
+      console.log("🎉 Nhóm đã tạo:", chat);
       navigation.navigate("Chat", { item: chat, member: chat.member });
       // socket.emit("register", user.userID);
     });

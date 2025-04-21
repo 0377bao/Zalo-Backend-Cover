@@ -67,7 +67,7 @@ import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import { getListChatUser } from "../../configs";
 import axios from "axios";
 
-const BASE_URL = "http://172.20.81.190:3000";
+const BASE_URL = "http://192.168.0.166:3000";
 
 const ChatScreen = ({ route, navigation }) => {
   const { item, member = null } = route.params;
@@ -108,6 +108,7 @@ const ChatScreen = ({ route, navigation }) => {
 
         if (userData) {
           const parsedUserData = JSON.parse(userData);
+          console.log("Parsed user data:", parsedUserData);
           // Dispatch action to set user data in Redux store
           setUserParsed(parsedUserData);
           dispatch(getUser(parsedUserData));
@@ -121,6 +122,21 @@ const ChatScreen = ({ route, navigation }) => {
     fetchUserData();
   }, []);
 
+  // update time last read
+  useEffect(()=> {
+    return () => {
+      socket.emit('update time last read', { 
+        userID: user.userID, 
+        chatID: item.chatID, 
+        phoneSender: user.phone, 
+        timeLastRead: new Date().toISOString(), 
+        token: userParsed?.accessToken
+      });
+      socket.on("update time last read successfully", (message) => {
+        console.log("update time last read success")
+      })
+    } 
+  }, [])
   // Format time
   const formatUTC7 = (time) => {
     const temp = new Date(time)
