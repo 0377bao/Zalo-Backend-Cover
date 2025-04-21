@@ -52,6 +52,7 @@ import {
 import PopupNotification from "components/Popup/PopupNotification";
 import { FriendRequest } from "pages/Contacts/RightContact";
 import ShareMessage from "components/ShareMessage/ShareMessage";
+import CreateGroup from "components/CreateGroup/CreateGroup";
 
 const cx = classNames.bind(styles);
 
@@ -98,6 +99,7 @@ function RightMessage() {
   const token = localStorage.getItem("accessToken") || null;
   const [listMesPin, setListMesPin] = useState<MessageItem[] | undefined>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const [showAddGroup, setShowAddGroup] = useState<boolean>(false);
   const selectedMessageId = useSelector(
     (state: RootState) => state.cartMessage.selectedMessageId
   );
@@ -820,12 +822,20 @@ function RightMessage() {
           </div>
           <div className={cx("function")}>
             {chatItem?.chatItem.typeChat === "group" && (
-              <div className={cx("icon")}>
+              <div className={cx("icon")} onClick={() => setShowAddGroup(true)}>
                 <IconWrapper
                   icon={AiOutlineUsergroupAdd}
                   size={20}
                   color="#000"
                 />
+                {showAddGroup && (
+                  <CreateGroup
+                    chat={chatItem?.chatItem}
+                    onClose={() => {
+                      setShowAddGroup(false);
+                    }}
+                  />
+                )}
               </div>
             )}
             <div className={cx("icon")}>

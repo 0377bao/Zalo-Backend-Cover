@@ -7,7 +7,13 @@ import { Link, useNavigate } from "react-router-dom";
 import UserAvatarWithMenu from "components/UserAvatar/UserAvatarWithMenu";
 import { persistor, RootState } from "app/store";
 import IconWrapper from "../../components/icons/IconWrapper";
-import { menuBottom, menuTop, submenuSettingItems, UserProp } from "data/data";
+import {
+  ChatItem,
+  menuBottom,
+  menuTop,
+  submenuSettingItems,
+  UserProp,
+} from "data/data";
 import {
   IoSettingsOutline,
   MdKeyboardArrowRight,
@@ -23,7 +29,7 @@ import {
   setNotificationCancel,
   setNotificationRequest,
 } from "features/notification/notificationSlice";
-import { setMessages } from "features/cartMessage/cartMessageSlice";
+import { addChat, setMessages } from "features/cartMessage/cartMessageSlice";
 
 const cx = classNames.bind(styles);
 
@@ -147,11 +153,39 @@ function Sidebar() {
     dispatch(setNotification(false));
     dispatch(setNotificationRequest(!notificationRequest));
   });
+  socketNotification.on("you have been added to the group chat", (data) => {
+    console.log("Bạn đã được thêm vào nhóm chat:", data.chat);
+    let newChatGr: ChatItem = {
+      ...data.chat,
+      isHidden: false,
+      listMessage: data.chat.listMessage,
+      isPin: false,
+      timeJoinChat: new Date().toISOString(),
+      timeLastRead: new Date().toISOString(),
+      phone: user?.phone,
+      listMessagePin: [],
+    };
+
+    socketNotification.emit("register", user?.userID);
+    dispatch(addChat(newChatGr)); // thêm nhóm chat vào redux
+  });
 
   socketNotification.on("you have joined the group", ({ chat }) => {
     console.log("Bạn đã được thêm vào nhóm:", chat.nameChat);
     console.log("Thông tin nhóm:", chat);
+    let newChatGr: ChatItem = {
+      ...chat,
+      listMessage: [],
+      isHidden: false,
+      isPin: false,
+      timeJoinChat: new Date().toISOString(),
+      timeLastRead: new Date().toISOString(),
+      phone: user?.phone,
+      listMessagePin: [],
+    };
+
     socketNotification.emit("register", user?.userID);
+    dispatch(addChat(newChatGr)); // thêm nhóm chat vào redux
   });
 
   socketNotification.on("name chat has been updated", ({ chatID, chat }) => {

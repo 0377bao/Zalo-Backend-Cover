@@ -59,6 +59,7 @@ export type ChatItem = {
   phone: string;
   listMessage: MessageItem[];
   listMessagePin: MessageItem[];
+  phoneLeader?: string;
 };
 export type MessageItem = {
   content: string;

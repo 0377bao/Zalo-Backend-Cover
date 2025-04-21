@@ -283,6 +283,23 @@ state.listChat = newListChat;
         
       }
    },
+   addChat:( state, action: PayloadAction<ChatItem>) =>{
+    const chatItem = action.payload;
+    const chatItemIndex = state.listChat.findIndex(
+      (chat) => chat.chatItem.chatID === chatItem.chatID
+    );
+    if (chatItemIndex === -1) {
+      // Tạo bản sao của listChat để đảm bảo tính bất biến
+      let newListChat = [...state.listChat];
+      const newChatItemCard: ChatItemCard = {
+        chatItem: chatItem,
+        count: 0, // số tin nhắn chưa đọc
+      };
+      newListChat = [newChatItemCard, ...newListChat];
+      state.listChat = newListChat;
+    }
+   }
+
   },
 });
 
@@ -299,5 +316,6 @@ export const {
   addReactMes,
   addListMessage,
   removeMes,
+  addChat,
 } = cartMessageSlice.actions;
 export default cartMessageSlice.reducer;

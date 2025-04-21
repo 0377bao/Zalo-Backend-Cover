@@ -40,6 +40,10 @@
     background-color: transparent;
     border: none;
     cursor: pointer;
+
+    &:disabled{
+      opacity: 0.4;
+    }
   }
 
   .icon-btn {
