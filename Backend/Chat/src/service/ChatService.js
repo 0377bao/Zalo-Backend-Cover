@@ -494,26 +494,31 @@ class ChatService {
                         ExclusiveStartKey: skipKey,
                         Limit: 20
                     };
-
-                    const secondResult = await docClient.query(secondParams).promise();
-                    let listChat = secondResult.Items;
-                    // ghép thông tin của các member
-                    listChat = await Promise.all(listChat.map(async (message) => {
-                        if(message.replyMessageID) {
-                            message.replyMessageID = await MessageService.findMessageById(message.replyMessageID);
-                            const phoneDetail = await getUserDetailByPhone(itemMemberWaitApproval);
-                            message.replyMessageID.phoneSender = phoneDetail;
-                        }
-                        message.phoneSender = await getUserDetailByPhone(message.phoneSender);
-                        const phoneMemberReactConvert = await Promise.all(message.phoneMemberReact.map(async (memberReact) => {
-                            return await getUserDetailByPhone(memberReact);
+                    if(skipKey) {
+                        const secondResult = await docClient.query(secondParams).promise();
+                        let listChat = secondResult.Items;
+                        // ghép thông tin của các member
+                        listChat = await Promise.all(listChat.map(async (message) => {
+                            if(message.replyMessageID) {
+                                message.replyMessageID = await MessageService.findMessageById(message.replyMessageID);
+                                const phoneDetail = await getUserDetailByPhone(itemMemberWaitApproval);
+                                message.replyMessageID.phoneSender = phoneDetail;
+                            }
+                            message.phoneSender = await getUserDetailByPhone(message.phoneSender);
+                            const phoneMemberReactConvert = await Promise.all(message.phoneMemberReact.map(async (memberReact) => {
+                                return await getUserDetailByPhone(memberReact);
+                            }));
+                            message.phoneMemberReact = phoneMemberReactConvert;
+                            return message;
                         }));
-                        message.phoneMemberReact = phoneMemberReactConvert;
-                        return message;
-                    }));
+                        return resolve({
+                            status: "OK",
+                            listChat: listChat
+                        });
+                    }
                     return resolve({
                         status: "OK",
-                        listChat: listChat
+                        listChat: []
                     });
                 } catch (e) {
                     console.log(e);

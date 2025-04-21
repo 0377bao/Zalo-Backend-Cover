@@ -587,7 +587,27 @@ const initSocket = (io) => {
           }
         });
         // Thêm thành viên vào group
-        
+        socket.on('add member to group chat', async ({ phoneSender, chatID, phoneMemberAdd, userID, token }) => {
+          try {
+            if(!phoneSender) socket.emit("add member fail", {message: "phoneSender is require"});
+            if(!chatID) socket.emit("add member fail", {message: "chatID is require"});
+            if(!phoneMemberAdd) socket.emit("add member fail", {message: "phoneMemberAdd is require"});
+            if(!userID) socket.emit("add member fail", {message: "userID is require"});
+            if(!token) socket.emit("add member fail", {message: "token is require"});
+            const responseFindChat = await axios.get(
+              `${CHAT_SERVICE}chat/get-group-chat-byID/${chatID}`
+            );
+            if(responseFindChat.data.status == "ERR") {
+              socket.emit("add member fail", {
+                ...responseFindChat.data
+              })
+              return;
+            }
+            if(responseFindChat.data.chat){}
+          } catch (error) {
+            console.error(`Error fetching user data for ${senderID}:`, error.message);
+          }
+        });
 
 
         socket.on('disconnect', () => {
