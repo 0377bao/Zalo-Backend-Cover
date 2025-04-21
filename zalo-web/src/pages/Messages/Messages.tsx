@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import axiosInstance from "config/api";
 import { ChatItem } from "data/data";
 import { socketNotification } from "config/socketNotification";
+import { setNotificationAccept } from "features/notification/notificationSlice";
 
 const cx = classNames.bind(styles);
 
@@ -27,6 +28,9 @@ function Messages() {
   const [notification, setNotification] = useState(false);
   const { listChat, activeTab } = useSelector(
     (state: RootState) => state.cartMessage
+  );
+  const notificationAccept = useSelector(
+    (state: RootState) => state.notification.isNotificationAccept
   );
   const isSearchFocused = useSelector(
     (state: RootState) => state.cartMessage.isSearchFocused
@@ -63,6 +67,11 @@ function Messages() {
   socketNotification.on("There's an incoming message", (newMessage) => {
     setNotification(!notification);
     setNewMesId(newMessage.messageID);
+  });
+  socketNotification.on(`Your friend request is accepted`, (data: any) => {
+    console.log("Lời mời kết bạn của bạn đã được chấp nhận");
+    dispatch(setNotificationAccept(!notificationAccept));
+    socketNotification.emit("register", user?.userID);
   });
   // lấy danh sách chat từ api
   useEffect(() => {
@@ -101,7 +110,7 @@ function Messages() {
 
     // dispatch(setCountisZero(seletectedMessageId!));
     fetchListChat();
-  }, [notification]);
+  }, [notification, notificationAccept]);
   // lay count tin nhan chua doc
   function calculateCount(chat: ChatItem) {
     let count = 0;

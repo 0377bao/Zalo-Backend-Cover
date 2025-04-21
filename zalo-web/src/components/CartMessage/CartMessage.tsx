@@ -8,21 +8,32 @@ import {
   setMessages,
 } from "features/cartMessage/cartMessageSlice";
 import axiosInstance from "config/api";
-import { ChatItem } from "data/data";
+import { ChatItem, UserProp } from "data/data";
+import { socketNotification } from "config/socketNotification";
+import { setNotificationAccept } from "features/notification/notificationSlice";
 
 function CartMessage() {
   const dispatch = useDispatch<AppDispatch>();
-
+  const user = useSelector((state: RootState) => state.user) as UserProp;
   const { listChat, tempUnreadMessages, activeTab } = useSelector(
     (state: RootState) => state.cartMessage
   );
-  const displayedMessages =
-    activeTab === "unread" ? tempUnreadMessages : listChat;
+
+  const [displayedMessages, setDisplayedMessages] = useState<ChatItemCard[]>(
+    activeTab === "unread" ? tempUnreadMessages : listChat
+  );
 
   const handleSelectMessage = (chatId: string) => {
     dispatch(selectMessage(chatId));
   };
 
+  useEffect(() => {
+    console.log("object", listChat, tempUnreadMessages);
+    setDisplayedMessages(
+      activeTab === "unread" ? tempUnreadMessages : listChat
+    );
+  }, [listChat, tempUnreadMessages]);
+  console.log("object1", displayedMessages);
   return (
     <div>
       {displayedMessages.map((chat) => (
