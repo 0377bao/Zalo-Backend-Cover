@@ -1,5 +1,5 @@
 import React, {useState, useEffect} from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Switch, Platform, Image } from 'react-native';
+import { View, Text, TextInput, ScrollView, StyleSheet, TouchableOpacity, Switch, Platform, Image, Modal } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import * as ImagePicker from "expo-image-picker";
 import { useSocket } from "../../context/SocketProvider";
@@ -112,8 +112,56 @@ export default function GroupSettingsScreen({navigation, route}) {
      }
    };
 
+   const [renameModalGroupVisible, setRenameModalGroupVisible] = useState(false);
+   const [renameGroupName, setRenameGroupName] = useState("");
+   const [nameChatChanged, setNameChatChanged] = useState(item.nameChat);
+
+   const handleRenameGroup = async () => {
+      // try {
+        // console.log("renameGroupName", renameGroupName);
+        // console.log("userID", userParsed.userID);
+        // console.log("userParsed", userParsed?.accessToken);
+        // console.log("chatID", item.chatID); // bạn cần truyền đúng group hiện tại
+        // console.log("phoneSender", userParsed.phone);
+        // const response = await axios.post(
+        //   `${BASE_URL}/chat-service/api/chat/update-name-chat/${user.userID}`,
+        //   {
+        //     userID: userParsed.userID,
+        //     token: userParsed?.accessToken,
+        //     chatID: item.chatID,
+        //     name: renameGroupName,
+        //     phoneSender: userParsed.phone,
+        //   }
+        // );
+
+        // console.log("Res status", response.data.status);
+          
+        // if (response.data.status === "OK") {
+          socket.emit("update name group", {
+            userID: userParsed.userID,
+            token: userParsed?.accessToken,
+            chatID: item.chatID,
+            name: renameGroupName,
+            phoneSender: userParsed.phone,
+          });
+          
+          console.log("✅ Tên nhóm đã cập nhật:", renameGroupName);
+          setNameChatChanged(renameGroupName);
+          setRenameModalGroupVisible(false);
+          
+      //   }
+      // } catch (error) {
+      //   console.error("Error rename group:", error);
+      // }
+      socket.on("name chat has been updated", async ({ chatID, chat }) => {
+        console.log("📛 Tên nhóm đã đổi:", chatID, "→", chat.nameChat);
+        await getListChatUser(user.phone, dispatch);
+      });
+   };
+
+  //  Kiểm tra
    useEffect(() => {
-    console.log("Avatar item nhận được:", item?.avatar);
+    // console.log("Avatar item nhận được:", item?.avatar);
     console.log("Avatar chọn mới:", chooseAvatar);
   }, [chooseAvatar]);
 
@@ -138,7 +186,7 @@ export default function GroupSettingsScreen({navigation, route}) {
                 />
               </TouchableOpacity>
               <Text style={styles.headerText}>Tùy chọn</Text>
-            </View>
+      </View>
 
       {/* Nội dung cuộn */}
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -158,8 +206,10 @@ export default function GroupSettingsScreen({navigation, route}) {
             </View> 
             
           </TouchableOpacity>
-          <TouchableOpacity>
-            <Text style={styles.groupName}>Đặt tên nhóm ✎</Text>
+          <TouchableOpacity
+          onPress={() => setRenameModalGroupVisible(true)}
+          >
+            <Text style={styles.groupName}>{nameChatChanged || "Đặt tên nhóm"} ✎</Text>
           </TouchableOpacity>
         </TouchableOpacity>
 
@@ -200,6 +250,42 @@ export default function GroupSettingsScreen({navigation, route}) {
           <MenuItem title="Rời nhóm" color="red" />
           <MenuItem title="Giải tán nhóm" color="red" />
         </View>
+
+        {/* Modal đổi tên nhóm */}
+        <Modal
+        animationType="slide"
+        transparent={true}
+        visible={renameModalGroupVisible}
+        onRequestClose={() => {
+          setModalVisible(!renameModalGroupVisible);
+        }}
+      >
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <Text style={styles.modalTitle}>Đặt tên nhóm</Text>
+            <TextInput
+              style={styles.modalInput}
+              onChangeText={text => setRenameGroupName(text)}
+              placeholder="Nhập tên nhóm mới"
+              value={renameGroupName}
+            />
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.button, styles.buttonCancel]}
+                onPress={() => setRenameModalGroupVisible(false)}
+              >
+                <Text style={styles.textStyle}>Hủy</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.button, styles.buttonSave]}
+                onPress={handleRenameGroup}
+              >
+                <Text style={styles.textStyle}>Lưu</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
       </ScrollView>
     </View>
   );
@@ -282,5 +368,63 @@ menuText: {
 },
 divider: {
   height: 20,
+},
+centeredView: {
+  flex: 1,
+  justifyContent: 'center',
+  alignItems: 'center',
+  backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
+},
+modalView: {
+  margin: 20,
+  backgroundColor: 'white',
+  borderRadius: 10,
+  padding: 25,
+  alignItems: 'center',
+  shadowColor: '#000',
+  shadowOffset: {
+    width: 0,
+    height: 2,
+  },
+  shadowOpacity: 0.25,
+  shadowRadius: 4,
+  elevation: 5,
+  width: '90%', // Adjust width as needed
+},
+modalTitle: {
+  fontSize: 18,
+  fontWeight: 'bold',
+  marginBottom: 15,
+},
+modalInput: {
+  height: 40,
+  width: '100%',
+  borderColor: 'gray',
+  borderWidth: 1,
+  borderRadius: 5,
+  marginBottom: 15,
+  paddingHorizontal: 10,
+},
+modalButtons: {
+  flexDirection: 'row',
+  justifyContent: 'space-around',
+  width: '100%',
+},
+button: {
+  borderRadius: 5,
+  padding: 10,
+  elevation: 2,
+  minWidth: '40%',
+},
+buttonSave: {
+  backgroundColor: '#2196F3',
+},
+buttonCancel: {
+  backgroundColor: '#d3d3d3',
+},
+textStyle: {
+  color: 'white',
+  fontWeight: 'bold',
+  textAlign: 'center',
 },
 });

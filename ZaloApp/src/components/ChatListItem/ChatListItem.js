@@ -234,7 +234,7 @@ const ChatListItem = ({ navigation }) => {
               fontWeight: !isSpecialItem && isUnread ? "500" : "normal",
             }}
           >
-            {item.typeChat === "group" ? item.nameChat : item.name}
+            <Text>{item.name}</Text>
             
           </Text>
           <Text

@@ -2404,7 +2404,7 @@ const ChatScreen = ({ route, navigation }) => {
                       <Image
                         source={
                           item.image ||
-                          require("../../../assets/img/Profile/Default profile.jpg")
+                          {uri: "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain"}
                         }
                         style={{ width: 40, height: 40, borderRadius: 50 }}
                       />

@@ -40,7 +40,7 @@ export const getListChatUser = async (phone, dispatch) => {
 
           return {
             key: index + 1,
-            name: friendInfo?.name,
+            name: friend.typeChat === "group" ? friend.nameChat : friendInfo?.name,
             lastMessage:
               friend.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
             time: friend.listMessage?.[0]?.time || "Vừa xong",
@@ -60,7 +60,7 @@ export const getListChatUser = async (phone, dispatch) => {
             listMessage: friend.listMessage,
             currentUserPhone: user.phone,
             typeChat: friend?.typeChat,
-            nameChat: friend?.nameChat,
+            nameChat: friend.nameChat,
             member: friend?.member,
           };
         })
@@ -134,6 +134,13 @@ export const socketListener = (socket, user, dispatch) => {
     console.log("🖼 Avatar nhóm đã cập nhật:", chatID);
   
     // Cập nhật lại danh sách chat
+    await getListChatUser(user.phone, dispatch);
+  });
+
+  socket.on("name chat has been updated", async ({ chatID, chat }) => {
+    console.log("📛 Tên nhóm đã đổi:", chatID, "→", chat.nameChat);
+    
+    // Gọi lại API để cập nhật chatList trong Redux
     await getListChatUser(user.phone, dispatch);
   });
 };
