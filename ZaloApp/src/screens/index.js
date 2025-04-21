@@ -40,6 +40,7 @@ import BaseProfile from "./BaseProfile/BaseProfile";
 import RequestFriendOnChat from "./Chat/RequestFriendOnChat/RequestFriendOnChat";
 import RequestFriendContact from "./Contact/RequestFriendContact/RequestFriendContact";
 import GroupSettingsScreen from "./GroupSetting/GroupSettingsScreen";
+import TransferAdminScreen from "./GroupSetting/TransferAdmin/TransferAdminScreen";
 export {
   Contact,
   RequestFriendContact,
@@ -78,4 +79,5 @@ export {
   BaseProfile,
   RequestFriendOnChat,
   GroupSettingsScreen,
+  TransferAdminScreen,
 };

@@ -65,6 +65,9 @@ export const getListChatUser = async (phone, dispatch) => {
             nameChat: friend.nameChat,
             member: friend?.member,
             background: friend?.background,
+            phoneLeader: friend?.phoneLeader,
+            type: friend?.type,
+            memberWaitApproval: friend?.memberWaitApproval,
           };
         })
         .sort((a, b) => {
@@ -96,6 +99,15 @@ export const socketListener = (socket, user, dispatch) => {
   });
 
   socket.on("There's an incoming message", async (message) => {
+    const isNotifyTransferLeader =
+      message?.type === "notify" &&
+      message?.content?.includes("đã chuyển quyền nhóm trưởng cho") &&
+      message?.phoneLeader?.phone === user.phone;
+  
+    if (isNotifyTransferLeader) {
+      console.log("👑 Bạn đã được chuyển quyền trưởng nhóm!");
+    }
+  
     await getListChatUser(user.phone, dispatch);
     dispatch(updateUnreadMessage(message));
   });

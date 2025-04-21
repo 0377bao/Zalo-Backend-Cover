@@ -42,6 +42,7 @@ import {
   BaseProfile,
   RequestFriendOnChat,
   GroupSettingsScreen,
+  TransferAdminScreen,
 } from "../screens";
 
 // Tab
@@ -138,7 +139,11 @@ const Home = () => {
         // options={{
         //   animation: "slide_from_bottom",
         // }}
-      />
+        />
+        <Stack.Screen
+          name="TransferAdminScreen"
+          component={TransferAdminScreen}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );
