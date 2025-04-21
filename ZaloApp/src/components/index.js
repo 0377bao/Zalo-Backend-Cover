@@ -20,6 +20,7 @@ import NotifyAcceptedFriendItem from "./NotifyAcceptedFriendItem/NotifyAcceptedF
 import PinMessageModal from "./PinMessageModal/PinMessageModal";
 import ModalReplyMessage from "./ModalReplyMessage/ModalReplyMessage";
 import MessageReplyItem from "./MessageReplyItem/MessageReplyItem";
+import ModalTransferMessage from "./ModalTransferMessage/ModalTransferMessage";
 
 export {
   GlobalHeader,
@@ -44,4 +45,5 @@ export {
   PinMessageModal,
   ModalReplyMessage,
   MessageReplyItem,
+  ModalTransferMessage,
 };

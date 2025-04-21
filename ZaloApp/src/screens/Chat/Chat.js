@@ -37,6 +37,7 @@ import {
   StatusBarIOS,
   ChooseImageItem,
   MessageReplyItem,
+  ModalTransferMessage,
 } from "../../components";
 import * as MediaLibrary from "expo-media-library";
 import { Audio, Video } from "expo-av";
@@ -63,6 +64,7 @@ import {
 import { PinMessageModal, ModalReplyMessage } from "../../components";
 import { Ionicons } from "@expo/vector-icons";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
+import { getListChatUser } from "../../configs";
 
 const ChatScreen = ({ route, navigation }) => {
   const { item } = route.params;
@@ -128,13 +130,21 @@ const ChatScreen = ({ route, navigation }) => {
   // Lắng nghe tin nhắn đến từ socket server
   useEffect(() => {
     socket.on("There's an incoming message", (message) => {
-      console.log(`📩 Nhận message từ socket:`, message);
+      console.log(`📩 Nhận message từ socket bên trong:`, message);
 
       if (message.chatID === item.chatID) {
-        setMessages((prevMessages) => [
-          ...prevMessages,
-          { ...message, autoUnread: false, count: 0 },
-        ]);
+        setMessages((prevMessages) =>
+          !prevMessages.find((item) => item.messageID == message.messageID)
+            ? [
+                ...prevMessages,
+                {
+                  ...message,
+                  autoUnread: false,
+                  count: 0,
+                },
+              ]
+            : prevMessages
+        );
       } else {
         dispatch(
           updateUnreadMessage({ ...message, autoUnread: true, count: 1 })
@@ -177,7 +187,12 @@ const ChatScreen = ({ route, navigation }) => {
         );
       }
     });
-  }, [socket, item.chatID]);
+    return () => {
+      socket.off("There's an incoming message");
+      socket.off("Message has been unpinned");
+      socket.off("Has message been pined");
+    };
+  }, [item.chatID]);
 
   // Khi màn hình Chat được focus, reset unread của chatID hiện tại
   useFocusEffect(
@@ -187,21 +202,21 @@ const ChatScreen = ({ route, navigation }) => {
   );
 
   // Kiểm tra kết nối socket
-  useEffect(() => {
-    if (socket) {
-      console.log("🔌 Socket ID:", socket.id);
+  // useEffect(() => {
+  //   if (socket) {
+  //     console.log("🔌 Socket ID:", socket.id);
 
-      socket.on("connect", () => {
-        console.log("✅ Connected with ID:", socket.id);
-      });
-    }
-  }, [socket]);
+  //     socket.on("connect", () => {
+  //       console.log("✅ Connected with ID:", socket.id);
+  //     });
+  //   }
+  // }, [socket]);
 
   // 4. Hàm gửi mọi loại tin nhắn
-  const sendMessageViaSocket = (messageContent, messageReply = null) => {
+  const sendMessageViaSocket = (messageContent) => {
     const timeNow = new Date().toISOString();
 
-    let messagePayload = {
+    const messagePayload = {
       userID: user.userID,
       time: timeNow,
       chatID: item.chatID,
@@ -209,13 +224,14 @@ const ChatScreen = ({ route, navigation }) => {
       phoneSender: user.phone,
       type: "text",
       token: userParsed.accessToken,
+      replyMessageID: messageReply != null ? messageReply.messageID : "",
     };
-    if (messageReply) {
-      messagePayload.replyMessageID = messageReply.messageID.toString;
-    }
 
     if (socket && socket.connected) {
       socket.emit("sent message", messagePayload);
+      (async () => {
+        await getListChatUser(user.phone, dispatch);
+      })();
     } else {
       console.log("⚠️ Socket chưa kết nối");
     }
@@ -258,6 +274,12 @@ const ChatScreen = ({ route, navigation }) => {
     //   setTimeout(() => setIsTyping(false), 2000);
     // }
   };
+
+  // xử lý chuyển tiếp tin nhắn
+  const [showModalTransferMessage, setShowModalTransferMessage] =
+    useState(false);
+
+  const handleTransferMessage = () => {};
 
   // xử lý xoá tin nhắn
   const handleDeleteMessage = () => {
@@ -433,7 +455,14 @@ const ChatScreen = ({ route, navigation }) => {
   };
 
   // xử lý reply tin nhắn
-  const handleReplyMessage = () => {};
+  const handleReplyMessage = () => {
+    sendMessageViaSocket({
+      text: newMessage,
+    });
+    setMessageReply(null);
+    setNewMessage("");
+    setShowPopupReplyMessage(false);
+  };
 
   const openPopupReply = () => {
     setMessageReply(selectedMessage);
@@ -443,6 +472,7 @@ const ChatScreen = ({ route, navigation }) => {
 
   const [showPopupReplyMessage, setShowPopupReplyMessage] = useState(false);
   const [messageReply, setMessageReply] = useState(null);
+  const [messageTransfer, setMessageTransfer] = useState(null);
 
   const [showPinModal, setShowPinModal] = useState(false);
   const arrMessagePinRedux = useSelector(
@@ -1214,13 +1244,12 @@ const ChatScreen = ({ route, navigation }) => {
   };
   // React emoji
   const handleReactToMessage = (emoji) => {
-
     socket.emit("react message", {
-        userID: user.userID,
-        chatID: selectedMessage.chatID,
-        phoneSender: user.phone,
-        messageID: selectedMessage.messageID,
-        token: userParsed?.accessToken,
+      userID: user.userID,
+      chatID: selectedMessage.chatID,
+      phoneSender: user.phone,
+      messageID: selectedMessage.messageID,
+      token: userParsed?.accessToken,
     });
 
     setMessages((prevMessages) =>
@@ -1231,8 +1260,6 @@ const ChatScreen = ({ route, navigation }) => {
       )
     );
   };
-
-  
 
   // Revoke message
   const handleRevokeMessage = () => {
@@ -1273,16 +1300,13 @@ const ChatScreen = ({ route, navigation }) => {
             accessToken: res.data.accessToken,
             refreshToken: res.data.refreshToken,
           };
-          await AsyncStorage.setItem(
-            "userCurrent",
-            JSON.stringify(updateUser)
-          );
+          await AsyncStorage.setItem("userCurrent", JSON.stringify(updateUser));
         }
       } catch (err) {
         console.log(err.response);
       }
-  });
-  
+    });
+
     closePopup();
   };
 
@@ -1849,20 +1873,13 @@ const ChatScreen = ({ route, navigation }) => {
   };
   // Send text message
   const sendMessage = () => {
-    if (newMessage.trim()) {
-      sendMessageViaSocket({
-        text: newMessage,
-      });
-      setNewMessage("");
-    }
     if (newMessage.trim() && messageReply) {
+      handleReplyMessage();
+    } else if (newMessage.trim()) {
       sendMessageViaSocket({
         text: newMessage,
-        messageReply: messageReply,
       });
       setNewMessage("");
-      setMessageReply(null);
-      setShowPopupReplyMessage(false);
     }
   };
 
@@ -1988,6 +2005,33 @@ const ChatScreen = ({ route, navigation }) => {
               onContentSizeChange={() =>
                 flatListRef.current.scrollToEnd({ animated: true })
               }
+              onScroll={(event) => {
+                const offsetY = event.nativeEvent.contentOffset.y;
+                if (offsetY <= 0) {
+                  console.log("Scroll to top!");
+                  console.log(user.phone);
+                  console.log(item.chatID);
+                  // Xử lý sự kiện scroll tới top ở đây
+                  (async () => {
+                    try {
+                      const res = await axiosConfig(userParsed.accessToken).get(
+                        `/chat-service/api/chat/get-message-chat/${user.userID}`,
+                        {
+                          phoneSender: user.phone,
+                          chatID: item.chatID,
+                          skipItem: 10,
+                        }
+                      );
+                      if (res.data.status == "OK") {
+                        setMessages(res.data);
+                      }
+                    } catch (err) {
+                      console.log(err);
+                    }
+                  })();
+                }
+              }}
+              scrollEventThrottle={16}
             />
           </>
         ) : (
@@ -2809,7 +2853,7 @@ const ChatScreen = ({ route, navigation }) => {
                 }}
               >
                 {[
-                  require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
+                  require("../../../assets/img/Icon/red-heart-svgrepo-com.png"),
                 ].map((emoji) => (
                   <TouchableOpacity
                     key={emoji}
@@ -2833,7 +2877,15 @@ const ChatScreen = ({ route, navigation }) => {
               >
                 {[
                   { label: "Trả lời", icon: "↩️", action: openPopupReply },
-                  { label: "Chuyển tiếp", icon: "📤" },
+                  {
+                    label: "Chuyển tiếp",
+                    icon: "📤",
+                    action: () => {
+                      setShowModalTransferMessage(true);
+                      setMessageTransfer(selectedMessage);
+                      closePopup();
+                    },
+                  },
                   { label: "Lưu Cloud", icon: "☁️" },
                   ...(selectedMessage?.phoneSender?.userID === user.userID
                     ? [
@@ -3081,7 +3133,55 @@ const ChatScreen = ({ route, navigation }) => {
           </Modal>
         )}
 
-        {/** Pin view */}
+        {/** Modal transfer message */}
+        {showModalTransferMessage && (
+          <ModalTransferMessage
+            visible={showModalTransferMessage}
+            selectedMessage={messageTransfer}
+            userId={user.userID}
+            onCloseModal={() => setShowModalTransferMessage(false)}
+            handleSendMessage={(message, arrSelectedId, seletedMessage) => {
+              if (arrSelectedId.length <= 0) {
+                Alert.alert(
+                  "Thông báo",
+                  "Vui lòng chọn đối tượng chuyển tiếp tin nhắn"
+                );
+                return;
+              } else {
+                arrSelectedId.forEach((item) => {
+                  const timeNow = new Date().toISOString();
+                  const messagePayloadNew = {
+                    userID: user.userID,
+                    time: timeNow,
+                    chatID: item,
+                    content: message,
+                    phoneSender: user.phone,
+                    type: "text",
+                    token: userParsed.accessToken,
+                    replyMessageID:
+                      messageReply != null ? messageReply.messageID : "",
+                  };
+                  const messagePayloadSelected = {
+                    userID: user.userID,
+                    time: timeNow,
+                    chatID: item,
+                    content: seletedMessage.content,
+                    phoneSender: user.phone,
+                    type: "text",
+                    token: userParsed.accessToken,
+                    replyMessageID:
+                      messageReply != null ? messageReply.messageID : "",
+                  };
+                  if (message)
+                    socket.emit("sent message", messagePayloadSelected);
+                  if (seletedMessage)
+                    socket.emit("sent message", messagePayloadNew);
+                });
+                setShowModalTransferMessage(false);
+              }
+            }}
+          />
+        )}
 
         {/** Modal pin message */}
         {showPinModal && (

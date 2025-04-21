@@ -2,9 +2,9 @@ import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Modal } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-const ModalReplyMessage = ({ item, onClose }) => {
+const ModalReplyMessage = ({ item, onClose, otherStyle }) => {
   return (
-    <View style={styles.overlay}>
+    <View style={[styles.overlay, otherStyle]}>
       <View style={styles.modalContent}>
         <View style={styles.sideLine} />
 
@@ -13,9 +13,11 @@ const ModalReplyMessage = ({ item, onClose }) => {
           <Text style={styles.amount}>{item.content}</Text>
         </View>
 
-        <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-          <Ionicons name="close" size={20} color="gray" />
-        </TouchableOpacity>
+        {onClose && (
+          <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <Ionicons name="close" size={20} color="gray" />
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );

@@ -37,9 +37,9 @@ const ReceivedFriendItem = ({ item }) => {
       });
       socket.emit("register", user.userID);
       dispatch(decrease());
-      Alert.alert("Thông báo", "Chấp nhận yêu cầu kết bạn thành công");
       // lấy danh sách list chat mới cho người nhận
-      await getListChatUser(user.userID, dispatch);
+      await getListChatUser(user.phone, dispatch);
+      Alert.alert("Thông báo", "Chấp nhận yêu cầu kết bạn thành công");
     }
   };
 

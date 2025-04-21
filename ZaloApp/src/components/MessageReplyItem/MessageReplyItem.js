@@ -1,17 +1,32 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
+import { formatUTC7 } from "../../utilities";
 
-export default function MessageReplyItem() {
+export default function MessageReplyItem({ item }) {
   return (
     <View style={styles.container}>
       <View style={{ flexDirection: "row", width: "100%" }}>
         <View style={styles.sideLine} />
         <View style={styles.content}>
-          <Text style={styles.name}>Bảo K17</Text>
-          <Text style={styles.subText}>mất 50k</Text>
+          <Text style={styles.name}>
+            {item.replyMessageID.phoneSender.name}
+          </Text>
+          <Text style={styles.subText}>{item.replyMessageID.content}</Text>
         </View>
       </View>
-      <Text style={styles.bottomText}>Khó</Text>
+      <View>
+        <Text style={styles.bottomText}>{item.content}</Text>
+        <Text
+          style={{
+            fontSize: 12,
+            color: "gray",
+            marginTop: 7,
+            marginLeft: 3,
+          }}
+        >
+          {formatUTC7(item.time)}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -21,7 +36,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#DDF3FF", // xanh nhạt
     borderRadius: 10,
     padding: 10,
-    margin: 10,
     shadowColor: "#000",
     shadowOpacity: 0.1,
     shadowOffset: { width: 0, height: 2 },
