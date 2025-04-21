@@ -7,15 +7,16 @@ import {
   TouchableOpacity,
   Switch,
   Platform,
+  Image,
 } from "react-native";
 import AntDesign from "react-native-vector-icons/AntDesign";
 import * as ImagePicker from "expo-image-picker";
-import { BASE_URL } from "../../utilities/axios";
-import axios from "axios";
 import { useSocket } from "../../context/SocketProvider";
-import { useDispatch, useSelector } from "react-redux";
-import { initChatList } from "../../redux/slice/ChatReducer";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import axiosConfig from "../../utilities/axios";
+import { useDispatch, useSelector } from "react-redux";
+import axios from "axios";
+import { BASE_URL } from "../../utilities/axios";
 import { getListChatUser } from "../../configs";
 
 function MenuItem({ title, color = "#000" }) {
@@ -43,9 +44,28 @@ export default function GroupSettingsScreen({ navigation, route }) {
   const [userParsed, setUserParsed] = useState(null);
   const user = useSelector((state) => state.userSlice.value);
   const dispatch = useDispatch();
-  const chatList = useSelector((state) => state.chatSlice.chatList);
 
   const socket = useSocket();
+
+  // Lấy dữ liệu người dùng từ AsyncStorage
+  useEffect(() => {
+    (async () => {
+      try {
+        const userData = await AsyncStorage.getItem("userCurrent");
+
+        if (userData) {
+          const parsedUserData = JSON.parse(userData);
+          // console.log("Parsed user data:", parsedUserData);
+          // Dispatch action to set user data in Redux store
+          setUserParsed(parsedUserData);
+        } else {
+          console.log("No user data found in AsyncStorage.");
+        }
+      } catch (error) {
+        console.error("Error fetching user data from AsyncStorage:", error);
+      }
+    })();
+  }, []);
 
   const handleChooseAvatarGroup = async () => {
     const image = await ImagePicker.launchImageLibraryAsync({
@@ -62,7 +82,40 @@ export default function GroupSettingsScreen({ navigation, route }) {
         type: image.assets[0].mimeType || "image/jpeg",
       };
       // console.log(file);
-      setChooseAvatar(file);
+      // Gửi ảnh lên server
+      const formData = new FormData();
+      formData.append("image", file);
+      try {
+        const response = await axios.post(
+          `${BASE_URL}/storage-service/api/image/post-image`,
+          formData,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+        if (response.data.status === "OK") {
+          const uploadedAvatarUrl = response.data.imageUrl;
+          // console.log("userID", userParsed.userID);
+          // console.log("userParsed", userParsed?.accessToken);
+          // console.log("chatID", item.chatID); // bạn cần truyền đúng group hiện tại
+          // console.log("phoneSender", userParsed.phone);
+          // console.log("Avatar URL:", uploadedAvatarUrl);
+          socket.emit("update avatar group", {
+            userID: userParsed.userID,
+            token: userParsed?.accessToken,
+            chatID: item.chatID,
+            avatar: uploadedAvatarUrl,
+            phoneSender: userParsed.phone,
+          });
+          setChooseAvatar(response.data.imageUrl);
+          console.log("Image uploaded successfully:", response.data);
+          // await getListChatUser(user.phone, dispatch);
+        }
+      } catch (error) {
+        console.error("Error uploading image:", error);
+      }
     }
   };
 
@@ -109,23 +162,9 @@ export default function GroupSettingsScreen({ navigation, route }) {
   };
 
   useEffect(() => {
-    (async () => {
-      try {
-        const userData = await AsyncStorage.getItem("userCurrent");
-
-        if (userData) {
-          const parsedUserData = JSON.parse(userData);
-          console.log("Parsed user data:", parsedUserData);
-          // Dispatch action to set user data in Redux store
-          setUserParsed(parsedUserData);
-        } else {
-          console.log("No user data found in AsyncStorage.");
-        }
-      } catch (error) {
-        console.error("Error fetching user data from AsyncStorage:", error);
-      }
-    })();
-  }, []);
+    console.log("Avatar item nhận được:", item?.avatar);
+    console.log("Avatar chọn mới:", chooseAvatar);
+  }, [chooseAvatar]);
 
   return (
     <View style={styles.container}>
@@ -155,7 +194,17 @@ export default function GroupSettingsScreen({ navigation, route }) {
         {/* Phần tên nhóm và avatar */}
         <TouchableOpacity style={styles.profileSection}>
           <TouchableOpacity onPress={handleChooseAvatarGroup}>
-            <View style={styles.avatar} />
+            <View style={styles.avatar}>
+              <Image
+                style={{ width: 72, height: 72, borderRadius: 36 }}
+                source={{
+                  uri:
+                    chooseAvatar ||
+                    item?.avatar ||
+                    "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain",
+                }}
+              />
+            </View>
           </TouchableOpacity>
           <TouchableOpacity>
             <Text style={styles.groupName}>Đặt tên nhóm ✎</Text>

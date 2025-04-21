@@ -51,6 +51,7 @@ const ChatListItem = ({ navigation }) => {
   const dispatch = useDispatch();
   const chatList = useSelector((state) => state.chatSlice.chatList);
   const data = [cloudItem, ...chatList];
+  // console.log("📦 Chat item image:", chatList[4]?.image);
 
   const formatUTC7 = (time) => {
     const temp = new Date(time)
@@ -211,7 +212,18 @@ const ChatListItem = ({ navigation }) => {
       >
         {/* Avatar */}
         <View style={style.avatarContainer}>
-          <Image style={style.avt} source={item.image}></Image>
+        <Image
+          style={style.avt}
+          source={{
+            uri:
+              item?.image?.uri &&
+              item.image.uri !== "null" &&
+              item.image.uri.trim() !== ""
+                ? item.image.uri
+                : "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain",
+          }}
+        />
+
         </View>
 
         {/* Chat Info */}
