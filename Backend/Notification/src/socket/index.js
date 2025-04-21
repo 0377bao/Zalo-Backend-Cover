@@ -916,14 +916,14 @@ const initSocket = (io) => {
             if (err.response) {
               // Lỗi từ phía server (HTTP 4xx, 5xx)
               console.error("Server response error:", err.response.status, err.response.data);
-              socket.emit("add member fail", {
+              socket.emit("approval member to group chat fail", {
                 status: "ERR",
                 message: err.response.data.message || "Unexpected error"
               });
             } else {
               // Lỗi khác (mất mạng, timeout,...)
               console.error("Unexpected error:", err.message);
-              socket.emit("add member fail", {
+              socket.emit("approval member to group chat fail", {
                 status: "ERR",
                 message: "Unexpected network error"
               });
@@ -985,14 +985,14 @@ const initSocket = (io) => {
             if (err.response) {
               // Lỗi từ phía server (HTTP 4xx, 5xx)
               console.error("Server response error:", err.response.status, err.response.data);
-              socket.emit("add member fail", {
+              socket.emit("delete member to group chat fail", {
                 status: "ERR",
                 message: err.response.data.message || "Unexpected error"
               });
             } else {
               // Lỗi khác (mất mạng, timeout,...)
               console.error("Unexpected error:", err.message);
-              socket.emit("add member fail", {
+              socket.emit("delete member to group chat fail", {
                 status: "ERR",
                 message: "Unexpected network error"
               });
@@ -1048,14 +1048,14 @@ const initSocket = (io) => {
             if (err.response) {
               // Lỗi từ phía server (HTTP 4xx, 5xx)
               console.error("Server response error:", err.response.status, err.response.data);
-              socket.emit("add member fail", {
+              socket.emit("leave the chat fail", {
                 status: "ERR",
                 message: err.response.data.message || "Unexpected error"
               });
             } else {
               // Lỗi khác (mất mạng, timeout,...)
               console.error("Unexpected error:", err.message);
-              socket.emit("add member fail", {
+              socket.emit("leave the chat fail", {
                 status: "ERR",
                 message: "Unexpected network error"
               });
@@ -1113,14 +1113,14 @@ const initSocket = (io) => {
             if (err.response) {
               // Lỗi từ phía server (HTTP 4xx, 5xx)
               console.error("Server response error:", err.response.status, err.response.data);
-              socket.emit("add member fail", {
+              socket.emit("switch permission leader fail", {
                 status: "ERR",
                 message: err.response.data.message || "Unexpected error"
               });
             } else {
               // Lỗi khác (mất mạng, timeout,...)
               console.error("Unexpected error:", err.message);
-              socket.emit("add member fail", {
+              socket.emit("switch permission leader fail", {
                 status: "ERR",
                 message: "Unexpected network error"
               });
@@ -1159,14 +1159,14 @@ const initSocket = (io) => {
             if (err.response) {
               // Lỗi từ phía server (HTTP 4xx, 5xx)
               console.error("Server response error:", err.response.status, err.response.data);
-              socket.emit("add member fail", {
+              socket.emit("delete chat fail", {
                 status: "ERR",
                 message: err.response.data.message || "Unexpected error"
               });
             } else {
               // Lỗi khác (mất mạng, timeout,...)
               console.error("Unexpected error:", err.message);
-              socket.emit("add member fail", {
+              socket.emit("delete chat fail", {
                 status: "ERR",
                 message: "Unexpected network error"
               });
