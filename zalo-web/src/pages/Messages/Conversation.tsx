@@ -73,8 +73,6 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
   const [showRemoveMemberGroup, setShowRemoveMemberGroup] =
     useState<boolean>(false);
 
-  const [nextLeader, setNextLeader] = useState<string>("0353426935");
-
   const currentUser = useSelector((state: RootState) => state.user) as UserProp;
   let message: ChatItemCard | undefined = undefined;
 
@@ -141,24 +139,24 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
       console.log("Thêm thành viên thất bại", data);
     });
   };
-  // xu ly doi truong nhom
-  const handleChangeLeader = (phone: string) => {
-    if (!message) return;
-    console.log("Đổi trưởng nhóm thành:", phone);
-    socketNotification.emit("switch permission leader", {
-      phoneSender: currentUser.phone,
-      chatID: message?.chatItem.chatID,
-      userID: currentUser.userID,
-      token: token,
-      newPhoneLeader: nextLeader,
-    });
-    dispatch(
-      changeLeader({
-        chatID: message?.chatItem.chatID,
-        memberLeader: nextLeader,
-      })
-    );
-  };
+  // // xu ly doi truong nhom
+  // const handleChangeLeader = (phone: string) => {
+  //   if (!message) return;
+  //   console.log("Đổi trưởng nhóm thành:", phone);
+  //   socketNotification.emit("switch permission leader", {
+  //     phoneSender: currentUser.phone,
+  //     chatID: message?.chatItem.chatID,
+  //     userID: currentUser.userID,
+  //     token: token,
+  //     newPhoneLeader: nextLeader,
+  //   });
+  //   dispatch(
+  //     changeLeader({
+  //       chatID: message?.chatItem.chatID,
+  //       memberLeader: nextLeader,
+  //     })
+  //   );
+  // };
 
   // xử lý giải tán nhóm
   const handleDissolutionGroup = async () => {
@@ -191,10 +189,6 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
       console.log(2);
 
       dispatch(selectMessage(null));
-
-      if (isLeader && nextLeader) {
-        handleChangeLeader(nextLeader);
-      }
 
       dispatch(removeChat(message?.chatItem.chatID));
 
@@ -276,12 +270,6 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
             >
               Chuyển quyền nhóm trường
             </button>
-            {showTransferLeader && (
-              <TransferLeader
-                onClose={() => setShowTransferLeader(false)}
-                chat={message?.chatItem}
-              />
-            )}
           </div>
           <div className={cx("actions-container")}>
             <button
@@ -613,7 +601,13 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
             {message && message.chatItem.typeChat === "group" && (
               <div
                 className={cx("general-info-item", "danger")}
-                onClick={handleLeaveGroup}
+                onClick={() => {
+                  if (isLeader) {
+                    setShowTransferLeader(true);
+                  } else {
+                    handleLeaveGroup();
+                  }
+                }}
               >
                 <IconWrapper icon={FiLogOut} size={24} color="#c31818" />
                 <p>Rời nhóm</p>
@@ -630,6 +624,12 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
         isOpen={isPopupOpen}
         onClose={() => setIsPopupOpen(false)}
       />
+      {showTransferLeader && (
+        <TransferLeader
+          onClose={() => setShowTransferLeader(false)}
+          chat={message?.chatItem}
+        />
+      )}
     </div>
   );
 }

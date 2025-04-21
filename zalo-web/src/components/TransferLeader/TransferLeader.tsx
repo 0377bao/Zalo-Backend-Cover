@@ -4,9 +4,11 @@ import IconWrapper from "components/icons/IconWrapper";
 import { AiOutlineClose } from "components/icons/icons";
 import { ChatItem, Member } from "data/data";
 import UserAvatar from "components/UserAvatar/UserAvatar";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "app/store";
 import { useState } from "react";
+import { socketNotification } from "config/socketNotification";
+import { changeLeader } from "features/cartMessage/cartMessageSlice";
 
 const cx = classNames.bind(styles);
 
@@ -17,9 +19,30 @@ type TransferLeaderProps = {
 
 const TransferLeader = ({ onClose, chat }: TransferLeaderProps) => {
   const user = useSelector((state: RootState) => state.user);
+  const dispatch = useDispatch();
   const [selectedFriend, setSelectedFriend] = useState<Member | null>(null);
-
+  const token = localStorage.getItem("accessToken") || null;
   console.log("selectedFriend", selectedFriend?.phone);
+
+  // Xử lý xác nhận chuyển quyền nhóm trưởng
+  const handleChangeLeader = (phone: string | undefined) => {
+    if (!chat || !user || !phone) return;
+    console.log("Đổi trưởng nhóm thành:", phone);
+    socketNotification.emit("switch permission leader", {
+      phoneSender: user.phone,
+      chatID: chat.chatID,
+      userID: user.userID,
+      token: token,
+      newPhoneLeader: phone,
+    });
+    dispatch(
+      changeLeader({
+        chatID: chat.chatID,
+        memberLeader: phone,
+      })
+    );
+    onClose();
+  };
 
   return (
     <div className={cx("transfer-leader")}>
@@ -52,7 +75,12 @@ const TransferLeader = ({ onClose, chat }: TransferLeaderProps) => {
           <button className={cx("cancel-btn")} onClick={onClose}>
             Hủy
           </button>
-          <button className={cx("create-btn")}>Xác nhận</button>
+          <button
+            className={cx("create-btn")}
+            onClick={() => handleChangeLeader(selectedFriend?.phone)}
+          >
+            Xác nhận
+          </button>
         </div>
       </div>
     </div>
