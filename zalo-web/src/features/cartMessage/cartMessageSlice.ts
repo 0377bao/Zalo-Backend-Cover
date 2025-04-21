@@ -309,6 +309,18 @@ const cartMessageSlice = createSlice({
         state.listChat = newListChat;
       }
     },
+    removeChat: (state, action: PayloadAction<string>) => {
+      const chatID = action.payload;
+      const chatItemIndex = state.listChat.findIndex(
+        (chat) => chat.chatItem.chatID === chatID
+      );
+      if (chatItemIndex !== -1) {
+        // Tạo bản sao của listChat để đảm bảo tính bất biến
+        const newListChat = [...state.listChat];
+        newListChat.splice(chatItemIndex, 1);
+        state.listChat = newListChat;
+      }
+    },
     setChangeInfoGroup: (
       state,
       action: PayloadAction<{
@@ -335,6 +347,7 @@ const cartMessageSlice = createSlice({
 });
 
 export const {
+  removeChat,
   setChangeInfoGroup,
   setMessages,
   selectMessage,

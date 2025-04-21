@@ -31,6 +31,7 @@ import {
 } from "features/notification/notificationSlice";
 import {
   addChat,
+  addMessageToChat,
   setChangeInfoGroup,
   setMessages,
 } from "features/cartMessage/cartMessageSlice";
@@ -56,6 +57,7 @@ function Sidebar() {
   );
   const [checkUser, setCheckUser] = useState(true); // user đang login
   let messageCount = 0;
+
   socketNotification.on("There's an incoming message", (newMessage) => {
     if (newMessage.phoneSender.phone !== user?.phone) {
       setCheckUser(false); // user đang login

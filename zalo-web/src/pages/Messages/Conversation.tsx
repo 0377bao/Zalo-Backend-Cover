@@ -10,6 +10,7 @@ import {
   BiSolidFileDoc,
   BsPinAngle,
   FaRegBell,
+  FiLogOut,
   GoLink,
   GoQuestion,
   GrGroup,
@@ -24,12 +25,15 @@ import {
 } from "components/icons/icons";
 import { DataNotFriend, sharedMedia, UserProp } from "data/data";
 import CollapsibleSection from "components/CollapsibleSection/CollapsibleSection";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "app/store";
 import { getInitials } from "utils";
 import { useState } from "react";
 import { m } from "react-router/dist/development/fog-of-war-DLtn2OLr";
 import ChangeNameChat from "components/ChangeNameChat/ChangeNameChat";
+import { socketNotification } from "config/socketNotification";
+import PopupNotification from "components/Popup/PopupNotification";
+import { removeChat } from "features/cartMessage/cartMessageSlice";
 
 const cx = classNames.bind(styles);
 
@@ -39,6 +43,7 @@ type ConversationProps = {
 };
 
 function Conversation({ messageId, dataNotFriend }: ConversationProps) {
+  const dispatch = useDispatch();
   const user = useSelector((state: RootState) => state.user) as UserProp;
   const listChat = useSelector(
     (state: RootState) => state.cartMessage.listChat
@@ -47,6 +52,13 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
   const [showModalChangeName, setShowModalChangeName] =
     useState<boolean>(false);
   const [showMemberGroup, setShowMemberGroup] = useState<boolean>(false);
+
+  // popup thông báo
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [popupMessage, setPopupMessage] = useState("");
+  const [popupType, setPopupType] = useState<
+    "success" | "error" | "info" | "confirm"
+  >("info");
 
   let message;
   if (messageId) {
@@ -62,6 +74,31 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
 
   // kiểm tra xem có phải trưởng nhóm không
   const isLeader = message?.chatItem.phoneLeader === user?.phone;
+
+  // xử lý rời nhóm
+  const handleLeaveGroup = async () => {
+    console.log(1);
+    try {
+      socketNotification.emit("leave the chat", {
+        phoneSender: user.phone,
+        chatID: message?.chatItem.chatID,
+        userID: user.userID,
+        token: localStorage.getItem("accessToken"),
+      });
+      console.log(2);
+
+      dispatch(removeChat(message?.chatItem.chatID));
+
+      socketNotification.on("leave the chat fail", (errorData) => {
+        console.error("Rời nhóm thất bại:", errorData);
+        setPopupMessage("Rời nhóm thất bại");
+        setPopupType("error");
+        setIsPopupOpen(true);
+      });
+    } catch (error) {
+      console.error("Error leaving group:", error);
+    }
+  };
 
   return (
     <div className={cx("conversation-container")}>
@@ -116,7 +153,9 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
             </label>
           </div>
           <div className={cx("actions-container")}>
-            <button className={cx("delete-member")}>Xóa thành viên khỏi nhóm</button>
+            <button className={cx("delete-member")}>
+              Xóa thành viên khỏi nhóm
+            </button>
             <button className={cx("delete-group-btn")}>Giải tán nhóm</button>
           </div>
         </div>
@@ -136,22 +175,27 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
             </div>
           </div>
           <div className={cx("member-list")}>
-            <h4>Danh sách thành viên ({message.chatItem.member.length})</h4>
+            <h4>
+              Danh sách thành viên ({message && message.chatItem.member.length})
+            </h4>
             <div>
-              {message?.chatItem.member.map((item) => {
-                const isLeader = item.phone === message.chatItem.phoneLeader;
-                return (
-                  <div key={item.phone} className={cx("member-item")}>
-                    <UserAvatar imgUrl={item.avatar + ""} size={45} />
-                    <div>
-                      <p>{item.name}</p>
-                      {isLeader && (
-                        <span className={cx("leader-label")}>Trưởng nhóm</span>
-                      )}
+              {message &&
+                message?.chatItem.member.map((item) => {
+                  const isLeader = item.phone === message.chatItem.phoneLeader;
+                  return (
+                    <div key={item.phone} className={cx("member-item")}>
+                      <UserAvatar imgUrl={item.avatar + ""} size={45} />
+                      <div>
+                        <p>{item.name}</p>
+                        {isLeader && (
+                          <span className={cx("leader-label")}>
+                            Trưởng nhóm
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
             </div>
           </div>
         </div>
@@ -403,14 +447,25 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
               <p>Xóa lịch sử trò chuyện</p>
             </div>
             {message && message.chatItem.typeChat === "group" && (
-              <div className={cx("general-info-item", "danger")}>
-                <IconWrapper icon={AiOutlineDelete} size={24} color="#c31818" />
+              <div
+                className={cx("general-info-item", "danger")}
+                onClick={handleLeaveGroup}
+              >
+                <IconWrapper icon={FiLogOut} size={24} color="#c31818" />
                 <p>Rời nhóm</p>
               </div>
             )}
           </div>
         </div>
       )}
+
+      {/* Hiển thị thông báo popup */}
+      <PopupNotification
+        message={popupMessage}
+        type={popupType}
+        isOpen={isPopupOpen}
+        onClose={() => setIsPopupOpen(false)}
+      />
     </div>
   );
 }

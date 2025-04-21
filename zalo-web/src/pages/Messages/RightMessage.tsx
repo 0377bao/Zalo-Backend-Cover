@@ -46,6 +46,7 @@ import {
   addMesPin,
   addMessageToChat,
   addReactMes,
+  removeChat,
   removeMes,
   RemoveMesPin,
   setRekove,

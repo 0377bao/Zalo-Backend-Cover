@@ -28,12 +28,11 @@ function CartMessage() {
   };
 
   useEffect(() => {
-    console.log("object", listChat, tempUnreadMessages);
     setDisplayedMessages(
       activeTab === "unread" ? tempUnreadMessages : listChat
     );
   }, [listChat, tempUnreadMessages]);
-  
+
   return (
     <div>
       {displayedMessages.map((chat) => (
