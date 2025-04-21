@@ -18,6 +18,9 @@ import FriendItem from "./FriendItem/FriendItem";
 import ChooseDayOfBirth from "./ChooseDayOfBirth/ChooseDayOfBirth";
 import NotifyAcceptedFriendItem from "./NotifyAcceptedFriendItem/NotifyAcceptedFriendItem";
 import PinMessageModal from "./PinMessageModal/PinMessageModal";
+import ModalReplyMessage from "./ModalReplyMessage/ModalReplyMessage";
+import MessageReplyItem from "./MessageReplyItem/MessageReplyItem";
+import ModalTransferMessage from "./ModalTransferMessage/ModalTransferMessage";
 
 export {
   GlobalHeader,
@@ -40,4 +43,7 @@ export {
   ChooseDayOfBirth,
   NotifyAcceptedFriendItem,
   PinMessageModal,
+  ModalReplyMessage,
+  MessageReplyItem,
+  ModalTransferMessage,
 };
