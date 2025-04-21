@@ -38,6 +38,7 @@ import { use, useEffect, useState } from "react";
 import ChangeNameChat from "components/ChangeNameChat/ChangeNameChat";
 import axiosInstance from "config/api";
 import {
+  changeLeader,
   changeType,
   ChatItemCard,
   selectMessage,
@@ -67,8 +68,11 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
   const [showModalChangeName, setShowModalChangeName] =
     useState<boolean>(false);
   const [showMemberGroup, setShowMemberGroup] = useState<boolean>(false);
+
   const [showRemoveMemberGroup, setShowRemoveMemberGroup] =
     useState<boolean>(false);
+
+  const [nextLeader, setNextLeader] = useState<string>("0353426935");
 
   const currentUser = useSelector((state: RootState) => state.user) as UserProp;
   let message: ChatItemCard | undefined = undefined;
@@ -136,11 +140,45 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
       console.log("Thêm thành viên thất bại", data);
     });
   };
+  // xu ly doi truong nhom
+  const handleChangeLeader = (phone: string) => {
+    if (!message) return;
+    console.log("Đổi trưởng nhóm thành:", phone);
+    socketNotification.emit("switch permission leader", {
+      phoneSender: currentUser.phone,
+      chatID: message?.chatItem.chatID,
+      userID: currentUser.userID,
+      token: token,
+      newPhoneLeader: nextLeader,
+    });
+    dispatch(
+      changeLeader({
+        chatID: message?.chatItem.chatID,
+        memberLeader: nextLeader,
+      })
+    );
+  };
+
+  // xử lý giải tán nhóm
+  const handleDissolutionGroup = async () => {
+    if (!message) return;
+    try {
+      socketNotification.emit("delete chat", {
+        phoneSender: user.phone,
+        chatID: message?.chatItem.chatID,
+        userID: user.userID,
+        token: token,
+      });
+      dispatch(selectMessage(null));
+      dispatch(removeChat(message?.chatItem.chatID));
+    } catch (error) {
+      console.error("Error dissolving group:", error);
+    }
+  };
 
   // xử lý rời nhóm
   const handleLeaveGroup = async () => {
     if (!message) return;
-    console.log(1);
     try {
       socketNotification.emit("leave the chat", {
         phoneSender: user.phone,
@@ -148,9 +186,15 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
         userID: user.userID,
         token: localStorage.getItem("accessToken"),
       });
+
       console.log(2);
 
       dispatch(selectMessage(null));
+
+      if (isLeader && nextLeader) {
+        handleChangeLeader(nextLeader);
+      }
+
       dispatch(removeChat(message?.chatItem.chatID));
 
       socketNotification.on("leave the chat fail", (errorData) => {
@@ -229,13 +273,22 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
             >
               Xóa thành viên khỏi nhóm
             </button>
+
             {showRemoveMemberGroup && (
               <RemoveMemberGroup
                 onClose={() => setShowRemoveMemberGroup(false)}
                 chat={message?.chatItem}
               />
             )}
-            <button className={cx("delete-group-btn")}>Giải tán nhóm</button>
+
+            <button
+              className={cx("delete-group-btn")}
+              onClick={() => {
+                handleDissolutionGroup();
+              }}
+            >
+              Giải tán nhóm
+            </button>
           </div>
         </div>
       ) : showMemberGroup ? (
