@@ -35,17 +35,18 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "app/store";
 import { getInitials } from "utils";
 import { use, useEffect, useState } from "react";
-import { m } from "react-router/dist/development/fog-of-war-DLtn2OLr";
 import ChangeNameChat from "components/ChangeNameChat/ChangeNameChat";
 import axiosInstance from "config/api";
 import {
   changeType,
   ChatItemCard,
+  selectMessage,
 } from "features/cartMessage/cartMessageSlice";
 
 import { socketNotification } from "config/socketNotification";
 import PopupNotification from "components/Popup/PopupNotification";
 import { removeChat } from "features/cartMessage/cartMessageSlice";
+import RemoveMemberGroup from "components/RemoveMemberGroup/RemoveMemberGroup";
 
 const cx = classNames.bind(styles);
 
@@ -66,6 +67,8 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
   const [showModalChangeName, setShowModalChangeName] =
     useState<boolean>(false);
   const [showMemberGroup, setShowMemberGroup] = useState<boolean>(false);
+  const [showRemoveMemberGroup, setShowRemoveMemberGroup] =
+    useState<boolean>(false);
 
   const currentUser = useSelector((state: RootState) => state.user) as UserProp;
   let message: ChatItemCard | undefined = undefined;
@@ -147,6 +150,7 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
       });
       console.log(2);
 
+      dispatch(selectMessage(null));
       dispatch(removeChat(message?.chatItem.chatID));
 
       socketNotification.on("leave the chat fail", (errorData) => {
@@ -219,9 +223,18 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
             </label>
           </div>
           <div className={cx("actions-container")}>
-            <button className={cx("delete-member")}>
+            <button
+              className={cx("delete-member")}
+              onClick={() => setShowRemoveMemberGroup(true)}
+            >
               Xóa thành viên khỏi nhóm
             </button>
+            {showRemoveMemberGroup && (
+              <RemoveMemberGroup
+                onClose={() => setShowRemoveMemberGroup(false)}
+                chat={message?.chatItem}
+              />
+            )}
             <button className={cx("delete-group-btn")}>Giải tán nhóm</button>
           </div>
         </div>
