@@ -5,13 +5,15 @@ import Checkbox from "expo-checkbox";
 const FriendItem = ({
   id,
   name = "Quyn",
-  avatar = "https://d1hjkbq40fs2x4.cloudfront.net/2017-08-21/files/landscape-photography_1645.jpg",
+  image = "https://d1hjkbq40fs2x4.cloudfront.net/2017-08-21/files/landscape-photography_1645.jpg",
+  phone,
   timeActivated = "2 phút trước",
   beLongToTab = "",
   isCheckedStatus = false,
   hiddenFilter = false,
   onPressCheckBox = () => {},
 }) => {
+  console.log(`FriendItem rendered for ID: ${id}, isChecked: ${isCheckedStatus}`);
   return (
     <>
       {!hiddenFilter && (
@@ -23,10 +25,11 @@ const FriendItem = ({
           }}
           onPress={() => {
             onPressCheckBox(!isCheckedStatus, {
-              id,
+              id: id,
               name,
-              avatar,
+              image,
               beLongToTab,
+              phone,
             });
           }}
         >
@@ -60,7 +63,7 @@ const FriendItem = ({
             <View style={{ width: 48, height: 48, borderRadius: 25 }}>
               <Image
                 source={{
-                  uri: `${avatar}`,
+                  uri: `${image}`,
                 }}
                 style={{
                   width: "100%",

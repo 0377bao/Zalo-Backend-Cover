@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect } from "react";
+import React, { useState, useRef, useCallback, useEffect, useFocusEffect } from "react";
 import {
   View,
   Text,
@@ -18,99 +18,71 @@ import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import { FriendItem } from "../../components";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { useDebounce } from "../../hooks";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+// import { useFocusEffect } from "@react-navigation/native";
+import { useSelector, useDispatch } from "react-redux";
+import axiosConfig from "../../utilities/axios";
+import { useSocket } from "../../context/SocketProvider";
 
 const CreateGroup = ({ navigation, route }) => {
-  // call api
-  const dataRecentlyAPI = [
-    {
-      id: "1",
-      name: "Quyn",
-      avatar:
-        "https://d1hjkbq40fs2x4.cloudfront.net/2017-08-21/files/landscape-photography_1645.jpg",
-      timeActivated: "2 phút trước",
-    },
-    {
-      id: "2",
-      name: "Teo",
-      avatar:
-        "https://photo.znews.vn/w660/Uploaded/mdf_eioxrd/2021_07_06/2.jpg",
-      timeActivated: "2 phút trước",
-    },
-    {
-      id: "3",
-      name: "Minh",
-      avatar:
-        "https://baogiaothong.mediacdn.vn/upload/2-2022/images/2022-05-25/1-1653445668-308-width740height476.jpg",
-      timeActivated: "2 phút trước",
-    },
-    {
-      id: "4",
-      name: "Trâm",
-      avatar:
-        "https://d1hjkbq40fs2x4.cloudfront.net/2017-08-21/files/landscape-photography_1645.jpg",
-      timeActivated: "2 phút trước",
-    },
-    {
-      id: "5",
-      name: "Linh",
-      avatar: "https://source.unsplash.com/200x200/?portrait",
-      timeActivated: "5 phút trước",
-    },
-    {
-      id: "6",
-      name: "Khang",
-      avatar: "https://source.unsplash.com/200x200/?face",
-      timeActivated: "10 phút trước",
-    },
-    {
-      id: "7",
-      name: "An",
-      avatar: "https://source.unsplash.com/200x200/?profile",
-      timeActivated: "30 giây trước",
-    },
-    {
-      id: "8",
-      name: "Hà",
-      avatar: "https://source.unsplash.com/200x200/?person",
-      timeActivated: "1 giờ trước",
-    },
-    {
-      id: "9",
-      name: "On",
-      avatar: "https://source.unsplash.com/200x200/?profile",
-      timeActivated: "30 giây trước",
-    },
-    {
-      id: "10",
-      name: "Hà",
-      avatar: "https://source.unsplash.com/200x200/?person",
-      timeActivated: "1 giờ trước",
-    },
-    {
-      id: "11",
-      name: "Bảo",
-      avatar: "https://source.unsplash.com/200x200/?profile",
-      timeActivated: "30 giây trước",
-    },
-    {
-      id: "12",
-      name: "Trang",
-      avatar: "https://source.unsplash.com/200x200/?person",
-      timeActivated: "1 giờ trước",
-    },
-    {
-      id: "13",
-      name: "Tuấn",
-      avatar: "https://source.unsplash.com/200x200/?profile",
-      timeActivated: "30 giây trước",
-    },
-    {
-      id: "14",
-      name: "Tín",
-      avatar: "https://source.unsplash.com/200x200/?person",
-      timeActivated: "1 giờ trước",
-    },
-  ];
+  const socket = useSocket();
+  const dispatch = useDispatch();
+  const chatList = useSelector((state) => state.chatSlice.chatList);
+  // console.log("ChatList from Redux", chatList);
+  const [dataRecentlyAPI, setDataRecentlyAPI] = useState([...chatList]);
+  // console.log("Data recently API", dataRecentlyAPI);
+  // console.log("UserID", dataRecentlyAPI.map(chat => chat.userID));
+
+  const [accessToken, setAccessToken] = useState("");
+  useEffect(() => {
+    const getAccessToken = async () => {
+      try {
+        const jsonValue = await AsyncStorage.getItem("userCurrent");
+        if (jsonValue != null) {
+          const userData = JSON.parse(jsonValue);
+          setAccessToken(userData.accessToken);
+          console.log("Access Token:", userData.accessToken);
+        }
+      } catch (e) {
+        console.error("Error reading access token from AsyncStorage", e);
+      }
+    };
+    getAccessToken();
+  }, []);
+
+  
+  const user = useSelector((state) => state.userSlice.value);
+  // console.log("User: ", user);
+  // console.log("User phone: ", user.phone);
+
+
+// Get all friend
+useEffect(() => {
+  const fetchAllFriends = async () => {
+    try {
+      const res = await axiosConfig(accessToken).get(
+        `/chat-service/api/chat/get-group-chat/${user.phone}`
+      );
+      if (res.data.status === "OK") {
+        const allMembers = res.data.listChat.flatMap((item) =>
+          item.member.map((member) => ({
+            id: member.userID,
+            name: member.name,
+            avatar: member.avatar,
+            phone: member.phone,
+          }))
+        );
+        setDataRecentlyAPI(allMembers);
+      }
+    } catch (err) {
+      console.log("Failed to fetch user info", err);
+    }
+  };
+
+  fetchAllFriends();
+}, [accessToken]);
+
+
   const dataContactAPI = [
     {
       id: "10",
@@ -134,6 +106,7 @@ const CreateGroup = ({ navigation, route }) => {
       timeActivated: "2 phút trước",
     },
   ];
+
   // state lưu trữ api để render
   const [dataRecently, setDataRecently] = useState(() =>
     dataRecentlyAPI.map((item) => ({
@@ -220,13 +193,22 @@ const CreateGroup = ({ navigation, route }) => {
   // handle choose multiple friend for create group
   const handleChooseMultipleFriend = useCallback((flagCheck, friend) => {
     if (flagCheck) {
-      setArrFriendBeChooseToRender((prev) => [...prev, friend]);
+      setArrFriendBeChooseToRender((prev) => [
+        ...prev,
+        {
+          id: friend.id,
+          name: friend.name,
+          image: friend.avatar?.uri || friend.image,
+          phone: friend.phone,
+        },
+      ]);
     } else {
       setArrFriendBeChooseToRender((prev) =>
-        prev.filter((item) => item.id != friend.id)
+        prev.filter((item) => item.id !== friend.id)
       );
     }
   }, []);
+  
 
   // create animation for modal that's use view friend for create group
   const translateY = useRef(new Animated.Value(200)).current; // Initial value is 200px
@@ -325,13 +307,48 @@ const CreateGroup = ({ navigation, route }) => {
 
   // handle button accept create group
   const handleAcceptButtonCreateGroup = () => {
-    const inputInfoGroup = {
-      nameGroup: groupName,
-      friends: [...arrFriendBeChooseToRender],
-      avatar: avatarGroup,
-    };
-    navigation.navigate("", { inputInfoGroup }); // chuyển trang tới screen chat
+    // const inputInfoGroup = {
+    //   nameGroup: groupName,
+    //   friends: [...arrFriendBeChooseToRender],
+    //   avatar: avatarGroup,
+    // };
+    // navigation.navigate("", { inputInfoGroup }); // chuyển trang tới screen chat
+    const memberPhones = arrFriendBeChooseToRender.map(friend => friend.phone); // đảm bảo friend có thuộc tính phone
+    const phoneLeader = user.phone;
+    console.log("Member Phones:", memberPhones);
+    console.log("Phone Leader:", phoneLeader);
+
+    // if (memberPhones.includes(undefined)) {
+    //   Alert.alert("Lỗi", "Một số người dùng không có số điện thoại. Kiểm tra lại.");
+    //   return;
+    // }
+
+    if (memberPhones.length <= 1) {
+      Alert.alert("Thông báo", "Vui lòng chọn ít nhất hai người bạn để tạo nhóm.");
+      return;
+    }
+  
+    socket.emit("create group", {
+      member: memberPhones,
+      phoneLeader: phoneLeader,
+    });
   };
+
+  useEffect(() => {
+    socket.on("create group fail", (data) => {
+      Alert.alert("Thất bại", data.message);
+    });
+  
+    socket.on("you have joined the group", ({ chat }) => {
+      console.log("Nhóm mới:", chat);
+      navigation.navigate("Chat", { chat });
+    });
+  
+    return () => {
+      socket.off("create group fail");
+      socket.off("you have joined the group");
+    };
+  }, []);
 
   // handle choose avatar group
   const handleChooseAvatarGroup = async () => {
@@ -601,18 +618,17 @@ const CreateGroup = ({ navigation, route }) => {
             <View style={{ flex: 1, paddingHorizontal: 15, marginTop: 15 }}>
               {dataRecently.map((item) => (
                 <FriendItem
-                  key={item.id}
-                  id={item.id}
-                  name={item.name}
-                  avatar={item.avatar}
-                  isCheckedStatus={arrFriendBeChooseToRender.find(
-                    (find) => find.id == item.id
-                  )}
-                  hiddenFilter={item.hiddenFilter}
-                  beLongToTab={item.beLongToTab}
-                  timeActivated={item.timeActivated}
-                  onPressCheckBox={handleChooseMultipleFriend}
-                />
+                key={item.id}
+                id={item.key}
+                name={item.name}
+                image={item.image.uri}
+                phone={item.phone} // 🔥 BẮT BUỘC CÓ DÒNG NÀY
+                isCheckedStatus={arrFriendBeChooseToRender.some((chosenFriend) => chosenFriend.id === item.key)}
+                hiddenFilter={item.hiddenFilter}
+                beLongToTab={item.beLongToTab}
+                timeActivated={item.timeActivated}
+                onPressCheckBox={handleChooseMultipleFriend}
+              />
               ))}
               <View style={{ width: "100%", height: 100 }} />
             </View>
@@ -684,7 +700,7 @@ const CreateGroup = ({ navigation, route }) => {
                     <View style={{ width: 48, height: 48 }}>
                       <Image
                         source={{
-                          uri: `${item.avatar}`,
+                          uri: `${item.image}`,
                         }}
                         style={{
                           width: "100%",

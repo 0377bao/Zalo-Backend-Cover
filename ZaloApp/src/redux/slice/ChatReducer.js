@@ -132,6 +132,9 @@ export const ChatReducer = createSlice({
     resetNotifyCountChat: (state, action) => {
       state.notifyMessage = 0;
     },
+    addGroupChat: (state,action) => {
+      state.groupChats.push(action.payload);
+    },
   },
 });
 
@@ -149,6 +152,7 @@ export const {
   increaseNotify,
   decreaseNotify,
   resetNotifyCountChat,
+  addGroupChat,
 } = ChatReducer.actions;
 
 export default ChatReducer.reducer;

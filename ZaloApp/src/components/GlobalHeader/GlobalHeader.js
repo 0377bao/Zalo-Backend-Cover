@@ -36,7 +36,7 @@ const GlobalHeader = (props) => {
               <Icon5 name="qrcode-scan" size={22} color={"white"} />
             </Pressable>
             {!showIcon ? (
-              <Pressable>
+              <Pressable onPress={() => navigation.navigate("CreateGroup")}>
                 <Icon name="plus" size={22} color={"white"} />
               </Pressable>
             ) : (
