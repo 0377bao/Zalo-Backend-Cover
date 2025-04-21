@@ -158,7 +158,7 @@ function Sidebar() {
     let newChatGr: ChatItem = {
       ...data.chat,
       isHidden: false,
-      listMessage: data.chat.listMessage,
+      listMessage: data.chat.listMessage ? data.chat.listMessage : [],
       isPin: false,
       timeJoinChat: new Date().toISOString(),
       timeLastRead: new Date().toISOString(),
