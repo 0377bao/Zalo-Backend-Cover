@@ -38,7 +38,7 @@ const CreateGroup = ({ onClose, chat }: CreateGroupProps) => {
   const [popupType, setPopupType] = useState<
     "success" | "error" | "info" | "confirm"
   >("info");
-  console.log("chả", chat);
+
   // gọi api lấy danh sách bạn bè
   useEffect(() => {
     const fetchFriends = async () => {

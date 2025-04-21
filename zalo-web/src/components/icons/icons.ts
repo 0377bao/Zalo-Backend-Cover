@@ -89,16 +89,16 @@ import {
   TbUserQuestion,
   TbMessageCircleX,
 } from "react-icons/tb";
-import { FaRegBell } from "react-icons/fa";
-import { FiExternalLink } from "react-icons/fi";
+import { FaRegBell, FaFileAlt } from "react-icons/fa";
+import { FiExternalLink, FiLogOut } from "react-icons/fi";
 import { CiUser, CiEdit } from "react-icons/ci";
 import { HiOutlineUser } from "react-icons/hi";
 import { BiSolidFileDoc } from "react-icons/bi";
 import { TiDelete } from "react-icons/ti";
 import { GrGroup } from "react-icons/gr";
-import { FaFileAlt } from "react-icons/fa";
 
 export {
+  FiLogOut,
   FaFileAlt,
   GrGroup,
   GoDownload,
