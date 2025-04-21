@@ -1,9 +1,24 @@
-import React, {useState} from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Switch, Platform } from 'react-native';
-import AntDesign from 'react-native-vector-icons/AntDesign';
+import React, { useState, useEffect } from "react";
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  Switch,
+  Platform,
+} from "react-native";
+import AntDesign from "react-native-vector-icons/AntDesign";
 import * as ImagePicker from "expo-image-picker";
+import { BASE_URL } from "../../utilities/axios";
+import axios from "axios";
+import { useSocket } from "../../context/SocketProvider";
+import { useDispatch, useSelector } from "react-redux";
+import { initChatList } from "../../redux/slice/ChatReducer";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getListChatUser } from "../../configs";
 
-function MenuItem({ title, color = '#000' }) {
+function MenuItem({ title, color = "#000" }) {
   return (
     <TouchableOpacity style={styles.menuItem}>
       <Text style={[styles.menuText, { color }]}>{title}</Text>
@@ -21,51 +36,119 @@ function MenuSwitch({ title }) {
   );
 }
 
-export default function GroupSettingsScreen({navigation}) {
+export default function GroupSettingsScreen({ navigation, route }) {
+  const { item } = route.params;
 
   const [chooseAvatar, setChooseAvatar] = useState(false);
+  const [userParsed, setUserParsed] = useState(null);
+  const user = useSelector((state) => state.userSlice.value);
+  const dispatch = useDispatch();
+  const chatList = useSelector((state) => state.chatSlice.chatList);
 
- const handleChooseAvatarGroup = async () => {
-     const image = await ImagePicker.launchImageLibraryAsync({
-       mediaTypes: ["images"],
-       quality: 1,
-       allowsEditing: true,
-       selectionLimit: 21,
-     });
- 
-     if (!image.canceled) {
-       const file = {
-         uri: image.assets[0].uri,
-         name: image.assets[0].fileName || "photo.jpg",
-         type: image.assets[0].mimeType || "image/jpeg",
-       };
-       // console.log(file);
-       setChooseAvatar(file);
-     }
-   };
+  const socket = useSocket();
+
+  const handleChooseAvatarGroup = async () => {
+    const image = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      quality: 1,
+      allowsEditing: true,
+      selectionLimit: 21,
+    });
+
+    if (!image.canceled) {
+      const file = {
+        uri: image.assets[0].uri,
+        name: image.assets[0].fileName || "photo.jpg",
+        type: image.assets[0].mimeType || "image/jpeg",
+      };
+      // console.log(file);
+      setChooseAvatar(file);
+    }
+  };
+
+  const handleChooseBackgroundGroup = async () => {
+    const image = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      quality: 1,
+      allowsEditing: true,
+      selectionLimit: 21,
+    });
+
+    if (!image.canceled) {
+      const file = {
+        uri: image.assets[0].uri,
+        name: image.assets[0].fileName || "photo.jpg",
+        type: image.assets[0].mimeType || "image/jpeg",
+      };
+      const formData = new FormData();
+      formData.append("image", file);
+      try {
+        const res = await axios.post(
+          `${BASE_URL}/storage-service/api/image/post-image`,
+          formData,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+        if (res.data.status == "OK") {
+          socket.emit("update background group", {
+            userID: userParsed.userID,
+            token: userParsed.accessToken,
+            chatID: item.chatID,
+            background: res.data.imageUrl,
+            phoneSender: user.phone,
+          });
+          await getListChatUser(user.phone, dispatch);
+        }
+      } catch (err) {
+        console.log("update background");
+      }
+    }
+  };
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const userData = await AsyncStorage.getItem("userCurrent");
+
+        if (userData) {
+          const parsedUserData = JSON.parse(userData);
+          console.log("Parsed user data:", parsedUserData);
+          // Dispatch action to set user data in Redux store
+          setUserParsed(parsedUserData);
+        } else {
+          console.log("No user data found in AsyncStorage.");
+        }
+      } catch (error) {
+        console.error("Error fetching user data from AsyncStorage:", error);
+      }
+    })();
+  }, []);
 
   return (
     <View style={styles.container}>
       {/* Header cố định */}
       <View
-              style={[
-                styles.header,
-                {
-                  height: Platform.OS === "ios" ? 90 : 50,
-                  alignItems: Platform.OS === "ios" ? "flex-end" : "center",
-                },
-              ]}
-            >
-              <TouchableOpacity onPress={() => navigation.goBack()}>
-                <AntDesign
-                  name="left"
-                  size={20}
-                  color="white"
-                  style={{ marginBottom: 2 }}
-                />
-              </TouchableOpacity>
-              <Text style={styles.headerText}>Tùy chọn</Text>
-            </View>
+        style={[
+          styles.header,
+          {
+            height: Platform.OS === "ios" ? 90 : 50,
+            alignItems: Platform.OS === "ios" ? "flex-end" : "center",
+          },
+        ]}
+      >
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <AntDesign
+            name="left"
+            size={20}
+            color="white"
+            style={{ marginBottom: 2 }}
+          />
+        </TouchableOpacity>
+        <Text style={styles.headerText}>Tùy chọn</Text>
+      </View>
 
       {/* Nội dung cuộn */}
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -81,10 +164,21 @@ export default function GroupSettingsScreen({navigation}) {
 
         {/* Các nút chức năng hàng đầu */}
         <View style={styles.iconRow}>
-          <Text style={styles.icon}>🔍 Tìm tin nhắn</Text>
-          <Text style={styles.icon}>➕ Thêm thành viên</Text>
-          <Text style={styles.icon}>🎨 Đổi hình nền</Text>
-          <Text style={styles.icon}>🔕 Tắt thông báo</Text>
+          <TouchableOpacity style={styles.icon}>
+            <Text>🔍 Tìm tin nhắn</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.icon}>
+            <Text>➕ Thêm thành viên</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.icon}
+            onPress={handleChooseBackgroundGroup}
+          >
+            <Text>🎨 Đổi hình nền</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.icon}>
+            <Text>🔕 Tắt thông báo</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Các mục menu phần 1 */}
@@ -121,12 +215,10 @@ export default function GroupSettingsScreen({navigation}) {
   );
 }
 
-
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
   header: {
     backgroundColor: "#0099FF",
@@ -143,60 +235,60 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "500",
   },
-headerTitle: {
-  color: '#fff',
-  fontSize: 18,
-  fontWeight: 'bold',
-},
-scrollContent: {
-  padding: 16,
-  paddingBottom: 100,
-},
-profileSection: {
-  alignItems: 'center',
-  marginBottom: 20,
-},
-avatar: {
-  width: 72,
-  height: 72,
-  borderRadius: 36,
-  backgroundColor: '#eee',
-  marginBottom: 8,
-},
-groupName: {
-  fontSize: 16,
-  fontWeight: '600',
-},
-iconRow: {
-  flexDirection: 'row',
-  flexWrap: 'wrap',
-  justifyContent: 'space-around',
-  marginVertical: 12,
-},
-icon: {
-  width: '45%',
-  marginVertical: 6,
-  backgroundColor: '#f1f1f1',
-  textAlign: 'center',
-  padding: 10,
-  borderRadius: 10,
-},
-menu: {
-  marginTop: 10,
-},
-menuItem: {
-  paddingVertical: 16,
-  borderBottomColor: '#eee',
-  borderBottomWidth: 1,
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-},
-menuText: {
-  fontSize: 16,
-  flex: 1,
-},
-divider: {
-  height: 20,
-},
+  headerTitle: {
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "bold",
+  },
+  scrollContent: {
+    padding: 16,
+    paddingBottom: 100,
+  },
+  profileSection: {
+    alignItems: "center",
+    marginBottom: 20,
+  },
+  avatar: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: "#eee",
+    marginBottom: 8,
+  },
+  groupName: {
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  iconRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-around",
+    marginVertical: 12,
+  },
+  icon: {
+    width: "45%",
+    marginVertical: 6,
+    backgroundColor: "#f1f1f1",
+    textAlign: "center",
+    padding: 10,
+    borderRadius: 10,
+  },
+  menu: {
+    marginTop: 10,
+  },
+  menuItem: {
+    paddingVertical: 16,
+    borderBottomColor: "#eee",
+    borderBottomWidth: 1,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  menuText: {
+    fontSize: 16,
+    flex: 1,
+  },
+  divider: {
+    height: 20,
+  },
 });

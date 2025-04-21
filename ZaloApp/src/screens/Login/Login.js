@@ -20,8 +20,8 @@ import { getInfoUser } from "../../utilities/axios";
 import { useSocket } from "../../context/SocketProvider";
 
 const Login = ({ navigation }) => {
-  const [phone, setPhone] = useState("0963439200");
-  const [password, setPassword] = useState("Dungcon2003@");
+  const [phone, setPhone] = useState("0355442321");
+  const [password, setPassword] = useState("Xuan123@");
   const [isActiveButtonLogin, setIsActiveButtonLogin] = useState(false);
   const socket = useSocket();
 

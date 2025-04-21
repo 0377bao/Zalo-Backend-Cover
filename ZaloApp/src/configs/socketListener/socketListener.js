@@ -35,7 +35,7 @@ export const getListChatUser = async (phone, dispatch) => {
             ? friend.member?.[1]
             : friend.member?.[0];
 
-            // tim đoạn hội thoại 2 người
+          // tim đoạn hội thoại 2 người
           const existingChat = oldList.find((c) => c.chatID === friend.chatID);
 
           return {
@@ -57,6 +57,7 @@ export const getListChatUser = async (phone, dispatch) => {
             typeChat: friend?.typeChat,
             nameChat: friend?.nameChat,
             member: friend?.member,
+            background: friend?.background,
           };
         })
         .sort((a, b) => {
@@ -122,6 +123,10 @@ export const socketListener = (socket, user, dispatch) => {
   socket.on("you have joined the group", async ({ chat }) => {
     console.log("member chat", chat.member);
     socket.emit("register", user.userID);
+    await getListChatUser(user.phone, dispatch);
+  });
+
+  socket.on("background chat has been updated", async (message) => {
     await getListChatUser(user.phone, dispatch);
   });
 };

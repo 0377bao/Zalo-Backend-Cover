@@ -25,6 +25,7 @@ import {
   Animated,
   Easing,
   Dimensions,
+  ImageBackground,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/Ionicons";
@@ -67,7 +68,7 @@ import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import { getListChatUser } from "../../configs";
 import axios from "axios";
 
-const BASE_URL = "http://192.168.0.166:3000";
+const BASE_URL = "http://192.168.0.164:3000";
 
 const ChatScreen = ({ route, navigation }) => {
   const { item, member = null } = route.params;
@@ -80,6 +81,7 @@ const ChatScreen = ({ route, navigation }) => {
     item?.listMessage ? [...item.listMessage].reverse() : []
   );
   const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [backgroundChat, setBackgroundChat] = useState(item.background);
 
   const [option, setOption] = useState({
     isMicActive: false,
@@ -123,20 +125,20 @@ const ChatScreen = ({ route, navigation }) => {
   }, []);
 
   // update time last read
-  useEffect(()=> {
+  useEffect(() => {
     return () => {
-      socket.emit('update time last read', { 
-        userID: user.userID, 
-        chatID: item.chatID, 
-        phoneSender: user.phone, 
-        timeLastRead: new Date().toISOString(), 
-        token: userParsed?.accessToken
+      socket.emit("update time last read", {
+        userID: user.userID,
+        chatID: item.chatID,
+        phoneSender: user.phone,
+        timeLastRead: new Date().toISOString(),
+        token: userParsed?.accessToken,
       });
       socket.on("update time last read successfully", (message) => {
-        console.log("update time last read success")
-      })
-    } 
-  }, [])
+        console.log("update time last read success");
+      });
+    };
+  }, []);
   // Format time
   const formatUTC7 = (time) => {
     const temp = new Date(time)
@@ -210,6 +212,11 @@ const ChatScreen = ({ route, navigation }) => {
           })
         );
       }
+    });
+
+    socket.on("background chat has been updated", ({ chat }) => {
+      console.log("chat update", chat);
+      setBackgroundChat(chat.background);
     });
     // return () => {
     //   socket.off("There's an incoming message");
@@ -2260,13 +2267,18 @@ const ChatScreen = ({ route, navigation }) => {
                 <Feather name="video" size={24} color="white" />
               </TouchableOpacity>
               <TouchableOpacity
-              onPress={() => {
-                {item.typeChat === "group"
-                // Setting chat nhóm
-                ? navigation.navigate("GroupSettingsScreen", { item: item, member: member })
-                // Setting chat đơn
-                : navigation.navigate("", { item: item });
-              }}}
+                onPress={() => {
+                  {
+                    item.typeChat === "group"
+                      ? // Setting chat nhóm
+                        navigation.navigate("GroupSettingsScreen", {
+                          item: item,
+                          member: member,
+                        })
+                      : // Setting chat đơn
+                        navigation.navigate("", { item: item });
+                  }
+                }}
               >
                 <Feather name="list" size={24} color="white" />
               </TouchableOpacity>
@@ -2311,51 +2323,61 @@ const ChatScreen = ({ route, navigation }) => {
                 </TouchableOpacity>
               </View>
             )}
-            <FlatList
-              ref={flatListRef}
-              data={messages}
-              renderItem={renderMessage}
-              keyExtractor={(item, index) =>
-                item.messageID || item.massageID || `msg-${index}`
-              }
-              contentContainerStyle={[
-                styles.chatList,
-                isRecordingModalVisible && styles.shiftUp,
-                isEllipsisHorizontalVisible && styles.shiftUp,
-                isChooseImageVisible && styles.shiftUp,
-                isChooseStickerVisible && styles.shiftUp,
-              ]}
-              onContentSizeChange={() =>
-                flatListRef.current.scrollToEnd({ animated: true })
-              }
-              onScroll={(event) => {
-                const offsetY = event.nativeEvent.contentOffset.y;
-                if (offsetY <= 0) {
-                  console.log("Scroll to top!");
-                  console.log(user.phone);
-                  console.log(item.chatID);
-                  // Xử lý sự kiện scroll tới top ở đây
-                  (async () => {
-                    try {
-                      const res = await axiosConfig(userParsed.accessToken).get(
-                        `/chat-service/api/chat/get-message-chat/${user.userID}`,
-                        {
-                          phoneSender: user.phone,
-                          chatID: item.chatID,
-                          skipItem: 10,
-                        }
-                      );
-                      if (res.data.status == "OK") {
-                        setMessages(res.data);
-                      }
-                    } catch (err) {
-                      console.log(err);
-                    }
-                  })();
+            <ImageBackground
+              source={{
+                uri: backgroundChat || "https://picsum.photos/600/900",
+              }} // ảnh nền
+              style={styles.background}
+              resizeMode="cover"
+            >
+              <FlatList
+                ref={flatListRef}
+                data={messages}
+                renderItem={renderMessage}
+                keyExtractor={(item, index) =>
+                  item.messageID || item.massageID || `msg-${index}`
                 }
-              }}
-              scrollEventThrottle={16}
-            />
+                contentContainerStyle={[
+                  styles.chatList,
+                  isRecordingModalVisible && styles.shiftUp,
+                  isEllipsisHorizontalVisible && styles.shiftUp,
+                  isChooseImageVisible && styles.shiftUp,
+                  isChooseStickerVisible && styles.shiftUp,
+                ]}
+                onContentSizeChange={() =>
+                  flatListRef.current.scrollToEnd({ animated: true })
+                }
+                onScroll={(event) => {
+                  const offsetY = event.nativeEvent.contentOffset.y;
+                  if (offsetY <= 0) {
+                    console.log("Scroll to top!");
+                    console.log(user.phone);
+                    console.log(item.chatID);
+                    // Xử lý sự kiện scroll tới top ở đây
+                    (async () => {
+                      try {
+                        const res = await axiosConfig(
+                          userParsed.accessToken
+                        ).get(
+                          `/chat-service/api/chat/get-message-chat/${user.userID}`,
+                          {
+                            phoneSender: user.phone,
+                            chatID: item.chatID,
+                            skipItem: 10,
+                          }
+                        );
+                        if (res.data.status == "OK") {
+                          setMessages(res.data);
+                        }
+                      } catch (err) {
+                        console.log(err);
+                      }
+                    })();
+                  }
+                }}
+                scrollEventThrottle={16}
+              />
+            </ImageBackground>
           </>
         ) : (
           <>
@@ -4120,6 +4142,9 @@ const styles = StyleSheet.create({
     color: "#2E89FF",
     fontWeight: "600",
     marginRight: 2,
+  },
+  background: {
+    flex: 1,
   },
 });
 
