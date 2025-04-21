@@ -156,13 +156,17 @@
       .friend-name {
         margin-left: 12px;
         font-size: 15px;
-        color: #333;
+        color: var(--text-primary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 170px;
       }
     }
   }
 
   .select-friend-list {
-    width: 40%;
+    width: 45%;
     height: 380px;
     margin: 10px 0;
     border: 1px solid var(--border-color);
@@ -193,6 +197,14 @@
       padding: 10px 0;
       font-size: 1.5rem;
       font-weight: 500;
+    }
+
+    .member-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100px;
+      font-size: 13.5px;
     }
 
     .select-friend-item {

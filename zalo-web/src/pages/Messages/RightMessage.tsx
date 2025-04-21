@@ -8,9 +8,11 @@ import {
   AiOutlineDelete,
   AiOutlineFontColors,
   AiOutlineUsergroupAdd,
+  BiSolidFileDoc,
   BsCameraVideo,
   BsPinAngle,
   FaRegAddressCard,
+  GoDownload,
   GoSmiley,
   HiMiniEllipsisHorizontal,
   IoImageOutline,
@@ -769,9 +771,11 @@ function RightMessage() {
       >
         <div className={cx("header")}>
           <div className={cx("infor")}>
-            {infoUser ? (
+            {chatItem?.chatItem.typeChat === "group" ? (
+              <UserAvatar imgUrl={chatItem.chatItem.avatar + ""} />
+            ) : chatItem?.chatItem.typeChat === "single" && infoUser ? (
               <UserAvatar imgUrl={infoUser.avatar + ""} />
-            ) : dataNotFriend?.avatar ? (
+            ) : !infoUser && dataNotFriend?.avatar ? (
               <UserAvatar imgUrl={dataNotFriend.avatar + ""} />
             ) : (
               <span className={cx("avatar")}>
@@ -781,7 +785,11 @@ function RightMessage() {
 
             <div className={cx("name-status")}>
               <p className={cx("name")}>
-                {chatItem ? infoUser?.name : dataNotFriend?.name}
+                {chatItem?.chatItem.typeChat === "group"
+                  ? chatItem.chatItem.nameChat
+                  : chatItem?.chatItem.typeChat === "single"
+                  ? infoUser?.name
+                  : dataNotFriend?.name}
               </p>
               {chatItem ? (
                 <p className={cx("status")}>
@@ -1086,6 +1094,7 @@ function RightMessage() {
                                   </div>
                                 )}
 
+                                {/* nội dung tin nhắn */}
                                 <p className={cx("content")}>
                                   {msg.type === "image" ? (
                                     <img
@@ -1097,22 +1106,36 @@ function RightMessage() {
                                       }}
                                     />
                                   ) : msg.type === "file" ? (
-                                    <div className="">
-                                      <div className="">📄</div>
-                                      <div className="">
-                                        <div className="">
-                                          {msg.content.substring(
-                                            msg.content.lastIndexOf("-") + 1
-                                          )}
+                                    <div className={cx("file-message")}>
+                                      <div className={cx("file-container")}>
+                                        <IconWrapper
+                                          icon={BiSolidFileDoc}
+                                          size={50}
+                                          color={"#23B4E5"}
+                                        />
+                                        <div className={cx("file-info")}>
+                                          <p className="">
+                                            {msg.content.substring(
+                                              msg.content.lastIndexOf("-") + 1
+                                            )}
+                                          </p>
+                                          <p className={cx("file-size")}>
+                                            1.5 MB
+                                          </p>
                                         </div>
-                                        <div className="file-size">1.5 MB</div>
+                                      </div>
+                                      <div className={cx("file-download")}>
                                         <a
                                           href={msg.content}
                                           download
                                           target="_blank"
                                           rel="noopener noreferrer"
                                         >
-                                          Tải xuống
+                                          <IconWrapper
+                                            icon={GoDownload}
+                                            size={20}
+                                            color={"#23B4E5"}
+                                          />
                                         </a>
                                       </div>
                                     </div>

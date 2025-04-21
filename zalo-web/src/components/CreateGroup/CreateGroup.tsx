@@ -45,6 +45,8 @@ const CreateGroup = ({ onClose }: CreateGroupProps) => {
   const [avatarUrl, setAvatarUrl] = useState<string>("");
   const [allFriends, setAllFriends] = useState<UserProp[]>([]);
   const [selectedFriends, setSelectedFriends] = useState<UserProp[]>([]);
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [filteredFriends, setFilteredFriends] = useState<UserProp[]>([]);
 
   // popup thông báo
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -92,15 +94,12 @@ const CreateGroup = ({ onClose }: CreateGroupProps) => {
     ];
     const phoneLeader = user?.phone;
 
-
     // tạo nhóm
     try {
       socketNotification.emit("create group", {
         member,
         phoneLeader,
       });
-
-      
 
       socketNotification.on("create group fail", (errorData) => {
         console.error("Tạo nhóm thất bại:", errorData);
@@ -113,6 +112,17 @@ const CreateGroup = ({ onClose }: CreateGroupProps) => {
     } catch (error) {
       console.error("Lỗi khi tạo nhóm:", error);
     }
+  };
+
+  // lọc danh sách bạn bè theo tên hoặc số điện thoại
+  const handleSearch = (searchTerm: string) => {
+    const filteredFriends = allFriends.filter((friend) => {
+      return (
+        friend.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        friend.phone?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    });
+    setFilteredFriends(filteredFriends);
   };
 
   return (
@@ -159,24 +169,31 @@ const CreateGroup = ({ onClose }: CreateGroupProps) => {
                 type="search"
                 className="search-input"
                 placeholder="Nhập tên, số điện thoại..."
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  handleSearch(e.target.value);
+                }}
               />
             </div>
           </div>
           <div className={cx("select-member")}>
             <div className={cx("friend-list")}>
-              {allFriends.map((friend, index) => (
-                <div className={cx("friend-item")} key={index}>
-                  <input
-                    type="radio"
-                    checked={selectedFriends.some(
-                      (f) => f.userID === friend.userID
-                    )}
-                    onChange={() => handleSelectFriend(friend)}
-                  />
-                  <UserAvatar imgUrl={friend.avatar} size={40} />
-                  <span className={cx("member-name")}>{friend.name}</span>
-                </div>
-              ))}
+              {(searchTerm ? filteredFriends : allFriends).map(
+                (friend, index) => (
+                  <div className={cx("friend-item")} key={index}>
+                    <input
+                      type="radio"
+                      checked={selectedFriends.some(
+                        (f) => f.userID === friend.userID
+                      )}
+                      onChange={() => handleSelectFriend(friend)}
+                    />
+                    <UserAvatar imgUrl={friend.avatar} size={40} />
+                    <span className={cx("member-name")}>{friend.name}</span>
+                  </div>
+                )
+              )}
             </div>
 
             {selectedFriends.length > 0 && (

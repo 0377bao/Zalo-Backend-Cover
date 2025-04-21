@@ -67,13 +67,19 @@ import {
   PiUserList,
 } from "react-icons/pi";
 import { HiMiniEllipsisHorizontal, HiOutlineUsers } from "react-icons/hi2";
-import { GoSmiley, GoDatabase, GoLink, GoQuestion } from "react-icons/go";
+import {
+  GoSmiley,
+  GoDatabase,
+  GoLink,
+  GoQuestion,
+  GoDownload,
+} from "react-icons/go";
 import {
   LuSticker,
   LuAlarmClock,
   LuClock12,
   LuMessageSquareText,
-  LuLogOut
+  LuLogOut,
 } from "react-icons/lu";
 import { SlPaperClip, SlArrowLeft } from "react-icons/sl";
 import { FaRegAddressCard } from "react-icons/fa6";
@@ -91,6 +97,7 @@ import { BiSolidFileDoc } from "react-icons/bi";
 import { TiDelete } from "react-icons/ti";
 
 export {
+  GoDownload,
   LuLogOut,
   IoIosHeart,
   IoIosHeartEmpty,

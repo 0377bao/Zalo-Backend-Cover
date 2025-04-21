@@ -546,9 +546,7 @@ button {
       margin: 0;
       word-break: break-word;
       flex-grow: 1;
-      
     }
-    
 
     .time {
       font-size: 11px;
@@ -599,7 +597,6 @@ button {
     font-size: 12px;
     min-width: 40px;
   }
- 
 
   /* Hiển thị dấu ba chấm khi hover vào bubble */
   &:hover .reaction,
@@ -638,6 +635,32 @@ button {
     cursor: pointer;
     &:hover {
       background-color: var(--color-hover);
+    }
+  }
+}
+
+// hiển thị file
+.file-message {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+
+  .file-container {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-right: 20px;
+  }
+
+  .file-info {
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 500;
+
+    .file-size {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 400;
     }
   }
 }

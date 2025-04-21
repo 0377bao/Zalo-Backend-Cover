@@ -18,13 +18,7 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
     (state: RootState) => state.cartMessage.selectedMessageId
   );
 
-  // const count = useSelector(
-  //   (state: RootState) =>
-  //     state.cartMessage.listChat.find(
-  //       (item) => item.chatItem.chatID === chatCard.chatItem.chatID
-  //     )?.count || 0
-  // );
-
+  // Lấy count từ redux
   const count = useSelector((state: RootState) => {
     const chatItemCard = state.cartMessage.listChat.find(
       (item) => item.chatItem.chatID === chatCard.chatItem.chatID
@@ -46,6 +40,7 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
 
   const isSelected = selectedMessageId === chatCard.chatItem.chatID;
 
+  // hàm xử lý khi click vào chatCard
   const handleClick: () => void = () => {
     dispatch(selectMessage(chatCard.chatItem.chatID));
     if (onClick) onClick();
@@ -61,9 +56,19 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
       className={cx("cart-message-item-container", { selected: isSelected })}
       onClick={handleClick}
     >
-      <UserAvatar imgUrl={infoUser?.avatar + ""} />
+      <UserAvatar
+        imgUrl={
+          chatCard.chatItem.typeChat === "group"
+            ? chatCard.chatItem.avatar + ""
+            : infoUser?.avatar + ""
+        }
+      />
       <div className={cx("info", { highlighted: count > 0 })}>
-        <p className={cx("name")}>{infoUser?.name}</p>
+        <p className={cx("name")}>
+          {chatCard.chatItem.typeChat === "group"
+            ? chatCard.chatItem.nameChat
+            : infoUser?.name}
+        </p>
         <span className={cx("content")}>
           {" "}
           {chatCard.chatItem.listMessage.at(0)?.phoneSender.userID ===
@@ -72,7 +77,6 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
             : chatCard.chatItem.listMessage.at(0)
             ? "Bạn : "
             : ""}
-        
           {!chatCard.chatItem.listMessage.at(0)?.isMessageRevoke
             ? chatCard.chatItem.listMessage.at(0)?.content
             : "Tin nhắn đã bị thu hồi"}

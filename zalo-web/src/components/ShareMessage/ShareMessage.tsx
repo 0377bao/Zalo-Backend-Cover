@@ -25,9 +25,12 @@ const ShareMessage = ({ mes, onClose }: ShareMessageProps) => {
   const { listChat, selectedMessageId } = useSelector(
     (state: RootState) => state.cartMessage
   );
+  const chatItem = listChat.find(
+    (chatItem) => chatItem.chatItem.chatID === selectedMessageId
+  );
   const currentUser = useSelector((state: RootState) => state.user) as UserProp;
   const token = localStorage.getItem("accessToken");
-  const dispatch = useDispatch();
+
   // xử lý chọn bạn bè
   const handleSelectFriend = (chat: ChatItem) => {
     const alreadySelected = selectedChat.find((c) => c.chatID === chat.chatID);
@@ -87,6 +90,12 @@ const ShareMessage = ({ mes, onClose }: ShareMessageProps) => {
     setSelectedChat([]);
     onClose();
   };
+
+  // so sánh để tìm người mình nhắn tin
+  const infoUser = chatItem?.chatItem.member.find(
+    (item) => item.phone !== currentUser?.phone
+  );
+
   return (
     <div className={cx("share-message")}>
       <div className={cx("modal-content")} onClick={(e) => e.stopPropagation()}>
@@ -104,7 +113,7 @@ const ShareMessage = ({ mes, onClose }: ShareMessageProps) => {
 
           <div className={cx("select-member")}>
             <div className={cx("friend-list")}>
-              {listChat.map((chat, i) => (
+              {/* {listChat.map((chat, i) => (
                 <label key={i} className={cx("friend-item")}>
                   <input
                     type="checkbox"
@@ -115,37 +124,87 @@ const ShareMessage = ({ mes, onClose }: ShareMessageProps) => {
                   />
                   <UserAvatar imgUrl={chat.chatItem.avatar + ""} size={40} />
                   <div className={cx("friend-name")}>
-                    {chat.chatItem.nameChat}
+                    {chat.chatItem.typeChat === "group"
+                      ? chat.chatItem.nameChat
+                      : infoUser?.name}
                   </div>
                 </label>
-              ))}
+              ))} */}
+              {listChat.map((chat, i) => {
+                // Tính toán infoUser cho từng chat
+                const infoUser = chat.chatItem.member.find(
+                  (item) => item.phone !== currentUser?.phone
+                );
+
+                return (
+                  <label key={i} className={cx("friend-item")}>
+                    <input
+                      type="checkbox"
+                      checked={selectedChat.some(
+                        (c) => c.chatID === chat.chatItem.chatID
+                      )}
+                      onChange={() => handleSelectFriend(chat.chatItem)}
+                    />
+                    <UserAvatar
+                      imgUrl={
+                        chat.chatItem.typeChat === "group"
+                          ? chat.chatItem.avatar + ""
+                          : infoUser?.avatar + ""
+                      }
+                      size={40}
+                    />
+                    <div className={cx("friend-name")}>
+                      {chat.chatItem.typeChat === "group"
+                        ? chat.chatItem.nameChat
+                        : infoUser?.name}
+                    </div>
+                  </label>
+                );
+              })}
             </div>
 
             {selectedChat.length > 0 && (
               <div className={cx("select-friend-list")}>
                 <h3>Đã chọn</h3>
 
-                {selectedChat.map((chat, index) => (
-                  <div className={cx("select-friend-item")} key={index}>
-                    <div className={cx("select-friend-item-content")}>
-                      <UserAvatar imgUrl={chat.avatar + ""} size={20} />
-                      <span className={cx("member-name")}>{chat.nameChat}</span>
+                {selectedChat.map((chat, index) => {
+                  // Tính toán infoUser cho từng chat
+                  const infoUser = chat.member.find(
+                    (item) => item.phone !== currentUser?.phone
+                  );
+                  return (
+                    <div className={cx("select-friend-item")} key={index}>
+                      <div className={cx("select-friend-item-content")}>
+                        <UserAvatar
+                          imgUrl={
+                            chat.typeChat === "group"
+                              ? chat.avatar + ""
+                              : infoUser?.avatar + ""
+                          }
+                          size={20}
+                        />
+                        <span className={cx("member-name")}>
+                          {chat.typeChat === "group"
+                            ? chat.nameChat
+                            : infoUser?.name}
+                        </span>
+                      </div>
+                      <button
+                        onClick={() =>
+                          setSelectedChat((prev) =>
+                            prev.filter((c) => c.chatID !== chat.chatID)
+                          )
+                        }
+                      >
+                        <IconWrapper
+                          icon={AiOutlineClose}
+                          color="#000"
+                          size={16}
+                        />
+                      </button>
                     </div>
-                    <button
-                      onClick={() =>
-                        setSelectedChat((prev) =>
-                          prev.filter((c) => c.chatID !== chat.chatID)
-                        )
-                      }
-                    >
-                      <IconWrapper
-                        icon={AiOutlineClose}
-                        color="#000"
-                        size={16}
-                      />
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

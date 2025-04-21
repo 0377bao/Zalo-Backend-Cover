@@ -23,7 +23,6 @@ import {
   setNotification,
   setNotificationCancel,
 } from "features/notification/notificationSlice";
-import { useSocketRegister } from "hook/useSocket";
 
 const cx = classNames.bind(styles);
 

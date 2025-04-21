@@ -43,7 +43,6 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
   );
 
   const [showSettingGroup, setShowSettingGroup] = useState<boolean>(false);
-  const [isCheckedApproval, setIsCheckedApproval] = useState<boolean>(false);
 
   let message;
   if (messageId) {
@@ -51,6 +50,8 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
       (chatItem) => chatItem.chatItem.chatID === messageId
     );
   }
+
+  console.log("message", message);
 
   // so sánh để tìm người mình nhắn tin
   const infoUser = message?.chatItem.member.find(
@@ -60,7 +61,9 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
   return (
     <div className={cx("conversation-container")}>
       <div className={cx("header")}>
-        {/* {message?.type === "group" && showSettingGroup ? (
+        {message &&
+        message.chatItem.typeChat === "group" &&
+        showSettingGroup ? (
           <div className={cx("header-setting-group")}>
             <button
               onClick={() => {
@@ -72,26 +75,12 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
             </button>
             <p>Quản lý nhóm</p>
           </div>
-        ) : message?.type === "group" && !showSettingGroup ? (
+        ) : message &&
+          message.chatItem.typeChat === "group" &&
+          !showSettingGroup ? (
           <p>Thông tin nhóm</p>
         ) : (
           <p>Thông tin hội thoại</p>
-        )} */}
-
-        {showSettingGroup ? (
-          <div className={cx("header-setting-group")}>
-            <button
-              onClick={() => {
-                setShowSettingGroup(false);
-              }}
-              className={cx("icon-btn")}
-            >
-              <IconWrapper icon={SlArrowLeft} size={16} color="#000" />
-            </button>
-            <p>Quản lý nhóm</p>
-          </div>
-        ) : (
-          <p>Thông tin nhóm</p>
         )}
       </div>
 
@@ -113,17 +102,28 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
       ) : (
         <div className={cx("main")}>
           <div className={cx("header-info")}>
-            {infoUser ? (
+            {message && message?.chatItem.typeChat === "group" ? (
+              <UserAvatar imgUrl={message.chatItem.avatar + ""} />
+            ) : message &&
+              message?.chatItem.typeChat === "single" &&
+              infoUser ? (
               <UserAvatar imgUrl={infoUser.avatar + ""} />
-            ) : dataNotFriend?.avatar ? (
+            ) : !infoUser && dataNotFriend?.avatar ? (
               <UserAvatar imgUrl={dataNotFriend.avatar + ""} />
             ) : (
               <span className={cx("avatar")}>
                 {getInitials(dataNotFriend?.name + "")}
               </span>
             )}
+
             <div className={cx("name")}>
-              <p>{message ? infoUser.name : dataNotFriend?.name}</p>
+              <p>
+                {message && message?.chatItem.typeChat === "group"
+                  ? message && message.chatItem.nameChat
+                  : message && message?.chatItem.typeChat === "single"
+                  ? infoUser?.name
+                  : dataNotFriend?.name}
+              </p>
               <div className={cx("icon")}>
                 <IconWrapper icon={AiOutlineEdit} size={16} color="#000" />
               </div>
@@ -152,36 +152,27 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
                   />
                 </div>
                 <p>
-                  {message?.type === "group"
+                  {message && message?.type === "group"
                     ? "Thêm thành viên"
                     : "Tạo nhóm trò chuyện"}
                 </p>
               </div>
-              <div
-                className={cx("tool-item")}
-                onClick={() => setShowSettingGroup(true)}
-              >
-                <div className={cx("icon")}>
-                  <IconWrapper
-                    icon={IoSettingsOutline}
-                    size={20}
-                    color="#000"
-                  />
+
+              {message && message.chatItem.typeChat === "group" && (
+                <div
+                  className={cx("tool-item")}
+                  onClick={() => setShowSettingGroup(true)}
+                >
+                  <div className={cx("icon")}>
+                    <IconWrapper
+                      icon={IoSettingsOutline}
+                      size={20}
+                      color="#000"
+                    />
+                  </div>
+                  <p>Quản lý nhóm</p>
                 </div>
-                <p>Quản lý nhóm</p>
-              </div>
-              {/* {message.type === "group" && (
-              <div className={cx("tool-item")}>
-                <div className={cx("icon")}>
-                  <IconWrapper
-                    icon={IoSettingsOutline}
-                    size={20}
-                    color="#000"
-                  />
-                </div>
-                <p>Quản lý nhóm</p>
-              </div>
-            )} */}
+              )}
             </div>
           </div>
 
@@ -324,10 +315,12 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
               <IconWrapper icon={AiOutlineDelete} size={24} color="#c31818" />
               <p>Xóa lịch sử trò chuyện</p>
             </div>
-            <div className={cx("general-info-item", "danger")}>
-              <IconWrapper icon={LuLogOut} size={24} color="#c31818" />
-              <p>Rời nhóm</p>
-            </div>
+            {message && message.chatItem.typeChat === "group" && (
+              <div className={cx("general-info-item", "danger")}>
+                <IconWrapper icon={AiOutlineDelete} size={24} color="#c31818" />
+                <p>Rời nhóm</p>
+              </div>
+            )}
           </div>
         </div>
       )}
