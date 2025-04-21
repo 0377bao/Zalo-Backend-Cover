@@ -29,9 +29,13 @@ const CreateGroup = ({ navigation, route }) => {
   const dispatch = useDispatch();
   const chatList = useSelector((state) => state.chatSlice.chatList);
   // console.log("ChatList from Redux", chatList);
-  const [dataRecentlyAPI, setDataRecentlyAPI] = useState([...chatList]);
+  const [dataRecentlyAPI, setDataRecentlyAPI] = useState([]);
   // console.log("Data recently API", dataRecentlyAPI);
   // console.log("UserID", dataRecentlyAPI.map(chat => chat.userID));
+
+  
+  const [dataRecently, setDataRecently] = useState([]);
+  const [dataContact, setDataContact] = useState([]);
 
   const [accessToken, setAccessToken] = useState("");
   useEffect(() => {
@@ -64,15 +68,37 @@ useEffect(() => {
         `/chat-service/api/chat/get-group-chat/${user.phone}`
       );
       if (res.data.status === "OK") {
-        const allMembers = res.data.listChat.flatMap((item) =>
-          item.member.map((member) => ({
-            id: member.userID,
-            name: member.name,
-            avatar: member.avatar,
-            phone: member.phone,
+        const rawMembers = res.data.listChat.flatMap((item) => item.member);
+  
+        // Dùng Map để loại trùng theo userID (id)
+        const uniqueMap = new Map();
+        rawMembers.forEach((member) => {
+          const key = `${member.userID}-${member.phone}`;
+          if (!uniqueMap.has(key)) {
+            uniqueMap.set(key, {
+              id: member.userID,
+              name: member.name,
+              avatar: { uri: member.avatar },
+              image: member.avatar,
+              phone: member.phone,
+              beLongToTab: "GẦN ĐÂY",
+              isChecked: false,
+              hiddenFilter: false,
+              timeActivated: "2 phút trước", // hoặc member.lastSeen nếu có
+            });
+          }
+        });
+  
+        const allMembers = Array.from(uniqueMap.values());
+  
+        setDataRecentlyAPI(allMembers);
+        setDataRecently(allMembers);
+        setDataContact(
+          allMembers.map((item) => ({
+            ...item,
+            beLongToTab: "DANH BẠ",
           }))
         );
-        setDataRecentlyAPI(allMembers);
       }
     } catch (err) {
       console.log("Failed to fetch user info", err);
@@ -107,23 +133,24 @@ useEffect(() => {
     },
   ];
 
+
   // state lưu trữ api để render
-  const [dataRecently, setDataRecently] = useState(() =>
-    dataRecentlyAPI.map((item) => ({
-      ...item,
-      hiddenFilter: false,
-      isChecked: false,
-      beLongToTab: "GẦN ĐÂY",
-    }))
-  );
-  const [dataContact, setDataContact] = useState(() =>
-    dataRecentlyAPI.map((item) => ({
-      ...item,
-      hiddenFilter: false,
-      isChecked: false,
-      beLongToTab: "DANH BẠ",
-    }))
-  );
+  // const [dataRecently, setDataRecently] = useState(() =>
+  //   dataRecentlyAPI.map((item) => ({
+  //     ...item,
+  //     hiddenFilter: false,
+  //     isChecked: false,
+  //     beLongToTab: "GẦN ĐÂY",
+  //   }))
+  // );
+  // const [dataContact, setDataContact] = useState(() =>
+  //   dataRecentlyAPI.map((item) => ({
+  //     ...item,
+  //     hiddenFilter: false,
+  //     isChecked: false,
+  //     beLongToTab: "DANH BẠ",
+  //   }))
+  // );
 
   const [inputSearchPhone, setInputSearchPhone] = useState("");
 
@@ -192,14 +219,16 @@ useEffect(() => {
 
   // handle choose multiple friend for create group
   const handleChooseMultipleFriend = useCallback((flagCheck, friend) => {
+    console.log("📥 Friend chọn:", friend);
     if (flagCheck) {
       setArrFriendBeChooseToRender((prev) => [
         ...prev,
         {
           id: friend.id,
           name: friend.name,
-          image: friend.avatar?.uri || friend.image,
+          image: friend.image,
           phone: friend.phone,
+          beLongToTab: friend.beLongToTab,
         },
       ]);
     } else {
@@ -313,15 +342,16 @@ useEffect(() => {
     //   avatar: avatarGroup,
     // };
     // navigation.navigate("", { inputInfoGroup }); // chuyển trang tới screen chat
-    const memberPhones = arrFriendBeChooseToRender.map(friend => friend.phone); // đảm bảo friend có thuộc tính phone
     const phoneLeader = user.phone;
-    console.log("Member Phones:", memberPhones);
+    const memberPhones = arrFriendBeChooseToRender.map(friend => friend.phone); // đảm bảo friend có thuộc tính phone
     console.log("Phone Leader:", phoneLeader);
+    const fullMemberList = Array.from(new Set([...memberPhones, phoneLeader]));
+    console.log("Full Member List:", fullMemberList);
 
-    // if (memberPhones.includes(undefined)) {
-    //   Alert.alert("Lỗi", "Một số người dùng không có số điện thoại. Kiểm tra lại.");
-    //   return;
-    // }
+    if (fullMemberList.includes(undefined) || fullMemberList.includes("")) {
+      Alert.alert("Lỗi", "Có thành viên không có số điện thoại.");
+      return;
+    }
 
     if (memberPhones.length <= 1) {
       Alert.alert("Thông báo", "Vui lòng chọn ít nhất hai người bạn để tạo nhóm.");
@@ -329,7 +359,7 @@ useEffect(() => {
     }
   
     socket.emit("create group", {
-      member: memberPhones,
+      member: fullMemberList,
       phoneLeader: phoneLeader,
     });
   };
@@ -340,8 +370,8 @@ useEffect(() => {
     });
   
     socket.on("you have joined the group", ({ chat }) => {
-      console.log("Nhóm mới:", chat);
-      navigation.navigate("Chat", { chat });
+      console.log("🎉 Nhóm đã tạo:", chat.nameChat);
+      navigation.navigate("Chat", { item: chat, member: chat.member });
     });
   
     return () => {
@@ -618,12 +648,12 @@ useEffect(() => {
             <View style={{ flex: 1, paddingHorizontal: 15, marginTop: 15 }}>
               {dataRecently.map((item) => (
                 <FriendItem
-                key={item.id}
-                id={item.key}
+                key={`${item.id}-${item.phone}`}
+                id={item.id}
                 name={item.name}
-                image={item.image.uri}
-                phone={item.phone} // 🔥 BẮT BUỘC CÓ DÒNG NÀY
-                isCheckedStatus={arrFriendBeChooseToRender.some((chosenFriend) => chosenFriend.id === item.key)}
+                image={item.avatar?.uri || item.image} // đảm bảo có ảnh
+                phone={item.phone}
+                isCheckedStatus={arrFriendBeChooseToRender.some((chosenFriend) => chosenFriend.id === item.id)}
                 hiddenFilter={item.hiddenFilter}
                 beLongToTab={item.beLongToTab}
                 timeActivated={item.timeActivated}

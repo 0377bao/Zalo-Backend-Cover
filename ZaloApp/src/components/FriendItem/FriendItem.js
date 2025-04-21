@@ -6,14 +6,13 @@ const FriendItem = ({
   id,
   name = "Quyn",
   image = "https://d1hjkbq40fs2x4.cloudfront.net/2017-08-21/files/landscape-photography_1645.jpg",
-  phone,
+  phone = "",
   timeActivated = "2 phút trước",
   beLongToTab = "",
   isCheckedStatus = false,
   hiddenFilter = false,
   onPressCheckBox = () => {},
 }) => {
-  console.log(`FriendItem rendered for ID: ${id}, isChecked: ${isCheckedStatus}`);
   return (
     <>
       {!hiddenFilter && (
@@ -24,12 +23,14 @@ const FriendItem = ({
             marginBottom: 24,
           }}
           onPress={() => {
+            console.log("📞 Clicked Friend:", { id, name, phone });
             onPressCheckBox(!isCheckedStatus, {
-              id: id,
+              id,
               name,
               image,
-              beLongToTab,
               phone,
+              beLongToTab,
+              timeActivated,
             });
           }}
         >
@@ -89,3 +90,4 @@ const FriendItem = ({
 };
 
 export default FriendItem;
+

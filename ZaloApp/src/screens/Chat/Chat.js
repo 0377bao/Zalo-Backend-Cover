@@ -60,13 +60,15 @@ import { Ionicons } from "@expo/vector-icons";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 
 const ChatScreen = ({ route, navigation }) => {
-  const { item } = route.params;
+  const { item, member } = route.params;
   // console.log("ChatScreen item:", item);
   // console.log("Last message:", item.listMessage);
   const flatListRef = useRef(null);
   const [newMessage, setNewMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const [messages, setMessages] = useState([...item.listMessage].reverse());
+  const [messages, setMessages] = useState(
+    item?.listMessage ? [...item.listMessage].reverse() : []
+  );
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   const [option, setOption] = useState({
@@ -373,10 +375,12 @@ const ChatScreen = ({ route, navigation }) => {
 
   useEffect(() => {
     if (arrMessagePinRedux.length == 0) {
-      const messagePin = item.listMessage.filter(
-        (item) => item.isPinned == true
-      );
-      dispatch(initListMessagePin(messagePin.slice(0, 3)));
+      if(messages.length > 0) {
+        const messagePin = messages.filter(
+          (item) => item.isPinned == true
+        );
+        dispatch(initListMessagePin(messagePin.slice(0, 3)));
+      }
     }
   }, []);
 
@@ -2008,7 +2012,16 @@ const ChatScreen = ({ route, navigation }) => {
                   name="left"
                   size={20}
                   color="white"
-                  onPress={() => navigation.goBack()}
+                  // () => navigation.goBack()
+                  onPress={() => {
+                    {item?.typeChat === "group"
+                      ? navigation.reset({
+                          index: 0,
+                          routes: [{ name: "ChatList" }],
+                      })
+                      : navigation.goBack()
+                    }
+                  }}
                 />
               </TouchableOpacity>
 
@@ -2022,7 +2035,9 @@ const ChatScreen = ({ route, navigation }) => {
                       letterSpacing: 0.25,
                     }}
                   >
-                    {item.name}
+                    {item?.typeChat === "group"
+                    ? item?.nameChat || "Nhóm Zalo"
+                    : item?.name || "Người dùng Zalo"}
                   </Text>
                 </TouchableOpacity>
                 {/* Status when add user */}
@@ -2035,7 +2050,10 @@ const ChatScreen = ({ route, navigation }) => {
                   }}
                 >
                   <Text style={{ color: "#fff", fontSize: 12 }}>
-                    Đang hoạt động
+                  {item?.typeChat === "group"
+                    ? `${member.length} thành viên` :
+                      "Đang hoạt động"
+                  }
                   </Text>
                 </View>
               </View>
@@ -2128,7 +2146,7 @@ const ChatScreen = ({ route, navigation }) => {
                   {/* Image Top */}
                   <View style={{ width: "100%", height: 100 }}>
                     <Image
-                      source={item.coverImage}
+                      source={item.coverImage || {uri: "https://th.bing.com/th/id/OIP.Cdm86CJYnCUROjPy9iXs1AHaE8?rs=1&pid=ImgDetMain"}}
                       style={styles.defaultImage}
                     />
                   </View>
@@ -2150,14 +2168,18 @@ const ChatScreen = ({ route, navigation }) => {
                       }}
                     >
                       <Image
-                        source={item.image}
+                        source={item.image || require("../../../assets/img/Profile/Default profile.jpg")}
                         style={{ width: 40, height: 40, borderRadius: 50 }}
                       />
                     </TouchableOpacity>
 
                     {/* User Detail Right */}
                     <View style={{ width: "65%", height: "100%" }}>
-                      <Text style={styles.userName}>{item.name}</Text>
+                      <Text style={styles.userName}>
+                        {item?.typeChat === "group"
+                        ? item?.nameChat || "Nhóm Zalo"
+                        : item?.name || "Người dùng Zalo"}
+                    </Text>
                       <Text style={styles.subMessage}>
                         Let start this conversations with great stories!
                       </Text>
