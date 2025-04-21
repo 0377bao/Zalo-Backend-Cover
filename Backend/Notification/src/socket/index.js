@@ -1056,6 +1056,71 @@ const initSocket = (io) => {
             }
           }
         });
+        // Chuyển quyền nhóm trưởng
+        socket.on('switch permission leader', async ({ phoneSender, newPhoneLeader, chatID, userID, token }) => {
+          try {
+            if(!phoneSender) socket.emit("add member fail", {message: "phoneSender is require"});
+            if(!chatID) socket.emit("add member fail", {message: "chatID is require"});
+            if(!userID) socket.emit("add member fail", {message: "userID is require"});
+            if(!token) socket.emit("add member fail", {message: "token is require"});
+            if(!newPhoneLeader) socket.emit("add member fail", {message: "newPhoneLeader is require"});
+            const responseFindChat = await axios.get(
+              `${CHAT_SERVICE}chat/get-group-chat-byID/${chatID}`
+            );
+            const chat = responseFindChat.data.chat;
+            const responseFindSender = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${phoneSender}`);
+            const responseFindNewLeader = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${newPhoneLeader}`);
+            const userSender = responseFindSender.data.data;
+            const userLeader = responseFindNewLeader.data.data;
+            const responseSwitchLeader = await axios.post(
+              `${CHAT_SERVICE}chat/switch-leader/${userID}`,
+              {
+                chatID, phoneSender, newPhoneLeader
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            const responseCreateMessage = await axios.post(
+              `${CHAT_SERVICE}message/create-message/${userID}`,
+              {
+                time: new Date().toISOString(), chatID,
+                content: `${userSender.name} đã chuyển quyền nhóm trưởng cho ${userLeader.name}`,
+                phoneSender, type: "notify"
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            );
+            const newMessage = responseCreateMessage.data.newMessage;
+            io.to(chatID).emit("There's an incoming message", {
+              time: newMessage.time, chatID, content: newMessage.content, phoneSender: userSender, type: newMessage.type, messageID: newMessage.messageID,
+              replyMessageID: newMessage.replyMessageID, phoneLeader: userLeader
+            });
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
+              socket.emit("add member fail", {
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
+            } else {
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("add member fail", {
+                status: "ERR",
+                message: "Unexpected network error"
+              });
+            }
+          }
+        });
         socket.on('disconnect', () => {
           console.log('Socket disconnected:', socket.id);
           // Xóa user nào đang dùng socket này

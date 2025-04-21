@@ -690,6 +690,78 @@ class ChatController {
             })
         }
     }
+    // post /switch-leader/:id
+    async switchLeader(req, res) {
+        try {
+            const userID = req.params.id;
+            const {
+                    chatID,
+                    phoneSender,
+                    newPhoneLeader
+                } = req.body;
+                
+            if(!chatID) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "chatID is require"
+                })
+            }
+            if(!phoneSender) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "phoneSender is require"
+                })
+            }
+            if(!newPhoneLeader) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "newPhoneLeader is require"
+                })
+            }
+
+            const groupChat = await ChatService.getGroupChatById(chatID);
+            
+            if(groupChat.message == "Group chat not found") {
+                return res.status(404).json({
+                    status: "ERR",
+                    message: "Group chat not found"
+                })
+            }
+            
+            if(groupChat.chat.member.indexOf(phoneSender) == -1) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Sender is not a member of the group"
+                })
+            }
+
+            if(groupChat.chat.phoneLeader != phoneSender) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "Only current leader can change group leader"
+                })
+            }
+    
+            if(!groupChat.chat.member.includes(newPhoneLeader)) {
+                return resolve({
+                    status: "ERR",
+                    message: "New leader must be a current member of the group"
+                });
+            }
+
+            const response = await ChatService.switchLeader({
+                chatID, phoneSender, newPhoneLeader, userID
+            });
+            if(response.status == "ERR") return res.status(400).json(response);
+            return res.status(200).json(response)
+        } catch(e) {
+            console.log(e);
+            return res.status(404).json({
+                status: "ERR",
+                message: e
+            })
+        }
+    }
 }
 
 module.exports = new ChatController();

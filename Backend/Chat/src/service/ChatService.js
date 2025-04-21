@@ -935,6 +935,56 @@ class ChatService {
             }
         });
     }
+    switchLeader({ chatID, phoneSender, newPhoneLeader, userID }) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const paramsGetChat = {
+                    TableName: CHAT_TABLE,
+                    IndexName: "chatID-index",
+                    KeyConditionExpression: "#chatID = :cid",
+                    ExpressionAttributeNames: {
+                        "#chatID": "chatID"
+                    },
+                    ExpressionAttributeValues: {
+                        ":cid": chatID
+                    },
+                };
+    
+                const result = await docClient.query(paramsGetChat).promise();
+                const chatGroup = result.Items[0];
+    
+                const updateParams = {
+                    TableName: CHAT_TABLE,
+                    Key: {
+                        chatID: chatGroup.chatID,
+                        updateAt: chatGroup.updateAt
+                    },
+                    UpdateExpression: 'SET #leader = :newLeader',
+                    ExpressionAttributeNames: {
+                        '#leader': 'phoneLeader'
+                    },
+                    ExpressionAttributeValues: {
+                        ':newLeader': newPhoneLeader
+                    },
+                    ReturnValues: 'ALL_NEW'
+                };
+    
+                const updateResult = await docClient.update(updateParams).promise();
+    
+                return resolve({
+                    status: "OK",
+                    message: `Changed group leader to ${newPhoneLeader} successfully`,
+                    updatedChat: updateResult.Attributes
+                });
+    
+            } catch (error) {
+                return reject({
+                    status: "ERR",
+                    message: error.message || "Unknown error while deleting member"
+                });
+            }
+        });
+    }
     
 }
 
