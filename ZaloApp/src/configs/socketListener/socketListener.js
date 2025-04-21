@@ -35,7 +35,7 @@ export const getListChatUser = async (phone, dispatch) => {
             ? friend.member?.[1]
             : friend.member?.[0];
 
-            // tim đoạn hội thoại 2 người
+          // tim đoạn hội thoại 2 người
           const existingChat = oldList.find((c) => c.chatID === friend.chatID);
 
           return {
@@ -49,8 +49,10 @@ export const getListChatUser = async (phone, dispatch) => {
             image: {
               uri:
                 friend.typeChat === "group"
-                  ? friend.avatar || "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain" // ← dùng avatar nhóm
-                  : friendInfo?.avatar || "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain", // ← avatar người kia
+                  ? friend.avatar ||
+                    "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain" // ← dùng avatar nhóm
+                  : friendInfo?.avatar ||
+                    "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain", // ← avatar người kia
             },
             coverImage: require("../../../assets/img/UserProfile/user_profile_bgExample.jpg"),
             autoUnread: existingChat?.autoUnread || false,
@@ -62,6 +64,7 @@ export const getListChatUser = async (phone, dispatch) => {
             typeChat: friend?.typeChat,
             nameChat: friend.nameChat,
             member: friend?.member,
+            background: friend?.background,
           };
         })
         .sort((a, b) => {
@@ -130,9 +133,13 @@ export const socketListener = (socket, user, dispatch) => {
     await getListChatUser(user.phone, dispatch);
   });
 
+  socket.on("background chat has been updated", async (message) => {
+    await getListChatUser(user.phone, dispatch);
+  });
+
   socket.on("avatar has been updated", async ({ chatID, chat }) => {
     console.log("🖼 Avatar nhóm đã cập nhật:", chatID);
-  
+
     // Cập nhật lại danh sách chat
     await getListChatUser(user.phone, dispatch);
   });
