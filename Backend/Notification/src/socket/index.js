@@ -456,7 +456,7 @@ const initSocket = (io) => {
               membersDetail.push(responseSender.data.data);
             }
             if(!nameChat) {
-              nameChat = membersDetail.map(item => item.name).join(" ,");
+              nameChat = membersDetail.map(item => item.name).join(", ");
             }
             const dataGroupChat = await axios.post(`${CHAT_SERVICE}chat/create-group-chat`, {
               member, nameChat, typeChat: "group", phoneLeader, avatar
@@ -731,10 +731,10 @@ const initSocket = (io) => {
               }
             }
           } catch (error) {
-            console.error(`Error fetching user data for ${senderID}:`, error.message);
+            console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
-
+        
 
         socket.on('disconnect', () => {
           console.log('Socket disconnected:', socket.id);

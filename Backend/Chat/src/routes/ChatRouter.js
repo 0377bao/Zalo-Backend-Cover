@@ -18,5 +18,6 @@ router.get("/getId-group-chat/:userId", ChatController.getIdGroupChat)
 router.post("/get-message-chat/:id", authUser, ChatController.getMessageChat)
 router.post("/add-member/:id", authUser, ChatController.addMemberChat)
 router.post("/add-member-approval/:id", authUser, ChatController.addMemberApprovalChat)
+router.post("/approval-member/:id", authUser, ChatController.approvalMemberChat)
 
 module.exports = router;
