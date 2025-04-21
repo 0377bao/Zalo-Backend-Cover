@@ -35,8 +35,22 @@ const initSocket = (io) => {
             } else {
               console.log(`Friend request from ${senderID} to ${receiverID} saved for later.`);
             }
-          } catch (error) {
-            console.error(`Error fetching user data for ${senderID}:`, error.message);
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
+              socket.emit("send friend request fail", {
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
+            } else {
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("send friend request fail", {
+                status: "ERR",
+                message: "Unexpected network error"
+              });
+            }
           }
         });
         
@@ -67,8 +81,22 @@ const initSocket = (io) => {
             } else {
               console.log(`not found sender or receiver`);
             }
-          } catch (error) {
-            console.error(`Error fetching user data for ${senderID}:`, error.message);
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
+              socket.emit("accept friend request fail", {
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
+            } else {
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("accept friend request fail", {
+                status: "ERR",
+                message: "Unexpected network error"
+              });
+            }
           }
         });
         // Từ chối lời mời kết bạn
@@ -86,8 +114,22 @@ const initSocket = (io) => {
             } else {
               console.log(`not found sender or receiver`);
             }
-          } catch (error) {
-            console.error(`Error fetching user data for ${receiverID}:`, error.message);
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
+              socket.emit("declined friend request fail", {
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
+            } else {
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("declined friend request fail", {
+                status: "ERR",
+                message: "Unexpected network error"
+              });
+            }
           }
         });
         // Thu hồi lời mời kết bạn
@@ -105,8 +147,22 @@ const initSocket = (io) => {
             } else {
               console.log(`not found sender or receiver`);
             }
-          } catch (error) {
-            console.error(`Error fetching user data for ${senderID}:`, error.message);
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
+              socket.emit("cancel friend request fail", {
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
+            } else {
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("cancel friend request fail", {
+                status: "ERR",
+                message: "Unexpected network error"
+              });
+            }
           }
         });
 
@@ -128,34 +184,43 @@ const initSocket = (io) => {
                 }
               }
             );
-            if(responseCreateMessage.data.status == "ERR") {
-              socket.emit("sent message fail", {
-                ...responseCreateMessage.data
-              })
-            } else {
-              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
-              let responseFindMessage;
-              if(replyMessageID) {
-                responseFindMessage = await axios.post(
-                  `${CHAT_SERVICE}message/get-message/${userID}`,
-                  {
-                    phoneSender, messageID: replyMessageID
-                  },
-                  {
-                    headers: {
-                      Token: `Beare ${token}`,
-                      'Content-Type': 'application/json'
-                    }
+            const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+            let responseFindMessage;
+            if(replyMessageID) {
+              responseFindMessage = await axios.post(
+                `${CHAT_SERVICE}message/get-message/${userID}`,
+                {
+                  phoneSender, messageID: replyMessageID
+                },
+                {
+                  headers: {
+                    Token: `Beare ${token}`,
+                    'Content-Type': 'application/json'
                   }
-                );
-              }
-              io.to(chatID).emit("There's an incoming message", {
-                time, chatID, content, phoneSender: sender.data.data, type, messageID: responseCreateMessage.data.newMessage.messageID,
-                replyMessageID: responseFindMessage?.data
+                }
+              );
+            }
+            io.to(chatID).emit("There's an incoming message", {
+              time, chatID, content, phoneSender: sender.data.data, type, messageID: responseCreateMessage.data.newMessage.messageID,
+              replyMessageID: responseFindMessage?.data
+            });
+            
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
+              socket.emit("sent message fail", {
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
+            } else {
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("sent message fail", {
+                status: "ERR",
+                message: "Unexpected network error"
               });
             }
-          } catch (error) {
-            console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
 
@@ -176,18 +241,26 @@ const initSocket = (io) => {
                 }
               }
             );
-            if(responseRevokeMessage.data.status == "ERR") {
+            const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+            io.to(chatID).emit("Has message been revoked", {
+              chatID, phoneRevoke: sender.data.data, messageRevoke: responseRevokeMessage.data.updatedMessage
+            });
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
               socket.emit("revoke message fail", {
-                ...responseRevokeMessage.data
-              })
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
             } else {
-              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
-              io.to(chatID).emit("Has message been revoked", {
-                chatID, phoneRevoke: sender.data.data, messageRevoke: responseRevokeMessage.data.updatedMessage
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("revoke message fail", {
+                status: "ERR",
+                message: "Unexpected network error"
               });
             }
-          } catch (error) {
-            console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
 
@@ -208,43 +281,44 @@ const initSocket = (io) => {
                 }
               }
             );
-            if(responsePinMessage.data.status == "ERR") {
-              socket.emit("pin message fail", {
-                ...responsePinMessage.data
-              })
-            } else {
-              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
-              const responseCreateMessage = await axios.post(
-                `${CHAT_SERVICE}message/create-message/${userID}`,
-                {
-                  time: new Date().toISOString(), chatID,
-                  content: `${sender.data.data.name} đã ghim một tin nhắn "${responsePinMessage.data.updatedMessage.content}"`,
-                  phoneSender, type: "notify"
-                },
-                {
-                  headers: {
-                    Token: `Beare ${token}`,
-                    'Content-Type': 'application/json'
-                  }
+            const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+            const responseCreateMessage = await axios.post(
+              `${CHAT_SERVICE}message/create-message/${userID}`,
+              {
+                time: new Date().toISOString(), chatID,
+                content: `${sender.data.data.name} đã ghim một tin nhắn "${responsePinMessage.data.updatedMessage.content}"`,
+                phoneSender, type: "notify"
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
                 }
-              );
-              if(responseCreateMessage.data.status == "ERR") {
-                console.log(responseCreateMessage.data.message);
-                
-                socket.emit("pin message fail", {
-                  ...responseCreateMessage.data
-                })
               }
-              const phoneSenderMessage = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${responsePinMessage.data.updatedMessage.phoneSender}`);
-              responsePinMessage.data.updatedMessage.phoneSender = phoneSenderMessage.data.data;
-              responseCreateMessage.data.newMessage.phoneSender = sender.data.data;
-              io.to(chatID).emit("Has message been pined", {
-                chatID, messagePin: responsePinMessage.data.updatedMessage,
-                messageNotifyPin:  responseCreateMessage.data.newMessage
+            );
+            const phoneSenderMessage = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${responsePinMessage.data.updatedMessage.phoneSender}`);
+            responsePinMessage.data.updatedMessage.phoneSender = phoneSenderMessage.data.data;
+            responseCreateMessage.data.newMessage.phoneSender = sender.data.data;
+            io.to(chatID).emit("Has message been pined", {
+              chatID, messagePin: responsePinMessage.data.updatedMessage,
+              messageNotifyPin:  responseCreateMessage.data.newMessage
+            });
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
+              socket.emit("pin message fail", {
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
+            } else {
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("pin message fail", {
+                status: "ERR",
+                message: "Unexpected network error"
               });
             }
-          } catch (error) {
-            console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
 
@@ -265,43 +339,44 @@ const initSocket = (io) => {
                 }
               }
             );
-            if(responseUnPinMessage.data.status == "ERR") {
-              socket.emit("unpin message fail", {
-                ...responseUnPinMessage.data
-              })
-            } else {
-              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
-              const responseCreateMessage = await axios.post(
-                `${CHAT_SERVICE}message/create-message/${userID}`,
-                {
-                  time: new Date().toISOString(), chatID,
-                  content: `${sender.data.data.name} đã hủy ghim một tin nhắn "${responseUnPinMessage.data.updatedMessage.content}"`,
-                  phoneSender, type: "notify"
-                },
-                {
-                  headers: {
-                    Token: `Beare ${token}`,
-                    'Content-Type': 'application/json'
-                  }
+            const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+            const responseCreateMessage = await axios.post(
+              `${CHAT_SERVICE}message/create-message/${userID}`,
+              {
+                time: new Date().toISOString(), chatID,
+                content: `${sender.data.data.name} đã hủy ghim một tin nhắn "${responseUnPinMessage.data.updatedMessage.content}"`,
+                phoneSender, type: "notify"
+              },
+              {
+                headers: {
+                  Token: `Beare ${token}`,
+                  'Content-Type': 'application/json'
                 }
-              );
-              if(responseCreateMessage.data.status == "ERR") {
-                console.log(responseCreateMessage.data.message);
-                
-                socket.emit("unpin message fail", {
-                  ...responseCreateMessage.data
-                })
               }
-              const phoneSenderMessage = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${responseUnPinMessage.data.updatedMessage.phoneSender}`);
-              responseUnPinMessage.data.updatedMessage.phoneSender = phoneSenderMessage.data.data;
-              responseCreateMessage.data.newMessage.phoneSender = sender.data.data;
-              io.to(chatID).emit("Message has been unpinned", {
-                chatID, messageUnPin: responseUnPinMessage.data.updatedMessage,
-                messageNotifyPin:  responseCreateMessage.data.newMessage
+            );
+            const phoneSenderMessage = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${responseUnPinMessage.data.updatedMessage.phoneSender}`);
+            responseUnPinMessage.data.updatedMessage.phoneSender = phoneSenderMessage.data.data;
+            responseCreateMessage.data.newMessage.phoneSender = sender.data.data;
+            io.to(chatID).emit("Message has been unpinned", {
+              chatID, messageUnPin: responseUnPinMessage.data.updatedMessage,
+              messageNotifyPin:  responseCreateMessage.data.newMessage
+            });
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
+              socket.emit("unpin message fail", {
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
+            } else {
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("unpin message fail", {
+                status: "ERR",
+                message: "Unexpected network error"
               });
             }
-          } catch (error) {
-            console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
 
@@ -322,23 +397,31 @@ const initSocket = (io) => {
                 }
               }
             );
-            if(responseReactMessage.data.status == "ERR") {
+            const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+            const reactPhoneMember = await Promise.all(responseReactMessage.data.updatedMessage.phoneMemberReact.map(async (itemMember) => {
+              const result =  await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${itemMember}`);
+              return result.data.data;
+            }));
+            responseReactMessage.data.updatedMessage.phoneMemberReact = reactPhoneMember;
+            io.to(chatID).emit("Has message been reacted", {
+              chatID, phoneSender: sender.data.data, message: responseReactMessage.data.updatedMessage,
+            });
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
               socket.emit("react message fail", {
-                ...responseReactMessage.data
-              })
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
             } else {
-              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
-              const reactPhoneMember = await Promise.all(responseReactMessage.data.updatedMessage.phoneMemberReact.map(async (itemMember) => {
-                const result =  await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${itemMember}`);
-                return result.data.data;
-              }));
-              responseReactMessage.data.updatedMessage.phoneMemberReact = reactPhoneMember;
-              io.to(chatID).emit("Has message been reacted", {
-                chatID, phoneSender: sender.data.data, message: responseReactMessage.data.updatedMessage,
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("react message fail", {
+                status: "ERR",
+                message: "Unexpected network error"
               });
             }
-          } catch (error) {
-            console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
 
@@ -359,18 +442,26 @@ const initSocket = (io) => {
                 }
               }
             );
-            if(responseRemoveMessage.data.status == "ERR") {
+            const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+            socket.emit("Has message been removed", {
+              chatID, phoneSender: sender.data.data, message: responseRemoveMessage.data.updatedMessage,
+            });
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
               socket.emit("remove message fail", {
-                ...responseRemoveMessage.data
-              })
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
             } else {
-              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
-              socket.emit("Has message been removed", {
-                chatID, phoneSender: sender.data.data, message: responseRemoveMessage.data.updatedMessage,
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("remove message fail", {
+                status: "ERR",
+                message: "Unexpected network error"
               });
             }
-          } catch (error) {
-            console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
 
@@ -391,18 +482,26 @@ const initSocket = (io) => {
                 }
               }
             );
-            if(responseReactMessage.data.status == "ERR") {
+            const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+            io.to(chatID).emit("Has message been un reacted", {
+              chatID, phoneSender: sender.data.data, message: responseReactMessage.data.updatedMessage,
+            });
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
               socket.emit("un react message fail", {
-                ...responseReactMessage.data
-              })
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
             } else {
-              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
-              io.to(chatID).emit("Has message been un reacted", {
-                chatID, phoneSender: sender.data.data, message: responseReactMessage.data.updatedMessage,
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("un react message fail", {
+                status: "ERR",
+                message: "Unexpected network error"
               });
             }
-          } catch (error) {
-            console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
 
@@ -423,18 +522,26 @@ const initSocket = (io) => {
                 }
               }
             );
-            if(responseUpdateTimeLastRead.data.status == "ERR") {
+            const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+            socket.emit("update time last read successfully", {
+              chatID, phoneSender: sender.data.data, userEffectChat: responseUpdateTimeLastRead.data.userEffectChat,
+            });
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
               socket.emit("update time last read fail", {
-                ...responseUpdateTimeLastRead.data
-              })
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
             } else {
-              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
-              socket.emit("update time last read successfully", {
-                chatID, phoneSender: sender.data.data, userEffectChat: responseUpdateTimeLastRead.data.userEffectChat,
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("update time last read fail", {
+                status: "ERR",
+                message: "Unexpected network error"
               });
             }
-          } catch (error) {
-            console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
 
@@ -481,8 +588,22 @@ const initSocket = (io) => {
                 chat: {...dataGroupChat.data.newChat, member: membersDetail}
                });
             })
-          } catch (error) {
-            console.error(`Error fetching user data for ${senderID}:`, error.message);
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
+              socket.emit("create group fail", {
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
+            } else {
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("create group fail", {
+                status: "ERR",
+                message: "Unexpected network error"
+              });
+            }
           }
         });
         // Cập nhật avatar
@@ -505,18 +626,26 @@ const initSocket = (io) => {
                 }
               }
             );
-            if(responseUpdateAvatar.data.status == "ERR") {
+            const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+            io.to(chatID).emit("avatar has been updated", {
+              chatID, phoneSender: sender.data.data, chat: responseUpdateAvatar.data.chatUpdate,
+            });
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
               socket.emit("update avatar chat fail", {
-                ...responseUpdateAvatar.data
-              })
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
             } else {
-              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
-              io.to(chatID).emit("avatar has been updated", {
-                chatID, phoneSender: sender.data.data, chat: responseUpdateAvatar.data.chatUpdate,
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("update avatar chat fail", {
+                status: "ERR",
+                message: "Unexpected network error"
               });
             }
-          } catch (error) {
-            console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
         // Cập nhật name
@@ -539,18 +668,26 @@ const initSocket = (io) => {
                 }
               }
             );
-            if(responseUpdateName.data.status == "ERR") {
+            const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+            io.to(chatID).emit("name chat has been updated", {
+              chatID, phoneSender: sender.data.data, chat: responseUpdateName.data.chatUpdate,
+            });
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
               socket.emit("update name chat fail", {
-                ...responseUpdateName.data
-              })
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
             } else {
-              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
-              io.to(chatID).emit("name chat has been updated", {
-                chatID, phoneSender: sender.data.data, chat: responseUpdateName.data.chatUpdate,
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("update name chat fail", {
+                status: "ERR",
+                message: "Unexpected network error"
               });
             }
-          } catch (error) {
-            console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
         // Cập nhật background
@@ -573,18 +710,26 @@ const initSocket = (io) => {
                 }
               }
             );
-            if(responseUpdateBackground.data.status == "ERR") {
+            const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
+            io.to(chatID).emit("background chat has been updated", {
+              chatID, phoneSender: sender.data.data, chat: responseUpdateBackground.data.chatUpdate,
+            });
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
               socket.emit("update background chat fail", {
-                ...responseUpdateBackground.data
-              })
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
             } else {
-              const sender = await axios.get(`${USER_SERVICE}user/getDetailUser/${userID}`);
-              io.to(chatID).emit("background chat has been updated", {
-                chatID, phoneSender: sender.data.data, chat: responseUpdateBackground.data.chatUpdate,
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("update background chat fail", {
+                status: "ERR",
+                message: "Unexpected network error"
               });
             }
-          } catch (error) {
-            console.error(`Error fetching user data for ${userID}:`, error.message);
           }
         });
         // Thêm thành viên vào group
@@ -598,31 +743,9 @@ const initSocket = (io) => {
             const responseFindChat = await axios.get(
               `${CHAT_SERVICE}chat/get-group-chat-byID/${chatID}`
             );
-            if(responseFindChat.data.status == "ERR") {
-              console.log(responseFindChat.data.message);
-              
-              socket.emit("add member fail", {
-                ...responseFindChat.data
-              })
-              return;
-            }
             const chat = responseFindChat.data.chat;
             const responseFindUser = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${phoneMemberAdd}`);
             const responseFindSender = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${phoneSender}`);
-            if(responseFindUser.data.status == "ERR") {
-              console.log(responseFindUser.data.message);
-              socket.emit("add member fail", {
-                ...responseFindUser.data
-              })
-              return;
-            }
-            if(responseFindSender.data.status == "ERR") {
-              console.log(responseFindSender.data.message);
-              socket.emit("add member fail", {
-                ...responseFindSender.data
-              })
-              return;
-            }
             const userAdd = responseFindUser.data.data;
             const userSender = responseFindSender.data.data;
             if(chat.member.indexOf(phoneMemberAdd) != -1){
@@ -644,66 +767,44 @@ const initSocket = (io) => {
                   }
                 }
               );
-              if(responseAddMember.data.status == "ERR") {
-                console.log(responseAddMember.data.message);
-                socket.emit("add member fail", {
-                 ...responseAddMember.data
-                })
-                return;
-              } else {
-                const responseCreateMessage = await axios.post(
-                  `${CHAT_SERVICE}message/create-message/${userID}`,
-                  {
-                    time: new Date().toISOString(), chatID,
-                    content: `${userSender.name} đã thêm "${userAdd.name} vào nhóm"`,
-                    phoneSender, type: "notify"
-                  },
-                  {
-                    headers: {
-                      Token: `Beare ${token}`,
-                      'Content-Type': 'application/json'
-                    }
+              const responseCreateMessage = await axios.post(
+                `${CHAT_SERVICE}message/create-message/${userID}`,
+                {
+                  time: new Date().toISOString(), chatID,
+                  content: `${userSender.name} đã thêm "${userAdd.name} vào nhóm"`,
+                  phoneSender, type: "notify"
+                },
+                {
+                  headers: {
+                    Token: `Beare ${token}`,
+                    'Content-Type': 'application/json'
                   }
-                );
-                if(responseCreateMessage.data.status == "ERR") {
-                  console.log(responseCreateMessage.data.message);
-                  
-                  socket.emit("add member fail", {
-                    ...responseCreateMessage.data
-                  })
-                } else {
-                  const newMessage = responseCreateMessage.data.newMessage;
-                  io.to(chatID).emit("There's an incoming message", {
-                    time: newMessage.time, chatID, content: newMessage.content, phoneSender: userSender, type: newMessage.type, messageID: newMessage.messageID,
-                    replyMessageID: newMessage.replyMessageID
-                  });
-                  const targetUserAdd = users[userAdd.userID];
-                  const responseGetMessage = await axios.post(
-                    `${CHAT_SERVICE}chat/get-message-chat/${userID}`,
-                    {
-                      phoneSender,
-                      chatID,
-                      skipItem: 0
-                    },
-                    {
-                      headers: {
-                        Token: `Beare ${token}`,
-                        'Content-Type': 'application/json'
-                      }
-                    }
-                  );
-                  if(responseGetMessage.data.status == "ERR") {
-                    console.log(responseGetMessage.data.message);
-                    socket.emit("add member fail", {
-                      ...responseGetMessage.data
-                    })
-                  }
-                  chat.listMessage = responseGetMessage.data.listChat;
-                  io.to(targetUserAdd).emit("you have been added to the group chat", {
-                    chat, phoneSender: userAdd
-                  })
                 }
-              }
+              );
+              const newMessage = responseCreateMessage.data.newMessage;
+              io.to(chatID).emit("There's an incoming message", {
+                time: newMessage.time, chatID, content: newMessage.content, phoneSender: userSender, type: newMessage.type, messageID: newMessage.messageID,
+                replyMessageID: newMessage.replyMessageID
+              });
+              const targetUserAdd = users[userAdd.userID];
+              const responseGetMessage = await axios.post(
+                `${CHAT_SERVICE}chat/get-message-chat/${userID}`,
+                {
+                  phoneSender,
+                  chatID,
+                  skipItem: 0
+                },
+                {
+                  headers: {
+                    Token: `Beare ${token}`,
+                    'Content-Type': 'application/json'
+                  }
+                }
+              );
+              chat.listMessage = responseGetMessage.data.listChat;
+              io.to(targetUserAdd).emit("you have been added to the group chat", {
+                chat, phoneSender: userAdd
+              })
             } else {
               const responseAddMemberApproval = await axios.post(
                 `${CHAT_SERVICE}chat/add-member-approval/${userID}`,
@@ -717,24 +818,30 @@ const initSocket = (io) => {
                   }
                 }
               );
-              if(responseAddMemberApproval.data.status == "ERR") {
-                console.log(responseAddMemberApproval.data.message);
-                socket.emit("add member fail", {
-                 ...responseAddMemberApproval.data
-                })
-                return;
-              } else {
-                const responseLeader = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${chat.phoneLeader}`);
-                io.to(responseLeader.data.data.userID).emit("There are member waiting to be approval", {
-                  chat, userAdd
-                })
-              }
+              const responseLeader = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${chat.phoneLeader}`);
+              io.to(responseLeader.data.data.userID).emit("There are member waiting to be approval", {
+                chat, userAdd
+              })
             }
-          } catch (error) {
-            console.error(`Error fetching user data for ${userID}:`, error.message);
+          } catch (err) {
+            if (err.response) {
+              // Lỗi từ phía server (HTTP 4xx, 5xx)
+              console.error("Server response error:", err.response.status, err.response.data);
+              socket.emit("add member fail", {
+                status: "ERR",
+                message: err.response.data.message || "Unexpected error"
+              });
+            } else {
+              // Lỗi khác (mất mạng, timeout,...)
+              console.error("Unexpected error:", err.message);
+              socket.emit("add member fail", {
+                status: "ERR",
+                message: "Unexpected network error"
+              });
+            }
           }
         });
-        
+        // Phê duyệt thành viên
 
         socket.on('disconnect', () => {
           console.log('Socket disconnected:', socket.id);
