@@ -222,7 +222,8 @@ const ChatListItem = ({ navigation }) => {
               fontWeight: !isSpecialItem && isUnread ? "500" : "normal",
             }}
           >
-            {item.name}
+            {item.typeChat === "group" ? item.nameChat : item.name}
+            
           </Text>
           <Text
             style={{
@@ -392,7 +393,7 @@ const style = StyleSheet.create({
     alignItems: "center",
   },
   chatInfoContainer: {
-    width: "45%",
+    width: "50%",
     height: "100%",
     flexDirection: "column",
     justifyContent: "center",
@@ -400,7 +401,7 @@ const style = StyleSheet.create({
     gap: 5,
   },
   statusContainer: {
-    width: "30%",
+    width: "25%",
     height: "100%",
     flexDirection: "column",
     justifyContent: "center",

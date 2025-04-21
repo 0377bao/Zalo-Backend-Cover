@@ -344,9 +344,8 @@ useEffect(() => {
     // navigation.navigate("", { inputInfoGroup }); // chuyển trang tới screen chat
     const phoneLeader = user.phone;
     const memberPhones = arrFriendBeChooseToRender.map(friend => friend.phone); // đảm bảo friend có thuộc tính phone
-    console.log("Phone Leader:", phoneLeader);
+  
     const fullMemberList = Array.from(new Set([...memberPhones, phoneLeader]));
-    console.log("Full Member List:", fullMemberList);
 
     if (fullMemberList.includes(undefined) || fullMemberList.includes("")) {
       Alert.alert("Lỗi", "Có thành viên không có số điện thoại.");
@@ -362,6 +361,7 @@ useEffect(() => {
       member: fullMemberList,
       phoneLeader: phoneLeader,
     });
+
   };
 
   useEffect(() => {
@@ -369,16 +369,17 @@ useEffect(() => {
       Alert.alert("Thất bại", data.message);
     });
   
-    socket.on("you have joined the group", ({ chat }) => {
+    socket.on(`you have joined the group`, ({ chat }) => {
       console.log("🎉 Nhóm đã tạo:", chat.nameChat);
       navigation.navigate("Chat", { item: chat, member: chat.member });
+      // socket.emit("register", user.userID);
     });
   
-    return () => {
-      socket.off("create group fail");
-      socket.off("you have joined the group");
-    };
-  }, []);
+    // return () => {
+    //   socket.off("create group fail");
+    //   socket.off("you have joined the group");
+    // };
+  }, [socket]);
 
   // handle choose avatar group
   const handleChooseAvatarGroup = async () => {

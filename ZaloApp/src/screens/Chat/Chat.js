@@ -70,7 +70,7 @@ import axios from "axios";
 const BASE_URL = "http://172.20.81.190:3000";
 
 const ChatScreen = ({ route, navigation }) => {
-  const { item, member } = route.params;
+  const { item, member = null } = route.params;
   // console.log("ChatScreen item:", item);
   // console.log("Last message:", item.listMessage);
   const flatListRef = useRef(null);
@@ -195,11 +195,11 @@ const ChatScreen = ({ route, navigation }) => {
         );
       }
     });
-    return () => {
-      socket.off("There's an incoming message");
-      socket.off("Message has been unpinned");
-      socket.off("Has message been pined");
-    };
+    // return () => {
+    //   socket.off("There's an incoming message");
+    //   socket.off("Message has been unpinned");
+    //   socket.off("Has message been pined");
+    // };
   }, [item.chatID]);
 
   // Khi màn hình Chat được focus, reset unread của chatID hiện tại
@@ -238,9 +238,9 @@ const ChatScreen = ({ route, navigation }) => {
 
     if (socket && socket.connected) {
       socket.emit("sent message", messagePayload);
-      (async () => {
-        await getListChatUser(user.phone, dispatch);
-      })();
+      // (async () => {
+      //   await getListChatUser(user.phone, dispatch);
+      // })();
     } else {
       console.log("⚠️ Socket chưa kết nối");
     }
@@ -2181,7 +2181,7 @@ const ChatScreen = ({ route, navigation }) => {
                     {item?.typeChat === "group"
                       ? navigation.reset({
                           index: 0,
-                          routes: [{ name: "ChatList" }],
+                          routes: [{ name: "Tab" }],
                       })
                       : navigation.goBack()
                     }
@@ -2215,7 +2215,7 @@ const ChatScreen = ({ route, navigation }) => {
                 >
                   <Text style={{ color: "#fff", fontSize: 12 }}>
                   {item?.typeChat === "group"
-                    ? `${member.length} thành viên` :
+                    ? `${member != null ? member.length : item.member.length} thành viên` :
                       "Đang hoạt động"
                   }
                   </Text>

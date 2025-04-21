@@ -53,6 +53,9 @@ export const getListChatUser = async (phone, dispatch) => {
             chatID: friend.chatID,
             listMessage: friend.listMessage,
             currentUserPhone: user.phone,
+            typeChat: friend?.typeChat,
+            nameChat: friend?.nameChat,
+            member: friend?.member,
           };
         })
         .sort((a, b) => {
@@ -114,4 +117,14 @@ export const socketListener = (socket, user, dispatch) => {
       dispatch(decreaseNotify());
     await getListChatUser(user.phone, dispatch);
   });
+
+  socket.on("you have joined the group", (chat) => {
+    console.log("member chat", chat.member);
+    chat.member.map(item => {
+      socket.emit("register", item.userID)
+      (async () => {
+        await getListChatUser(item.phone, dispatch)
+    })();
+  });
+  })
 };

@@ -161,6 +161,9 @@ export const ChatReducer = createSlice({
       );
       return state;
     },
+    updateChatList(state, action) {
+      state.chatList = action.payload;
+    },
   },
 });
 
@@ -180,6 +183,7 @@ export const {
   resetNotifyCountChat,
   addGroupChat,
   removeMessageChat,
+  updateChatList,
 } = ChatReducer.actions;
 
 export default ChatReducer.reducer;
