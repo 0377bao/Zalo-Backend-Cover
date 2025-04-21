@@ -20,5 +20,6 @@ router.post("/add-member/:id", authUser, ChatController.addMemberChat)
 router.post("/add-member-approval/:id", authUser, ChatController.addMemberApprovalChat)
 router.post("/approval-member/:id", authUser, ChatController.approvalMemberChat)
 router.post("/delete-member/:id", authUser, ChatController.deleteMemberChat)
+router.post("/leave-chat/:id", authUser, ChatController.leaveChat)
 
 module.exports = router;
