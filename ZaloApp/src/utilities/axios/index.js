@@ -26,5 +26,6 @@ const axiosConfig = (accessToken = "") => {
   });
 };
 
+export const BASE_URL = "http://192.168.0.166:3000";
 export { getInfoUser };
 export default axiosConfig;

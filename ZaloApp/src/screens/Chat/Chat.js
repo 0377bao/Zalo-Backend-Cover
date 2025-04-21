@@ -2182,7 +2182,8 @@ const ChatScreen = ({ route, navigation }) => {
     }
   };
 
-  // Load 10 tin nhắn cũ từ db
+  // Cập nhật tự động load ảnh đại diện nhóm từ socket
+  
 
   return (
     <View style={styles.container}>
@@ -2263,7 +2264,11 @@ const ChatScreen = ({ route, navigation }) => {
               onPress={() => {
                 {item.typeChat === "group"
                 // Setting chat nhóm
-                ? navigation.navigate("GroupSettingsScreen", { item: item, member: member })
+                ? navigation.navigate("GroupSettingsScreen", {  item: {
+                  ...item,
+                  avatar: item?.avatar || item?.image?.uri || null, // đảm bảo có avatar nhóm
+                }, 
+              })
                 // Setting chat đơn
                 : navigation.navigate("", { item: item });
               }}}

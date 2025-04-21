@@ -46,7 +46,12 @@ export const getListChatUser = async (phone, dispatch) => {
             time: friend.listMessage?.[0]?.time || "Vừa xong",
             unread: existingChat?.unread || 0,
             pinned: false,
-            image: { uri: friendInfo?.avatar || "default_uri" },
+            image: {
+              uri:
+                friend.typeChat === "group"
+                  ? friend.avatar || "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain" // ← dùng avatar nhóm
+                  : friendInfo?.avatar || "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain", // ← avatar người kia
+            },
             coverImage: require("../../../assets/img/UserProfile/user_profile_bgExample.jpg"),
             autoUnread: existingChat?.autoUnread || false,
             isSender: isCurrentUserSender,
@@ -122,6 +127,13 @@ export const socketListener = (socket, user, dispatch) => {
   socket.on("you have joined the group", async ({ chat }) => {
     console.log("member chat", chat.member);
     socket.emit("register", user.userID);
+    await getListChatUser(user.phone, dispatch);
+  });
+
+  socket.on("avatar has been updated", async ({ chatID, chat }) => {
+    console.log("🖼 Avatar nhóm đã cập nhật:", chatID);
+  
+    // Cập nhật lại danh sách chat
     await getListChatUser(user.phone, dispatch);
   });
 };
