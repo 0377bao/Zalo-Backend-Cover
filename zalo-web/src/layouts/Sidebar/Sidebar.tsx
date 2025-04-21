@@ -33,6 +33,7 @@ import {
   addChat,
   addMessageToChat,
   removeChat,
+  selectMessage,
   setChangeInfoGroup,
   setMessages,
 } from "features/cartMessage/cartMessageSlice";
@@ -235,6 +236,15 @@ function Sidebar() {
   socketNotification.on("chat has been deleted", ({ chat }) => {
     console.log("Nhóm chat đã bị xóa:", chat);
     dispatch(removeChat(chat.chatID)); // xóa nhóm chat khỏi redux
+  });
+  // thông báo bị xóa khỏi nhóm chat
+  socketNotification.on("you have been removed from the group", ({ chat }) => {
+    console.log("Bạn đã bị xóa khỏi nhóm chat:", chat);
+    dispatch(removeChat(chat.chatID)); // xóa nhóm chat khỏi redux
+    socketNotification.emit("leave room", {
+      chatID: chat.chatID,
+    });
+    dispatch(selectMessage(null));
   });
 
   return (
