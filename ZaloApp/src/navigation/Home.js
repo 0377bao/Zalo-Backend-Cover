@@ -43,6 +43,7 @@ import {
   RequestFriendOnChat,
   GroupSettingsScreen,
   ListMember,
+  TransferAdminScreen,
 } from "../screens";
 
 // Tab
@@ -141,6 +142,10 @@ const Home = () => {
           // }}
         />
         <Stack.Screen name="ListMember" component={ListMember} />
+        <Stack.Screen
+          name="TransferAdminScreen"
+          component={TransferAdminScreen}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

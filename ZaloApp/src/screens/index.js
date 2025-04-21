@@ -41,6 +41,7 @@ import RequestFriendOnChat from "./Chat/RequestFriendOnChat/RequestFriendOnChat"
 import RequestFriendContact from "./Contact/RequestFriendContact/RequestFriendContact";
 import GroupSettingsScreen from "./GroupSetting/GroupSettingsScreen";
 import ListMember from "./GroupSetting/ListMember/ListMember";
+import TransferAdminScreen from "./GroupSetting/TransferAdmin/TransferAdminScreen";
 export {
   Contact,
   RequestFriendContact,
@@ -80,4 +81,5 @@ export {
   RequestFriendOnChat,
   GroupSettingsScreen,
   ListMember,
+  TransferAdminScreen,
 };

@@ -41,7 +41,8 @@ export const getListChatUser = async (phone, dispatch) => {
 
           return {
             key: index + 1,
-            name: friendInfo?.name,
+            name:
+              friend.typeChat === "group" ? friend.nameChat : friendInfo?.name,
             lastMessage:
               friend.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
             time: friend.listMessage?.[0]?.time || "Vừa xong",
@@ -63,7 +64,7 @@ export const getListChatUser = async (phone, dispatch) => {
             listMessage: friend.listMessage,
             currentUserPhone: user.phone,
             typeChat: friend?.typeChat,
-            nameChat: friend?.nameChat,
+            nameChat: friend.nameChat,
             member: friend?.member,
             background: friend?.background,
             phoneLeader: friend?.phoneLeader,
@@ -100,6 +101,15 @@ export const socketListener = (socket, user, dispatch) => {
   });
 
   socket.on("There's an incoming message", async (message) => {
+    const isNotifyTransferLeader =
+      message?.type === "notify" &&
+      message?.content?.includes("đã chuyển quyền nhóm trưởng cho") &&
+      message?.phoneLeader?.phone === user.phone;
+
+    if (isNotifyTransferLeader) {
+      console.log("👑 Bạn đã được chuyển quyền trưởng nhóm!");
+    }
+
     await getListChatUser(user.phone, dispatch);
     dispatch(updateUnreadMessage(message));
   });
@@ -162,6 +172,12 @@ export const socketListener = (socket, user, dispatch) => {
 
   socket.on("you have been removed from the group", async () => {
     console.log("-----nghe chat ngoài---------");
+    await getListChatUser(user.phone, dispatch);
+  });
+  socket.on("name chat has been updated", async ({ chatID, chat }) => {
+    console.log("📛 Tên nhóm đã đổi:", chatID, "→", chat.nameChat);
+
+    // Gọi lại API để cập nhật chatList trong Redux
     await getListChatUser(user.phone, dispatch);
   });
 };
