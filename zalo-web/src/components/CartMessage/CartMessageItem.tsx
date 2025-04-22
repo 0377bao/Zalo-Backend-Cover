@@ -73,7 +73,7 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
           {" "}
           {chatCard.chatItem.listMessage.at(0)?.phoneSender.userID ===
           infoUser?.userID
-            ? chatCard.chatItem.listMessage.at(0)?.phoneSender.name
+            ? chatCard.chatItem.listMessage.at(0)?.phoneSender.name + ": "
             : chatCard.chatItem.listMessage.at(0)
             ? "Bạn : "
             : ""}

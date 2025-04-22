@@ -108,7 +108,14 @@ const CreateGroup = ({ onClose, chat }: CreateGroupProps) => {
       user?.phone,
       ...selectedFriends.map((friend) => friend.phone),
     ];
+    if (member.length < 3) {
+      setPopupMessage("Vui lòng chọn ít nhất 2 thành viên");
+      setPopupType("error");
+      setIsPopupOpen(true);
+      return;
+    }
     const phoneLeader = user?.phone;
+
     // tạo nhóm
     let avatar;
     if (avatarChat) {
