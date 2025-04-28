@@ -8,7 +8,6 @@ const CHAT_SERVICE = process.env.CHAT_SERVICE;
 const initSocket = (io) => {
     io.on('connection', (socket) => {
         console.log('New socket connected:', socket.id);
-
         // PHẦN FRIEND
         // Lưu thông tin người dùng khi họ đăng nhập vào hệ thống
         socket.on('register', async (userId) => {
@@ -824,7 +823,7 @@ const initSocket = (io) => {
                 }
               );
               const responseLeader = await axios.get(`${USER_SERVICE}user/getDetailUserByPhone/${chat.phoneLeader}`);
-              io.to(responseLeader.data.data.userID).emit("There are member waiting to be approval", {
+              io.to(users[responseLeader.data.data.userID]).emit("There are member waiting to be approval", {
                 chat, userAdd
               })
             }
