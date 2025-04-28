@@ -1190,6 +1190,13 @@ const initSocket = (io) => {
           io.to(users[toUser]).emit('ice-candidate', { candidate, from: socket.id, fromUser });
         });
 
+        // Khi client rời đi
+        // userLeft là user tắt cuộc gọi
+        // userCall là user còn lại, thông báo cho user còn lại biết là người kia đã rời đi
+        socket.on('user-left', ({ userLeft, userCall }) => {
+          io.to(users[userCall]).emit('user-left', { userLeft, userCall});
+        });
+
         socket.on('disconnect', () => {
           console.log('Socket disconnected:', socket.id);
           // Xóa user nào đang dùng socket này
