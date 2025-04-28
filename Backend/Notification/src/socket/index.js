@@ -1172,6 +1172,24 @@ const initSocket = (io) => {
             }
           }
         });
+
+        //PHẦN XỬ LÍ CALL
+        // Khi client gửi offer
+        //toUser la userId ma minh muon gui toi
+        socket.on('offer', ({ offer, toUser, fromUser }) => {
+          io.to(users[toUser]).emit('offer', { offer, from: socket.id, fromUser });
+        });
+
+        // Khi client gửi answer
+        socket.on('answer', ({ answer, toUser, fromUser }) => {
+          io.to(users[toUser]).emit('answer', { answer, from: socket.id, fromUser });
+        });
+
+        // Khi client gửi ice-candidate
+        socket.on('ice-candidate', ({ candidate, toUser }) => {
+          io.to(users[toUser]).emit('ice-candidate', { candidate, from: socket.id, fromUser });
+        });
+
         socket.on('disconnect', () => {
           console.log('Socket disconnected:', socket.id);
           // Xóa user nào đang dùng socket này
