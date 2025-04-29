@@ -26,6 +26,7 @@ import {
   Easing,
   Dimensions,
   ImageBackground,
+  Linking,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/Ionicons";
@@ -70,7 +71,7 @@ import axios from "axios";
 import { BASE_URL } from "../../utilities/axios";
 
 const ChatScreen = ({ route, navigation }) => {
-  const { item, member = null } = route.params;
+  const { item, member = null, background } = route.params;
   // console.log("ChatScreen item:", item);
   // console.log("Last message:", item.listMessage);
   const flatListRef = useRef(null);
@@ -81,7 +82,7 @@ const ChatScreen = ({ route, navigation }) => {
     item?.listMessage ? [...item.listMessage].reverse() : []
   );
   const [keyboardVisible, setKeyboardVisible] = useState(false);
-  const [backgroundChat, setBackgroundChat] = useState(item.background);
+  const [backgroundChat, setBackgroundChat] = useState(background? background :item.background);
 
   const [option, setOption] = useState({
     isMicActive: false,
@@ -220,6 +221,7 @@ const ChatScreen = ({ route, navigation }) => {
     });
 
     socket.on("background chat has been updated", ({ chat }) => {
+      item.background = chat.background;
       setBackgroundChat(chat.background);
     });
 
@@ -230,6 +232,11 @@ const ChatScreen = ({ route, navigation }) => {
         await getListChatUser(user.phone, dispatch);
       }
     );
+
+     socket.on("leave the chat", async ({ chatID }) => {
+        console.log("👋 Bạn đã rời khỏi nhóm:", chatID);
+        await getListChatUser(user.phone, dispatch);
+      });
 
     // return () => {
     //   socket.off("There's an incoming message");
@@ -1295,7 +1302,7 @@ const ChatScreen = ({ route, navigation }) => {
                     );
                     if (res.data.status == "OK") {
                       sendMessageViaSocket({
-                        type: "document",
+                        type: "file",
                         text: res.data.fileUrl,
                       });
                     }
@@ -1808,7 +1815,7 @@ const ChatScreen = ({ route, navigation }) => {
                   },
                 ]}
               >
-                {item.isRevoked ? (
+                {item.isMessageRevoke ? (
                   <Text style={{ fontSize: 15, color: "gray" }}>
                     Tin nhắn đã được thu hồi
                   </Text>
@@ -1824,7 +1831,9 @@ const ChatScreen = ({ route, navigation }) => {
                   </>
                 )}
               </TouchableOpacity>
-            ) : item.type === "video" ? (
+            ) : item.type === "file" && item.content.substring(
+              item.content.lastIndexOf(".") + 1
+            ) === "mp4" ? (
               <TouchableOpacity
                 style={[
                   item.phoneSender.userID === user.userID
@@ -1845,7 +1854,7 @@ const ChatScreen = ({ route, navigation }) => {
                 }}
                 onLongPress={() => openPopup(item)}
               >
-                {item.isRevoked ? (
+                {item.isMessageRevoke ? (
                   <Text style={{ fontSize: 15, color: "gray" }}>
                     Tin nhắn đã được thu hồi
                   </Text>
@@ -1981,7 +1990,7 @@ const ChatScreen = ({ route, navigation }) => {
                     ? styles.myMessage
                     : styles.otherMessage,
                   {
-                    backgroundColor: item.isRevoked ? "#d2effd" : "transparent",
+                    backgroundColor: item.isMessageRevoke ? "#d2effd" : "transparent",
                   },
                   selectedMessage?.id === item.id && {
                     borderColor: "#0c84ff",
@@ -1992,7 +2001,7 @@ const ChatScreen = ({ route, navigation }) => {
                   },
                 ]}
               >
-                {item.isRevoked ? (
+                {item.isMessageRevoke ? (
                   <Text style={{ fontSize: 15, color: "gray" }}>
                     Tin nhắn đã được thu hồi
                   </Text>
@@ -2008,7 +2017,7 @@ const ChatScreen = ({ route, navigation }) => {
                   </>
                 )}
               </TouchableOpacity>
-            ) : item.type === "document" ? (
+            ) : item.type === "file" ? (
               <TouchableOpacity
                 onLongPress={() => openPopup(item)}
                 style={[
@@ -2025,7 +2034,7 @@ const ChatScreen = ({ route, navigation }) => {
                   },
                 ]}
               >
-                {item.isRevoked ? (
+                {item.isMessageRevoke ? (
                   <Text style={{ fontSize: 15, color: "gray" }}>
                     Tin nhắn đã được thu hồi
                   </Text>
@@ -2033,13 +2042,16 @@ const ChatScreen = ({ route, navigation }) => {
                   <>
                     <TouchableOpacity
                       onPress={() => {
-                        Sharing.isAvailableAsync().then((available) => {
-                          if (available) {
-                            Sharing.shareAsync(item.content);
-                          } else {
-                            Alert.alert("Thiết bị không hỗ trợ mở tài liệu.");
-                          }
-                        });
+                        // Sharing.isAvailableAsync().then((available) => {
+                        //   if (available) {
+                        //     Sharing.shareAsync(item.content);
+                        //   } else {
+                        //     Alert.alert("Thiết bị không hỗ trợ mở tài liệu.");
+                        //   }
+                        // });
+                        Linking.openURL(item.content).catch((err) =>
+                          console.error("Error opening document:", err)
+                        );
                       }}
                     >
                       <View
@@ -2050,7 +2062,8 @@ const ChatScreen = ({ route, navigation }) => {
                         }}
                       >
                         <FontAwesome5
-                          name={item.icon}
+                          name={getFileTypeIcon(item.content.substring(
+                            item.content.lastIndexOf(".") + 1))}
                           size={24}
                           color="#007AFF"
                         />
@@ -2061,7 +2074,9 @@ const ChatScreen = ({ route, navigation }) => {
                             width: 150,
                           }}
                         >
-                          {item.content}
+                          {item.content.substring(
+                           item.content.lastIndexOf("-") + 1
+                           )}
                         </Text>
                       </View>
                     </TouchableOpacity>
@@ -2095,7 +2110,7 @@ const ChatScreen = ({ route, navigation }) => {
                     },
                   ]}
                 >
-                  {item.isRevoked ? (
+                  {item.isMessageRevoke ? (
                     <Text style={{ fontSize: 15, color: "gray" }}>
                       Tin nhắn đã được thu hồi
                     </Text>
@@ -2287,6 +2302,7 @@ const ChatScreen = ({ route, navigation }) => {
                         navigation.navigate("GroupSettingsScreen", {
                           item: {
                             ...item,
+                            setBackgroundChat,
                             avatar: item?.avatar || item?.image?.uri || null, // đảm bảo có avatar nhóm
                           },
                         })
@@ -2935,7 +2951,7 @@ const ChatScreen = ({ route, navigation }) => {
 
                 {/* Hình ảnh */}
                 <Image
-                  source={{ uri: previewImage.imageUri }}
+                  source={{ uri: previewImage.content }}
                   style={{ width: "100%", height: "100%" }}
                   resizeMode="contain"
                 />
@@ -3064,7 +3080,7 @@ const ChatScreen = ({ route, navigation }) => {
 
                 {/* Video full */}
                 <Video
-                  source={{ uri: previewVideo.uri }}
+                  source={{ uri: previewVideo.content }}
                   style={{ width: "100%", height: "100%" }}
                   resizeMode="contain"
                   useNativeControls

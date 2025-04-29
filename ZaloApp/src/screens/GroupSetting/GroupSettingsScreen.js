@@ -23,10 +23,10 @@ import { BASE_URL } from "../../utilities/axios";
 import { getListChatUser } from "../../configs";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
-function MenuItem({ title, color = "#000", onPress }) {
+function MenuItem({ title, color = "#000", otherItem = "", onPress }) {
   return (
     <TouchableOpacity style={styles.menuItem} onPress={onPress}>
-      <Text style={[styles.menuText, { color }]}>{title}</Text>
+      <Text style={[styles.menuText, { color }]}>{title} {otherItem ? `(${otherItem})` : otherItem}</Text>
     </TouchableOpacity>
   );
 }
@@ -55,6 +55,7 @@ export default function GroupSettingsScreen() {
   const [renameModalGroupVisible, setRenameModalGroupVisible] = useState(false);
   const [renameGroupName, setRenameGroupName] = useState("");
   const [nameChatChanged, setNameChatChanged] = useState(item.nameChat);
+  const [background, setBackground] = useState("");
 
   useEffect(() => {
     (async () => {
@@ -160,7 +161,8 @@ export default function GroupSettingsScreen() {
             chatID: item.chatID,
             background: res.data.imageUrl,
             phoneSender: user.phone,
-          });
+          }); 
+          setBackground(res.data.imageUrl);
           await getListChatUser(user.phone, dispatch);
         }
       } catch (err) {
@@ -180,7 +182,7 @@ export default function GroupSettingsScreen() {
           },
         ]}
       >
-        <TouchableOpacity onPress={() => navigation.navigate("Chat", { item })}>
+        <TouchableOpacity onPress={() => navigation.navigate("Chat", { item, background })}>
           <AntDesign
             name="left"
             size={20}
@@ -239,19 +241,13 @@ export default function GroupSettingsScreen() {
           {/* <MenuItem title="Bình chọn" /> */}
           {/* <MenuItem title="Cài đặt nhóm" /> */}
           <MenuItem
-            title="Xem thành viên (4)"
+            title="Xem thành viên" otherItem={item.member.length}
             onPress={() =>
               navigation.navigate("ListMember", {
                 item,
               })
             }
           />
-          <MenuItem title="Phê duyệt thành viên mới" />
-          <TouchableOpacity style={styles.menuItem}>
-            <Text style={styles.menuText}>
-              Xem thành viên ({item.member.length})
-            </Text>
-          </TouchableOpacity>
           {!hideTransferOptions && (
             <TouchableOpacity style={styles.menuItem}>
               <Text style={styles.menuText}>Phê duyệt thành viên mới</Text>

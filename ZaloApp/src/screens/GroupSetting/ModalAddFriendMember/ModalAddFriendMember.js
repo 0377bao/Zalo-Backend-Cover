@@ -35,7 +35,7 @@ export default function ModalAddFriendMember({
     socket.emit("add member to group chat", {
       phoneSender: user.phone,
       chatID: chat.chatID,
-      phoneMemberAdd: selectedIds,
+      phoneMemberAdd: selectedIds[0],
       userID: user.userID,
       token: token,
     });

@@ -180,4 +180,13 @@ export const socketListener = (socket, user, dispatch) => {
     // Gọi lại API để cập nhật chatList trong Redux
     await getListChatUser(user.phone, dispatch);
   });
+
+  socket.on("chat has been deleted", async ({ chat}) => {
+    await getListChatUser(user.phone, dispatch);
+  })
+
+  socket.on("leave the chat", async ({ chatID }) => {
+    console.log("👋 Bạn đã rời khỏi nhóm:", chatID);
+    await getListChatUser(user.phone, dispatch);
+  });
 };
