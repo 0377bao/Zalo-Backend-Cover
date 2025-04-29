@@ -382,6 +382,36 @@ const cartMessageSlice = createSlice({
         state.listChat = newListChat;
       }
   },
+  addMenberToApprovalMenber: (
+    state,
+    action: PayloadAction<{
+      chatID: string;
+      phoneMemberApproval: Member;
+    }>) => {
+    const { chatID, phoneMemberApproval } = action.payload;
+    const chatItemIndex = state.listChat.findIndex(
+      (chat) => chat.chatItem.chatID === chatID
+    );
+    if (chatItemIndex !== -1) {
+      // Tạo bản sao của listChat để đảm bảo tính bất biến
+      const newListChat = [...state.listChat];
+      if(newListChat[chatItemIndex].chatItem.memberWaitApproval.findIndex((member) => member.userID === phoneMemberApproval.userID) !== -1){
+        return;
+      }
+      const updatedChatItem = {
+        ...newListChat[chatItemIndex],
+        chatItem: {
+          ...newListChat[chatItemIndex].chatItem,
+          memberWaitApproval: [
+            ...(newListChat[chatItemIndex].chatItem.memberWaitApproval || []),
+            phoneMemberApproval,
+          ],
+        },
+      };
+      newListChat[chatItemIndex] = updatedChatItem;
+      state.listChat = newListChat;
+    }
+    },
   },
 });
 
@@ -402,6 +432,7 @@ export const {
   removeMes,
   addChat,
   changeType,
-  changeLeader
+  changeLeader,
+  addMenberToApprovalMenber
 } = cartMessageSlice.actions;
 export default cartMessageSlice.reducer;

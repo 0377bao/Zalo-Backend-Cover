@@ -31,6 +31,7 @@ import {
 } from "features/notification/notificationSlice";
 import {
   addChat,
+  addMenberToApprovalMenber,
   addMessageToChat,
   removeChat,
   selectMessage,
@@ -246,7 +247,24 @@ function Sidebar() {
     });
     dispatch(selectMessage(null));
   });
-
+  // thông báo có người cần duyệt
+  socketNotification.on(
+    "There are member waiting to be approval",
+    ({ chat, userAdd }) => {
+      console.log("Có người cần duyệt:", chat, userAdd);
+      dispatch(
+        addMenberToApprovalMenber({
+          phoneMemberApproval: {
+            phone: userAdd.phone,
+            userID: userAdd.userID,
+            avatar: userAdd.avatar,
+            name: userAdd.name,
+          },
+          chatID: chat.chatID,
+        })
+      );
+    }
+  );
   return (
     <div className={cx("sidebar")}>
       <div className={cx("sidebarTop")}>
