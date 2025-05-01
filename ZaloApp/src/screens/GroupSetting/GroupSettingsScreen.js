@@ -28,11 +28,11 @@ import {
   removeMemberInGroup,
 } from "../../redux/slice/ChatReducer";
 
-function MenuItem({ title, color = "#000", onPress, otherContent = "" }) {
+function MenuItem({ title, color = "#000", otherItem = "", onPress }) {
   return (
     <TouchableOpacity style={styles.menuItem} onPress={onPress}>
       <Text style={[styles.menuText, { color }]}>
-        {title} {otherContent != "" ? otherContent : ""}
+        {title} {otherItem ? `(${otherItem})` : otherItem}
       </Text>
     </TouchableOpacity>
   );
@@ -63,6 +63,7 @@ export default function GroupSettingsScreen() {
   const [renameModalGroupVisible, setRenameModalGroupVisible] = useState(false);
   const [renameGroupName, setRenameGroupName] = useState("");
   const [nameChatChanged, setNameChatChanged] = useState(item.nameChat);
+  const [background, setBackground] = useState("");
 
   useEffect(() => {
     (async () => {
@@ -169,6 +170,7 @@ export default function GroupSettingsScreen() {
             background: res.data.imageUrl,
             phoneSender: user.phone,
           });
+          setBackground(res.data.imageUrl);
           await getListChatUser(user.phone, dispatch);
         }
       } catch (err) {
@@ -221,7 +223,9 @@ export default function GroupSettingsScreen() {
           },
         ]}
       >
-        <TouchableOpacity onPress={() => navigation.navigate("Chat", { item })}>
+        <TouchableOpacity
+          onPress={() => navigation.navigate("Chat", { item, background })}
+        >
           <AntDesign
             name="left"
             size={20}
@@ -281,7 +285,7 @@ export default function GroupSettingsScreen() {
           {/* <MenuItem title="Cài đặt nhóm" /> */}
           <MenuItem
             title="Xem thành viên"
-            otherContent={`(${item.member.length})`}
+            otherItem={item.member.length}
             onPress={() =>
               navigation.navigate("ListMember", {
                 item,

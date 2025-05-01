@@ -57,6 +57,7 @@ export default function ModalAddFriendMember({
             ),
           })
         );
+        alert(`Đã thêm ${selectedPhones.length} thành viên vào nhóm!`);
       } else {
         socket.on(
           "There are member waiting to be approval",
@@ -66,10 +67,12 @@ export default function ModalAddFriendMember({
             );
           }
         );
+        alert(
+          `Đang chờ phê duyệt ${selectedPhones.length} thành viên vào nhóm!`
+        );
       }
     });
 
-    alert(`Đã thêm ${selectedPhones.length} thành viên vào nhóm!`);
     setSelectedPhones([]); // reset mảng sau khi add
     onClose(); // đóng modal sau khi thêm
   };
