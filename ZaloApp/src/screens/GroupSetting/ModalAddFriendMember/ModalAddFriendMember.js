@@ -11,7 +11,12 @@ import {
   Dimensions,
 } from "react-native";
 import { useSocket } from "../../../context/SocketProvider";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  addMemberToGroup,
+  addMemberWating,
+  initChatItem,
+} from "../../../redux/slice/ChatReducer";
 
 export default function ModalAddFriendMember({
   visible,
@@ -19,35 +24,58 @@ export default function ModalAddFriendMember({
   listFriend,
   chat,
   token,
-  setMemberView,
 }) {
-  const [selectedIds, setSelectedIds] = useState([]);
+  const [selectedPhones, setSelectedPhones] = useState([]);
   const socket = useSocket();
   const user = useSelector((state) => state.userSlice.value);
+  const dispatch = useDispatch();
 
-  const toggleSelect = (id) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+  const toggleSelect = (phone) => {
+    setSelectedPhones((prev) =>
+      prev.includes(phone) ? prev.filter((i) => i !== phone) : [...prev, phone]
     );
   };
 
   const handleAddMembers = () => {
-    socket.emit("add member to group chat", {
-      phoneSender: user.phone,
-      chatID: chat.chatID,
-      phoneMemberAdd: selectedIds,
-      userID: user.userID,
-      token: token,
+    selectedPhones.forEach((phoneMember) => {
+      socket.emit("add member to group chat", {
+        phoneSender: user.phone,
+        chatID: chat.chatID,
+        phoneMemberAdd: phoneMember,
+        userID: user.userID,
+        token: token,
+      });
+      if (
+        chat.type == "public" ||
+        (chat.type == "private" && chat.phoneLeader == user.phone)
+      ) {
+        dispatch(
+          addMemberToGroup({
+            chatID: chat.chatID,
+            phoneMemberAdd: listFriend.find(
+              (item) => item.phone == phoneMember
+            ),
+          })
+        );
+      } else {
+        socket.on(
+          "There are member waiting to be approval",
+          ({ chat, userAdd }) => {
+            dispatch(
+              addMemberWating({ chatID: chat.chatID, phoneMemberAdd: userAdd })
+            );
+          }
+        );
+      }
     });
-    socket.on("you have been added to the group chat", ({ phoneSender }) => {
-      setMemberView((prev) => [...prev, phoneSender]);
-    });
-    alert(`Đã thêm ${selectedIds.length} thành viên vào nhóm!`);
+
+    alert(`Đã thêm ${selectedPhones.length} thành viên vào nhóm!`);
+    setSelectedPhones([]); // reset mảng sau khi add
     onClose(); // đóng modal sau khi thêm
   };
 
   const renderItem = ({ item }) => {
-    const selected = selectedIds.includes(item.phone);
+    const selected = selectedPhones.includes(item.phone);
     return (
       <TouchableOpacity
         onPress={() => toggleSelect(item.phone)}
@@ -84,13 +112,13 @@ export default function ModalAddFriendMember({
             <TouchableOpacity
               style={[
                 styles.addButton,
-                selectedIds.length === 0 && styles.disabledButton,
+                selectedPhones.length === 0 && styles.disabledButton,
               ]}
-              disabled={selectedIds.length === 0}
+              disabled={selectedPhones.length === 0}
               onPress={handleAddMembers}
             >
               <Text style={styles.addButtonText}>
-                Thêm thành viên ({selectedIds.length})
+                Thêm thành viên ({selectedPhones.length})
               </Text>
             </TouchableOpacity>
           </View>

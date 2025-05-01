@@ -47,7 +47,7 @@ import * as Sharing from "expo-sharing";
 import Entypo from "react-native-vector-icons/Entypo";
 import * as DocumentPicker from "expo-document-picker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import axiosConfig from "../../utilities/axios";
+import axiosConfig, { getListChatUserByPhone } from "../../utilities/axios";
 import { useDispatch, useSelector } from "react-redux";
 import { getUser } from "../../redux/slice/UserReducer";
 
@@ -61,6 +61,14 @@ import {
   initListMessagePin,
   removeMessagePin,
   removeMessageChat,
+  updateTimeLastReadChatItem,
+  removeMemberInGroup,
+  resetChatItem,
+  addMemberToGroup,
+  addMemberWating,
+  removeConversation,
+  initChatItem,
+  updateBackground,
 } from "../../redux/slice/ChatReducer";
 import { PinMessageModal, ModalReplyMessage } from "../../components";
 import { Ionicons } from "@expo/vector-icons";
@@ -70,18 +78,18 @@ import axios from "axios";
 import { BASE_URL } from "../../utilities/axios";
 
 const ChatScreen = ({ route, navigation }) => {
-  const { item, member = null } = route.params;
-  // console.log("ChatScreen item:", item);
-  // console.log("Last message:", item.listMessage);
+  // const { member = null } = route.params;
+  const member = null;
+  const item = useSelector((state) => state.chatSlice.chatItem);
+  const chatList = useSelector((state) => state.chatSlice.chatList);
   const flatListRef = useRef(null);
   const [newMessage, setNewMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const chatList = useSelector((state) => state.chatSlice.chatList);
   const [messages, setMessages] = useState(
-    item?.listMessage ? [...item.listMessage].reverse() : []
+    [...item.listMessage].reverse() || []
   );
   const [keyboardVisible, setKeyboardVisible] = useState(false);
-  const [backgroundChat, setBackgroundChat] = useState(item.background);
+  //const [backgroundChat, setBackgroundChat] = useState(item.background);
 
   const [option, setOption] = useState({
     isMicActive: false,
@@ -96,11 +104,6 @@ const ChatScreen = ({ route, navigation }) => {
     }
   };
 
-  // useEffect(() => {
-  //   const chatItem = chatList.find(itemChat => itemChat.chatID == item.chatID)
-  //   setMessages()
-  // }, [])
-
   // Lấy dữ liệu người dùng từ Redux
   const dispatch = useDispatch();
   const user = useSelector((state) => state.userSlice.value);
@@ -109,16 +112,18 @@ const ChatScreen = ({ route, navigation }) => {
 
   // Lấy dữ liệu người dùng từ AsyncStorage
   useEffect(() => {
+    let accessToken = null;
     const fetchUserData = async () => {
       try {
         const userData = await AsyncStorage.getItem("userCurrent");
 
         if (userData) {
           const parsedUserData = JSON.parse(userData);
-          console.log("Parsed user data:", parsedUserData);
+          //console.log("Parsed user data:", parsedUserData);
+          accessToken = parsedUserData.accessToken;
           // Dispatch action to set user data in Redux store
           setUserParsed(parsedUserData);
-          dispatch(getUser(parsedUserData));
+          //dispatch(getUser(parsedUserData));
         } else {
           console.log("No user data found in AsyncStorage.");
         }
@@ -127,23 +132,33 @@ const ChatScreen = ({ route, navigation }) => {
       }
     };
     fetchUserData();
-  }, []);
 
-  // update time last read
-  useEffect(() => {
+    // update time last read
     return () => {
       socket.emit("update time last read", {
         userID: user.userID,
         chatID: item.chatID,
         phoneSender: user.phone,
         timeLastRead: new Date().toISOString(),
-        token: userParsed?.accessToken,
+        token: accessToken,
       });
-      socket.on("update time last read successfully", (message) => {
-        console.log("update time last read success");
-      });
+      socket.on(
+        "update time last read successfully",
+        ({ chatID, phoneSender, userEffectChat }) => {
+          dispatch(
+            updateTimeLastReadChatItem({
+              chatID: chatID,
+              timeLastRead: userEffectChat.timeLastRead,
+            })
+          );
+          console.log("update time last read success");
+        }
+      );
+      socket.off("update time last read");
+      socket.off("update time last read successfully");
     };
   }, []);
+
   // Format time
   const formatUTC7 = (time) => {
     const temp = new Date(time)
@@ -160,7 +175,7 @@ const ChatScreen = ({ route, navigation }) => {
 
   // Lắng nghe tin nhắn đến từ socket server
   useEffect(() => {
-    socket.on("There's an incoming message", (message) => {
+    socket.on("There's an incoming message", async (message) => {
       console.log(`📩 Nhận message từ socket bên trong:`, message);
 
       if (message.chatID === item.chatID) {
@@ -176,6 +191,17 @@ const ChatScreen = ({ route, navigation }) => {
               ]
             : prevMessages
         );
+        if (message.type == "notify") {
+          const resultData = await getListChatUserByPhone(user.phone);
+          const findChatItem = resultData.find((i) => i.chatID == item.chatID);
+          dispatch(
+            initChatItem({
+              ...findChatItem,
+              currentUserId: user.userID,
+              currentUserPhone: user.phone,
+            })
+          );
+        }
       } else {
         dispatch(
           updateUnreadMessage({ ...message, autoUnread: true, unread: 0 })
@@ -220,41 +246,51 @@ const ChatScreen = ({ route, navigation }) => {
     });
 
     socket.on("background chat has been updated", ({ chat }) => {
-      setBackgroundChat(chat.background);
+      dispatch(
+        updateBackground({ chatID: chat.chatID, background: chat.background })
+      );
     });
 
     socket.on(
       "you have been removed from the group",
       async ({ chat, phoneSender }) => {
-        console.log("nghe sự kiện bên trong", chat);
-        await getListChatUser(user.phone, dispatch);
+        // await getListChatUser(user.phone, dispatch);
+        dispatch(
+          removeMemberInGroup({
+            chatID: chat.chatID,
+            phoneRemove: phoneSender.phone,
+          })
+        );
+        navigation.navigate("Tab");
       }
     );
 
-    // return () => {
-    //   socket.off("There's an incoming message");
-    //   socket.off("Message has been unpinned");
-    //   socket.off("Has message been pined");
-    // };
-  }, [socket, item.chatID]);
+    socket.on(
+      "you have been approved into the chat group",
+      async ({ chat, phoneSender }) => {
+        dispatch(
+          addMemberToGroup({ chatID: chat.chatID, phoneMemberAdd: phoneSender })
+        );
+      }
+    );
+
+    return () => {
+      socket.off("There's an incoming message");
+      socket.off("Message has been unpinned");
+      socket.off("Has message been pined");
+      socket.off("background chat has been updated");
+      socket.off("you have been removed from the group");
+      socket.off("There are member waiting to be approval");
+    };
+  }, []);
 
   // Khi màn hình Chat được focus, reset unread của chatID hiện tại
   useEffect(() => {
     return () => {
       dispatch(resetUnreadMessage(item.chatID));
+      dispatch(resetChatItem());
     };
   }, []);
-
-  // Kiểm tra kết nối socket
-  // useEffect(() => {
-  //   if (socket) {
-  //     console.log("🔌 Socket ID:", socket.id);
-
-  //     socket.on("connect", () => {
-  //       console.log("✅ Connected with ID:", socket.id);
-  //     });
-  //   }
-  // }, [socket]);
 
   // 4. Hàm gửi mọi loại tin nhắn
   const sendMessageViaSocket = (messageContent) => {
@@ -1429,7 +1465,7 @@ const ChatScreen = ({ route, navigation }) => {
         });
       }
     );
-  }, [socket, localReactions]);
+  }, [localReactions]);
 
   // Lưu trữ vào AsyncStorage
   useEffect(() => {
@@ -1578,7 +1614,7 @@ const ChatScreen = ({ route, navigation }) => {
     // return () => {
     //   socket.off("Has message been un reacted", handleUnreact); // Clean up the listener
     // };
-  }, [socket, reactorsModalVisible, selectedMessageForReaction]);
+  }, [reactorsModalVisible, selectedMessageForReaction]);
 
   // Revoke message
   const handleRevokeMessage = () => {
@@ -2237,6 +2273,8 @@ const ChatScreen = ({ route, navigation }) => {
               <View style={{ flexDirection: "column", top: 10 }}>
                 <TouchableOpacity>
                   <Text
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
                     style={{
                       fontSize: 17,
                       color: "#fff",
@@ -2340,7 +2378,7 @@ const ChatScreen = ({ route, navigation }) => {
             )}
             <ImageBackground
               source={{
-                uri: backgroundChat || "https://picsum.photos/600/900",
+                uri: item.background || "https://picsum.photos/600/900",
               }} // ảnh nền
               style={styles.background}
               resizeMode="cover"
@@ -2435,8 +2473,9 @@ const ChatScreen = ({ route, navigation }) => {
                     >
                       <Image
                         source={
-                          item.image ||
-                          {uri: "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain"}
+                          item.image || {
+                            uri: "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain",
+                          }
                         }
                         style={{ width: 40, height: 40, borderRadius: 50 }}
                       />
@@ -2444,7 +2483,11 @@ const ChatScreen = ({ route, navigation }) => {
 
                     {/* User Detail Right */}
                     <View style={{ width: "65%", height: "100%" }}>
-                      <Text style={styles.userName}>
+                      <Text
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                        style={styles.userName}
+                      >
                         {item?.typeChat === "group"
                           ? item?.nameChat || "Nhóm Zalo"
                           : item?.name || "Người dùng Zalo"}

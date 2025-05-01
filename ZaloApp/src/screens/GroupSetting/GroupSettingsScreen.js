@@ -22,11 +22,18 @@ import axios from "axios";
 import { BASE_URL } from "../../utilities/axios";
 import { getListChatUser } from "../../configs";
 import { useNavigation, useRoute } from "@react-navigation/native";
+import {
+  initChatItem,
+  removeConversation,
+  removeMemberInGroup,
+} from "../../redux/slice/ChatReducer";
 
-function MenuItem({ title, color = "#000", onPress }) {
+function MenuItem({ title, color = "#000", onPress, otherContent = "" }) {
   return (
     <TouchableOpacity style={styles.menuItem} onPress={onPress}>
-      <Text style={[styles.menuText, { color }]}>{title}</Text>
+      <Text style={[styles.menuText, { color }]}>
+        {title} {otherContent != "" ? otherContent : ""}
+      </Text>
     </TouchableOpacity>
   );
 }
@@ -46,7 +53,8 @@ export default function GroupSettingsScreen() {
   const route = useRoute();
   const dispatch = useDispatch();
   const socket = useSocket();
-  const { item } = route.params;
+  //const { item } = route.params;
+  const item = useSelector((state) => state.chatSlice.chatItem);
   const user = useSelector((state) => state.userSlice.value);
 
   const [chooseAvatar, setChooseAvatar] = useState(false);
@@ -63,7 +71,7 @@ export default function GroupSettingsScreen() {
         if (userData) {
           const parsedUserData = JSON.parse(userData);
           setUserParsed(parsedUserData);
-          await getListChatUser(parsedUserData.phone, dispatch);
+          // await getListChatUser(parsedUserData.phone, dispatch);
         }
       } catch (error) {
         console.error("Error fetching user data from AsyncStorage:", error);
@@ -73,7 +81,6 @@ export default function GroupSettingsScreen() {
 
   useEffect(() => {
     if (userParsed && item) {
-      const currentUser = item.member.find((m) => m.phone === userParsed.phone);
       const isLeader = item.phoneLeader === userParsed.phone;
       setHideTransferOptions(!isLeader);
     }
@@ -88,6 +95,7 @@ export default function GroupSettingsScreen() {
       phoneSender: userParsed.phone,
     });
     setNameChatChanged(renameGroupName);
+    dispatch(initChatItem({ ...item, nameChat: renameGroupName }));
     setRenameModalGroupVisible(false);
   };
 
@@ -169,6 +177,39 @@ export default function GroupSettingsScreen() {
     }
   };
 
+  const handleLeaveTheChat = () => {
+    if (user.phone == item.phoneLeader) {
+      Alert.alert(
+        "Thông báo",
+        "Vui lòng chọn nhóm trưởng khác trước khi bạn rời nhóm"
+      );
+      return;
+    } else {
+      socket.emit("leave the chat", {
+        phoneSender: user.phone,
+        chatID: item.chatID,
+        userID: user.userID,
+        token: userParsed?.accessToken,
+      });
+      dispatch(removeConversation({ chatID: item.chatID }));
+      dispatch(
+        removeMemberInGroup({ chatID: item.chatID, phoneRemove: user.phone })
+      );
+      navigation.navigate("Tab");
+    }
+  };
+
+  const handleDeleteGroup = () => {
+    socket.emit("delete chat", {
+      phoneSender: user.phone,
+      chatID: item.chatID,
+      userID: user.userID,
+      token: userParsed?.accessToken,
+    });
+    dispatch(removeConversation({ chatID: item.chatID }));
+    navigation.navigate("Tab");
+  };
+
   return (
     <View style={styles.container}>
       <View
@@ -239,21 +280,23 @@ export default function GroupSettingsScreen() {
           {/* <MenuItem title="Bình chọn" /> */}
           {/* <MenuItem title="Cài đặt nhóm" /> */}
           <MenuItem
-            title="Xem thành viên (4)"
+            title="Xem thành viên"
+            otherContent={`(${item.member.length})`}
             onPress={() =>
               navigation.navigate("ListMember", {
                 item,
               })
             }
           />
-          <MenuItem title="Phê duyệt thành viên mới" />
-          <TouchableOpacity style={styles.menuItem}>
-            <Text style={styles.menuText}>
-              Xem thành viên ({item.member.length})
-            </Text>
-          </TouchableOpacity>
           {!hideTransferOptions && (
-            <TouchableOpacity style={styles.menuItem}>
+            <TouchableOpacity
+              style={styles.menuItem}
+              onPress={() =>
+                navigation.navigate("Approve", {
+                  user: userParsed,
+                })
+              }
+            >
               <Text style={styles.menuText}>Phê duyệt thành viên mới</Text>
             </TouchableOpacity>
           )}
@@ -287,11 +330,17 @@ export default function GroupSettingsScreen() {
               </Text>
             </TouchableOpacity>
           )}
-          <TouchableOpacity style={styles.menuItem}>
+          <TouchableOpacity
+            style={styles.menuItem}
+            onPress={() => handleLeaveTheChat()}
+          >
             <Text style={[styles.menuText, { color: "red" }]}>Rời nhóm</Text>
           </TouchableOpacity>
           {!hideTransferOptions && (
-            <TouchableOpacity style={styles.menuItem}>
+            <TouchableOpacity
+              style={styles.menuItem}
+              onPress={() => handleDeleteGroup()}
+            >
               <Text style={[styles.menuText, { color: "red" }]}>
                 Giải tán nhóm
               </Text>

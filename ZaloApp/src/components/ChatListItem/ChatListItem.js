@@ -24,11 +24,12 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useSelector, useDispatch } from "react-redux";
 import {
   decreaseNotify,
+  initChatItem,
   markChatAsRead,
   resetNotifyCountChat,
 } from "../../redux/slice/ChatReducer";
 
-const ChatListItem = ({ navigation }) => {
+const ChatListItem = ({ navigation, data }) => {
   const rowRefs = useRef({});
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -49,8 +50,8 @@ const ChatListItem = ({ navigation }) => {
   };
 
   const dispatch = useDispatch();
-  const chatList = useSelector((state) => state.chatSlice.chatList);
-  const data = [cloudItem, ...chatList];
+  //const chatList = useSelector((state) => state.chatSlice.chatList);
+  //console.log("trang chat list item", chatList);
   // console.log("📦 Chat item image:", chatList[4]?.image);
 
   const formatUTC7 = (time) => {
@@ -167,7 +168,7 @@ const ChatListItem = ({ navigation }) => {
     );
   };
 
-  useFocusEffect(useCallback(() => {}, []));
+  //useFocusEffect(useCallback(() => {}, []));
 
   const renderItem = ({ item, navigation }) => {
     const isSpecialItem = item.key === "cloud";
@@ -185,7 +186,6 @@ const ChatListItem = ({ navigation }) => {
     // console.log("Unread:", item.unread);
     // console.log("Auto Unread:", item.autoUnread);
 
-
     return (
       <TouchableOpacity
         onPress={async () => {
@@ -193,16 +193,16 @@ const ChatListItem = ({ navigation }) => {
           dispatch(resetNotifyCountChat());
           const userJson = await AsyncStorage.getItem("userCurrent");
           const user = JSON.parse(userJson);
-
-          navigation.navigate("Chat", {
-            item: {
+          dispatch(
+            initChatItem({
               ...item,
               currentUserId: user.userID,
               currentUserPhone: user.phone,
               chatID: item.chatID,
               listMessage: item.listMessage,
-            },
-          });
+            })
+          );
+          navigation.navigate("Chat");
         }}
         ref={(ref) => (rowRefs.current[item.key] = ref)}
         style={[
@@ -212,35 +212,39 @@ const ChatListItem = ({ navigation }) => {
       >
         {/* Avatar */}
         <View style={style.avatarContainer}>
-        <Image
-          style={style.avt}
-          source={{
-            uri:
-              item?.image?.uri &&
-              item.image.uri !== "null" &&
-              item.image.uri.trim() !== ""
-                ? item.image.uri
-                : "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain",
-          }}
-        />
-
+          <Image
+            style={style.avt}
+            source={{
+              uri:
+                item?.image?.uri &&
+                item.image.uri !== "null" &&
+                item.image.uri.trim() !== ""
+                  ? item.image.uri
+                  : "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain",
+            }}
+          />
         </View>
 
         {/* Chat Info */}
         <View style={style.chatInfoContainer}>
           <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
             style={{
               fontSize: 18,
               fontWeight: !isSpecialItem && isUnread ? "500" : "normal",
+              width: "100%",
             }}
           >
             <Text>{item.name}</Text>
-            
           </Text>
           <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
             style={{
               fontSize: 14,
               color: !isSpecialItem && isUnread ? "#000" : "#747373",
+              width: "100%",
             }}
           >
             {isRevoked === false
@@ -316,12 +320,12 @@ const ChatListItem = ({ navigation }) => {
     <View style={style.chatListContainer}>
       <SwipeableFlatList
         scrollEnabled={false}
-        data={data}
+        data={[cloudItem, ...data]}
         renderItem={({ item }) => renderItem({ item, navigation })}
         renderQuickActions={renderQuickActions}
         //   maxSwipeDistance={data.some((item) => item.name === "Cloud của tôi") ? 80 : 220}
         maxSwipeDistance={210}
-        keyExtractor={(item) => item.key.toString()}
+        keyExtractor={(item, index) => index.toString()}
         onSwipeableOpen={(rowItem) => {}}
         onSwipeableClose={(rowItem) => {
           if (rowItem.item.unread === 0) {

@@ -1,4 +1,10 @@
-import React, { useState, useRef, useCallback, useEffect, useFocusEffect } from "react";
+import React, {
+  useState,
+  useRef,
+  useCallback,
+  useEffect,
+  useFocusEffect,
+} from "react";
 import {
   View,
   Text,
@@ -23,6 +29,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSelector, useDispatch } from "react-redux";
 import axiosConfig from "../../utilities/axios";
 import { useSocket } from "../../context/SocketProvider";
+import { initChatItem, updateChatList } from "../../redux/slice/ChatReducer";
+import { getListChatUser } from "../../configs";
 
 const CreateGroup = ({ navigation, route }) => {
   const socket = useSocket();
@@ -33,7 +41,6 @@ const CreateGroup = ({ navigation, route }) => {
   // console.log("Data recently API", dataRecentlyAPI);
   // console.log("UserID", dataRecentlyAPI.map(chat => chat.userID));
 
-  
   const [dataRecently, setDataRecently] = useState([]);
   const [dataContact, setDataContact] = useState([]);
 
@@ -54,60 +61,57 @@ const CreateGroup = ({ navigation, route }) => {
     getAccessToken();
   }, []);
 
-  
   const user = useSelector((state) => state.userSlice.value);
   // console.log("User: ", user);
   // console.log("User phone: ", user.phone);
 
-
-// Get all friend
-useEffect(() => {
-  const fetchAllFriends = async () => {
-    try {
-      const res = await axiosConfig(accessToken).get(
-        `/chat-service/api/chat/get-group-chat/${user.phone}`
-      );
-      if (res.data.status === "OK") {
-        const rawMembers = res.data.listChat.flatMap((item) => item.member);
-  
-        // Dùng Map để loại trùng theo userID (id)
-        const uniqueMap = new Map();
-        rawMembers.forEach((member) => {
-          const key = `${member.userID}-${member.phone}`;
-          if (!uniqueMap.has(key)) {
-            uniqueMap.set(key, {
-              id: member.userID,
-              name: member.name,
-              avatar: { uri: member.avatar },
-              image: member.avatar,
-              phone: member.phone,
-              beLongToTab: "GẦN ĐÂY",
-              isChecked: false,
-              hiddenFilter: false,
-              timeActivated: "2 phút trước", // hoặc member.lastSeen nếu có
-            });
-          }
-        });
-  
-        const allMembers = Array.from(uniqueMap.values());
-  
-        setDataRecentlyAPI(allMembers);
-        setDataRecently(allMembers);
-        setDataContact(
-          allMembers.map((item) => ({
-            ...item,
-            beLongToTab: "DANH BẠ",
-          }))
+  // Get all friend
+  useEffect(() => {
+    const fetchAllFriends = async () => {
+      try {
+        const res = await axiosConfig(accessToken).get(
+          `/chat-service/api/chat/get-group-chat/${user.phone}`
         );
+        if (res.data.status === "OK") {
+          const rawMembers = res.data.listChat.flatMap((item) => item.member);
+
+          // Dùng Map để loại trùng theo userID (id)
+          const uniqueMap = new Map();
+          rawMembers.forEach((member) => {
+            const key = `${member.userID}-${member.phone}`;
+            if (!uniqueMap.has(key)) {
+              uniqueMap.set(key, {
+                id: member.userID,
+                name: member.name,
+                avatar: { uri: member.avatar },
+                image: member.avatar,
+                phone: member.phone,
+                beLongToTab: "GẦN ĐÂY",
+                isChecked: false,
+                hiddenFilter: false,
+                timeActivated: "2 phút trước", // hoặc member.lastSeen nếu có
+              });
+            }
+          });
+
+          const allMembers = Array.from(uniqueMap.values());
+
+          setDataRecentlyAPI(allMembers);
+          setDataRecently(allMembers);
+          setDataContact(
+            allMembers.map((item) => ({
+              ...item,
+              beLongToTab: "DANH BẠ",
+            }))
+          );
+        }
+      } catch (err) {
+        console.log("Failed to fetch user info", err);
       }
-    } catch (err) {
-      console.log("Failed to fetch user info", err);
-    }
-  };
+    };
 
-  fetchAllFriends();
-}, [accessToken]);
-
+    fetchAllFriends();
+  }, [accessToken]);
 
   const dataContactAPI = [
     {
@@ -132,7 +136,6 @@ useEffect(() => {
       timeActivated: "2 phút trước",
     },
   ];
-
 
   // state lưu trữ api để render
   // const [dataRecently, setDataRecently] = useState(() =>
@@ -237,7 +240,6 @@ useEffect(() => {
       );
     }
   }, []);
-  
 
   // create animation for modal that's use view friend for create group
   const translateY = useRef(new Animated.Value(200)).current; // Initial value is 200px
@@ -343,8 +345,10 @@ useEffect(() => {
     // };
     // navigation.navigate("", { inputInfoGroup }); // chuyển trang tới screen chat
     const phoneLeader = user.phone;
-    const memberPhones = arrFriendBeChooseToRender.map(friend => friend.phone); // đảm bảo friend có thuộc tính phone
-  
+    const memberPhones = arrFriendBeChooseToRender.map(
+      (friend) => friend.phone
+    ); // đảm bảo friend có thuộc tính phone
+
     const fullMemberList = Array.from(new Set([...memberPhones, phoneLeader]));
 
     if (fullMemberList.includes(undefined) || fullMemberList.includes("")) {
@@ -353,33 +357,32 @@ useEffect(() => {
     }
 
     if (memberPhones.length <= 1) {
-      Alert.alert("Thông báo", "Vui lòng chọn ít nhất hai người bạn để tạo nhóm.");
+      Alert.alert(
+        "Thông báo",
+        "Vui lòng chọn ít nhất hai người bạn để tạo nhóm."
+      );
       return;
     }
-  
+
     socket.emit("create group", {
       member: fullMemberList,
       phoneLeader: phoneLeader,
     });
-
   };
 
   useEffect(() => {
     socket.on("create group fail", (data) => {
       Alert.alert("Thất bại", data.message);
     });
-  
-    socket.on(`you have joined the group`, ({ chat }) => {
+
+    socket.on(`you have joined the group`, async ({ chat }) => {
+      socket.emit("register", user.userID);
       console.log("🎉 Nhóm đã tạo:", chat);
-      navigation.navigate("Chat", { item: chat, member: chat.member });
-      // socket.emit("register", user.userID);
+      dispatch(initChatItem({ ...chat, listMessage: [] }));
+      await getListChatUser(user.phone, dispatch);
+      navigation.navigate("Chat");
     });
-  
-    // return () => {
-    //   socket.off("create group fail");
-    //   socket.off("you have joined the group");
-    // };
-  }, [socket]);
+  }, []);
 
   // handle choose avatar group
   const handleChooseAvatarGroup = async () => {
@@ -649,17 +652,19 @@ useEffect(() => {
             <View style={{ flex: 1, paddingHorizontal: 15, marginTop: 15 }}>
               {dataRecently.map((item) => (
                 <FriendItem
-                key={`${item.id}-${item.phone}`}
-                id={item.id}
-                name={item.name}
-                image={item.avatar?.uri || item.image} // đảm bảo có ảnh
-                phone={item.phone}
-                isCheckedStatus={arrFriendBeChooseToRender.some((chosenFriend) => chosenFriend.id === item.id)}
-                hiddenFilter={item.hiddenFilter}
-                beLongToTab={item.beLongToTab}
-                timeActivated={item.timeActivated}
-                onPressCheckBox={handleChooseMultipleFriend}
-              />
+                  key={`${item.id}-${item.phone}`}
+                  id={item.id}
+                  name={item.name}
+                  image={item.avatar?.uri || item.image} // đảm bảo có ảnh
+                  phone={item.phone}
+                  isCheckedStatus={arrFriendBeChooseToRender.some(
+                    (chosenFriend) => chosenFriend.id === item.id
+                  )}
+                  hiddenFilter={item.hiddenFilter}
+                  beLongToTab={item.beLongToTab}
+                  timeActivated={item.timeActivated}
+                  onPressCheckBox={handleChooseMultipleFriend}
+                />
               ))}
               <View style={{ width: "100%", height: 100 }} />
             </View>

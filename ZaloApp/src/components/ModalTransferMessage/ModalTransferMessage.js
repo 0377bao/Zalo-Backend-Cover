@@ -28,7 +28,6 @@ export default function ModalTransferMessage({
   const chatList = useSelector((state) => state.chatSlice.chatList);
 
   const renderItem = ({ item }) => {
-    console.log("chat item", item);
     const isSelected =
       arrSelectedId != null ? arrSelectedId.includes(item.chatID) : false;
 

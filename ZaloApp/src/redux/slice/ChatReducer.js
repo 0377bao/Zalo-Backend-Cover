@@ -6,17 +6,18 @@ export const ChatReducer = createSlice({
     notifyMessage: 0,
     chatList: [],
     listMessagePin: [],
+    chatItem: {},
   },
   reducers: {
     initChatList: (state, action) => {
       state.chatList = [...action.payload];
     },
-    addNewMessage: (state, action) => {
+    addNewConversation: (state, action) => {
       state.chatList = [{ ...action.payload }, ...state.chatList];
     },
     updateUnreadMessage: (state, action) => {
       const message = action.payload;
-    
+
       state.chatList = state.chatList.map((chat) => {
         if (chat.chatID === message.chatID) {
           return {
@@ -29,7 +30,7 @@ export const ChatReducer = createSlice({
         }
         return chat;
       });
-    
+
       // Cập nhật notify tổng
       state.notifyMessage = state.chatList.reduce(
         (total, itemChat) => total + (itemChat.unread || 0),
@@ -132,7 +133,7 @@ export const ChatReducer = createSlice({
     resetNotifyCountChat: (state, action) => {
       state.notifyMessage = 0;
     },
-    addGroupChat: (state,action) => {
+    addGroupChat: (state, action) => {
       state.groupChats.push(action.payload);
     },
     removeMessageChat: (state, action) => {
@@ -162,14 +163,217 @@ export const ChatReducer = createSlice({
       return state;
     },
     updateChatList(state, action) {
-      state.chatList = action.payload;
+      state.chatList = [action.payload, ...state.chatList];
+    },
+    initChatItem: (state, action) => {
+      state.chatItem = action.payload;
+      return state;
+    },
+    updateTimeLastReadChatItem: (state, action) => {
+      const { chatID, timeLastRead } = action.payload;
+      state.chatList = state.chatList.map((item) =>
+        item.chatID == chatID
+          ? {
+              ...item,
+              timeLastRead: timeLastRead,
+            }
+          : item
+      );
+      state.chatItem = { ...state.chatItem, timeLastRead: timeLastRead };
+      return state;
+    },
+    removeMemberInGroup: (state, action) => {
+      const { chatID, phoneRemove } = action.payload;
+      state.chatList = state.chatList.map((item) =>
+        item.chatID == chatID
+          ? {
+              ...item,
+              member: item.member.filter(
+                (memberItem) => memberItem.phone != phoneRemove
+              ),
+            }
+          : item
+      );
+      state.chatItem = {
+        ...state.chatItem,
+        member: state.chatItem.member.filter(
+          (memberItem) => memberItem.phone != phoneRemove
+        ),
+      };
+    },
+    addMemberToGroup: (state, action) => {
+      const { chatID, phoneMemberAdd } = action.payload;
+      state.chatList = state.chatList.map((item) => {
+        if (item.chatID === chatID) {
+          return {
+            ...item,
+            member: [
+              ...item.member,
+              {
+                userID: phoneMemberAdd.userID,
+                name: phoneMemberAdd.name,
+                avatar: phoneMemberAdd.avatar,
+                phone: phoneMemberAdd.phone,
+              },
+            ],
+          };
+        }
+        return item;
+      });
+      state.chatItem = {
+        ...state.chatItem,
+        member: [
+          ...state.chatItem.member,
+          {
+            userID: phoneMemberAdd.userID,
+            name: phoneMemberAdd.name,
+            avatar: phoneMemberAdd.avatar,
+            phone: phoneMemberAdd.phone,
+          },
+        ],
+      };
+      return state;
+    },
+    resetChatItem: (state, action) => {
+      state.chatItem = null;
+    },
+    addNewMessageInListMessageChatItem: (state, action) => {
+      state.chatList = state.chatList.map((item) =>
+        item.chatID == action.payload.chatID
+          ? {
+              ...item,
+              unread: item.unread ? item.unread + 1 : 1,
+              listMessage: [
+                {
+                  ...action.payload,
+                },
+                ...(item.listMessage || []),
+              ],
+              lastMessage: action.payload.content,
+            }
+          : item
+      );
+      console.log(
+        "item vùa duoc update",
+        state.chatList.find((item) => item.chatID == action.payload.chatID)
+      );
+      state.chatItem = {
+        ...state.chatItem,
+        listMessage: [
+          {
+            ...action.payload,
+          },
+          ...state.chatItem.listMessage,
+        ],
+      };
+      return state;
+    },
+    removeConversation: (state, action) => {
+      const { chatID } = action.payload;
+      state.chatList = state.chatList.filter((item) => item.chatID != chatID);
+    },
+    updateTypeConversation: (state, action) => {
+      const { chatID, type, updateAt, createAt } = action.payload;
+      state.chatList = state.chatList.map((item) => {
+        if (item.chatID === chatID) {
+          return {
+            ...item,
+            updateAt: updateAt,
+            createAt: createAt,
+            type: type,
+          };
+        }
+        return item;
+      });
+
+      state.chatItem = {
+        ...state.chatItem,
+        updateAt: updateAt,
+        createAt: createAt,
+        type: type,
+      };
+    },
+    addMemberWating: (state, action) => {
+      const { chatID, phoneMemberAdd } = action.payload;
+      state.chatList
+        .find((item) => item.chatID == chatID)
+        .memberWaitApproval.push({
+          userID: phoneMemberAdd.userID,
+          name: phoneMemberAdd.name,
+          avatar: phoneMemberAdd.avatar,
+          phone: phoneMemberAdd.phone,
+        });
+
+      if (Object.keys(state.chatItem).length !== 0) {
+        state.chatItem = {
+          ...state.chatItem,
+          memberWaitApproval: [
+            ...(state.chatItem.memberWaitApproval || []),
+            {
+              userID: phoneMemberAdd.userID,
+              name: phoneMemberAdd.name,
+              avatar: phoneMemberAdd.avatar,
+              phone: phoneMemberAdd.phone,
+            },
+          ],
+        };
+      }
+
+      return state;
+    },
+    approveMemberToGroup: (state, action) => {
+      const { chatID, phoneMemberAdd } = action.payload;
+      state.chatList = state.chatList.map((item) => {
+        if (item.chatID === chatID) {
+          return {
+            ...item,
+            memberWaitApproval: [],
+            member: [
+              ...item.member,
+              {
+                userID: phoneMemberAdd.userID,
+                name: phoneMemberAdd.name,
+                avatar: phoneMemberAdd.avatar,
+                phone: phoneMemberAdd.phone,
+              },
+            ],
+          };
+        }
+        return item;
+      });
+      state.chatItem = {
+        ...state.chatItem,
+        memberWaitApproval: [],
+        member: [
+          ...state.chatItem.member,
+          {
+            userID: phoneMemberAdd.userID,
+            name: phoneMemberAdd.name,
+            avatar: phoneMemberAdd.avatar,
+            phone: phoneMemberAdd.phone,
+          },
+        ],
+      };
+      return state;
+    },
+    updateBackground: (state, action) => {
+      const { chatID, background } = action.payload;
+      const newChatList = [...state.chatList];
+      const indexChatItem = newChatList.findIndex(
+        (item) => item.chatID == chatID
+      );
+      if (indexChatItem != -1) {
+        newChatList[indexChatItem].background = background;
+      }
+      state.chatList = newChatList;
+      state.chatItem = newChatList[indexChatItem];
     },
   },
 });
 
 export const {
   initChatList,
-  addNewMessage,
+  addNewConversation,
   updateUnreadMessage,
   markChatAsRead,
   resetNotifyMessage,
@@ -184,6 +388,17 @@ export const {
   addGroupChat,
   removeMessageChat,
   updateChatList,
+  initChatItem,
+  updateTimeLastReadChatItem,
+  removeMemberInGroup,
+  resetChatItem,
+  addNewMessageInListMessageChatItem,
+  addMemberToGroup,
+  removeConversation,
+  updateTypeConversation,
+  addMemberWating,
+  approveMemberToGroup,
+  updateBackground,
 } = ChatReducer.actions;
 
 export default ChatReducer.reducer;

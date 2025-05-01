@@ -15,10 +15,25 @@ const getInfoUser = async (userId, dispatch, getUser, phone) => {
   }
 };
 
+const getListChatUserByPhone = async (phone) => {
+  try {
+    const userJson = await AsyncStorage.getItem("userCurrent");
+    const user = JSON.parse(userJson);
+
+    const res = await axiosConfig(user.accessToken).get(
+      `/chat-service/api/chat/get-group-chat/${phone}`
+    );
+    if (res.data.status == "OK") return res.data.listChat;
+  } catch (err) {
+    console.log("Lỗi fetch group chat", err);
+  }
+  return -1;
+};
+
 // Tạo instance Axios với cấu hình mặc định
 const axiosConfig = (accessToken = "") => {
   return axios.create({
-    baseURL: "http://192.168.0.166:3000",
+    baseURL: "http://192.168.1.17:3000",
     timeout: 10000,
     headers: {
       token: `Bearer ${accessToken}`,
@@ -26,6 +41,6 @@ const axiosConfig = (accessToken = "") => {
   });
 };
 
-export const BASE_URL = "http://192.168.0.166:3000";
-export { getInfoUser };
+export const BASE_URL = "http://192.168.1.17:3000";
+export { getInfoUser, getListChatUserByPhone };
 export default axiosConfig;

@@ -15,30 +15,19 @@ import axiosConfig from "../../../utilities/axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSocket } from "../../../context/SocketProvider";
 import { getListChatUser } from "../../../configs";
-
-const members = [
-  {
-    id: 1,
-    name: "Giáo sư",
-    role: "Trưởng nhóm",
-    avatar: "https://your-link-to-avatar1.jpg",
-  },
-  {
-    id: 2,
-    name: "Bạn",
-    role: "Thêm bởi Giáo sư",
-    avatar: "https://your-link-to-avatar2.jpg",
-  },
-];
+import {
+  addNewMessageInListMessageChatItem,
+  initChatItem,
+  removeMemberInGroup,
+} from "../../../redux/slice/ChatReducer";
 
 export default function ListMember({ navigation, route }) {
-  const { item } = route.params;
+  const item = useSelector((state) => state.chatSlice.chatItem);
   const [showModalAddFriend, setShowModalAddFriend] = useState(false);
   const [listFriendUser, setListFriendUser] = useState([]);
   const user = useSelector((state) => state.userSlice.value);
   const phoneMemberArr = item.member.map((item) => item.phone);
   const [userParsed, setUserParsed] = useState({});
-  const [memberView, setMemberView] = useState(item.member);
 
   const socket = useSocket();
   const dispatch = useDispatch();
@@ -65,17 +54,30 @@ export default function ListMember({ navigation, route }) {
     })();
   }, []);
 
-  const handleRemoveMember = async (phoneDelete) => {
-    console.log("phone delete", phoneDelete);
+  useEffect(() => {
+    socket.on("There's an incoming message", (message) => {
+      dispatch(addNewMessageInListMessageChatItem({ ...message }));
+    });
+    return () => {
+      socket.off("There's an incoming message");
+    };
+  }, []);
+
+  const handleRemoveMember = (phoneDelete) => {
     socket.emit("delete member to group chat", {
       phoneSender: item.phoneLeader,
       chatID: item.chatID,
-      phoneDelete: phoneDelete,
+      phoneDelete: phoneDelete.phone,
       userID: user.userID,
       token: userParsed.accessToken,
     });
-    setMemberView((prev) => prev.filter((item) => item.phone != phoneDelete));
-    await getListChatUser(user.phone, dispatch);
+
+    dispatch(
+      removeMemberInGroup({
+        chatID: item.chatID,
+        phoneRemove: phoneDelete.phone,
+      })
+    );
   };
 
   return (
@@ -104,8 +106,10 @@ export default function ListMember({ navigation, route }) {
       </View>
 
       <ScrollView style={styles.memberList}>
-        <Text style={styles.memberTitle}>Thành viên ({members.length})</Text>
-        {memberView.map((member) => (
+        <Text style={styles.memberTitle}>
+          Thành viên ({item.member.length})
+        </Text>
+        {item.member.map((member) => (
           <View key={member.userID} style={styles.memberItem}>
             <Image source={{ uri: member.avatar }} style={styles.avatar} />
             <View
@@ -133,7 +137,7 @@ export default function ListMember({ navigation, route }) {
                         justifyContent: "center",
                         backgroundColor: "white",
                       }}
-                      onPress={() => handleRemoveMember(member.phone)}
+                      onPress={() => handleRemoveMember(member)}
                     >
                       <Text style={{ textAlign: "center", color: "red" }}>
                         Xoá thành viên

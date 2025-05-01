@@ -18,10 +18,11 @@ import { useDispatch, useSelector } from "react-redux";
 import { getUser } from "../../redux/slice/UserReducer";
 import { getInfoUser } from "../../utilities/axios";
 import { useSocket } from "../../context/SocketProvider";
+import { getListChatUser } from "../../configs";
 
 const Login = ({ navigation }) => {
-  const [phone, setPhone] = useState("0963439200");
-  const [password, setPassword] = useState("Dungcon2003@");
+  const [phone, setPhone] = useState("0355442321");
+  const [password, setPassword] = useState("Xuan123@");
   const [isActiveButtonLogin, setIsActiveButtonLogin] = useState(false);
   const socket = useSocket();
 
@@ -63,6 +64,7 @@ const Login = ({ navigation }) => {
               refreshToken: account.data.refreshToken,
             })
           );
+          await getListChatUser(user.payload.phone, dispatch);
           Alert.alert("Thông báo", "Đăng nhập thành công!");
           console.log("Login success", account.data);
           navigation.navigate("Tab");

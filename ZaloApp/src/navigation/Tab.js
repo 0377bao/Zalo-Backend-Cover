@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Text, View } from "react-native";
 import { socketListener, initNotification, getListChatUser } from "../configs";
 import { useSocket } from "../context/SocketProvider";
+import store from "../redux/store";
 
 const TabNavigator = createBottomTabNavigator();
 
@@ -15,7 +16,6 @@ const Tab = () => {
   const socket = useSocket();
   const user = useSelector((state) => state.userSlice.value);
   const notifyMessage = useSelector((state) => state.chatSlice.notifyMessage);
-  console.log(`user ${user.userID}` + ` socket id: ${socket.id}`);
 
   const countNotify = useSelector((state) => state.notifySlice.value.count);
   const dispatch = useDispatch();
@@ -24,11 +24,27 @@ const Tab = () => {
   useEffect(() => {
     (async () => {
       await Promise.all([
-        socketListener(socket, user, dispatch),
         initNotification(user, dispatch),
-        getListChatUser(user.phone, dispatch),
+        socketListener(socket, user, dispatch),
       ]);
     })();
+    return () => {
+      socket.off("friend request received");
+      socket.off("Your friend request is accepted");
+      socket.off("There's an incoming message");
+      socket.off("Your friend request is declined");
+      socket.off("Your friend request is cancel");
+      socket.off("Has message been pined");
+      socket.off("Message has been unpinned");
+      socket.off("you have joined the group");
+      socket.off("background chat has been updated");
+      socket.off("avatar has been updated");
+      socket.off("you have been added to the group chat");
+      socket.off("There are member waiting to be approval");
+      socket.off("you have been removed from the group");
+      socket.off("name chat has been updated");
+      socket.off("you have been approved into the chat group");
+    };
   }, []);
 
   return (
