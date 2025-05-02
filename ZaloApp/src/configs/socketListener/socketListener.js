@@ -90,7 +90,7 @@ export const getListChatUser = async (phone, dispatch) => {
   }
 };
 
-export const socketListener = (socket, user, dispatch) => {
+export const socketListener = (socket, user, dispatch, navigation) => {
   // lắng nghe sự kiện nhận yêu cầu kết bạn phía người nhận
   socket.on("friend request received", async (sender) => {
     dispatch(increase());
@@ -274,4 +274,22 @@ export const socketListener = (socket, user, dispatch) => {
       );
     }
   );
+  // giải tán nhóm
+  socket.on("chat has been deleted", ({ chat }) => {
+    if (chat.phoneLeader != user.phone)
+      dispatch(removeConversation({ chatID: chat.chatID }));
+  });
+
+  socket.on("offer", ({ offer, from, fromUser }) => {
+    if (offer)
+      socket.emit("answer", {
+        answer,
+        toUser: fromUser.userID,
+        fromUser: user,
+      });
+  });
+  socket.on("ice-candidate", ({ fromUser }) => {
+    // chuyển vào cuộc gọi
+    navigation.navigate("Calling", { item: fromUser, statusCall: true });
+  });
 };

@@ -92,6 +92,12 @@ const ChatScreen = ({ route, navigation }) => {
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   //const [backgroundChat, setBackgroundChat] = useState(item.background);
 
+  // handle call video
+  const pc = useRef();
+  const callUser = (remoteSocketId, user) => {
+    socket.emit("offer", { offer, toUser: remoteSocketId, fromUser: user });
+  };
+
   const [option, setOption] = useState({
     isMicActive: false,
     isChooseStickerActive: false,
@@ -279,6 +285,13 @@ const ChatScreen = ({ route, navigation }) => {
       console.log("👋 Bạn đã rời khỏi nhóm:", chatID);
       await getListChatUser(user.phone, dispatch);
     });
+
+    socket.on("chat has been deleted", ({ chat }) => {
+      if (chat.phoneLeader != user.phone)
+        dispatch(removeConversation({ chatID: chat.chatID }));
+      navigation.navigate("Tab");
+    });
+
     return () => {
       socket.off("There's an incoming message");
       socket.off("Message has been unpinned");
@@ -287,6 +300,7 @@ const ChatScreen = ({ route, navigation }) => {
       socket.off("you have been removed from the group");
       socket.off("There are member waiting to be approval");
       socket.off("leave the chat");
+      socket.off("chat has been deleted");
     };
   }, []);
 
@@ -2329,7 +2343,19 @@ const ChatScreen = ({ route, navigation }) => {
             <View style={styles.headerRightGroup}>
               {/* Contain Call, Video Call and More */}
               <TouchableOpacity
-                onPress={() => navigation.navigate("Calling", { item: item })}
+                onPress={() => {
+                  // trường hợp gọi đơn
+                  if (item.typeChat == "group") {
+                    callUser(item.chatID, user);
+                    navigation.navigate("Calling", { item: item });
+                  } else {
+                    const fromUser = item.member.find(
+                      (item) => item.phone != user.phone
+                    );
+                    callUser(fromUser.userID, user);
+                    navigation.navigate("Calling", { item: fromUser, pc: pc });
+                  }
+                }}
               >
                 <Feather name="phone" size={24} color="white" />
               </TouchableOpacity>
@@ -2344,7 +2370,6 @@ const ChatScreen = ({ route, navigation }) => {
                         navigation.navigate("GroupSettingsScreen", {
                           item: {
                             ...item,
-                            setBackgroundChat,
                             avatar: item?.avatar || item?.image?.uri || null, // đảm bảo có avatar nhóm
                           },
                         })

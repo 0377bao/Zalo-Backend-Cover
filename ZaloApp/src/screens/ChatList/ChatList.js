@@ -18,8 +18,8 @@ import { useSelector } from "react-redux";
 const ChatList = ({ navigation }) => {
   const [activeTab, setActiveTab] = useState("Ưu tiên");
   const chatList = useSelector((state) => state.chatSlice.chatList);
-  console.log("re-render");
-  console.log("trang chat list", chatList);
+  // console.log("re-render");
+  // console.log("trang chat list", chatList);
 
   return (
     <>

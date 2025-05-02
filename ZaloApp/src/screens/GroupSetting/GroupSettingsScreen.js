@@ -194,9 +194,9 @@ export default function GroupSettingsScreen() {
         token: userParsed?.accessToken,
       });
       dispatch(removeConversation({ chatID: item.chatID }));
-      dispatch(
-        removeMemberInGroup({ chatID: item.chatID, phoneRemove: user.phone })
-      );
+      // dispatch(
+      //   removeMemberInGroup({ chatID: item.chatID, phoneRemove: user.phone })
+      // );
       navigation.navigate("Tab");
     }
   };

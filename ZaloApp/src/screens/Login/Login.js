@@ -8,6 +8,8 @@ import {
   Image,
   Platform,
   Alert,
+  ActivityIndicator,
+  Modal,
 } from "react-native";
 import { StatusBarIOS } from "../../components";
 import AntDesign from "react-native-vector-icons/AntDesign";
@@ -25,12 +27,14 @@ const Login = ({ navigation }) => {
   const [password, setPassword] = useState("Xuan123@");
   const [isActiveButtonLogin, setIsActiveButtonLogin] = useState(false);
   const socket = useSocket();
+  const [loading, setLoading] = useState(false);
 
   // khởi tạo dispatcher
   const dispatch = useDispatch();
 
   const handleLogin = async () => {
     try {
+      setLoading(true);
       const account = await axiosConfig().post(
         "/user-service/api/account/sign-in",
         {
@@ -42,6 +46,7 @@ const Login = ({ navigation }) => {
       if (account && account.data) {
         const { status, message } = account.data;
         if (status == "ERR") {
+          setLoading(false);
           Alert.alert("Thông báo", "Tài khoản hoặc khẩu không chính xác!");
           return;
         } else {
@@ -67,117 +72,148 @@ const Login = ({ navigation }) => {
           await getListChatUser(user.payload.phone, dispatch);
           Alert.alert("Thông báo", "Đăng nhập thành công!");
           console.log("Login success", account.data);
+          setLoading(false);
           navigation.navigate("Tab");
         }
       }
     } catch (err) {
+      setLoading(false);
       console.log(err.response ? err.response.data : err.message);
       Alert.alert("Thông báo", "Đăng nhập không thành công!");
     }
   };
 
   return (
-    <View style={styles.container}>
-      {/* <StatusBarIOS /> */}
-      <View
-        style={[
-          styles.header,
-          {
-            height: Platform.OS === "ios" ? 90 : 50,
-            alignItems: Platform.OS === "ios" ? "flex-end" : "center",
-          },
-        ]}
-      >
-        <TouchableOpacity
-          onPress={() => navigation.navigate("WelcomeCarousel")}
-        >
-          <AntDesign
-            name="left"
-            size={20}
-            color="white"
-            style={{ marginBottom: 2 }}
-          />
-        </TouchableOpacity>
-        <Text style={styles.headerText}>Đăng nhập</Text>
-      </View>
-
-      <View
-        style={{
-          width: "100%",
-          alignItems: "center",
-          justifyContent: "center",
-          height: 40,
-          backgroundColor: "#faf9ff",
-        }}
-      >
-        <Text style={styles.instruction}>
-          Vui lòng nhập số điện thoại và mật khẩu để đăng nhập
-        </Text>
-      </View>
-
-      <View style={{ paddingHorizontal: 10 }}>
-        <TextInput
-          style={styles.input}
-          placeholder="Số điện thoại"
-          value={phone}
-          onChangeText={(text) => {
-            setPhone(text);
-          }}
-          keyboardType="phone-pad"
-          numberOfLines={1}
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Mật khẩu"
-          value={password}
-          onChangeText={(text) => {
-            setPassword(text);
-            if (phone != "") {
-              if (text == "") setIsActiveButtonLogin(false);
-              else setIsActiveButtonLogin(true);
-            }
-          }}
-          secureTextEntry
-          numberOfLines={1}
-        />
-        <TouchableOpacity onPress={() => navigation.navigate("ForgotPassword")}>
-          <Text style={styles.forgotPassword}>Lấy lại mật khẩu</Text>
-        </TouchableOpacity>
-      </View>
-
-      <View
-        style={{
-          width: "100%",
-          height: 35,
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <TouchableOpacity
+    <>
+      <View style={styles.container}>
+        {/* <StatusBarIOS /> */}
+        <View
           style={[
-            styles.loginButton,
+            styles.header,
             {
-              backgroundColor: isActiveButtonLogin == true ? "#1068fe" : "#ccc",
+              height: Platform.OS === "ios" ? 90 : 50,
+              alignItems: Platform.OS === "ios" ? "flex-end" : "center",
             },
           ]}
-          onPress={() => handleLogin()}
         >
-          <Text style={styles.loginText}>Đăng nhập</Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => navigation.navigate("WelcomeCarousel")}
+          >
+            <AntDesign
+              name="left"
+              size={20}
+              color="white"
+              style={{ marginBottom: 2 }}
+            />
+          </TouchableOpacity>
+          <Text style={styles.headerText}>Đăng nhập</Text>
+        </View>
+
+        <View
+          style={{
+            width: "100%",
+            alignItems: "center",
+            justifyContent: "center",
+            height: 40,
+            backgroundColor: "#faf9ff",
+          }}
+        >
+          <Text style={styles.instruction}>
+            Vui lòng nhập số điện thoại và mật khẩu để đăng nhập
+          </Text>
+        </View>
+
+        <View style={{ paddingHorizontal: 10 }}>
+          <TextInput
+            style={styles.input}
+            placeholder="Số điện thoại"
+            value={phone}
+            onChangeText={(text) => {
+              setPhone(text);
+            }}
+            keyboardType="phone-pad"
+            numberOfLines={1}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Mật khẩu"
+            value={password}
+            onChangeText={(text) => {
+              setPassword(text);
+              if (phone != "") {
+                if (text == "") setIsActiveButtonLogin(false);
+                else setIsActiveButtonLogin(true);
+              }
+            }}
+            secureTextEntry
+            numberOfLines={1}
+          />
+          <TouchableOpacity
+            onPress={() => navigation.navigate("ForgotPassword")}
+          >
+            <Text style={styles.forgotPassword}>Lấy lại mật khẩu</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View
+          style={{
+            width: "100%",
+            height: 35,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <TouchableOpacity
+            style={[
+              styles.loginButton,
+              {
+                backgroundColor:
+                  isActiveButtonLogin == true ? "#1068fe" : "#ccc",
+              },
+            ]}
+            onPress={() => handleLogin()}
+          >
+            <Text style={styles.loginText}>Đăng nhập</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View
+          style={{
+            position: "absolute",
+            bottom: 0,
+            width: "100%",
+            alignItems: "center",
+            marginBottom: 20,
+          }}
+        >
+          <Text style={styles.footer}>Các câu hỏi thường gặp</Text>
+        </View>
       </View>
 
-      <View
-        style={{
-          position: "absolute",
-          bottom: 0,
-          width: "100%",
-          alignItems: "center",
-          marginBottom: 20,
-        }}
-      >
-        <Text style={styles.footer}>Các câu hỏi thường gặp</Text>
-      </View>
-    </View>
+      <Modal transparent={true} visible={loading} animationType="fade">
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: "rgba(0,0,0,0.5)",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: "white",
+              width: 100,
+              height: 100,
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: 20,
+            }}
+          >
+            <ActivityIndicator size={35} />
+          </View>
+        </View>
+      </Modal>
+    </>
   );
 };
 

@@ -18,6 +18,8 @@ import {
   FlatList,
   Animated,
   Alert,
+  Modal,
+  ActivityIndicator,
 } from "react-native";
 import FontAwesome6Icon from "react-native-vector-icons/FontAwesome6";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
@@ -181,6 +183,7 @@ const CreateGroup = ({ navigation, route }) => {
   const [enableScroll, setEnableScroll] = useState(true);
   const [lastOffsetY, setLastOffsetY] = useState(0);
   const debounceValueForOffset = useDebounce(offsetY, 50);
+  const [loading, setLoading] = useState(false);
 
   const positionChangeHeader = 82;
   // create animation scroll
@@ -376,10 +379,12 @@ const CreateGroup = ({ navigation, route }) => {
     });
 
     socket.on(`you have joined the group`, async ({ chat }) => {
+      setLoading(true);
       socket.emit("register", user.userID);
       console.log("🎉 Nhóm đã tạo:", chat);
       dispatch(initChatItem({ ...chat, listMessage: [] }));
       await getListChatUser(user.phone, dispatch);
+      setLoading(false);
       navigation.navigate("Chat");
     });
   }, []);
@@ -414,391 +419,421 @@ const CreateGroup = ({ navigation, route }) => {
   };
 
   return (
-    <View style={styles.container}>
-      {Platform.OS == "ios" ? (
-        <View
-          style={{ width: "100%", height: 40, backgroundColor: "#f7f7f7" }}
-        />
-      ) : (
-        <></>
-      )}
-      {/** header */}
-      <Pressable
-        style={styles.header}
-        onPress={() => {
-          if (showHeaderScroll)
-            scrollRef.current?.scrollTo({ y: 0, animated: true });
-        }}
-      >
-        {showHeaderScroll == false ? (
-          <>
-            <Pressable
-              style={{
-                width: 30,
-                height: "100%",
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: "#f7f7f7",
-              }}
-              onPress={() => handleGoBack()}
-            >
-              <FontAwesome6Icon name="xmark" size={22} />
-            </Pressable>
-            <View style={styles.textContainer}>
-              <Text style={{ fontSize: 18, fontWeight: "bold" }}>Nhóm mới</Text>
-              <Text style={{ fontSize: 15, color: "#858585", marginTop: 5 }}>
-                Đã chọn: {arrFriendBeChooseToRender.length}
-              </Text>
-            </View>
-          </>
+    <>
+      <View style={styles.container}>
+        {Platform.OS == "ios" ? (
+          <View
+            style={{ width: "100%", height: 40, backgroundColor: "#f7f7f7" }}
+          />
         ) : (
-          <>
-            <Pressable
-              style={{
-                width: 30,
-                height: "100%",
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: "#f7f7f7",
-              }}
-              onPress={() => handleGoBack()}
-            >
-              <FontAwesome6Icon name="xmark" size={22} />
-            </Pressable>
-            <View style={styles.textContainer}>
-              <Text style={{ fontSize: 18, fontWeight: "bold" }}>
-                Nhóm chưa đặt tên
-              </Text>
-              <Text style={{ fontSize: 15, color: "#858585", marginTop: 5 }}>
-                Bấm để đặt tên nhóm
-              </Text>
-            </View>
-          </>
+          <></>
         )}
-      </Pressable>
-      <View style={{ height: 1, backgroundColor: "#dedede", width: "100%" }} />
-
-      <ScrollView
-        style={{ flex: 1, position: "relative" }}
-        onScroll={(event) => {
-          setOffsetY(event.nativeEvent.contentOffset.y);
-        }}
-        ref={scrollRef}
-        scrollEventThrottle={16}
-        scrollEnabled={enableScroll}
-      >
-        <View
-          style={{
-            position: showHeaderScroll == true ? "absolute" : "relative",
-            backgroundColor: "white",
-            width: "100%",
-            zIndex: 1,
-            top: showHeaderScroll == true ? 0 : 0,
+        {/** header */}
+        <Pressable
+          style={styles.header}
+          onPress={() => {
+            if (showHeaderScroll)
+              scrollRef.current?.scrollTo({ y: 0, animated: true });
           }}
         >
-          {/** create title */}
-          <View style={styles.containerTitleGroup}>
-            <Pressable
-              style={styles.circleCamera}
-              onPress={() => handleChooseAvatarGroup()}
-            >
-              {avatarGroup == "" ? (
-                <FontAwesome6Icon name="camera" size={30} color={"#8a8a8a"} />
-              ) : (
-                <Image
-                  source={{
-                    uri: `${avatarGroup}`,
-                  }}
-                  style={{ width: "100%", height: "100%", borderRadius: 40 }}
-                />
-              )}
-            </Pressable>
-            <View style={styles.inputInContainerGroup}>
-              <TextInput
-                placeholder="Đặt tên nhóm"
-                placeholderTextColor={"#817f8c"}
+          {showHeaderScroll == false ? (
+            <>
+              <Pressable
                 style={{
-                  height: "80%",
-                  width: "100%",
-                  backgroundColor: "white",
-                  fontSize: 19,
+                  width: 30,
+                  height: "100%",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: "#f7f7f7",
                 }}
-                value={groupName}
-                onChangeText={(text) => setGroupName(text)}
-              />
-            </View>
-          </View>
-
-          {/** search friend */}
-          <View style={styles.searchFriend}>
-            <FontAwesome6Icon
-              name="magnifying-glass"
-              size={20}
-              color={"#858489"}
-            />
-            <TextInput
-              placeholder="Tìm tên hoặc số điện thoại"
-              placeholderTextColor={"#8c8b90"}
-              style={{
-                height: "100%",
-                fontSize: 18,
-                width: "80%",
-                paddingLeft: 8,
-              }}
-              value={inputSearchPhone}
-              onChangeText={(text) => setInputSearchPhone(text)}
-            />
-            <View
-              style={{
-                width: "10%",
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              {!onSearch && (
-                <View
-                  style={{
-                    height: 20,
-                    width: 35,
-                    borderWidth: 1,
-                    borderColor: "#808080",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderRadius: 5,
-                  }}
-                >
-                  <Text
-                    style={{
-                      textAlign: "center",
-                      fontSize: 13,
-                      color: "#858489",
-                      fontWeight: "bold",
-                    }}
-                  >
-                    123
-                  </Text>
-                </View>
-              )}
-              {onSearch && (
-                <Pressable
-                  style={{
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                  onPress={() => {
-                    setInputSearchPhone("");
-                    setOnSearch(false);
-                    renderListFriendBeChooseAfterFilter(dataRecentlyAPI);
-                  }}
-                >
-                  <FontAwesome6Icon
-                    name="circle-xmark"
-                    size={15}
-                    style={{ textAlign: "center" }}
-                  />
-                </Pressable>
-              )}
-            </View>
-          </View>
-
-          {/** Tab Contact Or Friend */}
-          <View style={styles.tabs}>
-            {tabs.map((tab, index) => {
-              return (
-                <Pressable
-                  key={index}
-                  style={[
-                    styles.tabItem,
-                    {
-                      borderBottomColor:
-                        tab.statusActive == true ? "#2070ed" : "transparent",
-                    },
-                  ]}
-                  onPress={() => handleActivateTab(tab.name)}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      textAlign: "center",
-                      color: tab.statusActive == true ? "black" : "#708a9b",
-                    }}
-                  >
-                    {tab.name}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          <View
-            style={{ width: "100%", height: 1, backgroundColor: "#fbfbfb" }}
-          />
-        </View>
-
-        {/** Content of tab */}
+                onPress={() => handleGoBack()}
+              >
+                <FontAwesome6Icon name="xmark" size={22} />
+              </Pressable>
+              <View style={styles.textContainer}>
+                <Text style={{ fontSize: 18, fontWeight: "bold" }}>
+                  Nhóm mới
+                </Text>
+                <Text style={{ fontSize: 15, color: "#858585", marginTop: 5 }}>
+                  Đã chọn: {arrFriendBeChooseToRender.length}
+                </Text>
+              </View>
+            </>
+          ) : (
+            <>
+              <Pressable
+                style={{
+                  width: 30,
+                  height: "100%",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: "#f7f7f7",
+                }}
+                onPress={() => handleGoBack()}
+              >
+                <FontAwesome6Icon name="xmark" size={22} />
+              </Pressable>
+              <View style={styles.textContainer}>
+                <Text style={{ fontSize: 18, fontWeight: "bold" }}>
+                  Nhóm chưa đặt tên
+                </Text>
+                <Text style={{ fontSize: 15, color: "#858585", marginTop: 5 }}>
+                  Bấm để đặt tên nhóm
+                </Text>
+              </View>
+            </>
+          )}
+        </Pressable>
+        <View
+          style={{ height: 1, backgroundColor: "#dedede", width: "100%" }}
+        />
 
         <ScrollView
-          style={{ width: "100%" }}
-          contentContainerStyle={{ flexGrow: 1 }}
-          scrollEventThrottle={16}
-          scrollEnabled={false}
-        >
-          {showHeaderScroll && (
-            <View
-              style={{ width: "100%", height: 190, backgroundColor: "white" }}
-            />
-          )}
-          {tabs[0].statusActive == true && (
-            <View style={{ flex: 1, paddingHorizontal: 15, marginTop: 15 }}>
-              {dataRecently.map((item) => (
-                <FriendItem
-                  key={`${item.id}-${item.phone}`}
-                  id={item.id}
-                  name={item.name}
-                  image={item.avatar?.uri || item.image} // đảm bảo có ảnh
-                  phone={item.phone}
-                  isCheckedStatus={arrFriendBeChooseToRender.some(
-                    (chosenFriend) => chosenFriend.id === item.id
-                  )}
-                  hiddenFilter={item.hiddenFilter}
-                  beLongToTab={item.beLongToTab}
-                  timeActivated={item.timeActivated}
-                  onPressCheckBox={handleChooseMultipleFriend}
-                />
-              ))}
-              <View style={{ width: "100%", height: 100 }} />
-            </View>
-          )}
-          {tabs[1].statusActive == true && (
-            <View style={{ flex: 1, paddingHorizontal: 15, marginTop: 15 }}>
-              {dataContact.map((item) => (
-                <FriendItem
-                  key={item.id}
-                  id={item.id}
-                  name={item.name}
-                  avatar={item.avatar}
-                  isCheckedStatus={arrFriendBeChooseToRender.find(
-                    (find) => find.id == item.id
-                  )}
-                  hiddenFilter={item.hiddenFilter}
-                  beLongToTab={item.beLongToTab}
-                  timeActivated={item.timeActivated}
-                  onPressCheckBox={handleChooseMultipleFriend}
-                />
-              ))}
-            </View>
-          )}
-        </ScrollView>
-      </ScrollView>
-
-      <StatusBar style="auto" />
-      {/** Model view all friend you want to add group */}
-
-      <View style={{ position: "absolute", bottom: 0 }}>
-        <Animated.View
-          style={{
-            width: "100%",
-            height: "100%",
-            borderTopColor: "#e7e7e7",
-            borderTopWidth: 1,
-            flexDirection: "row",
-            justifyContent: "space-between",
-            height: Platform.OS == "ios" ? 120 : 110,
-            backgroundColor: "white",
-            paddingHorizontal: 15,
-            paddingTop: 10,
-
-            shadowColor: "black",
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.3,
-            shadowRadius: 4,
-
-            // Android Shadow
-            elevation: 5,
-            transform: [{ translateY }],
+          style={{ flex: 1, position: "relative" }}
+          onScroll={(event) => {
+            setOffsetY(event.nativeEvent.contentOffset.y);
           }}
+          ref={scrollRef}
+          scrollEventThrottle={16}
+          scrollEnabled={enableScroll}
         >
-          <View style={{ width: "80%", height: "100%" }}>
-            <FlatList
-              data={arrFriendBeChooseToRender}
-              renderItem={({ item }) => {
-                return (
+          <View
+            style={{
+              position: showHeaderScroll == true ? "absolute" : "relative",
+              backgroundColor: "white",
+              width: "100%",
+              zIndex: 1,
+              top: showHeaderScroll == true ? 0 : 0,
+            }}
+          >
+            {/** create title */}
+            <View style={styles.containerTitleGroup}>
+              <Pressable
+                style={styles.circleCamera}
+                onPress={() => handleChooseAvatarGroup()}
+              >
+                {avatarGroup == "" ? (
+                  <FontAwesome6Icon name="camera" size={30} color={"#8a8a8a"} />
+                ) : (
+                  <Image
+                    source={{
+                      uri: `${avatarGroup}`,
+                    }}
+                    style={{ width: "100%", height: "100%", borderRadius: 40 }}
+                  />
+                )}
+              </Pressable>
+              <View style={styles.inputInContainerGroup}>
+                <TextInput
+                  placeholder="Đặt tên nhóm"
+                  placeholderTextColor={"#817f8c"}
+                  style={{
+                    height: "80%",
+                    width: "100%",
+                    backgroundColor: "white",
+                    fontSize: 19,
+                  }}
+                  value={groupName}
+                  onChangeText={(text) => setGroupName(text)}
+                />
+              </View>
+            </View>
+
+            {/** search friend */}
+            <View style={styles.searchFriend}>
+              <FontAwesome6Icon
+                name="magnifying-glass"
+                size={20}
+                color={"#858489"}
+              />
+              <TextInput
+                placeholder="Tìm tên hoặc số điện thoại"
+                placeholderTextColor={"#8c8b90"}
+                style={{
+                  height: "100%",
+                  fontSize: 18,
+                  width: "80%",
+                  paddingLeft: 8,
+                }}
+                value={inputSearchPhone}
+                onChangeText={(text) => setInputSearchPhone(text)}
+              />
+              <View
+                style={{
+                  width: "10%",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {!onSearch && (
                   <View
                     style={{
-                      position: "relative",
-                      width: 60,
-                      height: 60,
+                      height: 20,
+                      width: 35,
+                      borderWidth: 1,
+                      borderColor: "#808080",
                       alignItems: "center",
                       justifyContent: "center",
-                      flexDirection: "row",
+                      borderRadius: 5,
                     }}
                   >
-                    <View style={{ width: 48, height: 48 }}>
-                      <Image
-                        source={{
-                          uri: `${item.image}`,
-                        }}
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          borderRadius: 30,
-                        }}
-                      />
-                    </View>
-                    <Pressable
+                    <Text
                       style={{
-                        position: "absolute",
-                        top: 9,
-                        right: 2,
-                        backgroundColor: "white",
-                        borderRadius: 30,
-                      }}
-                      onPress={() => {
-                        setArrFriendBeChooseToRender((prev) => {
-                          const newList = prev.filter(
-                            (friendItem) => friendItem.id !== item.id
-                          );
-                          return newList;
-                        });
+                        textAlign: "center",
+                        fontSize: 13,
+                        color: "#858489",
+                        fontWeight: "bold",
                       }}
                     >
-                      <FontAwesome6Icon
-                        name="circle-xmark"
-                        size={17}
-                        color={"#70899d"}
-                      />
-                    </Pressable>
+                      123
+                    </Text>
                   </View>
+                )}
+                {onSearch && (
+                  <Pressable
+                    style={{
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                    onPress={() => {
+                      setInputSearchPhone("");
+                      setOnSearch(false);
+                      renderListFriendBeChooseAfterFilter(dataRecentlyAPI);
+                    }}
+                  >
+                    <FontAwesome6Icon
+                      name="circle-xmark"
+                      size={15}
+                      style={{ textAlign: "center" }}
+                    />
+                  </Pressable>
+                )}
+              </View>
+            </View>
+
+            {/** Tab Contact Or Friend */}
+            <View style={styles.tabs}>
+              {tabs.map((tab, index) => {
+                return (
+                  <Pressable
+                    key={index}
+                    style={[
+                      styles.tabItem,
+                      {
+                        borderBottomColor:
+                          tab.statusActive == true ? "#2070ed" : "transparent",
+                      },
+                    ]}
+                    onPress={() => handleActivateTab(tab.name)}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 18,
+                        textAlign: "center",
+                        color: tab.statusActive == true ? "black" : "#708a9b",
+                      }}
+                    >
+                      {tab.name}
+                    </Text>
+                  </Pressable>
                 );
-              }}
-              keyExtractor={(item) => item.id}
-              horizontal={true}
-              showsHorizontalScrollIndicator={false}
+              })}
+            </View>
+            <View
+              style={{ width: "100%", height: 1, backgroundColor: "#fbfbfb" }}
             />
           </View>
-          <Pressable
+
+          {/** Content of tab */}
+
+          <ScrollView
+            style={{ width: "100%" }}
+            contentContainerStyle={{ flexGrow: 1 }}
+            scrollEventThrottle={16}
+            scrollEnabled={false}
+          >
+            {showHeaderScroll && (
+              <View
+                style={{ width: "100%", height: 190, backgroundColor: "white" }}
+              />
+            )}
+            {tabs[0].statusActive == true && (
+              <View style={{ flex: 1, paddingHorizontal: 15, marginTop: 15 }}>
+                {dataRecently.map((item) => (
+                  <FriendItem
+                    key={`${item.id}-${item.phone}`}
+                    id={item.id}
+                    name={item.name}
+                    image={item.avatar?.uri || item.image} // đảm bảo có ảnh
+                    phone={item.phone}
+                    isCheckedStatus={arrFriendBeChooseToRender.some(
+                      (chosenFriend) => chosenFriend.id === item.id
+                    )}
+                    hiddenFilter={item.hiddenFilter}
+                    beLongToTab={item.beLongToTab}
+                    timeActivated={item.timeActivated}
+                    onPressCheckBox={handleChooseMultipleFriend}
+                  />
+                ))}
+                <View style={{ width: "100%", height: 100 }} />
+              </View>
+            )}
+            {tabs[1].statusActive == true && (
+              <View style={{ flex: 1, paddingHorizontal: 15, marginTop: 15 }}>
+                {dataContact.map((item) => (
+                  <FriendItem
+                    key={item.id}
+                    id={item.id}
+                    name={item.name}
+                    avatar={item.avatar}
+                    isCheckedStatus={arrFriendBeChooseToRender.find(
+                      (find) => find.id == item.id
+                    )}
+                    hiddenFilter={item.hiddenFilter}
+                    beLongToTab={item.beLongToTab}
+                    timeActivated={item.timeActivated}
+                    onPressCheckBox={handleChooseMultipleFriend}
+                  />
+                ))}
+              </View>
+            )}
+          </ScrollView>
+        </ScrollView>
+
+        <StatusBar style="auto" />
+        {/** Model view all friend you want to add group */}
+
+        <View style={{ position: "absolute", bottom: 0 }}>
+          <Animated.View
             style={{
-              width: 50,
-              height: 50,
-              borderRadius: 25,
-              backgroundColor: "#1068fe",
+              width: "100%",
+              height: "100%",
+              borderTopColor: "#e7e7e7",
+              borderTopWidth: 1,
+              flexDirection: "row",
+              justifyContent: "space-between",
+              height: Platform.OS == "ios" ? 120 : 110,
+              backgroundColor: "white",
+              paddingHorizontal: 15,
+              paddingTop: 10,
+
+              shadowColor: "black",
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.3,
+              shadowRadius: 4,
+
+              // Android Shadow
+              elevation: 5,
+              transform: [{ translateY }],
+            }}
+          >
+            <View style={{ width: "80%", height: "100%" }}>
+              <FlatList
+                data={arrFriendBeChooseToRender}
+                renderItem={({ item }) => {
+                  return (
+                    <View
+                      style={{
+                        position: "relative",
+                        width: 60,
+                        height: 60,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexDirection: "row",
+                      }}
+                    >
+                      <View style={{ width: 48, height: 48 }}>
+                        <Image
+                          source={{
+                            uri: `${item.image}`,
+                          }}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            borderRadius: 30,
+                          }}
+                        />
+                      </View>
+                      <Pressable
+                        style={{
+                          position: "absolute",
+                          top: 9,
+                          right: 2,
+                          backgroundColor: "white",
+                          borderRadius: 30,
+                        }}
+                        onPress={() => {
+                          setArrFriendBeChooseToRender((prev) => {
+                            const newList = prev.filter(
+                              (friendItem) => friendItem.id !== item.id
+                            );
+                            return newList;
+                          });
+                        }}
+                      >
+                        <FontAwesome6Icon
+                          name="circle-xmark"
+                          size={17}
+                          color={"#70899d"}
+                        />
+                      </Pressable>
+                    </View>
+                  );
+                }}
+                keyExtractor={(item) => item.id}
+                horizontal={true}
+                showsHorizontalScrollIndicator={false}
+              />
+            </View>
+            <Pressable
+              style={{
+                width: 50,
+                height: 50,
+                borderRadius: 25,
+                backgroundColor: "#1068fe",
+                alignItems: "center",
+                justifyContent: "center",
+                flexDirection: "row",
+                marginTop: 7,
+              }}
+              onPress={() => handleAcceptButtonCreateGroup()}
+            >
+              <MaterialIcons
+                name="send"
+                size={28}
+                color={"white"}
+                style={{ textAlign: "center" }}
+              />
+            </Pressable>
+          </Animated.View>
+        </View>
+      </View>
+
+      <Modal transparent={true} visible={loading} animationType="fade">
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: "rgba(0,0,0,0.5)",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: "white",
+              width: 100,
+              height: 100,
               alignItems: "center",
               justifyContent: "center",
-              flexDirection: "row",
-              marginTop: 7,
+              borderRadius: 20,
             }}
-            onPress={() => handleAcceptButtonCreateGroup()}
           >
-            <MaterialIcons
-              name="send"
-              size={28}
-              color={"white"}
-              style={{ textAlign: "center" }}
-            />
-          </Pressable>
-        </Animated.View>
-      </View>
-    </View>
+            <ActivityIndicator size={35} />
+          </View>
+        </View>
+      </Modal>
+    </>
   );
 };
 

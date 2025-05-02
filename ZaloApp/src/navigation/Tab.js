@@ -12,7 +12,7 @@ import store from "../redux/store";
 
 const TabNavigator = createBottomTabNavigator();
 
-const Tab = () => {
+const Tab = ({ navigation }) => {
   const socket = useSocket();
   const user = useSelector((state) => state.userSlice.value);
   const notifyMessage = useSelector((state) => state.chatSlice.notifyMessage);
@@ -25,7 +25,7 @@ const Tab = () => {
     (async () => {
       await Promise.all([
         initNotification(user, dispatch),
-        socketListener(socket, user, dispatch),
+        socketListener(socket, user, dispatch, navigation),
       ]);
     })();
     return () => {
