@@ -14,6 +14,7 @@ import {
   initChatList,
   removeConversation,
   removeMemberInGroup,
+  sortChatList,
   updateBackground,
   updateUnreadMessage,
 } from "../../redux/slice/ChatReducer";
@@ -115,7 +116,7 @@ export const socketListener = (socket, user, dispatch, navigation) => {
     if (isNotifyTransferLeader) {
       console.log("👑 Bạn đã được chuyển quyền trưởng nhóm!");
     }
-
+    // console.log("-----Vao------");
     // dispatch(
     //   addNewMessageInListMessageChatItem({
     //     content: message.content,
@@ -131,8 +132,16 @@ export const socketListener = (socket, user, dispatch, navigation) => {
     //     type: message.type,
     //   })
     // );
-    await getListChatUser(user.phone, dispatch);
-    dispatch(updateUnreadMessage(message));
+    // await getListChatUser(user.phone, dispatch);
+    if (message.phoneSender.phone != user.phone) {
+      dispatch(updateUnreadMessage(message));
+      let chatListSort = store.getState().chatSlice.chatList.sort((a, b) => {
+        const timeA = new Date(a.listMessage?.[0]?.time || 0).getTime();
+        const timeB = new Date(b.listMessage?.[0]?.time || 0).getTime();
+        return timeB - timeA;
+      });
+      dispatch(sortChatList(chatListSort));
+    }
   });
 
   // lắng nghe sự kiện từ chối kết bạn của người nhận

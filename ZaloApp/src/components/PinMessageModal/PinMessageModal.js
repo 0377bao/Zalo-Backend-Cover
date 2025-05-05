@@ -1,5 +1,12 @@
 import React from "react";
-import { Modal, View, Text, FlatList, TouchableOpacity } from "react-native";
+import {
+  Modal,
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  Image,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 const PinMessageModal = ({
@@ -8,6 +15,7 @@ const PinMessageModal = ({
   pinnedMessages,
   onPressMessage,
 }) => {
+  console.log(pinnedMessages);
   return (
     <Modal
       visible={visible}
@@ -39,7 +47,17 @@ const PinMessageModal = ({
                   style={{ marginRight: 10 }}
                 />
                 <View style={{ width: "80%" }}>
-                  <Text style={styles.messageAuthor}>{item.content}</Text>
+                  {item.type == "image" ? (
+                    <Image
+                      source={{
+                        uri: item.content,
+                      }}
+                      style={{ width: 40, height: 40, marginBottom: 4 }}
+                    />
+                  ) : (
+                    <Text style={styles.messageAuthor}>{item.content}</Text>
+                  )}
+
                   <Text style={styles.messageContent} numberOfLines={1}>
                     Tin nhắn của {item.phoneSender.name}
                   </Text>

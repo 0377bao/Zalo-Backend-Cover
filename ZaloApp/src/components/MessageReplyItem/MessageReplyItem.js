@@ -1,16 +1,30 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { formatUTC7 } from "../../utilities";
+import { useSelector } from "react-redux";
 
 export default function MessageReplyItem({ item }) {
+  const user = useSelector((state) => state.userSlice.value);
+  const chatItem = useSelector((state) => state.chatSlice.chatItem);
+
+  const renderNameReply = (item) => {
+    const type = typeof item.phoneSender;
+    switch (type) {
+      case "object":
+        return item.phoneSender.name;
+      case "string":
+        return item.phoneSender != user.phone
+          ? chatItem.find((i) => i.phone == item.phoneSender).name
+          : "";
+    }
+  };
+
   return (
     <View style={styles.container}>
       <View style={{ flexDirection: "row", width: "100%" }}>
         <View style={styles.sideLine} />
         <View style={styles.content}>
-          <Text style={styles.name}>
-            {item.replyMessageID.phoneSender.name}
-          </Text>
+          <Text style={styles.name}>{renderNameReply(item)}</Text>
           <Text style={styles.subText}>{item.replyMessageID.content}</Text>
         </View>
       </View>

@@ -26,6 +26,7 @@ export const ChatReducer = createSlice({
             autoUnread: chat.autoUnread,
             lastMessage: message.content,
             time: message.time,
+            listMessage: [message, ...chat.listMessage],
           };
         }
         return chat;
@@ -250,13 +251,11 @@ export const ChatReducer = createSlice({
                 ...(item.listMessage || []),
               ],
               lastMessage: action.payload.content,
+              time: action.payload.time,
             }
           : item
       );
-      console.log(
-        "item vùa duoc update",
-        state.chatList.find((item) => item.chatID == action.payload.chatID)
-      );
+
       state.chatItem = {
         ...state.chatItem,
         listMessage: [
@@ -368,6 +367,9 @@ export const ChatReducer = createSlice({
       state.chatList = newChatList;
       state.chatItem = newChatList[indexChatItem];
     },
+    sortChatList: (state, action) => {
+      state.chatList = [...action.payload];
+    },
   },
 });
 
@@ -399,6 +401,7 @@ export const {
   addMemberWating,
   approveMemberToGroup,
   updateBackground,
+  sortChatList,
 } = ChatReducer.actions;
 
 export default ChatReducer.reducer;
