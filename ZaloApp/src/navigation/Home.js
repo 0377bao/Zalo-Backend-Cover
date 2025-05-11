@@ -45,6 +45,7 @@ import {
   ListMember,
   TransferAdminScreen,
   Approve,
+  AddMember,
 } from "../screens";
 
 // Tab
@@ -148,6 +149,7 @@ const Home = () => {
           component={TransferAdminScreen}
         />
         <Stack.Screen name="Approve" component={Approve} />
+        <Stack.Screen name="AddMember" component={AddMember} />
       </Stack.Navigator>
     </NavigationContainer>
   );

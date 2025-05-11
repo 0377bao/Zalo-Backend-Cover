@@ -80,6 +80,9 @@ const CreateGroup = ({ navigation, route }) => {
           // Dùng Map để loại trùng theo userID (id)
           const uniqueMap = new Map();
           rawMembers.forEach((member) => {
+            if (member.userID === user.id || member.phone === user.phone) {
+              return;
+            }
             const key = `${member.userID}-${member.phone}`;
             if (!uniqueMap.has(key)) {
               uniqueMap.set(key, {

@@ -71,6 +71,9 @@ import {
   initChatItem,
   updateBackground,
   addNewMessageInListMessageChatItem,
+  addTransferMessageToOtherChat,
+  updateAvatarGroup,
+  updateNameGroup,
 } from "../../redux/slice/ChatReducer";
 import { PinMessageModal, ModalReplyMessage } from "../../components";
 import { Ionicons } from "@expo/vector-icons";
@@ -180,44 +183,47 @@ const ChatScreen = ({ route, navigation }) => {
   // init socket
   const socket = useSocket();
 
-  // Lắng nghe tin nhắn đến từ socket server
-  useEffect(() => {
-    socket.on("There's an incoming message", async (message) => {
-      console.log(`📩 Nhận message từ socket bên trong:`, message);
+  const handleUpdateNewMessage = async (message) => {
+    console.log(`📩 Nhận message từ socket bên trong trang chat:`, message);
 
-      if (message.chatID === item.chatID) {
-        setMessages((prevMessages) =>
-          !prevMessages.find((item) => item.messageID == message.messageID)
-            ? [
-                ...prevMessages,
-                {
-                  ...message,
-                  autoUnread: false,
-                  isMessageRevoke: false,
-                  isPinned: false,
-                },
-              ]
-            : prevMessages
-        );
-        dispatch(
-          addNewMessageInListMessageChatItem({
-            ...message,
-            isMessageRevoke: false,
-            isPinned: false,
-          })
-        );
-        if (message.type == "notify") {
-          const resultData = await getListChatUserByPhone(user.phone);
-          const findChatItem = resultData.find((i) => i.chatID == item.chatID);
-          dispatch(
-            initChatItem({
-              ...findChatItem,
-              currentUserId: user.userID,
-              currentUserPhone: user.phone,
-            })
-          );
-        }
-      } else {
+    if (message.chatID === item.chatID) {
+      setMessages((prevMessages) =>
+        !prevMessages.find((item) => item.messageID == message.messageID)
+          ? [
+              ...prevMessages,
+              {
+                ...message,
+                autoUnread: false,
+                isMessageRevoke: false,
+                isPinned: false,
+              },
+            ]
+          : prevMessages
+      );
+
+      dispatch(
+        addNewMessageInListMessageChatItem({
+          ...message,
+          isMessageRevoke: false,
+          isPinned: false,
+        })
+      );
+
+      // if (message.type == "notify") {
+      //   const resultData = await getListChatUserByPhone(user.phone);
+      //   const findChatItem = resultData.find((i) => i.chatID == item.chatID);
+
+      //   dispatch(
+      //     initChatItem({
+      //       ...findChatItem,
+      //       currentUserId: user.userID,
+      //       currentUserPhone: user.phone,
+      //     })
+      //   );
+      // }
+    } else {
+      console.log("----Vào up messgae-----");
+      if (user.phone != message.phoneSender.phone) {
         dispatch(
           updateUnreadMessage({
             ...message,
@@ -225,96 +231,183 @@ const ChatScreen = ({ route, navigation }) => {
             isPinned: false,
           })
         );
+      } else {
+        console.log("----Vào up messgae 1-----");
+        dispatch(
+          addTransferMessageToOtherChat({
+            ...message,
+            isMessageRevoke: false,
+            isPinned: false,
+          })
+        );
       }
-    });
+    }
+  };
 
-    socket.on(
-      "Message has been unpinned",
-      ({ messageNotifyPin, messageUnPin }) => {
-        if (
-          !messages.find(
-            (item) =>
-              item.messageID == messageNotifyPin.messageID &&
-              item.type == messageNotifyPin.type
-          )
-        )
-          setMessages((prev) => [...prev, messageNotifyPin]);
-        if (user.phone != messageNotifyPin.phoneSender.phone) {
-          dispatch(removeMessagePin({ messId: messageUnPin.messageID }));
-        }
-      }
-    );
-
-    socket.on("Has message been pined", ({ messageNotifyPin, messagePin }) => {
-      if (
-        !messages.find(
-          (item) =>
-            item.messageID == messageNotifyPin.messageID &&
-            item.type == messageNotifyPin.type
-        )
+  const handleListenUnPinMessage = ({ messageNotifyPin, messageUnPin }) => {
+    console.log("Vào");
+    if (
+      !messages.find(
+        (item) =>
+          item.messageID == messageNotifyPin.messageID &&
+          item.type == messageNotifyPin.type
       )
-        setMessages((prev) => [...prev, messageNotifyPin]);
-      if (user.phone != messageNotifyPin.phoneSender.phone) {
-        dispatch(
-          pinMessage({
-            chatId: messagePin.chatID,
-            messId: messagePin.messageID,
-          })
-        );
-      }
-    });
-
-    socket.on("background chat has been updated", ({ chat }) => {
+    ) {
+      setMessages((prev) => [...prev, messageNotifyPin]);
       dispatch(
-        updateBackground({ chatID: chat.chatID, background: chat.background })
+        addNewMessageInListMessageChatItem({
+          ...messageNotifyPin,
+          isMessageRevoke: false,
+          isPinned: false,
+        })
       );
-    });
+    }
 
-    socket.on(
-      "you have been removed from the group",
-      async ({ chat, phoneSender }) => {
-        // await getListChatUser(user.phone, dispatch);
-        dispatch(
-          removeMemberInGroup({
-            chatID: chat.chatID,
-            phoneRemove: phoneSender.phone,
-          })
-        );
-        navigation.navigate("Tab");
-      }
+    if (user.phone != messageNotifyPin.phoneSender.phone) {
+      dispatch(
+        removeMessagePin({
+          messId: messageUnPin.messageID,
+          chatId: messageUnPin.chatID,
+        })
+      );
+    }
+  };
+
+  const handleListenPinMessage = ({ messageNotifyPin, messagePin }) => {
+    if (
+      !messages.find(
+        (item) =>
+          item.messageID == messageNotifyPin.messageID &&
+          item.type == messageNotifyPin.type
+      )
+    ) {
+      setMessages((prev) => [...prev, messageNotifyPin]);
+      dispatch(
+        addNewMessageInListMessageChatItem({
+          ...messageNotifyPin,
+          isMessageRevoke: false,
+          isPinned: false,
+        })
+      );
+    }
+
+    if (user.phone != messageNotifyPin.phoneSender.phone) {
+      dispatch(
+        pinMessage({
+          chatId: messagePin.chatID,
+          messId: messagePin.messageID,
+        })
+      );
+    }
+  };
+
+  const handleListenUpdateBackground = ({ chat }) => {
+    dispatch(
+      updateBackground({ chatID: chat.chatID, background: chat.background })
     );
+  };
 
-    socket.on(
-      "you have been approved into the chat group",
-      async ({ chat, phoneSender }) => {
-        dispatch(
-          addMemberToGroup({ chatID: chat.chatID, phoneMemberAdd: phoneSender })
-        );
-      }
+  const handleListenRemoveMemberFromGroup = async ({ chat, phoneSender }) => {
+    // await getListChatUser(user.phone, dispatch);
+    dispatch(
+      removeMemberInGroup({
+        chatID: chat.chatID,
+        phoneRemove: phoneSender.phone,
+      })
     );
+    dispatch(removeConversation({ chatID: chat.chatID }));
+    navigation.navigate("Tab");
+  };
 
-    socket.on("leave the chat", async ({ chatID }) => {
-      console.log("👋 Bạn đã rời khỏi nhóm:", chatID);
-      await getListChatUser(user.phone, dispatch);
-    });
+  const handleListenApprovedMemberToChat = ({ chat, phoneSender }) => {
+    dispatch(
+      addMemberToGroup({ chatID: chat.chatID, phoneMemberAdd: phoneSender })
+    );
+  };
 
-    socket.on("chat has been deleted", ({ chat }) => {
-      if (chat.phoneLeader != user.phone)
-        dispatch(removeConversation({ chatID: chat.chatID }));
-      navigation.navigate("Tab");
-    });
+  const handleListenAddMemberWaiting = ({ chat, userAdd }) => {
+    dispatch(addMemberWating({ chatID: chat.chatID, phoneMemberAdd: userAdd }));
+  };
 
-    return () => {
-      socket.off("There's an incoming message");
-      socket.off("Message has been unpinned");
-      socket.off("Has message been pined");
-      socket.off("background chat has been updated");
-      socket.off("you have been removed from the group");
-      socket.off("There are member waiting to be approval");
-      socket.off("leave the chat");
-      socket.off("chat has been deleted");
-    };
-  }, []);
+  const handleListenLeaveTheChat = async ({ chatID }) => {
+    console.log("👋 Bạn đã rời khỏi nhóm:", chatID);
+    await getListChatUser(user.phone, dispatch);
+  };
+
+  const handleListenDeleteChat = ({ chat }) => {
+    if (chat.phoneLeader != user.phone)
+      dispatch(removeConversation({ chatID: chat.chatID }));
+    navigation.navigate("Tab");
+  };
+
+  const handleListenUpdateAvatarGroup = ({ chat }) => {
+    dispatch(updateAvatarGroup({ chatId: chat.chatID, avatar: chat.avatar }));
+  };
+
+  const handleListenUpdateNameGroup = ({ chat }) => {
+    dispatch(updateNameGroup({ chatId: chat.chatID, nameChat: chat.nameChat }));
+  };
+  // Lắng nghe tin nhắn đến từ socket server
+  useFocusEffect(
+    useCallback(() => {
+      socket.on("There's an incoming message", handleUpdateNewMessage);
+
+      socket.on("Message has been unpinned", handleListenUnPinMessage);
+
+      socket.on("Has message been pined", handleListenPinMessage);
+
+      socket.on(
+        "background chat has been updated",
+        handleListenUpdateBackground
+      );
+
+      socket.on(
+        "you have been removed from the group",
+        handleListenRemoveMemberFromGroup
+      );
+
+      socket.on(
+        "you have been approved into the chat group",
+        handleListenApprovedMemberToChat
+      );
+
+      socket.on(
+        "There are member waiting to be approval",
+        handleListenAddMemberWaiting
+      );
+
+      socket.on("leave the chat", handleListenLeaveTheChat);
+
+      socket.on("chat has been deleted", handleListenDeleteChat);
+
+      socket.on("avatar has been updated", handleListenUpdateAvatarGroup);
+
+      socket.on("name chat has been updated", handleListenUpdateNameGroup);
+
+      return () => {
+        socket.off("There's an incoming message", handleUpdateNewMessage);
+        socket.off("Message has been unpinned", handleListenUnPinMessage);
+        socket.off("Has message been pined", handleListenPinMessage);
+        socket.off(
+          "background chat has been updated",
+          handleListenUpdateBackground
+        );
+        socket.off(
+          "you have been removed from the group",
+          handleListenRemoveMemberFromGroup
+        );
+        socket.off(
+          "There are member waiting to be approval",
+          handleListenAddMemberWaiting
+        );
+        socket.off("leave the chat", handleListenLeaveTheChat);
+        socket.off("chat has been deleted", handleListenDeleteChat);
+        socket.off("avatar has been updated", handleListenUpdateAvatarGroup);
+
+        socket.off("name chat has been updated", handleListenUpdateNameGroup);
+      };
+    }, [])
+  );
 
   // Khi màn hình Chat được focus, reset unread của chatID hiện tại
   useEffect(() => {
@@ -495,7 +588,12 @@ const ChatScreen = ({ route, navigation }) => {
         }
       }
     });
-    dispatch(removeMessagePin({ messId: messageItem.messageID }));
+    dispatch(
+      removeMessagePin({
+        messId: messageItem.messageID,
+        chatId: messageItem.chatID,
+      })
+    );
     closePopup();
   };
 
@@ -591,6 +689,7 @@ const ChatScreen = ({ route, navigation }) => {
   );
 
   useEffect(() => {
+    // load tin nhắn được ghim
     if (arrMessagePinRedux.length == 0) {
       if (messages.length > 0) {
         const messagePin = messages.filter((item) => item.isPinned == true);
@@ -1289,9 +1388,10 @@ const ChatScreen = ({ route, navigation }) => {
   };
 
   const sentSticker = (item) => {
+    console.log(item);
     sendMessageViaSocket({
-      type: "sticker",
-      imageUri: item.image.uri,
+      type: "image",
+      text: item.image.uri,
     });
   };
   // ------------------------------------------------------------------

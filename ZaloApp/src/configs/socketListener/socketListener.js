@@ -22,6 +22,8 @@ import store from "../../redux/store";
 import { getAllRequestAddFriend } from "../initNotification/initNotification";
 import { addMemberWatingAprove } from "../../redux/slice/FriendReducer";
 
+let dispatchTemp = null;
+
 // getListChat
 export const getListChatUser = async (phone, dispatch) => {
   try {
@@ -46,6 +48,13 @@ export const getListChatUser = async (phone, dispatch) => {
           // tim đoạn hội thoại 2 người
           const existingChat = oldList.find((c) => c.chatID === friend.chatID);
 
+          // tính tổng thông báo
+          const unreadCount = friend.listMessage?.reduce((total, current) => {
+            const timeA = new Date(current.time);
+            const timeB = new Date(friend.timeLastRead);
+            return timeA > timeB ? total + 1 : total;
+          }, 0);
+
           return {
             key: index + 1,
             name:
@@ -53,7 +62,7 @@ export const getListChatUser = async (phone, dispatch) => {
             lastMessage:
               friend.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
             time: friend.listMessage?.[0]?.time || "Vừa xong",
-            unread: existingChat?.unread || 0,
+            unread: existingChat?.unread || unreadCount,
             pinned: false,
             image: {
               uri:
@@ -77,6 +86,7 @@ export const getListChatUser = async (phone, dispatch) => {
             phoneLeader: friend?.phoneLeader,
             type: friend?.type,
             memberWaitApproval: friend?.memberWaitApproval,
+            timeLastRead: friend?.timeLastRead,
           };
         })
         .sort((a, b) => {
@@ -91,203 +101,301 @@ export const getListChatUser = async (phone, dispatch) => {
   }
 };
 
-export const socketListener = (socket, user, dispatch, navigation) => {
-  // lắng nghe sự kiện nhận yêu cầu kết bạn phía người nhận
-  socket.on("friend request received", async (sender) => {
-    dispatch(increase());
-    await getAllRequestAddFriend(user.userID, dispatch);
-  });
+const handleReceiveRequestFriend = async (sender) => {
+  dispatchTemp(increase());
+  await getAllRequestAddFriend(user.userID, dispatchTemp);
+};
 
-  // lắng nghe sự kiện khi yêu cầu kết bạn được chấp nhận
-  socket.on("Your friend request is accepted", async (receiver) => {
+const handleAcceptedReceiveFriend = async (receiver) => {
+  socket.emit("register", user.userID);
+  dispatchTemp(decrease());
+  dispatchTemp(addFriendAccepted(receiver.receiver));
+  // lay danh sach chat
+  await getListChatUser(user.phone, dispatchTemp);
+};
+
+const handleHaveNewMessage = async (message) => {
+  console.log("----Nghe socket ngoài--------");
+  console.log(message);
+  const isNotifyTransferLeader =
+    message?.type === "notify" &&
+    message?.content?.includes("đã chuyển quyền nhóm trưởng cho") &&
+    message?.phoneLeader?.phone === user.phone;
+
+  if (isNotifyTransferLeader) {
+    console.log("👑 Bạn đã được chuyển quyền trưởng nhóm!");
+  }
+  // console.log("-----Vao------");
+  // dispatchTemp(
+  //   addNewMessageInListMessageChatItem({
+  //     content: message.content,
+  //     replyMessageID: message?.replyMessageID || "",
+  //     messageID: message.messageID,
+  //     isPinned: message?.isPinned || false,
+  //     chatID: message.chatID,
+  //     isMessageRevoke: message?.isMessageRevoke || false,
+  //     time: message.time,
+  //     phoneMemberDelete: message?.phoneMemberDelete || [],
+  //     phoneMemberReact: message?.phoneMemberReact || [],
+  //     phoneSender: message.phoneSender,
+  //     type: message.type,
+  //   })
+  // );
+  // await getListChatUser(user.phone, dispatchTemp);
+  if (message.phoneSender.phone != user.phone) {
+    dispatchTemp(
+      updateUnreadMessage({
+        ...message,
+        isMessageRevoke: false,
+        isPinned: false,
+      })
+    );
+    let chatListSort = store.getState().chatSlice.chatList.sort((a, b) => {
+      const timeA = new Date(a.listMessage?.[0]?.time || 0).getTime();
+      const timeB = new Date(b.listMessage?.[0]?.time || 0).getTime();
+      return timeB - timeA;
+    });
+    dispatchTemp(sortChatList(chatListSort));
+  }
+};
+
+const handleDeclineRequestFriend = (receiver) => {
+  dispatchTemp(decrease());
+  dispatchTemp(removeFriendAccepted({ id: receiver.receiver.id }));
+};
+
+const handleCancelRequestFriend = ({ sender }) => {
+  dispatchTemp(decrease());
+  dispatchTemp(removeFriendAccepted({ id: sender.userID }));
+};
+
+const handleUnPinMessage = async ({ messageNotifyPin }) => {
+  if (user.phone != messageNotifyPin.phoneSender.phone)
+    dispatchTemp(decreaseNotify());
+  await getListChatUser(user.phone, dispatchTemp);
+};
+
+const handlePinMessage = async ({ messageNotifyPin }) => {
+  if (user.phone != messageNotifyPin.phoneSender.phone)
+    dispatchTemp(increaseNotify());
+  await getListChatUser(user.phone, dispatchTemp);
+};
+
+const handleJoinGroupChat = ({ chat }) => {
+  if (chat.phoneLeader != user.phone) {
     socket.emit("register", user.userID);
-    dispatch(decrease());
-    dispatch(addFriendAccepted(receiver.receiver));
-    // lay danh sach chat
-    await getListChatUser(user.phone, dispatch);
-  });
+    const formatConversation = {
+      name: chat.nameChat,
+      lastMessage: chat.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
+      time: chat.listMessage?.[0]?.time || "Vừa xong",
+      unread: 0,
+      pinned: false,
+      image: {
+        uri:
+          chat.avatar ||
+          "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain", // ← dùng avatar nhóm
+      },
+      coverImage: require("../../../assets/img/UserProfile/user_profile_bgExample.jpg"),
+      autoUnread: false,
+      isSender: true,
+      userID: user.userID,
+      chatID: chat.chatID,
+      listMessage: [],
+      currentUserPhone: user.phone,
+      typeChat: chat?.typeChat,
+      nameChat: chat.nameChat,
+      member: chat?.member,
+      background: chat?.background,
+      phoneLeader: chat?.phoneLeader,
+      type: chat?.type,
+      memberWaitApproval: chat?.memberWaitApproval,
+    };
+    dispatchTemp(addNewConversation(formatConversation));
+  }
+};
 
-  socket.on("There's an incoming message", async (message) => {
-    const isNotifyTransferLeader =
-      message?.type === "notify" &&
-      message?.content?.includes("đã chuyển quyền nhóm trưởng cho") &&
-      message?.phoneLeader?.phone === user.phone;
+const handleUpdateBackground = async ({ chat }) => {
+  dispatchTemp(
+    updateBackground({ chatID: chat.chatID, background: chat.background })
+  );
+};
 
-    if (isNotifyTransferLeader) {
-      console.log("👑 Bạn đã được chuyển quyền trưởng nhóm!");
-    }
-    // console.log("-----Vao------");
-    // dispatch(
-    //   addNewMessageInListMessageChatItem({
-    //     content: message.content,
-    //     replyMessageID: message?.replyMessageID || "",
-    //     messageID: message.messageID,
-    //     isPinned: message?.isPinned || false,
-    //     chatID: message.chatID,
-    //     isMessageRevoke: message?.isMessageRevoke || false,
-    //     time: message.time,
-    //     phoneMemberDelete: message?.phoneMemberDelete || [],
-    //     phoneMemberReact: message?.phoneMemberReact || [],
-    //     phoneSender: message.phoneSender,
-    //     type: message.type,
-    //   })
-    // );
-    // await getListChatUser(user.phone, dispatch);
-    if (message.phoneSender.phone != user.phone) {
-      dispatch(updateUnreadMessage(message));
-      let chatListSort = store.getState().chatSlice.chatList.sort((a, b) => {
-        const timeA = new Date(a.listMessage?.[0]?.time || 0).getTime();
-        const timeB = new Date(b.listMessage?.[0]?.time || 0).getTime();
-        return timeB - timeA;
-      });
-      dispatch(sortChatList(chatListSort));
-    }
-  });
+const handleChangeAvatar = async ({ chatID, chat }) => {
+  console.log("🖼 Avatar nhóm đã cập nhật:", chatID);
 
-  // lắng nghe sự kiện từ chối kết bạn của người nhận
-  socket.on("Your friend request is declined", (receiver) => {
-    dispatch(decrease());
-    dispatch(removeFriendAccepted({ id: receiver.receiver.id }));
-  });
+  // Cập nhật lại danh sách chat
+  await getListChatUser(user.phone, dispatchTemp);
+};
 
-  // lắng nghe sự kiện thu hồi lời mời kết bạn từ phía người gửi và hiển thị thông báo bên người nhận
-  socket.on("Your friend request is cancel", ({ sender }) => {
-    dispatch(decrease());
-    dispatch(removeFriendAccepted({ id: sender.userID }));
-  });
-
-  // lắng nghe sự kiện pin tin nhắn
-  socket.on("Has message been pined", async ({ messageNotifyPin }) => {
-    if (user.phone != messageNotifyPin.phoneSender.phone)
-      dispatch(increaseNotify());
-    await getListChatUser(user.phone, dispatch);
-  });
-
-  // lắng nghe sự kiện unpin tin nhắn
-  socket.on("Message has been unpinned", async ({ messageNotifyPin }) => {
-    if (user.phone != messageNotifyPin.phoneSender.phone)
-      dispatch(decreaseNotify());
-    await getListChatUser(user.phone, dispatch);
-  });
-
-  socket.on("you have joined the group", ({ chat }) => {
-    if (chat.phoneLeader != user.phone) {
-      socket.emit("register", user.userID);
-      const formatConversation = {
-        name: chat.nameChat,
-        lastMessage:
-          chat.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
-        time: chat.listMessage?.[0]?.time || "Vừa xong",
-        unread: 0,
-        pinned: false,
-        image: {
-          uri:
-            chat.avatar ||
-            "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain", // ← dùng avatar nhóm
-        },
-        coverImage: require("../../../assets/img/UserProfile/user_profile_bgExample.jpg"),
-        autoUnread: false,
-        isSender: true,
-        userID: user.userID,
-        chatID: chat.chatID,
-        listMessage: [],
-        currentUserPhone: user.phone,
-        typeChat: chat?.typeChat,
-        nameChat: chat.nameChat,
-        member: chat?.member,
-        background: chat?.background,
-        phoneLeader: chat?.phoneLeader,
-        type: chat?.type,
-        memberWaitApproval: chat?.memberWaitApproval,
-      };
-      dispatch(addNewConversation(formatConversation));
-    }
-  });
-
-  socket.on("background chat has been updated", async ({ chat }) => {
-    dispatch(
-      updateBackground({ chatID: chat.chatID, background: chat.background })
+const handleBeAddChat = async ({ chat, phoneSender }) => {
+  socket.emit("register", user.userID);
+  const newListMemberChat = [...chat.member, phoneSender.phone];
+  const arrInfoMember = newListMemberChat.map((item) => {
+    return axiosConfig().get(
+      `/user-service/api/user/getDetailUserByPhone/${item.phone}`
     );
   });
+  const resultArrInfoMemberData = await Promise.all(arrInfoMember);
+  const dataMember = resultArrInfoMemberData.map((res) => res.data.data);
+  const formatDataMember = dataMember.map((item) => ({
+    userID: item.userID,
+    name: item.name,
+    avatar: item.avatar,
+    phone: item.phone,
+  }));
+  dispatchTemp(
+    addNewConversation({
+      ...chat,
+      member: [...formatDataMember],
+    })
+  );
+};
 
-  socket.on("avatar has been updated", async ({ chatID, chat }) => {
-    console.log("🖼 Avatar nhóm đã cập nhật:", chatID);
+const handleBeApprovedWaitingChat = ({ chat, userAdd }) => {
+  dispatchTemp(
+    addMemberWating({ chatID: chat.chatID, phoneMemberAdd: userAdd })
+  );
+};
 
-    // Cập nhật lại danh sách chat
-    await getListChatUser(user.phone, dispatch);
+const handleBeRemoveFromChat = ({ chat, phoneSender }) => {
+  dispatchTemp(removeConversation({ chatID: chat.chatID }));
+};
+
+const handleUpdateNameConversation = async ({ chatID, chat }) => {
+  console.log("📛 Tên nhóm đã đổi:", chatID, "→", chat.nameChat);
+
+  // Gọi lại API để cập nhật chatList trong Redux
+  await getListChatUser(user.phone, dispatchTemp);
+};
+
+const handleBeApprovedChat = async ({ chat, phoneSender }) => {
+  const newListMemberChat = [...chat.member, phoneSender.phone];
+  const arrInfoMember = newListMemberChat.map((item) => {
+    return axiosConfig().get(
+      `/user-service/api/user/getDetailUserByPhone/${item.phone}`
+    );
   });
+  const resultArrInfoMemberData = await Promise.all(arrInfoMember);
+  const dataMember = resultArrInfoMemberData.map((res) => res.data.data);
+  const formatDataMember = dataMember.map((item) => ({
+    userID: item.userID,
+    name: item.name,
+    avatar: item.avatar,
+    phone: item.phone,
+  }));
+  dispatchTemp(
+    addNewConversation({
+      ...chat,
+      member: [...formatDataMember],
+    })
+  );
+};
 
-  socket.on(
-    "you have been added to the group chat",
-    async ({ chat, phoneSender }) => {
-      socket.emit("register", user.userID);
-      const newListMemberChat = [...chat.member, phoneSender.phone];
-      const arrInfoMember = newListMemberChat.map((item) => {
-        return axiosConfig().get(
-          `/user-service/api/user/getDetailUserByPhone/${item.phone}`
-        );
-      });
-      const resultArrInfoMemberData = await Promise.all(arrInfoMember);
-      const dataMember = resultArrInfoMemberData.map((res) => res.data.data);
-      const formatDataMember = dataMember.map((item) => ({
-        userID: item.userID,
-        name: item.name,
-        avatar: item.avatar,
-        phone: item.phone,
-      }));
-      dispatch(
-        addNewConversation({
-          ...chat,
-          member: [...formatDataMember],
-        })
-      );
-    }
+const handleDeleteChat = ({ chat }) => {
+  if (chat.phoneLeader != user.phone)
+    dispatchTemp(removeConversation({ chatID: chat.chatID }));
+};
+
+export const offAllSocket = (socket, user, dispatch, navigation) => {
+  dispatchTemp = dispatch;
+  // lắng nghe sự kiện nhận yêu cầu kết bạn phía người nhận
+  socket.off("friend request received", handleReceiveRequestFriend);
+
+  // lắng nghe sự kiện khi yêu cầu kết bạn được chấp nhận
+  socket.off("Your friend request is accepted", handleAcceptedReceiveFriend);
+
+  socket.off("There's an incoming message", handleHaveNewMessage);
+
+  // lắng nghe sự kiện từ chối kết bạn của người nhận
+  socket.off("Your friend request is declined", handleDeclineRequestFriend);
+
+  // lắng nghe sự kiện thu hồi lời mời kết bạn từ phía người gửi và hiển thị thông báo bên người nhận
+  socket.off("Your friend request is cancel", handleCancelRequestFriend);
+
+  // lắng nghe sự kiện pin tin nhắn
+  socket.off("Has message been pined", handlePinMessage);
+
+  // lắng nghe sự kiện unpin tin nhắn
+  socket.off("Message has been unpinned", handleUnPinMessage);
+
+  socket.off("you have joined the group", handleJoinGroupChat);
+
+  socket.off("background chat has been updated", handleUpdateBackground);
+
+  socket.off("avatar has been updated", handleChangeAvatar);
+
+  socket.off("you have been added to the group chat", handleBeAddChat);
+
+  socket.off(
+    "There are member waiting to be approval",
+    handleBeApprovedWaitingChat
   );
 
-  socket.on("There are member waiting to be approval", ({ chat, userAdd }) => {
-    dispatch(addMemberWating({ chatID: chat.chatID, phoneMemberAdd: userAdd }));
-  });
+  socket.off("you have been removed from the group", handleBeRemoveFromChat);
 
-  socket.on("you have been removed from the group", ({ chat, phoneSender }) => {
-    dispatch(removeConversation({ chatID: chat.chatID }));
-  });
-
-  socket.on("name chat has been updated", async ({ chatID, chat }) => {
-    console.log("📛 Tên nhóm đã đổi:", chatID, "→", chat.nameChat);
-
-    // Gọi lại API để cập nhật chatList trong Redux
-    await getListChatUser(user.phone, dispatch);
-  });
-  socket.on(
+  socket.off("name chat has been updated", handleUpdateNameConversation);
+  socket.off(
     "you have been approved into the chat group",
-    async ({ chat, phoneSender }) => {
-      const newListMemberChat = [...chat.member, phoneSender.phone];
-      const arrInfoMember = newListMemberChat.map((item) => {
-        return axiosConfig().get(
-          `/user-service/api/user/getDetailUserByPhone/${item.phone}`
-        );
-      });
-      const resultArrInfoMemberData = await Promise.all(arrInfoMember);
-      const dataMember = resultArrInfoMemberData.map((res) => res.data.data);
-      const formatDataMember = dataMember.map((item) => ({
-        userID: item.userID,
-        name: item.name,
-        avatar: item.avatar,
-        phone: item.phone,
-      }));
-      dispatch(
-        addNewConversation({
-          ...chat,
-          member: [...formatDataMember],
-        })
-      );
-    }
+    handleBeApprovedChat
   );
   // giải tán nhóm
-  socket.on("chat has been deleted", ({ chat }) => {
-    if (chat.phoneLeader != user.phone)
-      dispatch(removeConversation({ chatID: chat.chatID }));
+  socket.off("chat has been deleted", handleDeleteChat);
+
+  socket.off("offer", ({ offer, from, fromUser }) => {
+    if (offer)
+      socket.emit("answer", {
+        answer,
+        toUser: fromUser.userID,
+        fromUser: user,
+      });
   });
+  socket.off("ice-candidate", ({ fromUser }) => {
+    // chuyển vào cuộc gọi
+    navigation.navigate("Calling", { item: fromUser, statusCall: true });
+  });
+};
+
+export const socketListener = (socket, user, dispatch, navigation) => {
+  dispatchTemp = dispatch;
+  // lắng nghe sự kiện nhận yêu cầu kết bạn phía người nhận
+  socket.on("friend request received", handleReceiveRequestFriend);
+
+  // lắng nghe sự kiện khi yêu cầu kết bạn được chấp nhận
+  socket.on("Your friend request is accepted", handleAcceptedReceiveFriend);
+
+  socket.on("There's an incoming message", handleHaveNewMessage);
+
+  // lắng nghe sự kiện từ chối kết bạn của người nhận
+  socket.on("Your friend request is declined", handleDeclineRequestFriend);
+
+  // lắng nghe sự kiện thu hồi lời mời kết bạn từ phía người gửi và hiển thị thông báo bên người nhận
+  socket.on("Your friend request is cancel", handleCancelRequestFriend);
+
+  // lắng nghe sự kiện pin tin nhắn
+  socket.on("Has message been pined", handlePinMessage);
+
+  // lắng nghe sự kiện unpin tin nhắn
+  socket.on("Message has been unpinned", handleUnPinMessage);
+
+  socket.on("you have joined the group", handleJoinGroupChat);
+
+  socket.on("background chat has been updated", handleUpdateBackground);
+
+  socket.on("avatar has been updated", handleChangeAvatar);
+
+  socket.on("you have been added to the group chat", handleBeAddChat);
+
+  socket.on(
+    "There are member waiting to be approval",
+    handleBeApprovedWaitingChat
+  );
+
+  socket.on("you have been removed from the group", handleBeRemoveFromChat);
+
+  socket.on("name chat has been updated", handleUpdateNameConversation);
+  socket.on("you have been approved into the chat group", handleBeApprovedChat);
+  // giải tán nhóm
+  socket.on("chat has been deleted", handleDeleteChat);
 
   socket.on("offer", ({ offer, from, fromUser }) => {
     if (offer)

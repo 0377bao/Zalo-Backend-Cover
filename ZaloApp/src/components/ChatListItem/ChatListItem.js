@@ -190,12 +190,13 @@ const ChatListItem = ({ navigation, data }) => {
       <TouchableOpacity
         onPress={async () => {
           dispatch(markChatAsRead(item.chatID));
-          dispatch(resetNotifyCountChat());
+          dispatch(resetNotifyCountChat({ chatId: item.chatID }));
           const userJson = await AsyncStorage.getItem("userCurrent");
           const user = JSON.parse(userJson);
           dispatch(
             initChatItem({
               ...item,
+              avatar: item.image.uri,
               currentUserId: user.userID,
               currentUserPhone: user.phone,
               chatID: item.chatID,

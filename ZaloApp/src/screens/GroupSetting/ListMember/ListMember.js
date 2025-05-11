@@ -55,13 +55,22 @@ export default function ListMember({ navigation, route }) {
   }, []);
 
   useEffect(() => {
-    socket.on("There's an incoming message", (message) => {
-      dispatch(addNewMessageInListMessageChatItem({ ...message }));
-    });
+    socket.on("There's an incoming message", handleAddNewNotify);
     return () => {
-      socket.off("There's an incoming message");
+      socket.off("There's an incoming message", handleAddNewNotify);
     };
   }, []);
+
+  const handleAddNewNotify = (message) => {
+    console.log("----nghe message remove memeber", message);
+    dispatch(
+      addNewMessageInListMessageChatItem({
+        ...message,
+        isMessageRevoke: false,
+        isPinned: false,
+      })
+    );
+  };
 
   const handleRemoveMember = (phoneDelete) => {
     socket.emit("delete member to group chat", {

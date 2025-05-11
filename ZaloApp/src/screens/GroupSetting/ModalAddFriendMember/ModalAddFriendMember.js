@@ -16,6 +16,7 @@ import {
   addMemberToGroup,
   addMemberWating,
   initChatItem,
+  addNewMessageInListMessageChatItem,
 } from "../../../redux/slice/ChatReducer";
 
 export default function ModalAddFriendMember({
@@ -45,6 +46,7 @@ export default function ModalAddFriendMember({
         userID: user.userID,
         token: token,
       });
+
       if (
         chat.type == "public" ||
         (chat.type == "private" && chat.phoneLeader == user.phone)

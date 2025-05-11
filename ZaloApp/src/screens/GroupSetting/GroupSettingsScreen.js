@@ -26,6 +26,9 @@ import {
   initChatItem,
   removeConversation,
   removeMemberInGroup,
+  updateAvatarGroup,
+  updateBackground,
+  updateNameGroup,
 } from "../../redux/slice/ChatReducer";
 
 function MenuItem({ title, color = "#000", otherItem = "", onPress }) {
@@ -81,6 +84,23 @@ export default function GroupSettingsScreen() {
   }, []);
 
   useEffect(() => {
+    const handleListenUpdateBackground = ({ chat }) => {
+      dispatch(
+        updateBackground({ chatID: chat.chatID, background: chat.background })
+      );
+    };
+
+    socket.on("background chat has been updated", handleListenUpdateBackground);
+
+    return () => {
+      socket.off(
+        "background chat has been updated",
+        handleListenUpdateBackground
+      );
+    };
+  }, []);
+
+  useEffect(() => {
     if (userParsed && item) {
       const isLeader = item.phoneLeader === userParsed.phone;
       setHideTransferOptions(!isLeader);
@@ -96,7 +116,9 @@ export default function GroupSettingsScreen() {
       phoneSender: userParsed.phone,
     });
     setNameChatChanged(renameGroupName);
-    dispatch(initChatItem({ ...item, nameChat: renameGroupName }));
+    dispatch(
+      updateNameGroup({ chatId: item.chatID, nameChat: renameGroupName })
+    );
     setRenameModalGroupVisible(false);
   };
 
@@ -131,6 +153,12 @@ export default function GroupSettingsScreen() {
             avatar: response.data.imageUrl,
             phoneSender: userParsed.phone,
           });
+          dispatch(
+            updateAvatarGroup({
+              chatId: item.chatID,
+              avatar: response.data.imageUrl,
+            })
+          );
           setChooseAvatar(response.data.imageUrl);
         }
       } catch (error) {
@@ -262,7 +290,10 @@ export default function GroupSettingsScreen() {
           <TouchableOpacity style={styles.icon}>
             <Text>🔍 Tìm tin nhắn</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.icon}>
+          <TouchableOpacity
+            style={styles.icon}
+            onPress={() => navigation.navigate("AddMember")}
+          >
             <Text>➕ Thêm thành viên</Text>
           </TouchableOpacity>
           <TouchableOpacity

@@ -1,4 +1,4 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, current } from "@reduxjs/toolkit";
 
 export const ChatReducer = createSlice({
   name: "chatSlice",
@@ -102,27 +102,53 @@ export const ChatReducer = createSlice({
         ...state.listMessagePin,
       ];
 
-      state.chatList = state.chatList.map(
-        (chatItem) =>
-          (chatItem.chatID = chatId
-            ? {
-                ...chatItem,
-                listMessage: chatItem.listMessage.map((messItem) =>
-                  messItem.messageID == messId
-                    ? { ...messItem, isPinned: true }
-                    : messItem
-                ),
-              }
-            : chatItem)
+      state.chatList = state.chatList.map((chatItem) =>
+        chatItem.chatID == chatId
+          ? {
+              ...chatItem,
+              listMessage: chatItem.listMessage.map((messItem) =>
+                messItem.messageID == messId
+                  ? { ...messItem, isPinned: true }
+                  : messItem
+              ),
+            }
+          : chatItem
       );
     },
     initListMessagePin: (state, action) => {
       state.listMessagePin = [...action.payload];
     },
     removeMessagePin: (state, action) => {
-      state.listMessagePin = state.listMessagePin.filter(
-        (item) => item.messageID != action.payload.messId
+      if (state.listMessagePin.length > 0) {
+        state.listMessagePin = state.listMessagePin.filter(
+          (item) => item.messageID != action.payload.messId
+        );
+      }
+      if (Object.keys(state.chatItem).length != 0) {
+        const chatItemCopy = { ...state.chatItem };
+        const indexMessageUpdate = chatItemCopy.listMessage.findIndex(
+          (i) => i.messageID == action.payload.messId
+        );
+        if (indexMessageUpdate != -1) {
+          chatItemCopy.listMessage[indexMessageUpdate].isPinned = false;
+        }
+        state.chatItem = { ...chatItemCopy };
+      }
+
+      // update chat list
+      state.chatList = state.chatList.map((chatItem) =>
+        chatItem.chatID == action.payload.chatId
+          ? {
+              ...chatItem,
+              listMessage: chatItem.listMessage.map((messItem) =>
+                messItem.messageID == action.payload.messId
+                  ? { ...messItem, isPinned: false }
+                  : messItem
+              ),
+            }
+          : chatItem
       );
+
       return state;
     },
     increaseNotify: (state, action) => {
@@ -132,7 +158,13 @@ export const ChatReducer = createSlice({
       state.notifyMessage -= 1;
     },
     resetNotifyCountChat: (state, action) => {
-      state.notifyMessage = 0;
+      const { chatId } = action.payload;
+      const conversation = state.chatList.find((i) => i.chatID == chatId);
+      const totalNotify = state.chatList.reduce(
+        (total, current) => total + current.unread,
+        0
+      );
+      state.notifyMessage = totalNotify - conversation.unread;
     },
     addGroupChat: (state, action) => {
       state.groupChats.push(action.payload);
@@ -294,14 +326,19 @@ export const ChatReducer = createSlice({
     },
     addMemberWating: (state, action) => {
       const { chatID, phoneMemberAdd } = action.payload;
-      state.chatList
-        .find((item) => item.chatID == chatID)
-        .memberWaitApproval.push({
+      const chatListCopy = [...state.chatList];
+      const indexChatItemHaveNewMember = state.chatList.findIndex(
+        (item) => item.chatID == chatID
+      );
+      if (indexChatItemHaveNewMember != -1) {
+        chatListCopy[indexChatItemHaveNewMember].memberWaitApproval.push({
           userID: phoneMemberAdd.userID,
           name: phoneMemberAdd.name,
           avatar: phoneMemberAdd.avatar,
           phone: phoneMemberAdd.phone,
         });
+      }
+      state.chatList = [...chatListCopy];
 
       if (Object.keys(state.chatItem).length !== 0) {
         state.chatItem = {
@@ -370,6 +407,50 @@ export const ChatReducer = createSlice({
     sortChatList: (state, action) => {
       state.chatList = [...action.payload];
     },
+    addTransferMessageToOtherChat: (state, action) => {
+      state.chatList = state.chatList.map((item) =>
+        item.chatID == action.payload.chatID
+          ? {
+              ...item,
+              unread: 0,
+              listMessage: [
+                {
+                  ...action.payload,
+                },
+                ...(item.listMessage || []),
+              ],
+              lastMessage: action.payload.content,
+              time: action.payload.time,
+            }
+          : item
+      );
+    },
+    updateNameGroup: (state, action) => {
+      const { chatId, nameChat } = action.payload;
+
+      let chatListCopy = [...state.chatList];
+      const indexChatItem = chatListCopy.findIndex((i) => i.chatID == chatId);
+      if (indexChatItem != -1) {
+        chatListCopy[indexChatItem].nameChat = nameChat;
+        chatListCopy[indexChatItem].name = nameChat;
+      }
+
+      state.chatList = [...chatListCopy];
+      state.chatItem = chatListCopy[indexChatItem];
+    },
+    updateAvatarGroup: (state, action) => {
+      const { chatId, avatar } = action.payload;
+
+      let chatListCopy = [...state.chatList];
+      const indexChatItem = chatListCopy.findIndex((i) => i.chatID == chatId);
+      if (indexChatItem != -1) {
+        chatListCopy[indexChatItem].avatar = avatar;
+        chatListCopy[indexChatItem].image.uri = avatar;
+      }
+
+      state.chatList = [...chatListCopy];
+      state.chatItem = chatListCopy[indexChatItem];
+    },
   },
 });
 
@@ -402,6 +483,9 @@ export const {
   approveMemberToGroup,
   updateBackground,
   sortChatList,
+  addTransferMessageToOtherChat,
+  updateNameGroup,
+  updateAvatarGroup,
 } = ChatReducer.actions;
 
 export default ChatReducer.reducer;

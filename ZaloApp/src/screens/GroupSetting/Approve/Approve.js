@@ -59,6 +59,23 @@ const Approve = ({ navigation, route }) => {
     }
   };
 
+  useEffect(() => {
+    socket.on("There's an incoming message", handleAddNewNotify);
+    return () => {
+      socket.off("There's an incoming message", handleAddNewNotify);
+    };
+  }, []);
+
+  const handleAddNewNotify = (message) => {
+    dispatch(
+      addNewMessageInListMessageChatItem({
+        ...message,
+        isMessageRevoke: false,
+        isPinned: false,
+      })
+    );
+  };
+
   const handleApproveMember = (itemApprove) => {
     socket.emit("approval member to group chat", {
       phoneSender: user.phone,
@@ -67,10 +84,7 @@ const Approve = ({ navigation, route }) => {
       userID: user.userID,
       token: user.accessToken,
     });
-    socket.on("There's an incoming message", (message) => {
-      // update thông báo
-      dispatch(addNewMessageInListMessageChatItem({ ...message }));
-    });
+
     dispatch(
       approveMemberToGroup({
         chatID: item.chatID,
