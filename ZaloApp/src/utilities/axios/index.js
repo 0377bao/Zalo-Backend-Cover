@@ -30,10 +30,11 @@ const getListChatUserByPhone = async (phone) => {
   return -1;
 };
 
+export const BASE_URL = "http://192.168.1.17:3000";
 // Tạo instance Axios với cấu hình mặc định
 const axiosConfig = (accessToken = "") => {
   return axios.create({
-    baseURL: "http://192.168.1.17:3000",
+    baseURL: BASE_URL,
     timeout: 10000,
     headers: {
       token: `Bearer ${accessToken}`,
@@ -41,6 +42,5 @@ const axiosConfig = (accessToken = "") => {
   });
 };
 
-export const BASE_URL = "http://192.168.1.17:3000";
 export { getInfoUser, getListChatUserByPhone };
 export default axiosConfig;

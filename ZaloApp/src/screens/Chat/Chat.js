@@ -74,6 +74,7 @@ import {
   addTransferMessageToOtherChat,
   updateAvatarGroup,
   updateNameGroup,
+  updateMemberWhenReceiveNotify,
 } from "../../redux/slice/ChatReducer";
 import { PinMessageModal, ModalReplyMessage } from "../../components";
 import { Ionicons } from "@expo/vector-icons";
@@ -183,6 +184,42 @@ const ChatScreen = ({ route, navigation }) => {
   // init socket
   const socket = useSocket();
 
+  const handleUpdateMemberWhenNotify = (notify) => {
+    const messageOne = "đã thêm";
+    const messageTwo = "đã xóa";
+    const messageThree = "đã phê duyệt";
+
+    if (
+      notify.includes(messageOne) ||
+      notify.includes(messageTwo) ||
+      notify.includes(messageThree)
+    ) {
+      (async () => {
+        try {
+          const res = await axiosConfig().get(
+            `/chat-service/api/chat/get-group-chat/${user.phone}`
+          );
+          if (res.data.status == "OK") {
+            const chatFind = res.data.listChat.find(
+              (i) => i.chatID == item.chatID
+            );
+
+            if (chatFind != null) {
+              dispatch(
+                updateMemberWhenReceiveNotify({
+                  chatId: chatFind.chatID,
+                  members: chatFind.member,
+                })
+              );
+            }
+          }
+        } catch (err) {
+          console.log(err);
+        }
+      })();
+    }
+  };
+
   const handleUpdateNewMessage = async (message) => {
     console.log(`📩 Nhận message từ socket bên trong trang chat:`, message);
 
@@ -209,18 +246,9 @@ const ChatScreen = ({ route, navigation }) => {
         })
       );
 
-      // if (message.type == "notify") {
-      //   const resultData = await getListChatUserByPhone(user.phone);
-      //   const findChatItem = resultData.find((i) => i.chatID == item.chatID);
-
-      //   dispatch(
-      //     initChatItem({
-      //       ...findChatItem,
-      //       currentUserId: user.userID,
-      //       currentUserPhone: user.phone,
-      //     })
-      //   );
-      // }
+      if (message.type == "notify") {
+        handleUpdateMemberWhenNotify(message.content);
+      }
     } else {
       console.log("----Vào up messgae-----");
       if (user.phone != message.phoneSender.phone) {
@@ -810,6 +838,38 @@ const ChatScreen = ({ route, navigation }) => {
       console.error("Failed to start recording", err);
     }
   };
+
+  const handleSendRecording = (url) => {
+    const formData = new FormData();
+    formData.append("file", {
+      uri: url,
+      name: Platform.OS == "ios" ? "audio.m4a" : "audio.3gp",
+      type: Platform.OS == "ios" ? "file/m4a" : "file/3gp",
+    });
+
+    (async () => {
+      try {
+        const res = await axios.post(
+          `${BASE_URL}/storage-service/api/file/post-file`,
+          formData,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+        if (res.data.status == "OK") {
+          sendMessageViaSocket({
+            type: "audio",
+            text: res.data.fileUrl,
+          });
+        }
+      } catch (err) {
+        console.log(err);
+      }
+    })();
+  };
+
   const stopRecording = async () => {
     try {
       if (recording) {
@@ -848,11 +908,8 @@ const ChatScreen = ({ route, navigation }) => {
             ...prev,
             { messageId: uri, soundItem: newSound },
           ]);
-          sendMessageViaSocket({
-            type: "audio",
-            uri,
-            duration: formattedDuration,
-          });
+
+          handleSendRecording(uri);
         }
       }
     } catch (err) {
@@ -874,25 +931,47 @@ const ChatScreen = ({ route, navigation }) => {
         shouldDuckAndroid: true,
         playThroughEarpieceAndroid: false,
       });
-      console.log("message id: ", messageId);
-      //console.log(listRecording)
-      const soundChoosed = listRecording.find(
-        (item) => item.messageId === messageId
-      );
-      console.log("Sound Choosed:", soundChoosed);
+      // console.log("message id: ", messageId);
+      // //console.log(listRecording)
+      // const soundChoosed = listRecording.find(
+      //   (item) => item.messageId === messageId
+      // );
+      // console.log("Sound Choosed:", soundChoosed);
 
-      if (soundChoosed) {
-        await soundChoosed.soundItem.setVolumeAsync(1.0);
-        await soundChoosed.soundItem.replayAsync();
+      // if (soundChoosed) {
+      //   await soundChoosed.soundItem.setVolumeAsync(1.0);
+      //   await soundChoosed.soundItem.replayAsync();
+      //   setIsPlaying(true);
+      //   setPlayingMessageId(messageId);
+
+      //   soundChoosed.soundItem.setOnPlaybackStatusUpdate((status) => {
+      //     //console.log("Playback status update:", status);
+      //     if (status.didJustFinish) {
+      //       setIsPlaying(false);
+      //       //setAudioRef(null);
+      //       setPlayingMessageId(null);
+      //     }
+      //   });
+      // }
+      if (isPlaying == true) {
+        Alert.alert(
+          "Thông báo",
+          "Hiện tại có audio khác đang mở. Vui lòng thử lại sau khi audio đang phát kết thúc!"
+        );
+      } else {
         setIsPlaying(true);
         setPlayingMessageId(messageId);
+        const soundCurrent = new Audio.Sound();
+        await soundCurrent.loadAsync({ uri: uri }, { shouldPlay: true });
 
-        soundChoosed.soundItem.setOnPlaybackStatusUpdate((status) => {
-          //console.log("Playback status update:", status);
+        // theo dõi trạng thái
+        soundCurrent.setOnPlaybackStatusUpdate((status) => {
           if (status.didJustFinish) {
             setIsPlaying(false);
-            //setAudioRef(null);
-            setPlayingMessageId(null);
+            setPlayingMessageId("");
+            (async () => {
+              await soundCurrent.unloadAsync();
+            })();
           }
         });
       }
@@ -2658,11 +2737,15 @@ const ChatScreen = ({ route, navigation }) => {
                     ) : (
                       <View style={{ flexDirection: "row", gap: 5 }}>
                         <TouchableOpacity
-                          onPress={() => playAudio(item.uri, item.id)}
+                          onPress={() =>
+                            playAudio(item.content, item.messageID)
+                          }
                         >
                           <AntDesign
                             name={
-                              playingMessageId === item.id ? "pause" : "play"
+                              playingMessageId == item.messageID
+                                ? "pause"
+                                : "play"
                             }
                             size={30}
                             color="#007AFF"
@@ -2675,8 +2758,11 @@ const ChatScreen = ({ route, navigation }) => {
                             flexDirection: "column",
                           }}
                         >
-                          <View style={{ width: 160, height: 34 }} />
-                          <Text>{item.duration}</Text>
+                          <View style={{ width: 160, height: 34 }}>
+                            <Text>
+                              {item.content.split("//")[1].split("/")[1]}
+                            </Text>
+                          </View>
                         </View>
                         <TouchableOpacity
                           style={{
@@ -2724,10 +2810,14 @@ const ChatScreen = ({ route, navigation }) => {
                   ) : (
                     <View style={{ flexDirection: "row", gap: 5 }}>
                       <TouchableOpacity
-                        onPress={() => playAudio(item.uri, item.id)}
+                        onPress={() => playAudio(item.content, item.messageID)}
                       >
                         <AntDesign
-                          name={playingMessageId === item.id ? "pause" : "play"}
+                          name={
+                            playingMessageId == item.messageID
+                              ? "pause"
+                              : "play"
+                          }
                           size={30}
                           color="#007AFF"
                         />
@@ -2739,8 +2829,16 @@ const ChatScreen = ({ route, navigation }) => {
                           flexDirection: "column",
                         }}
                       >
-                        <View style={{ width: 160, height: 34 }} />
-                        <Text>{item.duration}</Text>
+                        <View
+                          style={{
+                            width: 160,
+                            height: 34,
+                          }}
+                        >
+                          <Text>
+                            {item.content.split("//")[1].split("/")[1]}
+                          </Text>
+                        </View>
                       </View>
                       <TouchableOpacity
                         style={{
