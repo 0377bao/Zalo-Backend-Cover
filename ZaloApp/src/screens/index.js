@@ -44,6 +44,7 @@ import ListMember from "./GroupSetting/ListMember/ListMember";
 import TransferAdminScreen from "./GroupSetting/TransferAdmin/TransferAdminScreen";
 import Approve from "./GroupSetting/Approve/Approve";
 import AddMember from "./GroupSetting/AddMember/AddMember";
+import SingleSettingScreen from "./SingleSetting/SingleSettingScreen";
 export {
   Contact,
   RequestFriendContact,
@@ -86,4 +87,5 @@ export {
   TransferAdminScreen,
   Approve,
   AddMember,
+  SingleSettingScreen,
 };

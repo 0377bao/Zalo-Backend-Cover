@@ -46,6 +46,7 @@ import {
   TransferAdminScreen,
   Approve,
   AddMember,
+  SingleSettingScreen,
 } from "../screens";
 
 // Tab
@@ -150,6 +151,13 @@ const Home = () => {
         />
         <Stack.Screen name="Approve" component={Approve} />
         <Stack.Screen name="AddMember" component={AddMember} />
+        <Stack.Screen
+          name="SingleSettingScreen"
+          component={SingleSettingScreen}
+          // options={{
+          //   animation: "slide_from_bottom",
+          // }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

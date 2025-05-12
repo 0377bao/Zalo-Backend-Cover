@@ -2959,7 +2959,12 @@ const ChatScreen = ({ route, navigation }) => {
                           },
                         })
                       : // Setting chat đơn
-                        navigation.navigate("", { item: item });
+                        navigation.navigate("SingleSettingScreen", {
+                          item: {
+                            ...item,
+                            avatar: item?.avatar || item?.image?.uri || null, 
+                          },
+                        })
                   }
                 }}
               >
