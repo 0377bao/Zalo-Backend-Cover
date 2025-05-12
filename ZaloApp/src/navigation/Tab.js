@@ -28,6 +28,7 @@ import {
   sortChatList,
   updateAvatarGroup,
   updateBackground,
+  updateMemberWhenReceiveNotify,
   updateNameGroup,
   updateUnreadMessage,
 } from "../redux/slice/ChatReducer";
@@ -62,6 +63,42 @@ const Tab = ({ navigation }) => {
     await getListChatUser(user.phone, dispatch);
   };
 
+  const handleUpdateMemberWhenNotify = (notify) => {
+    const messageOne = "đã thêm";
+    const messageTwo = "đã xóa";
+    const messageThree = "đã phê duyệt";
+
+    if (
+      notify.content.includes(messageOne) ||
+      notify.content.includes(messageTwo) ||
+      notify.content.includes(messageThree)
+    ) {
+      (async () => {
+        try {
+          const res = await axiosConfig().get(
+            `/chat-service/api/chat/get-group-chat/${user.phone}`
+          );
+          if (res.data.status == "OK") {
+            const chatFind = res.data.listChat.find(
+              (i) => i.chatID == notify.chatID
+            );
+
+            if (chatFind != null) {
+              dispatch(
+                updateMemberWhenReceiveNotify({
+                  chatId: chatFind.chatID,
+                  members: chatFind.member,
+                })
+              );
+            }
+          }
+        } catch (err) {
+          console.log(err);
+        }
+      })();
+    }
+  };
+
   const handleHaveNewMessage = (message) => {
     // console.log("----Nghe socket ngoài--------");
     // console.log(message);
@@ -75,6 +112,7 @@ const Tab = ({ navigation }) => {
     }
 
     if (message.phoneSender.phone != user.phone) {
+      handleUpdateMemberWhenNotify(message);
       dispatch(
         updateUnreadMessage({
           ...message,

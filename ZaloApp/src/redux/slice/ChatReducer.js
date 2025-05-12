@@ -268,7 +268,7 @@ export const ChatReducer = createSlice({
       return state;
     },
     resetChatItem: (state, action) => {
-      state.chatItem = null;
+      state.chatItem = {};
     },
     addNewMessageInListMessageChatItem: (state, action) => {
       state.chatList = state.chatList.map((item) =>
@@ -451,6 +451,39 @@ export const ChatReducer = createSlice({
       state.chatList = [...chatListCopy];
       state.chatItem = chatListCopy[indexChatItem];
     },
+    switchLeaderGroup: (state, action) => {
+      const { phoneLeader } = action.payload;
+      state.chatItem = {
+        ...state.chatItem,
+        phoneLeader: phoneLeader,
+      };
+
+      const indexChatItem = state.chatList.findIndex(
+        (i) => i.chatID == state.chatItem.chatID
+      );
+      let chatListCopy = [...state.chatList];
+      if (indexChatItem != -1) {
+        chatListCopy[indexChatItem].phoneLeader = phoneLeader;
+      }
+      state.chatList = [...chatListCopy];
+    },
+    updateMemberWhenReceiveNotify: (state, action) => {
+      const { chatId, members } = action.payload;
+      if (Object.keys(state.chatItem).length != 0) {
+        let chatItemCopy = { ...state.chatItem };
+        chatItemCopy = {
+          ...chatItemCopy,
+          member: members,
+        };
+        state.chatItem = { ...chatItemCopy };
+      }
+      let chatListCopy = [...state.chatList];
+      const indexChatItem = chatListCopy.findIndex((i) => i.chatID == chatId);
+      if (indexChatItem != -1) {
+        chatListCopy[indexChatItem].member = [...members];
+      }
+      state.chatList = [...chatListCopy];
+    },
   },
 });
 
@@ -486,6 +519,8 @@ export const {
   addTransferMessageToOtherChat,
   updateNameGroup,
   updateAvatarGroup,
+  switchLeaderGroup,
+  updateMemberWhenReceiveNotify,
 } = ChatReducer.actions;
 
 export default ChatReducer.reducer;

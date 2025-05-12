@@ -17,7 +17,10 @@ import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import { BASE_URL } from "../../../utilities/axios";
 import { getListChatUser } from "../../../configs";
-import { addNewMessageInListMessageChatItem } from "../../../redux/slice/ChatReducer";
+import {
+  addNewMessageInListMessageChatItem,
+  switchLeaderGroup,
+} from "../../../redux/slice/ChatReducer";
 
 const TransferAdminScreen = ({ route, navigation }) => {
   const { item } = route.params;
@@ -84,6 +87,7 @@ const TransferAdminScreen = ({ route, navigation }) => {
                 isPinned: false,
               })
             );
+            dispatch(switchLeaderGroup({ phoneLeader: newAdminPhone }));
             socket.off("There's an incoming message", messageHandler);
             await getListChatUser(userParsed.phone, dispatch);
             navigation.replace("GroupSettingsScreen", {

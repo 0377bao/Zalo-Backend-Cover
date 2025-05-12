@@ -248,9 +248,9 @@ const ChatListItem = ({ navigation, data }) => {
               width: "100%",
             }}
           >
-            {isRevoked === false
+            {isRevoked === false && item.listMessage.length > 0
               ? item.lastMessage
-              : "Tin nhắn đã được thu hồi"}
+              : ""}
           </Text>
         </View>
 
@@ -291,7 +291,11 @@ const ChatListItem = ({ navigation, data }) => {
                   textAlign: "center",
                 }}
               >
-                {isSpecialItem ? "Vừa xong" : formatUTC7(item.time)}
+                {isSpecialItem
+                  ? "Vừa xong"
+                  : item.time == "Vừa xong"
+                  ? "Vừa xong"
+                  : formatUTC7(item.time)}
               </Text>
             </View>
           </View>
