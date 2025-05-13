@@ -29,6 +29,7 @@ import {
   updateAvatarGroup,
   updateBackground,
   updateNameGroup,
+  updateNameSingleChat,
 } from "../../redux/slice/ChatReducer";
 
 function MenuItem({ title, color = "#000", otherItem = "", onPress }) {
@@ -59,13 +60,14 @@ export default function SingleSettingsScreen() {
   //const { item } = route.params;
   const item = useSelector((state) => state.chatSlice.chatItem);
   const user = useSelector((state) => state.userSlice.value);
+  // console.log("item", item);
 
   const [chooseAvatar, setChooseAvatar] = useState(false);
   const [userParsed, setUserParsed] = useState(null);
   const [hideTransferOptions, setHideTransferOptions] = useState(false);
   const [renameModalGroupVisible, setRenameModalGroupVisible] = useState(false);
   const [renameGroupName, setRenameGroupName] = useState("");
-  const [nameChatChanged, setNameChatChanged] = useState(item.name);
+  const [nameChatChanged, setNameChatChanged] = useState(item.nameChat);
   const [background, setBackground] = useState("");
 
   useEffect(() => {
@@ -100,72 +102,69 @@ export default function SingleSettingsScreen() {
     };
   }, []);
 
-  useEffect(() => {
-    if (userParsed && item) {
-      const isLeader = item.phoneLeader === userParsed.phone;
-      setHideTransferOptions(!isLeader);
-    }
-  }, [userParsed, item]);
+  // useEffect(() => {
+  //   if (userParsed && item) {
+  //     const isLeader = item.phoneLeader === userParsed.phone;
+  //     setHideTransferOptions(!isLeader);
+  //   }
+  // }, [userParsed, item]);
 
   const handleRenameGroup = () => {
-    socket.emit("update name group", {
-      userID: userParsed.userID,
-      token: userParsed?.accessToken,
-      chatID: item.chatID,
-      name: renameGroupName,
-      phoneSender: userParsed.phone,
-    });
-    setNameChatChanged(renameGroupName);
-    dispatch(
-      updateNameGroup({ chatId: item.chatID, nameChat: renameGroupName })
-    );
-    setRenameModalGroupVisible(false);
+      if (item.type === 'group') {
+            dispatch(updateNameGroup({ chatId: item.chatID, nameChat: renameGroupName }));
+        } else {
+            dispatch(updateNameSingleChat({ chatId: item.chatID, nameChat: renameGroupName }));
+        }
+        AsyncStorage.setItem(item.chatID, renameGroupName);
+        setRenameModalGroupVisible(false);
+        setNameChatChanged(renameGroupName);
+        
   };
 
-  const handleChooseAvatarGroup = async () => {
-    const image = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      quality: 1,
-      allowsEditing: true,
-      selectionLimit: 21,
-    });
-    if (!image.canceled) {
-      const file = {
-        uri: image.assets[0].uri,
-        name: image.assets[0].fileName || "photo.jpg",
-        type: image.assets[0].mimeType || "image/jpeg",
-      };
-      const formData = new FormData();
-      formData.append("image", file);
-      try {
-        const response = await axios.post(
-          `${BASE_URL}/storage-service/api/image/post-image`,
-          formData,
-          {
-            headers: { "Content-Type": "multipart/form-data" },
-          }
-        );
-        if (response.data.status === "OK") {
-          socket.emit("update avatar group", {
-            userID: userParsed.userID,
-            token: userParsed?.accessToken,
-            chatID: item.chatID,
-            avatar: response.data.imageUrl,
-            phoneSender: userParsed.phone,
-          });
-          dispatch(
-            updateAvatarGroup({
-              chatId: item.chatID,
-              avatar: response.data.imageUrl,
-            })
-          );
-          setChooseAvatar(response.data.imageUrl);
-        }
-      } catch (error) {
-        console.error("Error uploading image:", error);
-      }
-    }
-  };
+  // const handleChooseAvatarGroup = async () => {
+  //   const image = await ImagePicker.launchImageLibraryAsync({
+  //     mediaTypes: ["images"],
+  //     quality: 1,
+  //     allowsEditing: true,
+  //     selectionLimit: 21,
+  //   });
+  //   if (!image.canceled) {
+  //     const file = {
+  //       uri: image.assets[0].uri,
+  //       name: image.assets[0].fileName || "photo.jpg",
+  //       type: image.assets[0].mimeType || "image/jpeg",
+  //     };
+  //     const formData = new FormData();
+  //     formData.append("image", file);
+  //     try {
+  //       const response = await axios.post(
+  //         `${BASE_URL}/storage-service/api/image/post-image`,
+  //         formData,
+  //         {
+  //           headers: { "Content-Type": "multipart/form-data" },
+  //         }
+  //       );
+  //       if (response.data.status === "OK") {
+  //         socket.emit("update avatar group", {
+  //           userID: userParsed.userID,
+  //           token: userParsed?.accessToken,
+  //           chatID: item.chatID,
+  //           avatar: response.data.imageUrl,
+  //           phoneSender: userParsed.phone,
+  //         });
+  //         dispatch(
+  //           updateAvatarGroup({
+  //             chatId: item.chatID,
+  //             avatar: response.data.imageUrl,
+  //           })
+  //         );
+  //         setChooseAvatar(response.data.imageUrl);
+  //       }
+  //     } catch (error) {
+  //       console.error("Error uploading image:", error);
+  //     }
+  //   }
+  // };
 
   const handleChooseBackgroundGroup = async () => {
     const image = await ImagePicker.launchImageLibraryAsync({
@@ -207,27 +206,27 @@ export default function SingleSettingsScreen() {
     }
   };
 
-  const handleLeaveTheChat = () => {
-    if (user.phone == item.phoneLeader) {
-      Alert.alert(
-        "Thông báo",
-        "Vui lòng chọn nhóm trưởng khác trước khi bạn rời nhóm"
-      );
-      return;
-    } else {
-      socket.emit("leave the chat", {
-        phoneSender: user.phone,
-        chatID: item.chatID,
-        userID: user.userID,
-        token: userParsed?.accessToken,
-      });
-      dispatch(removeConversation({ chatID: item.chatID }));
-      // dispatch(
-      //   removeMemberInGroup({ chatID: item.chatID, phoneRemove: user.phone })
-      // );
-      navigation.navigate("Tab");
-    }
-  };
+  // const handleLeaveTheChat = () => {
+  //   if (user.phone == item.phoneLeader) {
+  //     Alert.alert(
+  //       "Thông báo",
+  //       "Vui lòng chọn nhóm trưởng khác trước khi bạn rời nhóm"
+  //     );
+  //     return;
+  //   } else {
+  //     socket.emit("leave the chat", {
+  //       phoneSender: user.phone,
+  //       chatID: item.chatID,
+  //       userID: user.userID,
+  //       token: userParsed?.accessToken,
+  //     });
+  //     dispatch(removeConversation({ chatID: item.chatID }));
+  //     // dispatch(
+  //     //   removeMemberInGroup({ chatID: item.chatID, phoneRemove: user.phone })
+  //     // );
+  //     navigation.navigate("Tab");
+  //   }
+  // };
 
   const handleDeleteGroup = () => {
     socket.emit("delete chat", {
@@ -266,22 +265,21 @@ export default function SingleSettingsScreen() {
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <TouchableOpacity style={styles.profileSection}>
-          <TouchableOpacity onPress={handleChooseAvatarGroup}>
+          <View>
             <View style={styles.avatar}>
               <Image
                 style={{ width: 72, height: 72, borderRadius: 36 }}
                 source={{
                   uri:
-                    chooseAvatar ||
-                    item?.avatar ||
+                    item.avatar ||
                     "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain",
                 }}
               />
             </View>
-          </TouchableOpacity>
+          </View>
           <TouchableOpacity onPress={() => setRenameModalGroupVisible(true)}>
             <Text style={styles.groupName}>
-              {nameChatChanged || "Đặt tên nhóm"} ✎
+              {nameChatChanged || "Đặt tên gợi nhớ"} ✎
             </Text>
           </TouchableOpacity>
         </TouchableOpacity>
@@ -296,9 +294,6 @@ export default function SingleSettingsScreen() {
           >
             <Text>🎨 Đổi hình nền</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.icon}>
-            <Text>🔕 Tắt thông báo</Text>
-          </TouchableOpacity>
         </View>
 
         <View style={styles.menu}>
@@ -308,73 +303,17 @@ export default function SingleSettingsScreen() {
           {/* <MenuItem title="Tin nhắn đã ghim" /> */}
           {/* <MenuItem title="Bình chọn" /> */}
           {/* <MenuItem title="Cài đặt nhóm" /> */}
-          {/* <MenuItem
-            title="Xem thành viên"
-            otherItem={item.member.length}
-            onPress={() =>
-              navigation.navigate("ListMember", {
-                item,
-              })
-            }
-          /> */}
-          {!hideTransferOptions && (
-            <TouchableOpacity
-              style={styles.menuItem}
-              onPress={() =>
-                navigation.navigate("Approve", {
-                  user: userParsed,
-                })
-              }
-            >
-              <Text style={styles.menuText}>Phê duyệt thành viên mới</Text>
-            </TouchableOpacity>
-          )}
         </View>
 
         <View style={styles.divider} />
 
         <View style={styles.menu}>
-          {!hideTransferOptions && (
-            <TouchableOpacity
-              style={styles.menuItem}
-              onPress={() => {
-                Alert.alert(
-                  "Chuyển quyền trưởng nhóm",
-                  "Người được chọn sẽ trở thành trưởng nhóm và có mọi quyền quản lý nhóm. Bạn sẽ mất quyền quản lý nhưng vẫn là một thành viên của nhóm. Hành động này không thể phục hồi.",
-                  [
-                    { text: "Hủy", style: styles.cancelButtonText },
-                    {
-                      text: "Tiếp tục",
-                      onPress: () =>
-                        navigation.navigate("TransferAdminScreen", { item }),
-                      style: styles.continueButtonText,
-                    },
-                  ],
-                  { cancelable: false }
-                );
-              }}
-            >
-              <Text style={[styles.menuText, { color: "#000" }]}>
-                Chuyển quyền trưởng nhóm
-              </Text>
-            </TouchableOpacity>
-          )}
           <TouchableOpacity
             style={styles.menuItem}
-            onPress={() => handleLeaveTheChat()}
+            // onPress={() => handleLeaveTheChat()}
           >
-            <Text style={[styles.menuText, { color: "red" }]}>Xóa đoạn chat</Text>
+            <Text style={[styles.menuText, { color: "red" }]}>Rời nhóm</Text>
           </TouchableOpacity>
-          {!hideTransferOptions && (
-            <TouchableOpacity
-              style={styles.menuItem}
-              onPress={() => handleDeleteGroup()}
-            >
-              <Text style={[styles.menuText, { color: "red" }]}>
-                Giải tán nhóm
-              </Text>
-            </TouchableOpacity>
-          )}
         </View>
 
         <Modal

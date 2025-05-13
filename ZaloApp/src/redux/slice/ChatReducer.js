@@ -484,6 +484,17 @@ export const ChatReducer = createSlice({
       }
       state.chatList = [...chatListCopy];
     },
+    updateNameSingleChat: (state, action) => {
+      const { chatId, nameChat } = action.payload;
+      const chatIndex = state.chatList.findIndex(chat => chat.chatID === chatId);
+      if (chatIndex !== -1) {
+        state.chatList[chatIndex].nameChat = nameChat;
+      }
+
+      if (state.chatItem?.chatID === chatId) {
+        state.chatItem.nameChat = nameChat;
+      }
+    },
   },
 });
 
@@ -521,6 +532,7 @@ export const {
   updateAvatarGroup,
   switchLeaderGroup,
   updateMemberWhenReceiveNotify,
+  updateNameSingleChat,
 } = ChatReducer.actions;
 
 export default ChatReducer.reducer;

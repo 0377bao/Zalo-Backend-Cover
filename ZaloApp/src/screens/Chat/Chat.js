@@ -88,11 +88,12 @@ const ChatScreen = ({ route, navigation }) => {
   const member = null;
   const item = useSelector((state) => state.chatSlice.chatItem);
   const chatList = useSelector((state) => state.chatSlice.chatList);
+  
   const flatListRef = useRef(null);
   const [newMessage, setNewMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [messages, setMessages] = useState(
-    [...item.listMessage].reverse() || []
+  [...(item?.listMessage || [])].reverse()
   );
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   //const [backgroundChat, setBackgroundChat] = useState(item.background);
@@ -2980,7 +2981,10 @@ const ChatScreen = ({ route, navigation }) => {
                             index: 0,
                             routes: [{ name: "Tab" }],
                           })
-                        : navigation.goBack();
+                        : navigation.reset({
+                            index: 0,
+                            routes: [{ name: "Tab" }],
+                          })
                     }
                   }}
                 />
@@ -3000,7 +3004,7 @@ const ChatScreen = ({ route, navigation }) => {
                   >
                     {item?.typeChat === "group"
                       ? item?.nameChat || "Nhóm Zalo"
-                      : item?.name || "Người dùng Zalo"}
+                      : item?.nameChat || "Người dùng Zalo"}
                   </Text>
                 </TouchableOpacity>
                 {/* Status when add user */}
