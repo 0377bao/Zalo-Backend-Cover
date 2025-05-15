@@ -95,9 +95,14 @@ const UpdateAccount = ({ navigation, route }) => {
       );
       try {
         setLoading(true);
-        const account = await axiosConfig().post(
+        const account = await axios.post(
           "/user-service/api/account/sign-up",
-          formData
+          formData,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          }
         );
 
         if (account.data.status === "OK") {
