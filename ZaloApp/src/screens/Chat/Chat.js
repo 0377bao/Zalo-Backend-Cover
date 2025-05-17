@@ -1617,10 +1617,11 @@ const ChatScreen = ({ route, navigation }) => {
 
         // ✅ Cập nhật redux
         dispatch(updateMessageReactions({
-          chatID: msg.chatID,
-          messageID: msg.messageID,
-          reactions,
-        }));
+            chatID: msg.chatID,
+            messageID: msg.messageID,
+            reactions,
+            currentUserID: user.userID,
+          }));
 
         return {
           ...msg,
@@ -1631,9 +1632,44 @@ const ChatScreen = ({ route, navigation }) => {
       }
       return msg;
     });
+    console.log("Đã gửi emoji");
 
     setMessages(updatedMessages);
   };
+  // Lắng nghe sự kiện react emoji từ server
+  useEffect(() => {
+    if (!socket) return;
+
+    socket.on("Has message been reacted", ({ message }) => {
+      setMessages((prevMessages) =>
+        prevMessages.map((msg) => {
+          if (msg.messageID === message.messageID) {
+            const hasNewReaction = message.phoneMemberReact?.length > 0;
+            const updatedMsg = {
+              ...msg,
+              reaction: hasNewReaction
+                ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
+                : null,
+              reactions: message.phoneMemberReact ?? [],
+              hasReacted: hasNewReaction,
+            };
+
+            // Cập nhật modal nếu đang mở đúng tin nhắn đó
+            if (
+              reactorsModalVisible &&
+              selectedMessageForReaction?.messageID === message.messageID
+            ) {
+              setSelectedMessageForReaction(updatedMsg);
+              setMessageReactors(updatedMsg.reactions);
+            }
+
+            return updatedMsg;
+          }
+          return msg;
+        })
+      );
+    });
+  }, [socket, localReactions]);
 
   // Lưu trữ vào AsyncStorage
   useEffect(() => {
@@ -1706,10 +1742,11 @@ const ChatScreen = ({ route, navigation }) => {
 
         // ✅ Cập nhật redux
         dispatch(updateMessageReactions({
-          chatID: msg.chatID,
-          messageID: msg.messageID,
-          reactions: updatedReactions,
-        }));
+            chatID: msg.chatID,
+            messageID: msg.messageID,
+            reactions,
+            currentUserID: user.userID,
+          }));
 
         return {
           ...msg,
@@ -1723,48 +1760,63 @@ const ChatScreen = ({ route, navigation }) => {
       }
       return msg;
     });
+    console.log("Đã thu hồi emoji");
 
     setMessages(updatedMessages);
   };
 
-  // Lắng nghe socket "Has message been reacted" và "un reacted"
+
+
+
+  // Lắng nghe sự kiện unreact từ server
   useEffect(() => {
-    if (!socket) return;
+  if (!socket) return;
 
-    const handleReacted = ({ message }) => {
-      const reactions = message.phoneMemberReact ?? [];
+  const handleUnreact = ({ message }) => {
+    setMessages((prevMessages) =>
+      prevMessages.map((msg) => {
+        if (msg.messageID === message.messageID) {
+          const newReactions = message.phoneMemberReact ?? [];
 
-      dispatch(updateMessageReactions({
-        chatID: message.chatID,
-        messageID: message.messageID,
-        reactions,
-      }));
+          const updatedMsg = {
+            ...msg,
+            reactions: newReactions,
+            hasReacted: newReactions.some((r) => r.userID === user.userID),
+            reaction:
+              newReactions.length > 0
+                ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
+                : null,
+          };
 
-      setMessages((prev) =>
-        prev.map((msg) =>
-          msg.messageID === message.messageID
-            ? {
-                ...msg,
-                reactions,
-                hasReacted: reactions.some((r) => r.userID === user.userID),
-                reaction:
-                  reactions.length > 0
-                    ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
-                    : null,
-              }
-            : msg
-        )
-      );
-    };
+          // Nếu modal đang mở, cập nhật ngay
+          if (
+            reactorsModalVisible &&
+            selectedMessageForReaction?.messageID === message.messageID
+          ) {
+            setSelectedMessageForReaction((prev) => ({
+              ...prev,
+              reactions: newReactions,
+            }));
+            setMessageReactors(newReactions);
 
-    socket.on("Has message been reacted", handleReacted);
-    socket.on("Has message been un reacted", handleReacted);
+            if (newReactions.length === 0) {
+              setReactorsModalVisible(false);
+            }
+          }
 
-    return () => {
-      socket.off("Has message been reacted", handleReacted);
-      socket.off("Has message been un reacted", handleReacted);
-    };
-  }, [socket]);
+          return updatedMsg;
+        }
+        return msg;
+      })
+    );
+  };
+
+  socket.on("Has message been un reacted", handleUnreact);
+
+  return () => {
+    socket.off("Has message been un reacted", handleUnreact);
+  };
+}, [socket, reactorsModalVisible, selectedMessageForReaction]);
 
 
   // Revoke message
@@ -2915,7 +2967,7 @@ const ChatScreen = ({ route, navigation }) => {
                   >
                     {item?.typeChat === "group"
                       ? item?.nameChat || "Nhóm Zalo"
-                      : item?.name || "Người dùng Zalo"}
+                      : item?.nameChat || "Người dùng Zalo"}
                   </Text>
                 </TouchableOpacity>
                 {/* Status when add user */}

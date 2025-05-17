@@ -27,6 +27,7 @@ import {
   initChatItem,
   markChatAsRead,
   resetNotifyCountChat,
+  initChatList,
 } from "../../redux/slice/ChatReducer";
 
 const ChatListItem = ({ navigation, data }) => {
@@ -50,9 +51,54 @@ const ChatListItem = ({ navigation, data }) => {
   };
 
   const dispatch = useDispatch();
+  const chatList = useSelector((state) => state.chatSlice?.chatList || []);
+  const chatItem = useSelector((state) => state.chatSlice?.chatItem || {});
   //const chatList = useSelector((state) => state.chatSlice.chatList);
   //console.log("trang chat list item", chatList);
   // console.log("📦 Chat item image:", chatList[4]?.image);
+
+  
+   useEffect(() => {
+  const mergeReactionsFromStorage = async () => {
+    try {
+      const raw = await AsyncStorage.getItem("messageReactionsStatus");
+      const storedReactions = raw ? JSON.parse(raw) : [];
+
+      const mergedList = Array.isArray(chatList)
+        ? chatList.map((chat) => {
+            const updatedMessages = chat.listMessage.map((msg) => {
+              const stored = storedReactions.find(
+                (r) => r.messageID === msg.messageID
+              );
+              return stored
+                ? {
+                    ...msg,
+                    hasReacted: stored.hasReacted,
+                    reactions: stored.reactions || [],
+                    reaction:
+                      stored.reactions?.length > 0
+                        ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
+                        : null,
+                  }
+                : msg;
+            });
+
+            return {
+              ...chat,
+              listMessage: updatedMessages,
+            };
+          })
+        : [];
+
+      dispatch(initChatList(mergedList));
+    } catch (err) {
+      console.error("Lỗi khi khôi phục reactions từ AsyncStorage:", err);
+    }
+  };
+
+  mergeReactionsFromStorage();
+}, []);
+
 
   const formatUTC7 = (time) => {
     const temp = new Date(time)
@@ -168,6 +214,7 @@ const ChatListItem = ({ navigation, data }) => {
     );
   };
 
+
   //useFocusEffect(useCallback(() => {}, []));
 
   const renderItem = ({ item, navigation }) => {
@@ -187,6 +234,9 @@ const ChatListItem = ({ navigation, data }) => {
     // console.log("Chat:", item.name);
     // console.log("Unread:", item.unread);
     // console.log("Auto Unread:", item.autoUnread);
+
+   
+
 
     return (
       <TouchableOpacity

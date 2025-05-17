@@ -486,7 +486,9 @@ export const ChatReducer = createSlice({
     },
     updateNameSingleChat: (state, action) => {
       const { chatId, nameChat } = action.payload;
-      const chatIndex = state.chatList.findIndex(chat => chat.chatID === chatId);
+      const chatIndex = state.chatList.findIndex(
+        (chat) => chat.chatID === chatId
+      );
       if (chatIndex !== -1) {
         state.chatList[chatIndex].nameChat = nameChat;
       }
@@ -496,7 +498,7 @@ export const ChatReducer = createSlice({
       }
     },
     updateMessageReactions: (state, action) => {
-      const { chatID, messageID, reactions } = action.payload;
+      const { chatID, messageID, reactions, currentUserID } = action.payload;
 
       state.chatList = state.chatList.map((chat) => {
         if (chat.chatID === chatID) {
@@ -504,8 +506,8 @@ export const ChatReducer = createSlice({
             if (msg.messageID === messageID) {
               return {
                 ...msg,
-                reactions: reactions,
-                hasReacted: reactions.some((r) => r.userID === msg.userID),
+                reactions,
+                hasReacted: reactions.some((r) => r.userID === currentUserID),
                 reaction:
                   reactions.length > 0
                     ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
