@@ -174,6 +174,8 @@ const ChatListItem = ({ navigation, data }) => {
     const isSpecialItem = item.key === "cloud";
     const isUnread = item.unread >= 1 || item.autoUnread === true;
     const isRevoked = item.listMessage?.at(0)?.isMessageRevoke;
+    const lastMessage = item.listMessage?.[0];
+    const reactionCount = lastMessage?.reactions?.length || 0;
 
     // console.log(
     //   "✅ ChatListItem:",
@@ -252,6 +254,16 @@ const ChatListItem = ({ navigation, data }) => {
               ? item.lastMessage
               : ""}
           </Text>
+          {/* ❤️ Reaction count */}
+          {/* {reactionCount > 0 && (
+            <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
+              <Image
+                source={require("../../../assets/img/Icon/red-heart-svgrepo-com.png")}
+                style={{ width: 16, height: 16 }}
+              />
+              <Text style={{ marginLeft: 4, fontSize: 12 }}>{reactionCount}</Text>
+            </View>
+          )} */}
         </View>
 
         {/* Status */}

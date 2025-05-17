@@ -495,6 +495,34 @@ export const ChatReducer = createSlice({
         state.chatItem.nameChat = nameChat;
       }
     },
+    updateMessageReactions: (state, action) => {
+      const { chatID, messageID, reactions } = action.payload;
+
+      state.chatList = state.chatList.map((chat) => {
+        if (chat.chatID === chatID) {
+          const updatedMessages = chat.listMessage.map((msg) => {
+            if (msg.messageID === messageID) {
+              return {
+                ...msg,
+                reactions: reactions,
+                hasReacted: reactions.some((r) => r.userID === msg.userID),
+                reaction:
+                  reactions.length > 0
+                    ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
+                    : null,
+              };
+            }
+            return msg;
+          });
+
+          return {
+            ...chat,
+            listMessage: updatedMessages,
+          };
+        }
+        return chat;
+      });
+    },
   },
 });
 
@@ -533,6 +561,7 @@ export const {
   switchLeaderGroup,
   updateMemberWhenReceiveNotify,
   updateNameSingleChat,
+  updateMessageReactions,
 } = ChatReducer.actions;
 
 export default ChatReducer.reducer;
