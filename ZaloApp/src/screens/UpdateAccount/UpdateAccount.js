@@ -145,6 +145,12 @@ const UpdateAccount = ({ navigation, route }) => {
     }
   };
 
+  // check năm nhuận
+  const checkYear = (year) => {
+    if ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0) return true;
+    return false;
+  };
+
   useEffect(() => {
     if (statusTransferPage) navigation.navigate("Tab");
     return () => {
@@ -466,10 +472,54 @@ const UpdateAccount = ({ navigation, route }) => {
               <ChooseDayOfBirth
                 width={"100%"}
                 handleAcceptDayOfBirth={(day, month, year) => {
-                  const dayFormat = day < 10 ? `0${day}` : day;
-                  const monthFormat = month < 10 ? `0${month}` : month;
-                  setDayOfBirth(dayFormat + "-" + monthFormat + "-" + year);
-                  setOpenModalDayOfBirth(false);
+                  const currentYear = new Date();
+                  if (
+                    year >= currentYear.getFullYear() ||
+                    currentYear.getFullYear() - Number.parseInt(year) < 18
+                  ) {
+                    Alert.alert(
+                      "Thông báo",
+                      "Năm sinh phải nhỏ hơn năm hiện tại và tối thiểu đủ 18 tuổi!"
+                    );
+                    return;
+                  } else if (Number.parseInt(month) == 2) {
+                    if (checkYear(Number.parseInt(year))) {
+                      if (Number.parseInt(day) >= 30) {
+                        Alert.alert(
+                          "Thông báo",
+                          "Năm nhuận tháng 2 chỉ có 29 ngày"
+                        );
+                        return;
+                      } else {
+                        const dayFormat = day < 10 ? `0${day}` : day;
+                        const monthFormat = month < 10 ? `0${month}` : month;
+                        setDayOfBirth(
+                          dayFormat + "-" + monthFormat + "-" + year
+                        );
+                        setOpenModalDayOfBirth(false);
+                      }
+                    } else {
+                      if (Number.parseInt(day) >= 29) {
+                        Alert.alert(
+                          "Thông báo",
+                          "Năm không nhuận tháng 2 chỉ có 28 ngày"
+                        );
+                        return;
+                      } else {
+                        const dayFormat = day < 10 ? `0${day}` : day;
+                        const monthFormat = month < 10 ? `0${month}` : month;
+                        setDayOfBirth(
+                          dayFormat + "-" + monthFormat + "-" + year
+                        );
+                        setOpenModalDayOfBirth(false);
+                      }
+                    }
+                  } else {
+                    const dayFormat = day < 10 ? `0${day}` : day;
+                    const monthFormat = month < 10 ? `0${month}` : month;
+                    setDayOfBirth(dayFormat + "-" + monthFormat + "-" + year);
+                    setOpenModalDayOfBirth(false);
+                  }
                 }}
               />
             </View>

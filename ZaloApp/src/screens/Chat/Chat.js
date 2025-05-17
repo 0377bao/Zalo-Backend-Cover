@@ -1587,7 +1587,10 @@ const ChatScreen = ({ route, navigation }) => {
   // State để Quản Lý Modal Hiển Thị Người Thả Tim
   const [reactorsModalVisible, setReactorsModalVisible] = useState(false);
   const [messageReactors, setMessageReactors] = useState([]);
-  const [selectedMessageID, setSelectedMessageID] = useState(null);
+  
+  // State để theo dõi tin nhắn đang hiển thị modal
+  const [selectedMessageForReaction, setSelectedMessageForReaction] =
+    useState(null);
 
   const handleReactToMessage = (emoji) => {
     socket.emit("react message", {
@@ -1733,102 +1736,98 @@ const ChatScreen = ({ route, navigation }) => {
     loadReactionsStatus();
   }, []);
 
-  // State để theo dõi tin nhắn đang hiển thị modal
-  const [selectedMessageForReaction, setSelectedMessageForReaction] =
-    useState(null);
   // Thu hồi emoji
-  const handleUnreactMessage = (messageID) => {
-    socket.emit("un react message", {
-      userID: user.userID,
-      chatID: selectedMessageForReaction.chatID,
-      phoneSender: user.phone,
-      messageID: messageID,
-      token: userParsed?.accessToken,
-    });
+  const handleUnreactMessage = (message) => {
+      socket.emit("un react message", {
+        userID: user.userID,
+        chatID: message.chatID,
+        phoneSender: user.phone,
+        messageID: message.messageID,
+        token: userParsed?.accessToken,
+      });
 
-    setMessages((prevMessages) => {
-      const updatedMessages = prevMessages.map((msg) => {
-        if (msg.messageID === messageID) {
-          const updatedReactions =
-            msg.reactions?.filter((r) => r.userID !== user.userID) || [];
+      setMessages((prevMessages) =>
+        prevMessages.map((msg) => {
+          if (msg.messageID === message.messageID) {
+            const updatedReactions =
+              msg.reactions?.filter((r) => r.userID !== user.userID) || [];
+
+            const updatedMsg = {
+              ...msg,
+              hasReacted: updatedReactions.some((r) => r.userID === user.userID),
+              reactions: updatedReactions,
+              reaction:
+                updatedReactions.length > 0
+                  ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
+                  : null,
+            };
+
+            // Nếu đang mở modal (nếu vẫn còn), cập nhật lại
+            if (selectedMessageForReaction?.messageID === message.messageID) {
+              setSelectedMessageForReaction(updatedMsg);
+              setMessageReactors(updatedReactions);
+            }
+
+            return updatedMsg;
+          }
+          return msg;
+        })
+      );
+    };
+
+
+
+
+  // Lắng nghe sự kiện unreact từ server
+  useEffect(() => {
+  if (!socket) return;
+
+  const handleUnreact = ({ message }) => {
+    setMessages((prevMessages) =>
+      prevMessages.map((msg) => {
+        if (msg.messageID === message.messageID) {
+          const newReactions = message.phoneMemberReact ?? [];
 
           const updatedMsg = {
             ...msg,
-            hasReacted: updatedReactions.length > 0,
-            reactions: updatedReactions,
+            reactions: newReactions,
+            hasReacted: newReactions.some((r) => r.userID === user.userID),
             reaction:
-              updatedReactions.length > 0
+              newReactions.length > 0
                 ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
                 : null,
           };
 
-          // Cập nhật lại selectedMessageForReaction và messageReactors ngay tại đây
-          if (selectedMessageForReaction?.messageID === messageID) {
-            setSelectedMessageForReaction(updatedMsg);
-            setMessageReactors(updatedReactions);
+          // Nếu modal đang mở, cập nhật ngay
+          if (
+            reactorsModalVisible &&
+            selectedMessageForReaction?.messageID === message.messageID
+          ) {
+            setSelectedMessageForReaction((prev) => ({
+              ...prev,
+              reactions: newReactions,
+            }));
+            setMessageReactors(newReactions);
+
+            if (newReactions.length === 0) {
+              setReactorsModalVisible(false);
+            }
           }
 
           return updatedMsg;
         }
         return msg;
-      });
-
-      return updatedMessages;
-    });
-
-    setTimeout(() => {
-      setReactorsModalVisible(false);
-    }, 100); // Đảm bảo render lại trước khi đóng
+      })
+    );
   };
 
-  // Lắng nghe sự kiện unreact từ server
-  useEffect(() => {
-    if (!socket) return;
+  socket.on("Has message been un reacted", handleUnreact);
 
-    socket.on("Has message been un reacted", ({ message }) => {
-      if (message && message.messageID) {
-        setMessages((prevMessages) =>
-          prevMessages.map((msg) => {
-            if (msg.messageID === message.messageID) {
-              const updatedMsg = {
-                ...msg,
-                hasReacted: message.phoneMemberReact?.some(
-                  (r) => r.userID === user.userID
-                ),
-                reactions: message.phoneMemberReact ?? [],
-                reaction:
-                  (message.phoneMemberReact ?? []).length > 0
-                    ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
-                    : null,
-              };
+  return () => {
+    socket.off("Has message been un reacted", handleUnreact);
+  };
+}, [socket, reactorsModalVisible, selectedMessageForReaction]);
 
-              if (
-                reactorsModalVisible &&
-                selectedMessageForReaction?.messageID === message.messageID
-              ) {
-                setSelectedMessageForReaction(updatedMsg);
-                setMessageReactors(updatedMsg.reactions);
-              }
-
-              return updatedMsg;
-            }
-            return msg;
-          })
-        );
-      }
-    });
-
-    // return () => {
-    //   socket.off("Has message been un reacted", handleUnreact); // Clean up the listener
-    // };
-  }, [socket, reactorsModalVisible, selectedMessageForReaction]);
-
-  // Tạo một hook để đồng bộ messageReactors
-  useEffect(() => {
-    if (selectedMessageForReaction) {
-      setMessageReactors(selectedMessageForReaction.reactions ?? []);
-    }
-  }, [selectedMessageForReaction]);
 
   // Revoke message
   const handleRevokeMessage = () => {
@@ -2863,33 +2862,7 @@ const ChatScreen = ({ route, navigation }) => {
 
             {/* ❤️ Hiển thị emoji bên trong trái tim nếu có phản ứng */}
             {item.reaction && (
-              <TouchableOpacity
-                onPress={() => {
-                  const latestMessage = messages.find(
-                    (m) => m.messageID === item.messageID
-                  );
-                  if (latestMessage) {
-                    // Nếu latestMessage chưa có reactions, giữ lại fallback từ local state nếu có
-                    const reactions = latestMessage.reactions ?? [];
-                    setSelectedMessageForReaction({
-                      ...latestMessage,
-                      reactions,
-                    });
-                    setMessageReactors(reactions); // cập nhật rõ ràng messageReactors ngay khi mở modal
-                  }
-
-                  setReactorsModalVisible(true);
-                }}
-                style={{
-                  position: "absolute",
-                  bottom: item.phoneSender.userID !== user.userID ? -10 : -10,
-                  right: item.phoneSender.userID !== user.userID ? 35 : -5,
-                  backgroundColor: "transparent",
-                  borderRadius: 20,
-                  paddingHorizontal: 4,
-                  paddingVertical: 1,
-                }}
-              >
+              <View>
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
                   <Image
                     source={item.reaction}
@@ -2908,7 +2881,7 @@ const ChatScreen = ({ route, navigation }) => {
                     </Text>
                   )}
                 </View>
-              </TouchableOpacity>
+              </View>
             )}
 
             {/** item thông báo đã ghim hoặc thu hồi tin nhắn */}
@@ -4024,15 +3997,34 @@ const ChatScreen = ({ route, navigation }) => {
                 {[
                   require("../../../assets/img/Icon/red-heart-svgrepo-com.png"),
                 ].map((emoji) => (
-                  <TouchableOpacity
-                    key={emoji}
-                    onPress={() => {
-                      handleReactToMessage(emoji);
-                      closePopup();
-                    }}
-                  >
-                    <Image source={emoji} style={{ width: 30, height: 30 }} />
-                  </TouchableOpacity>
+                  <View key={emoji} style={{ flexDirection: "row", alignItems: "center", marginHorizontal: 10 }}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        handleReactToMessage(emoji);
+                        closePopup();
+                      }}
+                    >
+                      <Image source={emoji} style={{ width: 30, height: 30 }} />
+                    </TouchableOpacity>
+
+                    {/* Nút thu hồi nếu user đã react */}
+                    {selectedMessage?.reactions?.some((r) => r.userID === user.userID) && (
+                      <TouchableOpacity
+                        onPress={() => {
+                          handleUnreactMessage(selectedMessage);
+                          closePopup();
+                        }}
+                        style={{
+                          marginLeft: 6,
+                          backgroundColor: "#eee",
+                          borderRadius: 8,
+                          paddingHorizontal: 6,
+                        }}
+                      >
+                        <MaterialCommunityIcons name="undo" size={18} color="#f44" />
+                      </TouchableOpacity>
+                    )}
+                  </View>
                 ))}
               </View>
 
@@ -4360,156 +4352,6 @@ const ChatScreen = ({ route, navigation }) => {
             pinnedMessages={arrMessagePinRedux}
             onPressMessage={handleRemovePinMessage}
           />
-        )}
-
-        {/* Modal ai thả tim */}
-
-        {reactorsModalVisible && selectedMessageForReaction && (
-          <Modal
-            transparent
-            visible={reactorsModalVisible}
-            animationType="slide"
-            onRequestClose={() => setReactorsModalVisible(false)}
-          >
-            <View
-              style={{
-                flex: 1,
-                justifyContent: "flex-end",
-                backgroundColor: "rgba(0, 0, 0, 0.5)",
-              }}
-            >
-              <View
-                style={{
-                  backgroundColor: "white",
-                  padding: 16,
-                  borderTopLeftRadius: 10,
-                  borderTopRightRadius: 10,
-                  width: "100%",
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 18,
-                    fontWeight: "bold",
-                    marginBottom: 12,
-                    textAlign: "center",
-                  }}
-                >
-                  Đã thả tim
-                </Text>
-
-                {messageReactors.length > 0 ? (
-                  <FlatList
-                    data={selectedMessageForReaction?.reactions ?? []}
-                    keyExtractor={(item, index) =>
-                      item.userID?.toString() || index.toString()
-                    }
-                    renderItem={({ item }) => (
-                      <View
-                        style={{
-                          flexDirection: "row",
-                          alignItems: "center",
-                          paddingVertical: 8,
-                          width: "100%",
-                          justifyContent: "space-between",
-                        }}
-                      >
-                        <View
-                          style={{ flexDirection: "row", alignItems: "center" }}
-                        >
-                          <View
-                            style={{
-                              width: 30,
-
-                              height: 30,
-
-                              borderRadius: 15,
-
-                              overflow: "hidden",
-
-                              marginRight: 12,
-
-                              justifyContent: "center",
-
-                              alignItems: "center",
-
-                              backgroundColor: "#f0f0f0",
-                            }}
-                          >
-                            {item.avatar ? (
-                              <Image
-                                source={{ uri: item.avatar }}
-                                style={{ width: 30, height: 30 }}
-                              />
-                            ) : (
-                              <Text
-                                style={{
-                                  fontSize: 12,
-                                  fontWeight: "bold",
-                                  color: "#333",
-                                }}
-                              >
-                                {item.name
-                                  ? item.name.charAt(0).toUpperCase()
-                                  : ""}
-                              </Text>
-                            )}
-                          </View>
-
-                          <Text style={{ fontSize: 16 }}>{item.name}</Text>
-                        </View>
-
-                        <View>
-                          {item.userID === user.userID && (
-                            <TouchableOpacity
-                              onPress={() =>
-                                handleUnreactMessage(
-                                  selectedMessageForReaction?.messageID
-                                )
-                              }
-                            >
-                              <Text
-                                style={{
-                                  color: "red",
-                                  fontWeight: "bold",
-                                  fontSize: 16,
-                                }}
-                              >
-                                X
-                              </Text>
-                            </TouchableOpacity>
-                          )}
-                        </View>
-                      </View>
-                    )}
-                  />
-                ) : (
-                  <Text
-                    style={{
-                      textAlign: "center",
-                      color: "#777",
-                      marginTop: 10,
-                    }}
-                  >
-                    Chưa có ai thả tim tin nhắn này.
-                  </Text>
-                )}
-
-                <TouchableOpacity
-                  onPress={() => setReactorsModalVisible(false)}
-                  style={{
-                    marginTop: 15,
-                    alignItems: "center",
-                    paddingVertical: 10,
-                  }}
-                >
-                  <Text style={{ color: "blue", fontWeight: "bold" }}>
-                    Đóng
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </Modal>
         )}
 
         <StatusBar style="auto" />
