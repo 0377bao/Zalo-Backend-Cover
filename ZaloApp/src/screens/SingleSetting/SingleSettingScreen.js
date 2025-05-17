@@ -67,7 +67,7 @@ export default function SingleSettingsScreen() {
   const [hideTransferOptions, setHideTransferOptions] = useState(false);
   const [renameModalGroupVisible, setRenameModalGroupVisible] = useState(false);
   const [renameGroupName, setRenameGroupName] = useState("");
-  const [nameChatChanged, setNameChatChanged] = useState(item.nameChat);
+  const [nameChatChanged, setNameChatChanged] = useState(item.name);
   const [background, setBackground] = useState("");
 
   useEffect(() => {

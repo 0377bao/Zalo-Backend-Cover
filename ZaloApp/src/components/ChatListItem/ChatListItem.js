@@ -237,7 +237,7 @@ const ChatListItem = ({ navigation, data }) => {
               width: "100%",
             }}
           >
-            <Text>{isSpecialItem ? "Cloud của tôi" : item.nameChat}</Text>
+            <Text>{item.name}</Text>
           </Text>
           <Text
             numberOfLines={1}
