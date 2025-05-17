@@ -39,6 +39,7 @@ import {
 import { increase, decrease } from "../redux/slice/NotifyAddFriendReducer";
 import store from "../redux/store";
 import axiosConfig from "../utilities/axios";
+import { getAllRequestAddFriend } from "../configs/initNotification/initNotification";
 
 const TabNavigator = createBottomTabNavigator();
 
@@ -179,7 +180,7 @@ const Tab = ({ navigation }) => {
       background: chat?.background,
       phoneLeader: chat?.phoneLeader,
       type: chat?.type,
-      memberWaitApproval: chat?.memberWaitApproval,
+      memberWaitApproval: chat?.memberWaitApproval || [],
     };
     dispatch(addNewConversation(formatConversation));
   };
@@ -243,7 +244,7 @@ const Tab = ({ navigation }) => {
         background: chat?.background,
         phoneLeader: chat?.phoneLeader,
         type: chat?.type,
-        memberWaitApproval: chat?.memberWaitApproval,
+        memberWaitApproval: chat?.memberWaitApproval || [],
       };
       dispatch(addNewConversation(formatConversation));
     } catch (err) {
@@ -310,7 +311,7 @@ const Tab = ({ navigation }) => {
         background: chat?.background,
         phoneLeader: chat?.phoneLeader,
         type: chat?.type,
-        memberWaitApproval: chat?.memberWaitApproval,
+        memberWaitApproval: chat?.memberWaitApproval || [],
       };
       dispatch(addNewConversation(formatConversation));
     } catch (err) {

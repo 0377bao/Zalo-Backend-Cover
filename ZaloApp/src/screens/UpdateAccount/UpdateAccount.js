@@ -28,6 +28,7 @@ import axios from "axios";
 import { useDispatch } from "react-redux";
 import { getUser } from "../../redux/slice/UserReducer";
 import { useSocket } from "../../context/SocketProvider";
+import { BASE_URL } from "../../utilities/axios";
 
 const UpdateAccount = ({ navigation, route }) => {
   const socket = useSocket();
@@ -95,9 +96,14 @@ const UpdateAccount = ({ navigation, route }) => {
       );
       try {
         setLoading(true);
-        const account = await axiosConfig().post(
-          "/user-service/api/account/sign-up",
-          formData
+        const account = await axios.post(
+          `${BASE_URL}/user-service/api/account/sign-up`,
+          formData,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          }
         );
 
         if (account.data.status === "OK") {

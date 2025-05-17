@@ -77,15 +77,15 @@ export const getListChatUser = async (phone, dispatch) => {
             isSender: isCurrentUserSender,
             userID: user.userID,
             chatID: friend.chatID,
-            listMessage: friend.listMessage,
+            listMessage: friend?.listMessage || [],
             currentUserPhone: user.phone,
             typeChat: friend?.typeChat,
             nameChat: friend.nameChat,
-            member: friend?.member,
+            member: friend?.member || [],
             background: friend?.background,
             phoneLeader: friend?.phoneLeader,
             type: friend?.type,
-            memberWaitApproval: friend?.memberWaitApproval,
+            memberWaitApproval: friend?.memberWaitApproval || [],
             timeLastRead: friend?.timeLastRead,
           };
         })
@@ -208,7 +208,7 @@ const handleJoinGroupChat = ({ chat }) => {
       background: chat?.background,
       phoneLeader: chat?.phoneLeader,
       type: chat?.type,
-      memberWaitApproval: chat?.memberWaitApproval,
+      memberWaitApproval: chat?.memberWaitApproval || [],
     };
     dispatchTemp(addNewConversation(formatConversation));
   }

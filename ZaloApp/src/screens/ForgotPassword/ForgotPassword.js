@@ -35,7 +35,10 @@ const ForgotPassword = ({ navigation, route }) => {
         setIsShowModal(true);
         // chuyển trang
       } else {
-        Alert.alert("Thông báo", message);
+        Alert.alert(
+          "Thông báo",
+          "Định dạng số điện thoại không hợp lệ.\nSố điện thoại phải bắt đầu bằng 03 hoặc 05 hoặc 07 hoặc 08 hoặc 09 và theo sau tối đa là 8 ký tự số hoặc 9 ký tự số !"
+        );
         return;
       }
     }
