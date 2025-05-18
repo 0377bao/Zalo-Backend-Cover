@@ -498,7 +498,7 @@ export const ChatReducer = createSlice({
       }
     },
     updateMessageReactions: (state, action) => {
-      const { chatID, messageID, reactions, currentUserID } = action.payload;
+      const { chatID, messageID, reactions = [], currentUserID } = action.payload;
 
       state.chatList = state.chatList.map((chat) => {
         if (chat.chatID === chatID) {

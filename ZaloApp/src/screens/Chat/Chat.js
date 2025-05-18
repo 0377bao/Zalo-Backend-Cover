@@ -1584,192 +1584,199 @@ const ChatScreen = ({ route, navigation }) => {
     }).start(() => setSelectedMessage(null));
   };
   // React emoji
-  const [localReactions, setLocalReactions] = useState({});
-  // State để Quản Lý Modal Hiển Thị Người Thả Tim
-  const [reactorsModalVisible, setReactorsModalVisible] = useState(false);
-  const [messageReactors, setMessageReactors] = useState([]);
-  
-  // State để theo dõi tin nhắn đang hiển thị modal
-  const [selectedMessageForReaction, setSelectedMessageForReaction] =
-    useState(null);
+const [localReactions, setLocalReactions] = useState({});
+const [reactorsModalVisible, setReactorsModalVisible] = useState(false);
+const [messageReactors, setMessageReactors] = useState([]);
+const [selectedMessageForReaction, setSelectedMessageForReaction] = useState(null);
 
-  const handleReactToMessage = (emoji) => {
-    socket.emit("react message", {
-      userID: user.userID,
-      chatID: selectedMessage.chatID,
-      phoneSender: user.phone,
-      messageID: selectedMessage.messageID,
-      token: userParsed?.accessToken,
-    });
+const handleReactToMessage = (emoji) => {
+  socket.emit("react message", {
+    userID: user.userID,
+    chatID: selectedMessage.chatID,
+    phoneSender: user.phone,
+    messageID: selectedMessage.messageID,
+    token: userParsed?.accessToken,
+  });
 
-    const newReaction = {
-      userID: user.userID,
-      name: user.fullName || user.name || "Bạn",
-      avatar: user.avatar || null,
-    };
+  const newReaction = {
+    userID: user.userID,
+    name: user.fullName || user.name || "Bạn",
+    avatar: user.avatar || null,
+  };
 
-    const updatedMessages = messages.map((msg) => {
-      if (msg.messageID === selectedMessage?.messageID) {
-        const reactions = [
-          ...(msg.reactions?.filter((r) => r.userID !== user.userID) || []),
-          newReaction,
-        ];
+  const updatedMessages = messages.map((msg) => {
+    if (msg.messageID === selectedMessage?.messageID) {
+      const reactions = [
+        ...(msg.reactions?.filter((r) => r.userID !== user.userID) || []),
+        newReaction,
+      ];
 
-        // ✅ Cập nhật redux
-        dispatch(updateMessageReactions({
+      // Cập nhật redux
+      dispatch(updateMessageReactions({
+        chatID: msg.chatID,
+        messageID: msg.messageID,
+        reactions,
+        currentUserID: user.userID,
+      }));
+
+      return {
+        ...msg,
+        reaction: emoji,
+        hasReacted: true,
+        reactions,
+      };
+    }
+    return msg;
+  });
+
+  setMessages(updatedMessages);
+  console.log("Đã gửi emoji");
+};
+
+// Lắng nghe sự kiện react emoji từ server
+useEffect(() => {
+  if (!socket) return;
+
+  const handleReact = ({ message }) => {
+    setMessages((prevMessages) =>
+      prevMessages.map((msg) => {
+        if (msg.messageID === message.messageID) {
+          const hasNewReaction = message.phoneMemberReact?.length > 0;
+          const updatedMsg = {
+            ...msg,
+            reaction: hasNewReaction
+              ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
+              : null,
+            reactions: message.phoneMemberReact ?? [],
+            hasReacted: hasNewReaction,
+          };
+
+          // Cập nhật redux
+          dispatch(updateMessageReactions({
             chatID: msg.chatID,
             messageID: msg.messageID,
-            reactions,
+            reactions: updatedMsg.reactions,
             currentUserID: user.userID,
           }));
 
-        return {
-          ...msg,
-          reaction: emoji,
-          hasReacted: true,
-          reactions,
-        };
-      }
-      return msg;
-    });
-    console.log("Đã gửi emoji");
-
-    setMessages(updatedMessages);
-  };
-  // Lắng nghe sự kiện react emoji từ server
-  useEffect(() => {
-    if (!socket) return;
-
-    socket.on("Has message been reacted", ({ message }) => {
-      setMessages((prevMessages) =>
-        prevMessages.map((msg) => {
-          if (msg.messageID === message.messageID) {
-            const hasNewReaction = message.phoneMemberReact?.length > 0;
-            const updatedMsg = {
-              ...msg,
-              reaction: hasNewReaction
-                ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
-                : null,
-              reactions: message.phoneMemberReact ?? [],
-              hasReacted: hasNewReaction,
-            };
-
-            // Cập nhật modal nếu đang mở đúng tin nhắn đó
-            if (
-              reactorsModalVisible &&
-              selectedMessageForReaction?.messageID === message.messageID
-            ) {
-              setSelectedMessageForReaction(updatedMsg);
-              setMessageReactors(updatedMsg.reactions);
-            }
-
-            return updatedMsg;
+          if (
+            reactorsModalVisible &&
+            selectedMessageForReaction?.messageID === message.messageID
+          ) {
+            setSelectedMessageForReaction(updatedMsg);
+            setMessageReactors(updatedMsg.reactions);
           }
-          return msg;
-        })
-      );
-    });
-  }, [socket, localReactions]);
 
-  // Lưu trữ vào AsyncStorage
-  useEffect(() => {
-    return () => {
+          return updatedMsg;
+        }
+        return msg;
+      })
+    );
+  };
+
+  socket.on("Has message been reacted", handleReact);
+
+  return () => {
+    socket.off("Has message been reacted", handleReact);
+  };
+}, [socket, reactorsModalVisible, selectedMessageForReaction]);
+
+// Lưu trạng thái reactions vào AsyncStorage khi messages thay đổi
+useEffect(() => {
+  const saveReactionsToStorage = async () => {
+    try {
       const messagesToSave = messages.map((msg) => ({
         messageID: msg.messageID,
         hasReacted: msg.hasReacted,
         reactions: msg.reactions,
       }));
-      AsyncStorage.setItem(
+      await AsyncStorage.setItem(
         "messageReactionsStatus",
         JSON.stringify(messagesToSave)
-      ).catch((error) =>
-        console.error("Lỗi khi lưu trạng thái reaction:", error)
       );
-    };
-  }, [messages]);
-
-  // Đọc dữ liệu AsyncStorage khi vào lại Chat
-  useEffect(() => {
-    const loadReactionsStatus = async () => {
-      try {
-        const storedReactionsStatus = await AsyncStorage.getItem(
-          "messageReactionsStatus"
-        );
-        if (storedReactionsStatus) {
-          const parsedStatus = JSON.parse(storedReactionsStatus);
-          setMessages((prevMessages) => {
-            const updatedMessages = prevMessages.map((msg) => {
-              const storedItem = parsedStatus.find(
-                (item) => item.messageID === msg.messageID
-              );
-              return storedItem
-                ? {
-                    ...msg,
-                    hasReacted: storedItem.hasReacted,
-                    reactions: storedItem.reactions || [],
-                  }
-                : msg;
-            });
-            // console.log(
-            //   "State messages sau khi tải từ AsyncStorage:",
-            //   updatedMessages
-            // ); // Thêm log này
-            return updatedMessages;
-          });
-        }
-      } catch (error) {
-        console.error("Lỗi khi tải trạng thái reaction:", error);
-      }
-    };
-
-    loadReactionsStatus();
-  }, []);
-
-  // Thu hồi emoji
-  const handleUnreactMessage = (message) => {
-    socket.emit("un react message", {
-      userID: user.userID,
-      chatID: message.chatID,
-      phoneSender: user.phone,
-      messageID: message.messageID,
-      token: userParsed?.accessToken,
-    });
-
-    const updatedMessages = messages.map((msg) => {
-      if (msg.messageID === message.messageID) {
-        const updatedReactions =
-          msg.reactions?.filter((r) => r.userID !== user.userID) || [];
-
-        // ✅ Cập nhật redux
-        dispatch(updateMessageReactions({
-            chatID: msg.chatID,
-            messageID: msg.messageID,
-            reactions,
-            currentUserID: user.userID,
-          }));
-
-        return {
-          ...msg,
-          hasReacted: updatedReactions.length > 0,
-          reactions: updatedReactions,
-          reaction:
-            updatedReactions.length > 0
-              ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
-              : null,
-        };
-      }
-      return msg;
-    });
-    console.log("Đã thu hồi emoji");
-
-    setMessages(updatedMessages);
+    } catch (error) {
+      console.error("Lỗi khi lưu trạng thái reaction:", error);
+    }
   };
 
+  saveReactionsToStorage();
+}, [messages]);
 
+// Đọc trạng thái reactions từ AsyncStorage khi vào lại Chat
+useEffect(() => {
+  const loadReactionsStatus = async () => {
+    try {
+      const storedReactionsStatus = await AsyncStorage.getItem(
+        "messageReactionsStatus"
+      );
+      if (storedReactionsStatus) {
+        const parsedStatus = JSON.parse(storedReactionsStatus);
+        setMessages((prevMessages) => {
+          const updatedMessages = prevMessages.map((msg) => {
+            const storedItem = parsedStatus.find(
+              (item) => item.messageID === msg.messageID
+            );
+            return storedItem
+              ? {
+                  ...msg,
+                  hasReacted: storedItem.hasReacted,
+                  reactions: storedItem.reactions || [],
+                }
+              : msg;
+          });
+          return updatedMessages;
+        });
+      }
+    } catch (error) {
+      console.error("Lỗi khi tải trạng thái reaction:", error);
+    }
+  };
 
+  loadReactionsStatus();
+}, []);
 
-  // Lắng nghe sự kiện unreact từ server
-  useEffect(() => {
+// Thu hồi emoji
+const handleUnreactMessage = (message) => {
+  socket.emit("un react message", {
+    userID: user.userID,
+    chatID: message.chatID,
+    phoneSender: user.phone,
+    messageID: message.messageID,
+    token: userParsed?.accessToken,
+  });
+
+  const updatedMessages = messages.map((msg) => {
+    if (msg.messageID === message.messageID) {
+      const updatedReactions =
+        msg.reactions?.filter((r) => r.userID !== user.userID) || [];
+
+      // Cập nhật redux
+      dispatch(updateMessageReactions({
+        chatID: msg.chatID,
+        messageID: msg.messageID,
+        reactions: updatedReactions,
+        currentUserID: user.userID,
+      }));
+
+      return {
+        ...msg,
+        hasReacted: updatedReactions.length > 0,
+        reactions: updatedReactions,
+        reaction:
+          updatedReactions.length > 0
+            ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
+            : null,
+      };
+    }
+    return msg;
+  });
+
+  setMessages(updatedMessages);
+  console.log("Đã thu hồi emoji");
+};
+
+// Lắng nghe sự kiện unreact từ server
+useEffect(() => {
   if (!socket) return;
 
   const handleUnreact = ({ message }) => {
@@ -1788,7 +1795,14 @@ const ChatScreen = ({ route, navigation }) => {
                 : null,
           };
 
-          // Nếu modal đang mở, cập nhật ngay
+          // Cập nhật redux
+          dispatch(updateMessageReactions({
+            chatID: msg.chatID,
+            messageID: msg.messageID,
+            reactions: updatedMsg.reactions,
+            currentUserID: user.userID,
+          }));
+
           if (
             reactorsModalVisible &&
             selectedMessageForReaction?.messageID === message.messageID
@@ -1817,6 +1831,7 @@ const ChatScreen = ({ route, navigation }) => {
     socket.off("Has message been un reacted", handleUnreact);
   };
 }, [socket, reactorsModalVisible, selectedMessageForReaction]);
+
 
 
   // Revoke message
@@ -2682,7 +2697,7 @@ const ChatScreen = ({ route, navigation }) => {
                   style={{
                     flexDirection: "row",
                     alignItems: "flex-end",
-                    maxWidth: "90%",
+                    maxWidth: "100%",
                   }}
                 >
                   {/* Avatar */}
@@ -2708,7 +2723,7 @@ const ChatScreen = ({ route, navigation }) => {
                         padding: 10,
                         borderRadius: 10,
                         alignItems: "center",
-                        maxWidth: "80%",
+                        maxWidth: "90%",
                       },
                       item.phoneSender.userID === user.userID
                         ? styles.myMessage
@@ -2852,8 +2867,17 @@ const ChatScreen = ({ route, navigation }) => {
 
             {/* ❤️ Hiển thị emoji bên trong trái tim nếu có phản ứng */}
             {item.reaction && (
-              <View>
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    marginTop: -10,
+                    alignSelf:
+                      item.phoneSender.userID !== user.userID ? "flex-end" : "flex-start",
+                    marginLeft: item.phoneSender.userID !== user.userID ? 36 : 0,
+                    marginRight: item.phoneSender.userID === user.userID ? 6 : 0,
+                  }}
+                >
                   <Image
                     source={item.reaction}
                     style={{ width: 20, height: 20 }}
@@ -2871,8 +2895,7 @@ const ChatScreen = ({ route, navigation }) => {
                     </Text>
                   )}
                 </View>
-              </View>
-            )}
+              )}
 
             {/** item thông báo đã ghim hoặc thu hồi tin nhắn */}
             {item.type == "notify" && (
@@ -2967,7 +2990,7 @@ const ChatScreen = ({ route, navigation }) => {
                   >
                     {item?.typeChat === "group"
                       ? item?.nameChat || "Nhóm Zalo"
-                      : item?.nameChat || "Người dùng Zalo"}
+                      : item?.name || "Người dùng Zalo"}
                   </Text>
                 </TouchableOpacity>
                 {/* Status when add user */}
@@ -4608,7 +4631,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#E5F6FF",
     padding: 5,
     borderRadius: 10,
-    maxWidth: "80%",
+    maxWidth: "90%",
     alignItems: "flex-start",
   },
   chooseImageButton: {
