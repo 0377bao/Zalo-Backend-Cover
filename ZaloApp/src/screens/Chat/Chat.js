@@ -1744,7 +1744,7 @@ const ChatScreen = ({ route, navigation }) => {
         dispatch(updateMessageReactions({
             chatID: msg.chatID,
             messageID: msg.messageID,
-            reactions,
+            reactions:updatedReactions,
             currentUserID: user.userID,
           }));
 
@@ -2967,7 +2967,7 @@ const ChatScreen = ({ route, navigation }) => {
                   >
                     {item?.typeChat === "group"
                       ? item?.nameChat || "Nhóm Zalo"
-                      : item?.nameChat || "Người dùng Zalo"}
+                      : item?.name || "Người dùng Zalo"}
                   </Text>
                 </TouchableOpacity>
                 {/* Status when add user */}

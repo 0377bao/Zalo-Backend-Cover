@@ -402,7 +402,10 @@ export const ChatReducer = createSlice({
         newChatList[indexChatItem].background = background;
       }
       state.chatList = newChatList;
-      state.chatItem = newChatList[indexChatItem];
+      state.chatItem = {
+        ...newChatList[indexChatItem],
+        avatar: state.chatItem.avatar
+      };
     },
     sortChatList: (state, action) => {
       state.chatList = [...action.payload];
