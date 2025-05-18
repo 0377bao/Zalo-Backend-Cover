@@ -23,8 +23,8 @@ import { useSocket } from "../../context/SocketProvider";
 import { getListChatUser } from "../../configs";
 
 const Login = ({ navigation }) => {
-  const [phone, setPhone] = useState("0977637656");
-  const [password, setPassword] = useState("Manh123@");
+  const [phone, setPhone] = useState("0963439911");
+  const [password, setPassword] = useState("Dungcon2003@");
   const [isActiveButtonLogin, setIsActiveButtonLogin] = useState(false);
   const socket = useSocket();
   const [loading, setLoading] = useState(false);

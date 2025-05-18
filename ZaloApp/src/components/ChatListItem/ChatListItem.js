@@ -64,6 +64,14 @@ const ChatListItem = ({ navigation, data }) => {
       const raw = await AsyncStorage.getItem("messageReactionsStatus");
       const storedReactions = raw ? JSON.parse(raw) : [];
 
+      const userJson = await AsyncStorage.getItem("userCurrent");
+      if (!userJson) {
+        console.warn("❗ Không tìm thấy user trong AsyncStorage");
+        return;
+      }
+
+      const user = JSON.parse(userJson);
+
       const mergedList = Array.isArray(chatList)
         ? chatList.map((chat) => {
             const updatedMessages = chat.listMessage.map((msg) => {
@@ -73,8 +81,10 @@ const ChatListItem = ({ navigation, data }) => {
               return stored
                 ? {
                     ...msg,
-                    hasReacted: stored.hasReacted,
                     reactions: stored.reactions || [],
+                    hasReacted: stored.reactions?.some(
+                      (r) => r.userID === user.userID
+                    ),
                     reaction:
                       stored.reactions?.length > 0
                         ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
@@ -92,12 +102,13 @@ const ChatListItem = ({ navigation, data }) => {
 
       dispatch(initChatList(mergedList));
     } catch (err) {
-      console.error("Lỗi khi khôi phục reactions từ AsyncStorage:", err);
+      console.error("❌ Lỗi khi khôi phục reactions từ AsyncStorage:", err);
     }
   };
 
   mergeReactionsFromStorage();
 }, []);
+
 
 
   const formatUTC7 = (time) => {
