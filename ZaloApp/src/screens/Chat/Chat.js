@@ -1690,10 +1690,22 @@ useEffect(() => {
         hasReacted: msg.hasReacted,
         reactions: msg.reactions,
       }));
-      await AsyncStorage.setItem(
-        "messageReactionsStatus",
-        JSON.stringify(messagesToSave)
-      );
+      const raw = await AsyncStorage.getItem("messageReactionsStatus");
+      const storedReactions = raw ? JSON.parse(raw) : [];
+
+      const merged = [...storedReactions];
+
+      // Gộp các message mới với message cũ (bỏ trùng messageID)
+      messagesToSave.forEach((newMsg) => {
+        const index = merged.findIndex((m) => m.messageID === newMsg.messageID);
+        if (index !== -1) {
+          merged[index] = newMsg;
+        } else {
+          merged.push(newMsg);
+        }
+      });
+
+      await AsyncStorage.setItem("messageReactionsStatus", JSON.stringify(merged));
     } catch (error) {
       console.error("Lỗi khi lưu trạng thái reaction:", error);
     }
@@ -1719,7 +1731,7 @@ useEffect(() => {
             return storedItem
               ? {
                   ...msg,
-                  hasReacted: storedItem.hasReacted,
+                  hasReacted: storedItem.reactions?.some(r => r.userID === user.userID),
                   reactions: storedItem.reactions || [],
                 }
               : msg;
