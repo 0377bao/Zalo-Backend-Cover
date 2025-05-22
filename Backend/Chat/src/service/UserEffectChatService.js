@@ -76,6 +76,101 @@ class UserEffectChatService {
             }
         })
     }
+    
+    updatePinChat({ chatID, phoneSender, userID, isPin }) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const paramsUpdate = {
+                    TableName: USER_EFFECT_TABLE,
+                    Key: {
+                        phone: phoneSender,
+                        chatID: chatID
+                    },
+                    UpdateExpression: "SET isPin = :val",
+                    ExpressionAttributeValues: {
+                        ":val": isPin
+                    },
+                    ReturnValues: "ALL_NEW"
+                };
+
+                const result = await docClient.update(paramsUpdate).promise();
+
+                return resolve({
+                    status: "OK",
+                    message: `Chat ${chatID} has been ${isPin ?  "pinned successfully": "successfully unpinned"}`,
+                    data: result.Attributes
+                });
+            } catch (error) {
+                return reject({
+                    status: "ERR",
+                    message: error.message || "Unknown error while pinning chat"
+                });
+            }
+        });
+    }
+    
+    updateHiddenChat({ chatID, phoneSender, userID, isHidden }) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const paramsUpdate = {
+                    TableName: USER_EFFECT_TABLE,
+                    Key: {
+                        phone: phoneSender,
+                        chatID: chatID
+                    },
+                    UpdateExpression: "SET isHidden = :val",
+                    ExpressionAttributeValues: {
+                        ":val": isHidden
+                    },
+                    ReturnValues: "ALL_NEW"
+                };
+
+                const result = await docClient.update(paramsUpdate).promise();
+
+                return resolve({
+                    status: "OK",
+                    message: `Chat ${chatID} was ${isHidden ?  "successfully hidden": "successfully unhidden"}`,
+                    data: result.Attributes
+                });
+            } catch (error) {
+                return reject({
+                    status: "ERR",
+                    message: error.message || "Unknown error while pinning chat"
+                });
+            }
+        });
+    }
+    deleteChat({ chatID, phoneSender, userID }) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const paramsUpdate = {
+                    TableName: USER_EFFECT_TABLE,
+                    Key: {
+                        phone: phoneSender,
+                        chatID: chatID
+                    },
+                    UpdateExpression: "SET isDelete = :val",
+                    ExpressionAttributeValues: {
+                        ":val": true
+                    },
+                    ReturnValues: "ALL_NEW"
+                };
+
+                const result = await docClient.update(paramsUpdate).promise();
+
+                return resolve({
+                    status: "OK",
+                    message: `Chat ${chatID} has been deleted`,
+                    data: result.Attributes
+                });
+            } catch (error) {
+                return reject({
+                    status: "ERR",
+                    message: error.message || "Unknown error while pinning chat"
+                });
+            }
+        });
+    }
 }
 
 module.exports = new UserEffectChatService();
