@@ -31,12 +31,14 @@ import {
 } from "features/notification/notificationSlice";
 import {
   addChat,
+  addMenberToApprovalMenber,
   addMessageToChat,
   removeChat,
   selectMessage,
   setChangeInfoGroup,
   setMessages,
 } from "features/cartMessage/cartMessageSlice";
+import { endCall, setIncomingCall } from "features/callVideo/callVideoSlice";
 
 const cx = classNames.bind(styles);
 
@@ -59,6 +61,10 @@ function Sidebar() {
   );
   const [checkUser, setCheckUser] = useState(true); // user đang login
   let messageCount = 0;
+
+  const localVideoRef = useRef<HTMLVideoElement>(null);
+  const remoteVideoRef = useRef<HTMLVideoElement>(null);
+  const pc = useRef<RTCPeerConnection | null>(null);
 
   socketNotification.on("There's an incoming message", (newMessage) => {
     if (newMessage.phoneSender.phone !== user?.phone) {
@@ -245,6 +251,51 @@ function Sidebar() {
       chatID: chat.chatID,
     });
     dispatch(selectMessage(null));
+  });
+  // thông báo có người cần duyệt
+  socketNotification.on(
+    "There are member waiting to be approval",
+    ({ chat, userAdd }) => {
+      console.log("Có người cần duyệt:", chat, userAdd);
+      dispatch(
+        addMenberToApprovalMenber({
+          phoneMemberApproval: {
+            phone: userAdd.phone,
+            userID: userAdd.userID,
+            avatar: userAdd.avatar,
+            name: userAdd.name,
+          },
+          chatID: chat.chatID,
+        })
+      );
+    }
+  );
+  // thông báo có cuộc gọi video
+  //  Listen các sự kiện
+  socketNotification.on("offer", ({ offer, from, fromUser }) => {
+    console.log("Có cuộc gọi đến từ", fromUser);
+    // Lưu thông tin cuộc gọi vào Redux/Context
+    dispatch(
+      setIncomingCall({
+        offer: offer,
+        fromSocketId: from,
+        fromUser: fromUser,
+      })
+    );
+  });
+
+  socketNotification.on("answer", ({ answer, fromUser }) => {
+    // xử lý answer
+  });
+
+  socketNotification.on("ice-candidate", ({ candidate, fromUser }) => {
+    // xử lý candidate
+  });
+
+  socketNotification.on("user-left", ({ userLeft }) => {
+    // reset cuộc gọi
+    console.log("Người dùng đã rời khỏi cuộc gọi:", userLeft);
+    dispatch(endCall());
   });
 
   return (

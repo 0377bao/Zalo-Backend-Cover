@@ -108,6 +108,7 @@ const CreateGroup = ({ onClose, chat }: CreateGroupProps) => {
       user?.phone,
       ...selectedFriends.map((friend) => friend.phone),
     ];
+
     const phoneLeader = user?.phone;
     // tạo nhóm
     let avatar;
