@@ -6,9 +6,12 @@ import { selectMessage } from "features/cartMessage/cartMessageSlice";
 import { RootState } from "app/store";
 import { CartMessageItemProps } from "data/data";
 import { calculateTimeDifference } from "utils";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import IconWrapper from "components/icons/IconWrapper";
-import { HiMiniEllipsisHorizontal } from "../../components/icons/icons";
+import {
+  FiExternalLink,
+  HiMiniEllipsisHorizontal,
+} from "../../components/icons/icons";
 
 const cx = classNames.bind(styles);
 
@@ -43,7 +46,24 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
 
   const isSelected = selectedMessageId === chatCard.chatItem.chatID;
   const [isHovered, setIsHovered] = useState<boolean>(false);
-  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+  const [isMenuOpen, setIsMenuOpen] = useState<string>("");
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsMenuOpen("");
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   // hàm xử lý khi click vào chatCard
   const handleClick: () => void = () => {
@@ -92,7 +112,12 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
       <div className={cx("time-container", { highlighted: count > 0 })}>
         {isHovered ? (
           <div className={cx("menu-dots")}>
-            <button className={cx("unpin-btn-container")}>
+            <button
+              className={cx("unpin-btn-container")}
+              onClick={() => {
+                setIsMenuOpen(chatCard.chatItem.chatID);
+              }}
+            >
               <IconWrapper
                 icon={HiMiniEllipsisHorizontal}
                 color="#000"
@@ -107,6 +132,21 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
             )}
           </p>
         ) : null}
+        {isMenuOpen === selectedMessageId && (
+          <div className={cx("dropdown-menu")} ref={dropdownRef}>
+            <div className={cx("dropdown-item")}>
+              <span>Ghim hội thoại</span>
+            </div>
+            <div className={cx("dropdown-divider")} />
+            <div className={cx("dropdown-item")}>
+              <span>Ẩn trò chuyện</span>
+            </div>
+            <div className={cx("dropdown-divider")} />
+            <div className={cx("dropdown-item")}>
+              <span>Xóa hội thoại</span>
+            </div>
+          </div>
+        )}
         {chatCard.count > 0 &&
           chatCard.chatItem.listMessage[0].phoneSender.phone !==
             user?.phone && (
