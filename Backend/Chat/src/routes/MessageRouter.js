@@ -11,5 +11,6 @@ router.post("/unpin-message/:id", authUser, MessageController.unPinMessage)
 router.post("/react-message/:id", authUser, MessageController.reactMessage)
 router.post("/unreact-message/:id", authUser, MessageController.unReactMessage)
 router.post("/get-message/:id", authUser, MessageController.getMessage)
+router.post("/search-message/:id", authUser, MessageController.searchMessage)
 
 module.exports = router;

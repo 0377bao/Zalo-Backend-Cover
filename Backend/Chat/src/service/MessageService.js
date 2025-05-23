@@ -454,6 +454,43 @@ class MessageService {
             }
         });
     }
+    searchMessage({ chatID, content }) {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const params = {
+                    TableName: MESSAGE_TABLE,
+                    FilterExpression: "chatID = :chatID AND contains(content, :kw) AND #type = :text",
+                    ExpressionAttributeValues: {
+                        ":chatID": chatID,
+                        ":kw": content,
+                        ":text": "text"
+                    },
+                    ExpressionAttributeNames: {
+                        "#type": "type"
+                    }
+                };
+                const result = await docClient.scan(params).promise();
+
+                return resolve({
+                    status: "OK",
+                    message: "Search message successfully",
+                    data: result.Items
+                });
+            } catch (error) {
+                if (error.code === "ConditionalCheckFailedException") {
+                    return reject({
+                        status: "ERR",
+                        message: "No rights or not found message"
+                    });
+                }
+    
+                return reject({
+                    status: "ERR",
+                    message: error.message || "Unknown error when search message"
+                });
+            }
+        });
+    }
     
 }
 
