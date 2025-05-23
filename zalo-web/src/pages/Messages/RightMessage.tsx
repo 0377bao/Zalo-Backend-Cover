@@ -56,6 +56,8 @@ import { FriendRequest } from "pages/Contacts/RightContact";
 import ShareMessage from "components/ShareMessage/ShareMessage";
 import CreateGroup from "components/CreateGroup/CreateGroup";
 import SearchMessage from "./SearchMessage";
+import VideoModal from "components/callVideo/VideoModal";
+
 
 const cx = classNames.bind(styles);
 
@@ -148,6 +150,7 @@ function RightMessage() {
   const [activeTabSticker, setActiveTabSticker] = useState<number>(0);
   const [showModalForward, setShowModalForward] = useState<string | null>(null);
   const [isSendMessage, setIsSendMessage] = useState(true);
+  const [isModalVideoOpen, setIsModalVideoOpen] = useState(false);
 
   // lấy thêm tin nhắn khi cuộn
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
@@ -257,6 +260,7 @@ function RightMessage() {
       console.error("Gửi tin nhắn thất bại:", errorData);
       // Hiển thị thông báo lỗi cho người dùng nếu cần
     });
+    setHasMore(true);
     return () => {
       socketNotification.emit("update time last read", {
         userID: currentUser?.userID,
@@ -501,6 +505,7 @@ function RightMessage() {
   const handleSendImgs = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setIsUploading(true);
     let type;
+    let mes: string = "";
     if (e.target.files) {
       const file = e.target.files[0];
       if (file.type.startsWith("image/")) {
@@ -516,13 +521,16 @@ function RightMessage() {
 
     // Duyệt từng file
     for (let i = 0; i < files.length; i++) {
+      if (i > 0) {
+        mes += ";";
+      }
       const file: File = files[i];
       const formData = new FormData();
       formData.append("file", file);
       console.log(formData.get("file"));
       try {
         const response = await axiosInstance.post(
-          `/storage-service/api/file/post-file`, // thay bằng endpoint thật
+          `/storage-service/api/file/post-file`,
           formData,
           {
             headers: {
@@ -531,46 +539,45 @@ function RightMessage() {
           }
         );
 
-        const imageUrl = response.data.fileUrl; // tùy theo backend trả gì
-        console.log("imageUrl", imageUrl);
+        mes += response.data.fileUrl; // tùy theo backend trả gì
+        console.log("imageUrl", mes);
         // Gửi ảnh qua socket sau khi upload xong
-        const newMessage: {
-          userID?: number;
-          time: string;
-          chatID: string;
-          content: string;
-          phoneSender: {
-            phone?: string;
-            name?: string;
-            avatar: string;
-            userID?: number;
-          };
-          type: string;
-          token?: string;
-        } = {
-          userID: currentUser.userID,
-          time: new Date().toISOString(),
-          chatID: selectedMessageId,
-          content: imageUrl,
-          phoneSender: {
-            phone: currentUser.phone,
-            name: currentUser.name,
-            avatar: currentUser.avatar,
-            userID: currentUser.userID,
-          },
-          type: type,
-          token: token,
-        };
-        socketNotification.emit("sent message", {
-          ...newMessage,
-          phoneSender: newMessage.phoneSender.phone,
-        });
-        console.log("files", newMessage);
       } catch (err) {
         console.error("Upload thất bại", err);
       }
     }
-
+    const newMessage: {
+      userID?: number;
+      time: string;
+      chatID: string;
+      content: string;
+      phoneSender: {
+        phone?: string;
+        name?: string;
+        avatar: string;
+        userID?: number;
+      };
+      type: string;
+      token?: string;
+    } = {
+      userID: currentUser.userID,
+      time: new Date().toISOString(),
+      chatID: selectedMessageId,
+      content: mes,
+      phoneSender: {
+        phone: currentUser.phone,
+        name: currentUser.name,
+        avatar: currentUser.avatar,
+        userID: currentUser.userID,
+      },
+      type: type,
+      token: token,
+    };
+    socketNotification.emit("sent message", {
+      ...newMessage,
+      phoneSender: newMessage.phoneSender.phone,
+    });
+    console.log("files", newMessage);
     // Reset input để cho phép upload lại file giống
     e.target.value = "";
     setIsSendMessage(true);
@@ -709,8 +716,8 @@ function RightMessage() {
     const container = chatContainerRef.current;
     if (!container || isLoading || !hasMore) return;
 
-    const isAtTop = container.scrollTop === 0; // Kiểm tra nếu cuộn đến đầu
-
+    const isAtTop = container.scrollTop <= 3; // Kiểm tra nếu cuộn đến đầu
+    console.log("scrollTop", isAtTop);
     if (isAtTop) {
       loadMoreMessages();
     }
@@ -719,7 +726,6 @@ function RightMessage() {
   // hàm load thêm tin nhắn
   const loadMoreMessages = async () => {
     if (!chatContainerRef.current) return;
-    console.log("object");
     setIsLoading(true);
 
     const prevScrollHeight = chatContainerRef.current.scrollHeight;
@@ -729,8 +735,6 @@ function RightMessage() {
       phoneSender: currentUser.phone,
       skipItem: chatItem?.chatItem.listMessage.length,
     };
-    console.log("requestData", requestData);
-    console.log("currentUser", currentUser.userID);
     // Gọi API để lấy thêm tin nhắn
     const reponse = await axiosInstance.post(
       `/chat-service/api/chat/get-message-chat/${currentUser.userID}`,
@@ -781,6 +785,14 @@ function RightMessage() {
         messageRemove: message,
       })
     );
+  };
+  // xử lý khi nhấn nút callVideo
+  const handleCall = () => {
+    setIsModalVideoOpen(true); // Mở modal khi bắt đầu cuộc gọi
+  };
+
+  const handleCloseModal = () => {
+    setIsModalVideoOpen(false); // Đóng modal khi kết thúc cuộc gọi
   };
 
   return (
@@ -843,7 +855,7 @@ function RightMessage() {
                 )}
               </div>
             )}
-            <div className={cx("icon")}>
+            <div className={cx("icon")} onClick={handleCall}>
               <IconWrapper icon={BsCameraVideo} size={20} color="#000" />
             </div>
             <div
@@ -910,11 +922,29 @@ function RightMessage() {
                         :{" "}
                         {chatItem?.chatItem.listMessagePin[0].type ===
                         "image" ? (
-                          <img
-                            src={chatItem?.chatItem.listMessagePin[0]?.content}
-                            alt="img"
-                            height={30}
-                          />
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "8px",
+                            }}
+                          >
+                            {chatItem?.chatItem.listMessagePin[0].content
+                              .split(";")
+                              .slice(0, 3)
+                              .map((src, index) => (
+                                <img
+                                  src={src.trim()}
+                                  alt="img"
+                                  width={50}
+                                  style={{
+                                    objectFit: "cover",
+                                    borderRadius: 4,
+                                  }}
+                                  key={index}
+                                />
+                              ))}
+                          </div>
                         ) : chatItem?.chatItem.listMessagePin[0].type ===
                           "file" ? (
                           <div>
@@ -1134,12 +1164,31 @@ function RightMessage() {
                                   <div className={cx("reply-container")}>
                                     <div className={cx("reply-info")}>
                                       <div className={cx("reply-border")}></div>
+
                                       {msg.replyMessageID.type === "image" && (
-                                        <img
-                                          src={msg.replyMessageID.content}
-                                          alt="img"
-                                          width={50}
-                                        />
+                                        <div
+                                          style={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            gap: "8px",
+                                          }}
+                                        >
+                                          {msg.replyMessageID.content
+                                            .split(";")
+                                            .slice(0, 3)
+                                            .map((src, index) => (
+                                              <img
+                                                src={src.trim()}
+                                                alt="img"
+                                                width={50}
+                                                style={{
+                                                  objectFit: "cover",
+                                                  borderRadius: 4,
+                                                }}
+                                                key={index}
+                                              />
+                                            ))}
+                                        </div>
                                       )}
                                       <div className={cx("reply-content")}>
                                         <div className={cx("reply-header")}>
@@ -1158,14 +1207,30 @@ function RightMessage() {
                                 {/* nội dung tin nhắn */}
                                 <p className={cx("content")}>
                                   {msg.type === "image" ? (
-                                    <img
-                                      src={msg.content}
-                                      alt=""
-                                      style={{
-                                        maxWidth: "300px",
-                                        objectFit: "cover",
-                                      }}
-                                    />
+                                    <div className={cx("image-grid")}>
+                                      {msg.content
+                                        .split(";")
+                                        .map((src, index, array) => {
+                                          const isThreeImages =
+                                            array.length === 3;
+                                          const isSingleImage =
+                                            array.length === 1;
+                                          const isLastInThree =
+                                            isThreeImages && index === 2;
+                                          return (
+                                            <img
+                                              key={index}
+                                              src={src.trim()}
+                                              alt={`image-${index}`}
+                                              className={cx("image", {
+                                                "full-width":
+                                                  isLastInThree ||
+                                                  isSingleImage,
+                                              })}
+                                            />
+                                          );
+                                        })}
+                                    </div>
                                   ) : msg.type === "file" &&
                                     msg.content.substring(
                                       msg.content.lastIndexOf(".") + 1
@@ -1518,7 +1583,29 @@ function RightMessage() {
                 <div className={cx("reply-info")}>
                   <div className={cx("reply-border")}></div>
                   {showReply.type === "image" && (
-                    <img src={showReply.content} alt="img" width={50} />
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                      }}
+                    >
+                      {showReply.content
+                        .split(";")
+                        .slice(0, 3)
+                        .map((src, index) => (
+                          <img
+                            src={src.trim()}
+                            alt="img"
+                            width={50}
+                            style={{
+                              objectFit: "cover",
+                              borderRadius: 4,
+                            }}
+                            key={index}
+                          />
+                        ))}
+                    </div>
                   )}
                   {showReply.type === "file" && (
                     <div>
@@ -1615,6 +1702,12 @@ function RightMessage() {
         type={popupType}
         isOpen={isPopupOpen}
         onClose={() => setIsPopupOpen(false)}
+      />
+      <VideoModal
+        isOpen={isModalVideoOpen}
+        onRequestClose={handleCloseModal}
+        userId={currentUser.userID}
+        targetUserId={infoUser?.userID}
       />
     </div>
   );

@@ -4,6 +4,7 @@ import userReducer from "../features/user/userSlice";
 import contactTabReducer from "../features/contact/contactTabSlice";
 import notificationReducer from "../features/notification/notificationSlice";
 import contactListReducer from "../features/contact/contactListSlice";
+import callVideoSliceReducer from "../features/callVideo/callVideoSlice";
 import {
   persistStore,
   persistReducer,
@@ -23,6 +24,7 @@ const rootReducer = combineReducers({
   contactTab: contactTabReducer,
   notification: notificationReducer,
   contactList: contactListReducer,
+  callVideo: callVideoSliceReducer,
 });
 
 // Cấu hình redux-persist

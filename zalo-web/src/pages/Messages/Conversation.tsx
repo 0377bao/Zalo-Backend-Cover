@@ -88,7 +88,6 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
       (chatItem) => chatItem.chatItem.chatID === messageId
     );
   }
-
   // so sánh để tìm người mình nhắn tin
   const infoUser = message?.chatItem.member.find(
     (item) => item.phone !== user?.phone
