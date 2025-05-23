@@ -1027,7 +1027,7 @@ function RightMessage() {
                             {msg.type === "image" ? (
                               <img
                                 src={msg.content}
-                                width={50}
+                                height={30}
                                 alt="Hình ảnh gửi"
                               />
                             ) : msg.type === "file" ? (

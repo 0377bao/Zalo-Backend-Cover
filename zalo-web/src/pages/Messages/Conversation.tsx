@@ -265,6 +265,7 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
               className="approval-label"
               onClick={() => {
                 setShowTransferLeader(true);
+                setShowSettingGroup(false);
               }}
             >
               Chuyển quyền nhóm trường
@@ -273,7 +274,9 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
           <div className={cx("actions-container")}>
             <button
               className={cx("delete-member")}
-              onClick={() => setShowRemoveMemberGroup(true)}
+              onClick={() => {
+                setShowRemoveMemberGroup(true);
+              }}
             >
               Xóa thành viên khỏi nhóm
             </button>
@@ -289,6 +292,7 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
               className={cx("delete-group-btn")}
               onClick={() => {
                 handleDissolutionGroup();
+                setShowSettingGroup(false);
               }}
             >
               Giải tán nhóm
@@ -425,7 +429,9 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
                     if (isLeader) {
                       setShowSettingGroup(true);
                     } else {
-                      alert("Bạn không phải là trưởng nhóm");
+                      setPopupMessage("Bạn không phải là trưởng nhóm");
+                      setPopupType("error");
+                      setIsPopupOpen(true);
                     }
                   }}
                 >
