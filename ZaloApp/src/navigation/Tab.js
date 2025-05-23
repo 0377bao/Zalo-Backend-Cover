@@ -161,7 +161,7 @@ const Tab = ({ navigation }) => {
       lastMessage: chat.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
       time: chat.listMessage?.[0]?.time || "Vừa xong",
       unread: 0,
-      pinned: false,
+      pinned: chat.isPin,
       image: {
         uri:
           chat.avatar ||
@@ -225,7 +225,7 @@ const Tab = ({ navigation }) => {
           chat.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
         time: chat.listMessage?.[0]?.time || "Vừa xong",
         unread: 0,
-        pinned: false,
+        pinned: chat.isPin,
         image: {
           uri:
             chat.avatar ||
@@ -292,7 +292,7 @@ const Tab = ({ navigation }) => {
           chat.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
         time: chat.listMessage?.[0]?.time || "Vừa xong",
         unread: 0,
-        pinned: false,
+        pinned: chat.isPin,
         image: {
           uri:
             chat.avatar ||

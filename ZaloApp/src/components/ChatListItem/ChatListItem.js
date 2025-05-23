@@ -28,6 +28,9 @@ import {
   markChatAsRead,
   resetNotifyCountChat,
   initChatList,
+  pinOrUnPinChat,
+  pinChat,
+  unPinChat,
 } from "../../redux/slice/ChatReducer";
 
 const ChatListItem = ({ navigation, data }) => {
@@ -53,64 +56,79 @@ const ChatListItem = ({ navigation, data }) => {
   const dispatch = useDispatch();
   const chatList = useSelector((state) => state.chatSlice?.chatList || []);
   const chatItem = useSelector((state) => state.chatSlice?.chatItem || {});
+  const [token, setToken] = useState({});
+  const user = useSelector((state) => state.userSlice?.value);
   //const chatList = useSelector((state) => state.chatSlice.chatList);
   //console.log("trang chat list item", chatList);
   // console.log("📦 Chat item image:", chatList[4]?.image);
 
-  console.log("chat list", chatList)
-  
-   useEffect(() => {
-  const mergeReactionsFromStorage = async () => {
-    try {
-      const raw = await AsyncStorage.getItem("messageReactionsStatus");
-      const storedReactions = raw ? JSON.parse(raw) : [];
+  //console.log("chat list", chatList)
 
-      const userJson = await AsyncStorage.getItem("userCurrent");
-      if (!userJson) {
-        console.warn("❗ Không tìm thấy user trong AsyncStorage");
-        return;
+  useEffect(() => {
+    const mergeReactionsFromStorage = async () => {
+      try {
+        const raw = await AsyncStorage.getItem("messageReactionsStatus");
+        const storedReactions = raw ? JSON.parse(raw) : [];
+
+        const userJson = await AsyncStorage.getItem("userCurrent");
+        if (!userJson) {
+          console.warn("❗ Không tìm thấy user trong AsyncStorage");
+          return;
+        }
+
+        const user = JSON.parse(userJson);
+
+        const mergedList = Array.isArray(chatList)
+          ? chatList.map((chat) => {
+              const updatedMessages = chat.listMessage.map((msg) => {
+                const stored = storedReactions.find(
+                  (r) => r.messageID === msg.messageID
+                );
+                return stored
+                  ? {
+                      ...msg,
+                      reactions: stored.reactions || [],
+                      hasReacted: stored.reactions?.some(
+                        (r) => r.userID === user.userID
+                      ),
+                      reaction:
+                        stored.reactions?.length > 0
+                          ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
+                          : null,
+                    }
+                  : msg;
+              });
+
+              return {
+                ...chat,
+                listMessage: updatedMessages,
+              };
+            })
+          : [];
+
+        dispatch(initChatList(mergedList));
+      } catch (err) {
+        console.error("❌ Lỗi khi khôi phục reactions từ AsyncStorage:", err);
       }
+    };
 
-      const user = JSON.parse(userJson);
+    mergeReactionsFromStorage();
+  }, []);
 
-      const mergedList = Array.isArray(chatList)
-        ? chatList.map((chat) => {
-            const updatedMessages = chat.listMessage.map((msg) => {
-              const stored = storedReactions.find(
-                (r) => r.messageID === msg.messageID
-              );
-              return stored
-                ? {
-                    ...msg,
-                    reactions: stored.reactions || [],
-                    hasReacted: stored.reactions?.some(
-                      (r) => r.userID === user.userID
-                    ),
-                    reaction:
-                      stored.reactions?.length > 0
-                        ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
-                        : null,                 
-                  }
-                : msg;
-            });
-
-            return {
-              ...chat,
-              listMessage: updatedMessages,
-            };
-          })
-        : [];
-
-      dispatch(initChatList(mergedList));
-    } catch (err) {
-      console.error("❌ Lỗi khi khôi phục reactions từ AsyncStorage:", err);
-    }
-  };
-
-  mergeReactionsFromStorage();
-}, []);
-
-
+  useEffect(() => {
+    (async () => {
+      try {
+        const userJson = await AsyncStorage.getItem("userCurrent");
+        const userParse = JSON.parse(userJson);
+        setToken({
+          accessToken: userParse.accessToken,
+          refreshToken: userParse.refreshToken,
+        });
+      } catch (err) {
+        console.log("Không lấy được thông tin user");
+      }
+    })();
+  }, []);
 
   const formatUTC7 = (time) => {
     const temp = new Date(time)
@@ -147,7 +165,7 @@ const ChatListItem = ({ navigation, data }) => {
           }}
         >
           <TouchableOpacity
-            onPress={() => handlePinToggle(item.key)}
+            onPress={() => handlePinToggle(item.chatID)}
             style={{
               backgroundColor: "#6939cd",
               padding: 15,
@@ -218,14 +236,41 @@ const ChatListItem = ({ navigation, data }) => {
   };
 
   //   Bỏ ghim button
-  const handlePinToggle = (itemKey) => {
-    setData((prevData) =>
-      prevData.map((item) =>
-        item.key === itemKey ? { ...item, pinned: !item.pinned } : item
-      )
-    );
+  const handlePinToggle = async (chatId) => {
+    try {
+      const res = await axiosConfig(token.accessToken).post(
+        `/chat-service/api/userEffectChat/pin-chat/${user.userID}`,
+        {
+          chatID: chatId,
+          phoneSender: user.phone,
+        }
+      );
+
+      if (res.data.status == "OK") {
+        dispatch(pinChat({ chatId }));
+      }
+    } catch (err) {
+      console.log(err);
+    }
   };
 
+  const handleUnpinToggle = async (chatId) => {
+    try {
+      const res = await axiosConfig(token.accessToken).post(
+        `/chat-service/api/userEffectChat/unPin-chat/${user.userID}`,
+        {
+          chatID: chatId,
+          phoneSender: user.phone,
+        }
+      );
+
+      if (res.data.status == "OK") {
+        dispatch(unPinChat({ chatId }));
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  };
 
   //useFocusEffect(useCallback(() => {}, []));
 
@@ -246,9 +291,6 @@ const ChatListItem = ({ navigation, data }) => {
     // console.log("Chat:", item.name);
     // console.log("Unread:", item.unread);
     // console.log("Auto Unread:", item.autoUnread);
-
-   
-
 
     return (
       <TouchableOpacity
@@ -418,51 +460,65 @@ const ChatListItem = ({ navigation, data }) => {
         }}
       />
 
-      <Modal
-        transparent={true}
-        animationType="slide"
-        visible={modalVisible}
-        onRequestClose={() => {
-          setModalVisible(!modalVisible);
-        }}
-      >
-        <View style={style.modalContainer}>
-          <View style={style.modalContent}>
-            <TouchableOpacity
-              onPress={() => {
-                handlePinToggle(selectedItem.key);
-                setModalVisible(false);
-              }}
-              style={style.modalButton}
-            >
-              <MaterialCommunityIcons
-                name={
-                  selectedItem && selectedItem.pinned
-                    ? "pin-off-outline"
-                    : "pin-outline"
-                }
-                size={20}
-                color="#000"
-              />
-              <Text style={style.modalButtonText}>
-                {selectedItem && selectedItem.pinned ? "Bỏ ghim" : "Ghim"}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={style.modalButton}>
-              <Feather name="bell-off" size={20} color="#000" />
-              <Text style={style.modalButtonText}>Tắt thông báo</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={style.modalButton}>
-              <Feather name="folder" size={20} color="#000" />
-              <Text style={style.modalButtonText}>Chuyển sang mục Khác</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={style.modalButton}>
-              <Feather name="eye-off" size={20} color="#000" />
-              <Text style={style.modalButtonText}>Ẩn</Text>
-            </TouchableOpacity>
+      {selectedItem != null && (
+        <Modal
+          transparent={true}
+          animationType="slide"
+          visible={modalVisible}
+          onRequestClose={() => {
+            setModalVisible(!modalVisible);
+          }}
+        >
+          <View style={style.modalContainer}>
+            <View style={style.modalContent}>
+              {selectedItem.pinned && (
+                <TouchableOpacity
+                  onPress={() => {
+                    handleUnpinToggle(selectedItem.chatID);
+                    setModalVisible(false);
+                  }}
+                  style={style.modalButton}
+                >
+                  <MaterialCommunityIcons
+                    name={"pin-off-outline"}
+                    size={20}
+                    color="#000"
+                  />
+                  <Text style={style.modalButtonText}>Bỏ ghim</Text>
+                </TouchableOpacity>
+              )}
+              {!selectedItem.pinned && (
+                <TouchableOpacity
+                  onPress={() => {
+                    handlePinToggle(selectedItem.chatID);
+                    setModalVisible(false);
+                  }}
+                  style={style.modalButton}
+                >
+                  <MaterialCommunityIcons
+                    name={"pin-outline"}
+                    size={20}
+                    color="#000"
+                  />
+                  <Text style={style.modalButtonText}>Ghim</Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity style={style.modalButton}>
+                <Feather name="bell-off" size={20} color="#000" />
+                <Text style={style.modalButtonText}>Tắt thông báo</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={style.modalButton}>
+                <Feather name="folder" size={20} color="#000" />
+                <Text style={style.modalButtonText}>Chuyển sang mục Khác</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={style.modalButton}>
+                <Feather name="eye-off" size={20} color="#000" />
+                <Text style={style.modalButtonText}>Ẩn</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
-      </Modal>
+        </Modal>
+      )}
     </View>
   );
 };

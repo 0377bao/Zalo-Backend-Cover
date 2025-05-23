@@ -63,7 +63,7 @@ export const getListChatUser = async (phone, dispatch) => {
               friend.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
             time: friend.listMessage?.[0]?.time || "Vừa xong",
             unread: existingChat?.unread || unreadCount,
-            pinned: false,
+            pinned: friend.isPin,
             image: {
               uri:
                 friend.typeChat === "group"
@@ -94,7 +94,16 @@ export const getListChatUser = async (phone, dispatch) => {
           const timeB = new Date(b.listMessage?.[0]?.time || 0).getTime();
           return timeB - timeA;
         });
-      dispatch(initChatList(friendList));
+      // danh sách chat item isPin == true after sort
+      const arrChatBePin = friendList
+        .filter((i) => i.pinned == true)
+        .sort((a, b) => {
+          const timeA = new Date(a.timeLastRead || 0).getTime();
+          const timeB = new Date(b.timeLastRead || 0).getTime();
+          return timeA - timeB;
+        });
+      const arrChatNotPin = friendList.filter((i) => i.pinned == false);
+      dispatch(initChatList([...arrChatBePin, ...arrChatNotPin]));
     }
   } catch (err) {
     console.log("Lỗi lấy danh sách bạn bè:", err.message);
@@ -189,7 +198,7 @@ const handleJoinGroupChat = ({ chat }) => {
       lastMessage: chat.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
       time: chat.listMessage?.[0]?.time || "Vừa xong",
       unread: 0,
-      pinned: false,
+      pinned: chat.isPin,
       image: {
         uri:
           chat.avatar ||

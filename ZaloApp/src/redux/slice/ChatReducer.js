@@ -7,6 +7,7 @@ export const ChatReducer = createSlice({
     chatList: [],
     listMessagePin: [],
     chatItem: {},
+    mapPinChat: [],
   },
   reducers: {
     initChatList: (state, action) => {
@@ -404,7 +405,7 @@ export const ChatReducer = createSlice({
       state.chatList = newChatList;
       state.chatItem = {
         ...newChatList[indexChatItem],
-        avatar: state.chatItem.avatar
+        avatar: state.chatItem.avatar,
       };
     },
     sortChatList: (state, action) => {
@@ -501,7 +502,12 @@ export const ChatReducer = createSlice({
       }
     },
     updateMessageReactions: (state, action) => {
-      const { chatID, messageID, reactions = [], currentUserID } = action.payload;
+      const {
+        chatID,
+        messageID,
+        reactions = [],
+        currentUserID,
+      } = action.payload;
 
       state.chatList = state.chatList.map((chat) => {
         if (chat.chatID === chatID) {
@@ -527,6 +533,53 @@ export const ChatReducer = createSlice({
         }
         return chat;
       });
+    },
+    pinChat: (state, action) => {
+      const { chatId } = action.payload;
+      const indexChatItemChoose = state.chatList.findIndex(
+        (t) => t.chatID == chatId
+      );
+      if (indexChatItemChoose != -1) {
+        let chatItem = state.chatList[indexChatItemChoose];
+        chatItem.pinned = true;
+        state.chatItem[indexChatItemChoose] = { ...chatItem };
+        let updateChatList = state.chatList.filter((i) => i.chatID != chatId);
+
+        state.mapPinChat.push({
+          id: chatItem.chatID,
+          indexBeforePin: indexChatItemChoose,
+        });
+        updateChatList = [chatItem, ...updateChatList];
+        state.chatList = [...updateChatList];
+      }
+    },
+    unPinChat: (state, action) => {
+      const { chatId } = action.payload;
+      const indexChatItemChoose = state.chatList.findIndex(
+        (t) => t.chatID == chatId
+      );
+      if (indexChatItemChoose != -1) {
+        let chatItem = state.chatList[indexChatItemChoose];
+        chatItem.pinned = false;
+        state.chatItem[indexChatItemChoose] = { ...chatItem };
+        let updateChatList = state.chatList.filter((i) => i.chatID != chatId);
+        if (state.mapPinChat.findIndex((i) => i.id == chatId) != -1) {
+          let indexBeforePin = state.mapPinChat.find(
+            (i) => i.id == chatId
+          ).indexBeforePin;
+          let beforeListChat = updateChatList.slice(0, indexBeforePin);
+          let afterListChat = updateChatList.slice(
+            indexBeforePin,
+            state.chatList.length
+          );
+          state.chatList = [...beforeListChat, chatItem, ...afterListChat];
+          let mapPinChatCopy = [...state.mapPinChat];
+          state.mapPinChat = mapPinChatCopy.filter((i) => i.id != chatId);
+        } else {
+          updateChatList = [chatItem, ...updateChatList];
+          state.chatList = [...updateChatList];
+        }
+      }
     },
   },
 });
@@ -567,6 +620,8 @@ export const {
   updateMemberWhenReceiveNotify,
   updateNameSingleChat,
   updateMessageReactions,
+  pinChat,
+  unPinChat,
 } = ChatReducer.actions;
 
 export default ChatReducer.reducer;
