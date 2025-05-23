@@ -55,6 +55,7 @@ import PopupNotification from "components/Popup/PopupNotification";
 import { FriendRequest } from "pages/Contacts/RightContact";
 import ShareMessage from "components/ShareMessage/ShareMessage";
 import CreateGroup from "components/CreateGroup/CreateGroup";
+import SearchMessage from "./SearchMessage";
 
 const cx = classNames.bind(styles);
 
@@ -95,6 +96,8 @@ const stickerSets = [
 
 function RightMessage() {
   const dispatch = useDispatch();
+  const [isSearchMessageVisible, setIsSearchMessageVisible] =
+    useState<boolean>(false);
   const [isConversationVisible, setIsConversationVisible] = useState(true);
   const [isAddFriend, setIsAddFriend] = useState(false);
   const currentUser = useSelector((state: RootState) => state.user) as UserProp;
@@ -843,15 +846,28 @@ function RightMessage() {
             <div className={cx("icon")}>
               <IconWrapper icon={BsCameraVideo} size={20} color="#000" />
             </div>
-            <div className={cx("icon")}>
-              <IconWrapper icon={IoIosSearch} size={20} color="#000" />
+            <div
+              className={cx("icon", {
+                active: isSearchMessageVisible,
+              })}
+              onClick={() => {
+                setIsSearchMessageVisible(!isSearchMessageVisible);
+                setIsConversationVisible(false);
+              }}
+            >
+              <IconWrapper
+                icon={IoIosSearch}
+                size={20}
+                color={isSearchMessageVisible ? "#005AE0" : "#000"}
+              />
             </div>
             <div
               className={cx("icon", {
-                isConversationVisible: isConversationVisible ? "active" : "",
+                active: isConversationVisible,
               })}
               onClick={() => {
                 setIsConversationVisible(!isConversationVisible);
+                setIsSearchMessageVisible(false);
               }}
             >
               <IconWrapper
@@ -1590,6 +1606,8 @@ function RightMessage() {
       {isConversationVisible && !dataNotFriend && (
         <Conversation messageId={chatItem?.chatItem.chatID} />
       )}
+
+      {isSearchMessageVisible && <SearchMessage />}
 
       {/* Hiển thị thông báo popup */}
       <PopupNotification

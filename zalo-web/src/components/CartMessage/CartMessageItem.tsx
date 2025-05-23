@@ -6,6 +6,9 @@ import { selectMessage } from "features/cartMessage/cartMessageSlice";
 import { RootState } from "app/store";
 import { CartMessageItemProps } from "data/data";
 import { calculateTimeDifference } from "utils";
+import { useState } from "react";
+import IconWrapper from "components/icons/IconWrapper";
+import { HiMiniEllipsisHorizontal } from "../../components/icons/icons";
 
 const cx = classNames.bind(styles);
 
@@ -39,6 +42,8 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
   });
 
   const isSelected = selectedMessageId === chatCard.chatItem.chatID;
+  const [isHovered, setIsHovered] = useState<boolean>(false);
+  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
 
   // hàm xử lý khi click vào chatCard
   const handleClick: () => void = () => {
@@ -55,6 +60,8 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
     <div
       className={cx("cart-message-item-container", { selected: isSelected })}
       onClick={handleClick}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
     >
       <UserAvatar
         imgUrl={
@@ -83,15 +90,23 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
         </span>
       </div>
       <div className={cx("time-container", { highlighted: count > 0 })}>
-        {chatCard.chatItem.listMessage.at(0)?.time ? (
+        {isHovered ? (
+          <div className={cx("menu-dots")}>
+            <button className={cx("unpin-btn-container")}>
+              <IconWrapper
+                icon={HiMiniEllipsisHorizontal}
+                color="#000"
+                size={20}
+              />
+            </button>
+          </div>
+        ) : chatCard.chatItem.listMessage.at(0)?.time ? (
           <p className={cx("time")}>
             {calculateTimeDifference(
               chatCard.chatItem.listMessage.at(0)?.time + ""
             )}
           </p>
-        ) : (
-          <></>
-        )}
+        ) : null}
         {chatCard.count > 0 &&
           chatCard.chatItem.listMessage[0].phoneSender.phone !==
             user?.phone && (
