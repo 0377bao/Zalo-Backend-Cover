@@ -1,0 +1,45 @@
+.show-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0,0);
+  z-index: 10;
+}
+
+.modal-content {
+  background-color: rgba(0, 0, 0);
+  // box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26);
+  height: 100%;
+  width: 100%;
+  color: var(--text-primary);
+  animation: fadeInScale 0.3s ease-out;
+
+  h3 {
+    font-size: 1.7rem;
+    cursor: default;
+    margin: 0;
+  }
+
+  button {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    margin: 10px;
+  }
+
+  .icon-btn {
+    padding: 4px 6px;
+    border-radius: 50%;
+    display: flex;
+    justify-self: flex-end;
+
+    &:hover {
+      background-color: #adadad;
+    }
+  }
+}

@@ -732,3 +732,8 @@ button {
   height: 200px;
 }
 
+.image-content {
+  width: 100%;
+  object-fit: contain;
+  cursor: pointer;
+}

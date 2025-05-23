@@ -57,7 +57,7 @@ import ShareMessage from "components/ShareMessage/ShareMessage";
 import CreateGroup from "components/CreateGroup/CreateGroup";
 import SearchMessage from "./SearchMessage";
 import VideoModal from "components/callVideo/VideoModal";
-
+import ShowImage from "components/ShowImage/ShowImage";
 
 const cx = classNames.bind(styles);
 
@@ -151,6 +151,8 @@ function RightMessage() {
   const [showModalForward, setShowModalForward] = useState<string | null>(null);
   const [isSendMessage, setIsSendMessage] = useState(true);
   const [isModalVideoOpen, setIsModalVideoOpen] = useState(false);
+  const [showImage, setShowImage] = useState<boolean>(false);
+  const [imageUrl, setImageUrl] = useState<string>("");
 
   // lấy thêm tin nhắn khi cuộn
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
@@ -1222,14 +1224,25 @@ function RightMessage() {
                                               key={index}
                                               src={src.trim()}
                                               alt={`image-${index}`}
-                                              className={cx("image", {
+                                              className={cx("image-content", {
                                                 "full-width":
                                                   isLastInThree ||
                                                   isSingleImage,
                                               })}
+                                              onClick={() => {
+                                                setShowImage(true);
+                                                setImageUrl(src.trim());
+                                              }}
                                             />
                                           );
                                         })}
+                                      {showImage && (
+                                        <ShowImage
+                                          urlImage={imageUrl}
+                                          isOpen={showImage}
+                                          onClose={() => setShowImage(false)}
+                                        />
+                                      )}
                                     </div>
                                   ) : msg.type === "file" &&
                                     msg.content.substring(
