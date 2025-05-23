@@ -517,7 +517,8 @@ class MessageController {
                     chatID,
                     content,
                     phoneSender,
-                } = req.body;
+                    skipItem
+            } = req.body;
                 
             if(!chatID) {
                 return res.status(400).json({
@@ -535,6 +536,12 @@ class MessageController {
                 return res.status(400).json({
                     status: "ERR",
                     message: "phoneSender is require"
+                })
+            }
+            if(!Number.isFinite(skipItem)) {
+                return res.status(400).json({
+                    status: "ERR",
+                    message: "skipItem is require and number"
                 })
             }
 
@@ -555,7 +562,7 @@ class MessageController {
             }
 
             const response = await MessageService.searchMessage({
-                chatID, phoneSender, userID, content
+                chatID, phoneSender, userID, content, skipItem
             });
             if(response.status == "ERR") return res.status(400).json(response);
             return res.status(200).json(response)

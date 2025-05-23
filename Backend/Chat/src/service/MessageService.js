@@ -1,4 +1,5 @@
 const { docClient } = require("../utils/aws.hepler");
+const { getUserDetailByPhone } = require("./CallApiService");
 
 const MESSAGE_TABLE="Message"
 
@@ -454,36 +455,47 @@ class MessageService {
             }
         });
     }
-    searchMessage({ chatID, content }) {
+    searchMessage({ chatID, content, skipItem }) {
         return new Promise(async (resolve, reject) => {
             try {
                 const params = {
                     TableName: MESSAGE_TABLE,
-                    FilterExpression: "chatID = :chatID AND contains(content, :kw) AND #type = :text",
+                    IndexName: "chatID-time-index",
+                    KeyConditionExpression: "chatID = :chatID",
                     ExpressionAttributeValues: {
-                        ":chatID": chatID,
-                        ":kw": content,
-                        ":text": "text"
+                        ":chatID": chatID
                     },
-                    ExpressionAttributeNames: {
-                        "#type": "type"
-                    }
+                    ScanIndexForward: false,
                 };
-                const result = await docClient.scan(params).promise();
+
+                const result = await docClient.query(params).promise();
+
+
+                // Lọc theo content và type
+                const filteredItems = result.Items.filter(item =>
+                    item.content?.includes(content) && item.type === "text"
+                );
+
+                const limit = 10;
+
+                const filteredItemLimit = filteredItems.slice(skipItem, skipItem + limit)
+
+                const mapByPhoneSender = await Promise.all(filteredItemLimit.map(async (item) => {
+                    const phoneSender = await getUserDetailByPhone(item.phoneSender);
+                    
+                    return {
+                        ...item,
+                        phoneSender
+                    }
+                } ))
 
                 return resolve({
                     status: "OK",
                     message: "Search message successfully",
-                    data: result.Items
+                    data: mapByPhoneSender
                 });
+                
             } catch (error) {
-                if (error.code === "ConditionalCheckFailedException") {
-                    return reject({
-                        status: "ERR",
-                        message: "No rights or not found message"
-                    });
-                }
-    
                 return reject({
                     status: "ERR",
                     message: error.message || "Unknown error when search message"
@@ -491,7 +503,6 @@ class MessageService {
             }
         });
     }
-    
 }
 
 module.exports = new MessageService();
