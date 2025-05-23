@@ -897,7 +897,6 @@ function RightMessage() {
                           <img
                             src={chatItem?.chatItem.listMessagePin[0]?.content}
                             alt="img"
-                            // width={50}
                             height={30}
                           />
                         ) : chatItem?.chatItem.listMessagePin[0].type ===
@@ -999,7 +998,6 @@ function RightMessage() {
                             {msg.type === "image" ? (
                               <img
                                 src={msg.content}
-                                // width={50}
                                 height={30}
                                 alt="Hình ảnh gửi"
                               />
