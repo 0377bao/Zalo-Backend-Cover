@@ -15,7 +15,7 @@ import Icon8 from "react-native-vector-icons/Fontisto";
 import React, { useEffect, useState, useRef } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 const GlobalHeader = (props) => {
-  const { route, navigation } = props;
+  const { route, navigation, searchKeyword, setSearchKeyword } = props;
   const [showIcon, setShowIcon] = useState(false);
   const [input, setInput] = useState("");
   const inputRef = useRef();
@@ -175,7 +175,8 @@ const GlobalHeader = (props) => {
             height: "100%",
           }}
           ref={inputRef}
-          onChangeText={(text) => setInput(text)}
+          value={searchKeyword}
+          onChangeText={(text) => setSearchKeyword(text)}
           onFocus={() => setShowIcon(true)}
           onBlur={() => setShowIcon(false)}
         />

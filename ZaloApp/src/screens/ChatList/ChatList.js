@@ -21,10 +21,21 @@ const ChatList = ({ navigation }) => {
   // console.log("re-render");
   //console.log("trang chat list", chatList);
 
+  // Tìm kiếm từ khóa
+  const [searchKeyword, setSearchKeyword] = useState("");
+  const filteredChatList = chatList.filter((chat) =>
+    chat.name?.toLowerCase().includes(searchKeyword.toLowerCase())
+  );
+
   return (
     <>
       <StatusBarIOS />
-      <GlobalHeader route={{ name: "chatlist" }} navigation={navigation} />
+      <GlobalHeader 
+      route={{ name: "chatlist" }} 
+      navigation={navigation} 
+      searchKeyword={searchKeyword}
+      setSearchKeyword={setSearchKeyword}
+      />
       <ScrollView contentContainerStyle={style.container}>
         <View style={style.chooseOption}>
           <TouchableOpacity
@@ -54,7 +65,7 @@ const ChatList = ({ navigation }) => {
 
         {/* Ưu tiên */}
         {activeTab === "Ưu tiên" ? (
-          <ChatListItem navigation={navigation} data={chatList} />
+          <ChatListItem navigation={navigation} data={filteredChatList} />
         ) : (
           <OtherItem />
         )}
