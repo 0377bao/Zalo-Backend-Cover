@@ -275,7 +275,7 @@ export const ChatReducer = createSlice({
         item.chatID == action.payload.chatID
           ? {
               ...item,
-              unread: item.unread ? item.unread + 1 : 1,
+              unread: 0,
               listMessage: [
                 {
                   ...action.payload,

@@ -57,6 +57,7 @@ const ChatListItem = ({ navigation, data }) => {
   //console.log("trang chat list item", chatList);
   // console.log("📦 Chat item image:", chatList[4]?.image);
 
+  console.log("chat list", chatList)
   
    useEffect(() => {
   const mergeReactionsFromStorage = async () => {
@@ -88,7 +89,7 @@ const ChatListItem = ({ navigation, data }) => {
                     reaction:
                       stored.reactions?.length > 0
                         ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
-                        : null,
+                        : null,                 
                   }
                 : msg;
             });

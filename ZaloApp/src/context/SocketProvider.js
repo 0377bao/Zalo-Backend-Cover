@@ -6,7 +6,7 @@ const SocketContext = createContext(null);
 export const SocketProvider = ({ children }) => {
   const [socket, setSocket] = useState();
   useEffect(() => {
-    const newSocket = io("http://10.10.88.76:3004", { autoConnect: false });
+    const newSocket = io("http://192.168.0.101:3004", { autoConnect: false });
     setSocket(newSocket.connect());
     console.log("Init socket success !!!");
     return () => {
