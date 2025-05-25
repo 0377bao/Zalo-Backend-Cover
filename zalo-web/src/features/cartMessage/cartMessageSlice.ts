@@ -14,6 +14,10 @@ type ListChatState = {
   isSearchFocused: boolean;
   isInputFocused?: boolean;
   isPin: string; // Trạng thái pin của cuộc trò chuyện
+  sreachMessage?: {
+    keyword : string;
+    messageId: string;
+  }; // Dùng để lưu trữ từ khóa tìm kiếm
 };
 
 const initialState: ListChatState = {
@@ -24,6 +28,7 @@ const initialState: ListChatState = {
   isSearchFocused: false,
   isInputFocused: false,
   isPin: "", 
+  sreachMessage: undefined, // Dùng để lưu trữ từ khóa tìm kiếm
 };
 
 const cartMessageSlice = createSlice({
@@ -433,6 +438,13 @@ const cartMessageSlice = createSlice({
         state.listChat = newListChat;
         state.isPin = newListChat[chatItemIndex].chatItem.isPin ? chatID : ""; // Cập nhật trạng thái pin
       }
+    },
+    sreachMessage: (state, action: PayloadAction<{ keyword: string; messageId: string }>) => {
+      const { keyword, messageId } = action.payload;
+      state.sreachMessage = {
+        keyword: keyword,
+        messageId: messageId,
+      };
     }
 }
 });
@@ -456,6 +468,7 @@ export const {
   changeType,
   changeLeader,
   addMenberToApprovalMenber,
-  pinChat
+  pinChat,
+  sreachMessage
 } = cartMessageSlice.actions;
 export default cartMessageSlice.reducer;

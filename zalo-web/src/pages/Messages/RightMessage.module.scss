@@ -737,3 +737,7 @@ button {
   object-fit: contain;
   cursor: pointer;
 }
+.highlighted {
+  animation: highlight-fade 3s ease-out;
+  background-color: yellow;
+}

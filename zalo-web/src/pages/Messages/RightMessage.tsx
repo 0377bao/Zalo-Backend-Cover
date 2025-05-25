@@ -132,6 +132,9 @@ function RightMessage() {
   const notificationRequestCancel = useSelector(
     (state: RootState) => state.notification.isNotificationCancel
   );
+  const sreachMessage = useSelector(
+    (state: RootState) => state.cartMessage.sreachMessage
+  );
 
   const [FriendRequestSents, setFriendRequestSents] = useState<FriendRequest[]>(
     listFriendRequestSent
@@ -153,6 +156,12 @@ function RightMessage() {
   const [isModalVideoOpen, setIsModalVideoOpen] = useState(false);
   const [showImage, setShowImage] = useState<boolean>(false);
   const [imageUrl, setImageUrl] = useState<string>("");
+
+  // search message
+  const messageRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+  const [highlightedMessageId, setHighlightedMessageId] = useState<
+    string | null
+  >(null);
 
   // lấy thêm tin nhắn khi cuộn
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
@@ -797,6 +806,58 @@ function RightMessage() {
     setIsModalVideoOpen(false); // Đóng modal khi kết thúc cuộc gọi
   };
 
+  //xử lý scroll để highlight tin nhắn
+  const scrollToMessage = (messageId: string) => {
+    const target = messageRefs.current[messageId];
+    if (target && chatContainerRef.current) {
+      const container = chatContainerRef.current;
+      container.scrollTop = target.offsetTop - 60; // điều chỉnh theo layout
+      setHighlightedMessageId(messageId);
+    }
+  };
+
+  useEffect(() => {
+    if (sreachMessage && sreachMessage.keyword.length > 0) {
+      const runFindMessage = async () => {
+        await findMessage(chatItem?.chatItem.listMessage);
+      };
+      runFindMessage();
+    }
+  }, [sreachMessage]);
+
+  useEffect(() => {
+    if (sreachMessage && sreachMessage.keyword.length > 0) {
+      const runFindMessage = async () => {
+        await findMessage(chatItem?.chatItem.listMessage);
+      };
+      runFindMessage();
+    }
+  }, [chatItem?.chatItem.listMessage]);
+
+  const findMessage = async (listMes: MessageItem[] | undefined) => {
+    let attempts = 0;
+    let found = false;
+    if (!chatItem || !sreachMessage) {
+      alert("Không có tin nhắn để tìm kiếm");
+      return;
+    }
+    // Giới hạn số lần tránh lặp vô hạn
+    const targetMsg = listMes?.find(
+      (msg) =>
+        msg.type === "text" && msg.messageID?.includes(sreachMessage.messageId)
+    );
+    console.log("attempts", attempts);
+    console.log("targetMsg", targetMsg);
+    console.log("currentMessages", chatItem?.chatItem.listMessage);
+    if (targetMsg) {
+      scrollToMessage(targetMsg.messageID!);
+      return found;
+    }
+    console.log("1");
+    // Nếu không tìm thấy, load thêm
+    await loadMoreMessages();
+    return found;
+  };
   return (
     <div className={cx("wrapper")}>
       <div
@@ -1127,8 +1188,16 @@ function RightMessage() {
                         </div>
                       ) : (
                         <div
+                          ref={(el) => {
+                            if (el && msg.messageID !== undefined) {
+                              messageRefs.current[msg.messageID] = el;
+                            }
+                          }}
                           key={Number(msg.messageID?.slice(8))}
-                          className={cx("message-wrapper", { mine: isMine })}
+                          className={cx("message-wrapper", {
+                            mine: isMine,
+                            highlighted: msg.messageID === highlightedMessageId,
+                          })}
                           onMouseEnter={() => setHovered(index)}
                           onMouseLeave={() => setHovered(null)}
                         >
