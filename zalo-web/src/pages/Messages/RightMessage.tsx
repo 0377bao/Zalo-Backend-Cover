@@ -822,9 +822,11 @@ function RightMessage() {
               <p className={cx("name")}>
                 {chatItem?.chatItem.typeChat === "group"
                   ? chatItem.chatItem.nameChat
-                  : chatItem?.chatItem.typeChat === "single"
+                  : chatItem?.chatItem.typeChat === "single" && infoUser?.name
                   ? infoUser?.name
-                  : dataNotFriend?.name}
+                  : dataNotFriend
+                  ? dataNotFriend?.name
+                  : "Không xác định"}
               </p>
               {chatItem ? (
                 <p className={cx("status")}>

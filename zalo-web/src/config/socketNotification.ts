@@ -1,12 +1,13 @@
 // config/socketNotification.ts
 import { io, Socket } from 'socket.io-client';
 
+
 let socket: Socket;
 
 export const socketNotification = {
   connect: () => {
     if (!socket || !socket.connected) {
-      socket = io('http://localhost:3004', {
+      socket = io(process.env.REACT_APP_HTTP_SOCKET, {
         transports: ['websocket'],
       });
     }

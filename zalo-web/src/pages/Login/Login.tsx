@@ -12,6 +12,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../app/store";
 import { jwtDecode } from "jwt-decode";
 
+
 const cx = classNames.bind(styles);
 
 type TokenPayload = {
@@ -32,16 +33,16 @@ const Login: React.FC = () => {
   const navigate = useNavigate();
   const [isTimeout, setIsTimeout] = useState(false);
 
-  // Khởi tạo kết nối Socket.IO
-  useEffect(() => {
-    const newSocket = io("http://localhost:3001");
+  // // Khởi tạo kết nối Socket.IO
+  // useEffect(() => {
+  //   const newSocket = io("http://localhost:3001");
 
-    setSocket(newSocket);
+  //   setSocket(newSocket);
 
-    return () => {
-      newSocket.disconnect();
-    };
-  }, []);
+  //   return () => {
+  //     newSocket.disconnect();
+  //   };
+  // }, []);
 
   // Lấy accessToken từ localStorage
   const accessToken = localStorage.getItem("accessToken");
@@ -56,8 +57,9 @@ const Login: React.FC = () => {
     const fetchUser = async () => {
       try {
         if (accessToken && decodedToken.payload.userID) {
+          console.log(process.env.REACT_APP_HTTP_GATEWAY)
           const res = await axios.get(
-            `http://localhost:3000/user-service/api/user/getDetailUser/${decodedToken.payload.userID}`,
+            `${process.env.REACT_APP_HTTP_GATEWAY}/user-service/api/user/getDetailUser/${decodedToken.payload.userID}`,
             {
               headers: {
                 token: `Bearer ${accessToken}`,
@@ -82,7 +84,7 @@ const Login: React.FC = () => {
   const fetchQRCode = async () => {
     try {
       const response = await axios.get(
-        "http://localhost:3000/user-service/api/account/generate-qr"
+        `${process.env.REACT_APP_HTTP_GATEWAY}/user-service/api/account/generate-qr`
       );
       console.log("Generate QR Response:", response);
       if (response.data.status === "OK") {

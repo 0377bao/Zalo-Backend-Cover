@@ -5,23 +5,19 @@ import IconWrapper from "components/icons/IconWrapper";
 import {
   AiOutlineDelete,
   AiOutlineEdit,
-  AiOutlineEyeInvisible,
   AiOutlineUsergroupAdd,
   BiSolidFileDoc,
   BsPinAngle,
   FaRegBell,
   FiLogOut,
   GoLink,
-  GoQuestion,
   GrGroup,
   HiOutlineUsers,
   IoSettingsOutline,
   LuAlarmClock,
-  LuClock12,
-  LuLogOut,
   MdOutlineReportProblem,
-  PiToggleRightFill,
   SlArrowLeft,
+  PiNote,
 } from "components/icons/icons";
 import {
   ChatItem,
@@ -34,7 +30,7 @@ import CollapsibleSection from "components/CollapsibleSection/CollapsibleSection
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "app/store";
 import { getInitials } from "utils";
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import ChangeNameChat from "components/ChangeNameChat/ChangeNameChat";
 import axiosInstance from "config/api";
 import {
@@ -204,6 +200,7 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
 
   return (
     <div className={cx("conversation-container")}>
+      {/* header */}
       <div className={cx("header")}>
         {message &&
         message.chatItem.typeChat === "group" &&
@@ -243,7 +240,8 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
         )}
       </div>
 
-      {showSettingGroup ? (
+      {/* content */}
+      {message && message.chatItem.typeChat === "group" && showSettingGroup ? (
         <div className={cx("main")}>
           <div className={cx("view-wrapper")}>
             <label className="approval-label">
@@ -299,7 +297,9 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
             </button>
           </div>
         </div>
-      ) : showMemberGroup ? (
+      ) : message &&
+        message.chatItem.typeChat === "group" &&
+        showMemberGroup ? (
         <div className={cx("member-group-view")}>
           {isLeader && (
             <div className={cx("member-approval")}>
@@ -375,9 +375,14 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
               <p className={cx("name-text")}>
                 {message && message?.chatItem.typeChat === "group"
                   ? message && message.chatItem.nameChat
-                  : message && message?.chatItem.typeChat === "single"
+                  : message &&
+                    message?.chatItem.typeChat === "single" &&
+                    infoUser &&
+                    infoUser.name
                   ? infoUser?.name
-                  : dataNotFriend?.name}
+                  : dataNotFriend
+                  ? dataNotFriend?.name
+                  : "Không xác định"}
               </p>
               <div
                 className={cx("icon")}
@@ -467,12 +472,19 @@ function Conversation({ messageId, dataNotFriend }: ConversationProps) {
           <div className={cx("general-info")}>
             <div className={cx("general-info-item")}>
               <IconWrapper icon={LuAlarmClock} size={24} color="#000" />
-              <p>Reminder board</p>
+              <p>Danh sách nhắc hẹn</p>
             </div>
-            <div className={cx("general-info-item")}>
-              <IconWrapper icon={HiOutlineUsers} size={24} color="#000" />
-              <p>8 mutual groups</p>
-            </div>
+            {message && message?.chatItem.typeChat === "group" ? (
+              <div className={cx("general-info-item")}>
+                <IconWrapper icon={PiNote} size={24} color="#000" />
+                <p>Ghi chú, ghim, bình chọn</p>
+              </div>
+            ) : (
+              <div className={cx("general-info-item")}>
+                <IconWrapper icon={HiOutlineUsers} size={24} color="#000" />
+                <p>8 mutual groups</p>
+              </div>
+            )}
           </div>
 
           {sharedMedia.map((media) => (

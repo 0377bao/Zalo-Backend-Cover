@@ -10,6 +10,9 @@ function todo() {
       <div className={cx("search-bar")}>
         <SearchBar />
       </div>
+      <div className={cx("todo-content")}>
+        <p>Todo List</p>
+      </div>
     </div>
   );
 }
