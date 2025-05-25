@@ -15,7 +15,7 @@ type ListChatState = {
   isInputFocused?: boolean;
   isPin: string; // Trạng thái pin của cuộc trò chuyện
   sreachMessage?: {
-    keyword : string;
+    keyword: string;
     messageId: string;
   }; // Dùng để lưu trữ từ khóa tìm kiếm
 };
@@ -27,7 +27,7 @@ const initialState: ListChatState = {
   activeTab: "all",
   isSearchFocused: false,
   isInputFocused: false,
-  isPin: "", 
+  isPin: "",
   sreachMessage: undefined, // Dùng để lưu trữ từ khóa tìm kiếm
 };
 
@@ -350,8 +350,11 @@ const cartMessageSlice = createSlice({
         }
       }
     },
-    changeType:(state, action: PayloadAction<{ chatID: string; type: string }>) => {
-      const { type,chatID } = action.payload; 
+    changeType: (
+      state,
+      action: PayloadAction<{ chatID: string; type: string }>
+    ) => {
+      const { type, chatID } = action.payload;
       const chatItemIndex = state.listChat.findIndex(
         (chat) => chat.chatItem.chatID === chatID
       );
@@ -369,7 +372,10 @@ const cartMessageSlice = createSlice({
         state.listChat = newListChat;
       }
     },
-    changeLeader:(state, action: PayloadAction<{ chatID: string; memberLeader: string }>) => {
+    changeLeader: (
+      state,
+      action: PayloadAction<{ chatID: string; memberLeader: string }>
+    ) => {
       const { chatID, memberLeader } = action.payload;
       const chatItemIndex = state.listChat.findIndex(
         (chat) => chat.chatItem.chatID === chatID
@@ -381,20 +387,20 @@ const cartMessageSlice = createSlice({
           ...newListChat[chatItemIndex],
           chatItem: {
             ...newListChat[chatItemIndex].chatItem,
-            phoneLeader: memberLeader,  
+            phoneLeader: memberLeader,
           },
-
         };
         newListChat[chatItemIndex] = updatedChatItem;
         state.listChat = newListChat;
       }
-  },
+    },
     addMenberToApprovalMenber: (
       state,
       action: PayloadAction<{
         chatID: string;
         phoneMemberApproval: Member;
-      }>) => {
+      }>
+    ) => {
       const { chatID, phoneMemberApproval } = action.payload;
       const chatItemIndex = state.listChat.findIndex(
         (chat) => chat.chatItem.chatID === chatID
@@ -402,7 +408,11 @@ const cartMessageSlice = createSlice({
       if (chatItemIndex !== -1) {
         // Tạo bản sao của listChat để đảm bảo tính bất biến
         const newListChat = [...state.listChat];
-        if(newListChat[chatItemIndex].chatItem.memberWaitApproval.findIndex((member) => member.userID === phoneMemberApproval.userID) !== -1){
+        if (
+          newListChat[chatItemIndex].chatItem.memberWaitApproval.findIndex(
+            (member) => member.userID === phoneMemberApproval.userID
+          ) !== -1
+        ) {
           return;
         }
         const updatedChatItem = {
@@ -418,8 +428,8 @@ const cartMessageSlice = createSlice({
         newListChat[chatItemIndex] = updatedChatItem;
         state.listChat = newListChat;
       }
-  },
-    pinChat:(state, action: PayloadAction<{ chatID: string }>) => {
+    },
+    pinChat: (state, action: PayloadAction<{ chatID: string }>) => {
       const { chatID } = action.payload;
       const chatItemIndex = state.listChat.findIndex(
         (chat) => chat.chatItem.chatID === chatID
@@ -439,17 +449,29 @@ const cartMessageSlice = createSlice({
         state.isPin = newListChat[chatItemIndex].chatItem.isPin ? chatID : ""; // Cập nhật trạng thái pin
       }
     },
-    sreachMessage: (state, action: PayloadAction<{ keyword: string; messageId: string }>) => {
+    sreachMessage: (
+      state,
+      action: PayloadAction<{ keyword: string; messageId: string }>
+    ) => {
       const { keyword, messageId } = action.payload;
       state.sreachMessage = {
         keyword: keyword,
         messageId: messageId,
       };
-    }
-}
+    },
+    clearSearchMessage: (
+      state,
+    ) => {
+      state.sreachMessage = {
+        keyword: "",
+        messageId: "",
+      };
+    },
+  },
 });
 
 export const {
+  clearSearchMessage,
   removeChat,
   setChangeInfoGroup,
   setMessages,
@@ -469,6 +491,6 @@ export const {
   changeLeader,
   addMenberToApprovalMenber,
   pinChat,
-  sreachMessage
+  sreachMessage,
 } = cartMessageSlice.actions;
 export default cartMessageSlice.reducer;

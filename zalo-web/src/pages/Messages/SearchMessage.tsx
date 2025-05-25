@@ -3,13 +3,13 @@ import styles from "./SearchMessage.module.scss";
 import IconWrapper from "components/icons/IconWrapper";
 import { IoSearchOutline } from "components/icons/icons";
 import { useEffect, useState } from "react";
-import { data } from "react-router";
 import { SreachResult } from "data/data";
-import axios from "axios";
 import axiosInstance from "config/api";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "app/store";
-import { sreachMessage } from "features/cartMessage/cartMessageSlice";
+import { clearSearchMessage, sreachMessage } from "features/cartMessage/cartMessageSlice";
+import UserAvatar from "components/UserAvatar/UserAvatar";
+import { calculateTimeDifference } from "utils";
 
 const cx = classNames.bind(styles);
 
@@ -22,6 +22,8 @@ function SearchMessage() {
     (state: RootState) => state.cartMessage.selectedMessageId
   );
   const dispatch = useDispatch();
+
+  // tìm kiếm tin nhắn
   const handleSearch = async () => {
     if (searchQuery.trim()) {
       console.log("chatID", chatID);
@@ -43,11 +45,17 @@ function SearchMessage() {
       } catch (error) {
         console.error("Error fetching search results:", error);
       }
+    } else {
+      setListResults([]);
+      dispatch(clearSearchMessage());
     }
   };
+
   useEffect(() => {
     console.log("Results updated:", listResults);
   }, [listResults]);
+
+  // Xử lý sự kiện khi click vào một tin nhắn trong kết quả tìm kiếm
   const handleClickSearchMessage = (messageID: string) => () => {
     console.log("Clicked message ID:", messageID);
     dispatch(sreachMessage({ keyword: searchQuery, messageId: messageID }));
@@ -58,6 +66,7 @@ function SearchMessage() {
       <div className={cx("header")}>
         <p>Tìm kiếm trong trò chuyện</p>
       </div>
+
       <div className={cx("search-bar", { focused: isFocused })}>
         <IconWrapper icon={IoSearchOutline} size={20} color="#000" />
         <input
@@ -74,6 +83,7 @@ function SearchMessage() {
           }}
         />
       </div>
+
       <div className={cx("results")}>
         {listResults.length > 0 ? (
           listResults.map((result, index) => (
@@ -82,8 +92,16 @@ function SearchMessage() {
               className={cx("result-item")}
               onClick={handleClickSearchMessage(result.messageID)}
             >
-              <p className={cx("result-content")}>{result.content}</p>
-              <span className={cx("result-time")}>{result.time}</span>
+              <div>
+                <UserAvatar imgUrl={result.phoneSender.avatar + ""} size={40} />
+              </div>
+              <div className={cx("result-details")}>
+                <div className={cx("result-header")}>
+                  <p className={cx("result-name")}>{result.phoneSender.name}</p>
+                  <span className={cx("result-time")}>{calculateTimeDifference(result.time)}</span>
+                </div>
+                <p className={cx("result-content")}>{result.content}</p>
+              </div>
             </div>
           ))
         ) : (

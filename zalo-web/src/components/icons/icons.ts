@@ -95,10 +95,11 @@ import { FiExternalLink, FiLogOut } from "react-icons/fi";
 import { CiUser, CiEdit } from "react-icons/ci";
 import { HiOutlineUser } from "react-icons/hi";
 import { BiSolidFileDoc } from "react-icons/bi";
-import { TiDelete } from "react-icons/ti";
+import { TiDelete, TiPin } from "react-icons/ti";
 import { GrGroup } from "react-icons/gr";
 
 export {
+  TiPin,
   PiNote,
   FiLogOut,
   FaFileAlt,

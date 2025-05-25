@@ -853,16 +853,29 @@ function RightMessage() {
       scrollToMessage(targetMsg.messageID!);
       return found;
     }
-    console.log("1");
     // Nếu không tìm thấy, load thêm
     await loadMoreMessages();
     return found;
   };
+
+  // set thời gian để highlight tin nhắn
+  useEffect(() => {
+    if (highlightedMessageId) {
+      const timeout = setTimeout(() => {
+        setHighlightedMessageId(null);
+      }, 2000); // 2 giây
+  
+      return () => {
+        clearTimeout(timeout);
+      }
+    }
+  }, [highlightedMessageId]);
+  
   return (
     <div className={cx("wrapper")}>
       <div
         className={cx("chat-message-container", {
-          isConversationVisible: !isConversationVisible,
+          isConversationVisible: !isConversationVisible && !isSearchMessageVisible,
         })}
       >
         <div className={cx("header")}>
@@ -1179,7 +1192,7 @@ function RightMessage() {
                 .map((msg, index) => {
                   const isMine = msg.phoneSender.phone === currentUser.phone;
                   return (
-                    <>
+                    <div key={msg.messageID}>
                       {/* tin nhắn thông báo */}
                       {msg.type === "notify" ? (
                         <div
@@ -1198,7 +1211,7 @@ function RightMessage() {
                           key={Number(msg.messageID?.slice(8))}
                           className={cx("message-wrapper", {
                             mine: isMine,
-                            highlighted: msg.messageID === highlightedMessageId,
+                            
                           })}
                           onMouseEnter={() => setHovered(index)}
                           onMouseLeave={() => setHovered(null)}
@@ -1229,8 +1242,10 @@ function RightMessage() {
                           ) : (
                             <>
                               <div
-                                className={cx("bubble")}
-                                style={{ backgroundColor: "#fff" }}
+                                className={cx("bubble", {
+                                  highlighted:
+                                    msg.messageID === highlightedMessageId,
+                                })}
                               >
                                 {/* hiện tin nhắn reply */}
                                 {msg.replyMessageID && (
@@ -1540,7 +1555,7 @@ function RightMessage() {
                           )}
                         </div>
                       )}
-                    </>
+                    </div>
                   );
                 })
             )}

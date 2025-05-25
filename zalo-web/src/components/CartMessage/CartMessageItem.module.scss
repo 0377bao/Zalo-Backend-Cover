@@ -21,20 +21,6 @@
   background-color: var(--bg-active);
 }
 
-.info {
-  width: 65%;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-
-  .content {
-    width: 100%;
-    color: var(--text-secondary);
-    font-size: 13px;
-  }
-}
-
 .highlighted {
   .name {
     font-weight: 500;
@@ -46,42 +32,85 @@
   }
 }
 
+// content
+.content-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.info {
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.name {
+  width: 190px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.content {
+  width: 200px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .time-container {
+  flex: 1;
   color: var(--text-primary);
   font-size: 12px;
   display: flex;
-  align-items: end;
-  flex-direction: column;
-  width: 20%;
-
-  p {
-    color: var(--text-secondary);
-  }
-
-  .count {
-    background-color: var(--color-error);
-    color: white;
-    font-size: 12px;
-    padding: 0px 6px;
-    text-align: center;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0;
-  }
+  align-items: center;
+  justify-content: space-between;
 }
 
-.unpin-btn-container {
+.time {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.icon-container {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.count {
+  background-color: var(--color-error);
+  color: white;
+  font-size: 12px;
+  padding: 0px 6px;
+  text-align: center;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.unpin-btn {
   border: none;
   border-radius: 5px;
-  padding: 4px;
+  height: 20px;
   background-color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
+// menu
 .dropdown-menu {
   position: absolute;
-  top: 50px;
+  top: 40px;
   right: 10px;
   width: 250px;
   background: white;
@@ -117,5 +146,8 @@
   &:hover {
     background: #f3f4f6;
   }
+}
 
+.delete {
+  color: var(--color-error);
 }

@@ -11,10 +11,16 @@ import IconWrapper from "components/icons/IconWrapper";
 import {
   FiExternalLink,
   HiMiniEllipsisHorizontal,
+  TiPin,
 } from "../../components/icons/icons";
 import axiosInstance from "config/api";
 
 const cx = classNames.bind(styles);
+
+type ChatItemProps = {
+  chatID: string;
+  isPin: boolean;
+};
 
 function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
   const dispatch = useDispatch();
@@ -131,73 +137,89 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
             : infoUser?.avatar + ""
         }
       />
-      <div className={cx("info", { highlighted: count > 0 })}>
-        <p className={cx("name")}>
-          {chatCard.chatItem.typeChat === "group"
-            ? chatCard.chatItem.nameChat
-            : chatCard.chatItem.typeChat === "single" && infoUser && infoUser.name
-            ? infoUser?.name
-            : "Không xác định"}
-        </p>
-        <span className={cx("content")}>
-          {" "}
-          {chatCard.chatItem.listMessage.at(0)?.phoneSender.userID ===
-          infoUser?.userID
-            ? chatCard.chatItem.listMessage.at(0)?.phoneSender.name + ": "
-            : chatCard.chatItem.listMessage.at(0)
-            ? "Bạn : "
-            : ""}
-          {!chatCard.chatItem.listMessage.at(0)?.isMessageRevoke
-            ? chatCard.chatItem.listMessage.at(0)?.content
-            : "Tin nhắn đã bị thu hồi"}
-        </span>
-      </div>
-
-      <div className={cx("time-container", { highlighted: count > 0 })}>
-        {isHovered ? (
-          <div className={cx("menu-dots")}>
-            <button
-              className={cx("unpin-btn-container")}
-              onClick={() => {
-                setIsMenuOpen(chatCard.chatItem.chatID);
-              }}
-            >
-              <IconWrapper
-                icon={HiMiniEllipsisHorizontal}
-                color="#000"
-                size={20}
-              />
-            </button>
-          </div>
-        ) : chatCard.chatItem.listMessage.at(0)?.time ? (
-          <p className={cx("time")}>
-            {calculateTimeDifference(
-              chatCard.chatItem.listMessage.at(0)?.time + ""
-            )}
+      <div className={cx("content-container")}>
+        <div className={cx("info", { highlighted: count > 0 })}>
+          <p className={cx("name")}>
+            {chatCard.chatItem.typeChat === "group"
+              ? chatCard.chatItem.nameChat
+              : chatCard.chatItem.typeChat === "single" &&
+                infoUser &&
+                infoUser.name
+              ? infoUser?.name
+              : "Không xác định"}
           </p>
-        ) : null}
-        {isMenuOpen === selectedMessageId && (
-          <div className={cx("dropdown-menu")} ref={dropdownRef}>
-            <div className={cx("dropdown-item")} onClick={handlePinChat}>
-              <span>Ghim hội thoại</span>
-            </div>
-            <div className={cx("dropdown-divider")} />
-            <div className={cx("dropdown-item")}>
-              <span>Ẩn trò chuyện</span>
-            </div>
-            <div className={cx("dropdown-divider")} />
-            <div className={cx("dropdown-item")}>
-              <span>Xóa hội thoại</span>
-            </div>
-          </div>
-        )}
-        {chatCard.count > 0 &&
-          chatCard.chatItem.listMessage[0].phoneSender.phone !==
-            user?.phone && (
-            <div className={cx("count")}>
-              {chatCard.count > 5 ? "5+" : chatCard.count}
+
+          {isHovered ? (
+            // <div className={cx("menu-dots")}>
+              <button
+                className={cx("unpin-btn")}
+                onClick={() => {
+                  setIsMenuOpen(chatCard.chatItem.chatID);
+                }}
+              >
+                <IconWrapper
+                  icon={HiMiniEllipsisHorizontal}
+                  color="#000"
+                  size={18}
+                />
+              </button>
+            // </div>
+          ) : chatCard.chatItem.listMessage.at(0)?.time ? (
+            <p className={cx("time")}>
+              {calculateTimeDifference(
+                chatCard.chatItem.listMessage.at(0)?.time + ""
+              )}
+            </p>
+          ) : null}
+
+          {isMenuOpen === selectedMessageId && (
+            <div className={cx("dropdown-menu")} ref={dropdownRef}>
+              <div className={cx("dropdown-item")} onClick={handlePinChat}>
+                <span>
+                  {chatCard.chatItem.isPin
+                    ? "Bỏ ghim hội thoại"
+                    : "Ghim hội thoại"}
+                </span>
+              </div>
+              {/* <div className={cx("dropdown-divider")} />
+              <div className={cx("dropdown-item")}>
+                <span>Ẩn trò chuyện</span>
+              </div> */}
+              <div className={cx("dropdown-divider")} />
+              <div className={cx("dropdown-item", "delete")}>
+                <span>Xóa hội thoại</span>
+              </div>
             </div>
           )}
+        </div>
+
+        <div className={cx("time-container", { highlighted: count > 0 })}>
+          <span className={cx("content")}>
+            {" "}
+            {chatCard.chatItem.listMessage.at(0)?.phoneSender.userID ===
+            infoUser?.userID
+              ? chatCard.chatItem.listMessage.at(0)?.phoneSender.name + ": "
+              : chatCard.chatItem.listMessage.at(0)
+              ? "Bạn : "
+              : ""}
+            {!chatCard.chatItem.listMessage.at(0)?.isMessageRevoke
+              ? chatCard.chatItem.listMessage.at(0)?.content
+              : "Tin nhắn đã bị thu hồi"}
+          </span>
+
+          <div className={cx("icon-container")}>
+            {chatCard.count > 0 &&
+              chatCard.chatItem.listMessage[0].phoneSender.phone !==
+                user?.phone && (
+                <div className={cx("count")}>
+                  {chatCard.count > 5 ? "5+" : chatCard.count}
+                </div>
+              )}
+            {chatCard.chatItem.isPin && (
+              <IconWrapper icon={TiPin} color="#000" size={20} />
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

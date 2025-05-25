@@ -76,13 +76,10 @@ function Messages() {
 
   // lấy danh sách chat từ api
   useEffect(() => {
-    console.log("Fetching chat list...");
     const fetchListChat = async () => {
       const response = await axiosInstance.get(
         `/chat-service/api/chat/get-group-chat/${user?.phone}`
       );
-
-      console.log("Response from chat API:", response.data);
 
       const data: ChatItem[] = response.data.listChat;
       if (!data) return;
