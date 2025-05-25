@@ -89,12 +89,12 @@ const ChatScreen = ({ route, navigation }) => {
   const member = null;
   const item = useSelector((state) => state.chatSlice.chatItem);
   const chatList = useSelector((state) => state.chatSlice.chatList);
-  
+
   const flatListRef = useRef(null);
   const [newMessage, setNewMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [messages, setMessages] = useState(
-  [...(item?.listMessage || [])].reverse()
+    [...(item?.listMessage || [])].reverse()
   );
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   //const [backgroundChat, setBackgroundChat] = useState(item.background);
@@ -180,7 +180,7 @@ const ChatScreen = ({ route, navigation }) => {
       })
       .split(",")[0];
     const [hour, minutes, second] = temp.split(":").map(Number);
-    return `${hour}:${minutes > 10 ? minutes : "00"}`;
+    return `${hour}:${minutes > 10 ? minutes : `0${minutes}`}`;
   };
 
   // init socket
@@ -1107,19 +1107,20 @@ const ChatScreen = ({ route, navigation }) => {
     // });
     if (isSelectedImage.length === 1) {
       const item = isSelectedImage[0];
-      const type = item.type === "photo" ? "image" : "video";
+      const type = item.type === "photo" ? "image" : "file";
 
       const formData = new FormData();
-      formData.append("image", {
+
+      formData.append("file", {
         uri: item.image,
-        name: "photo.jpg",
-        type: "image/jpg",
+        name: type == "image" ? "photo.jpg" : "video.mp4",
+        type: type == "image" ? "image/jpg" : "video/.mp4",
       });
 
       (async () => {
         try {
           const res = await axios.post(
-            `${BASE_URL}/storage-service/api/image/post-image`,
+            `${BASE_URL}/storage-service/api/file/post-file`,
             formData,
             {
               headers: {
@@ -1130,7 +1131,7 @@ const ChatScreen = ({ route, navigation }) => {
           if (res.data.status == "OK") {
             sendMessageViaSocket({
               type: type,
-              text: res.data.imageUrl,
+              text: res.data.fileUrl,
             });
           }
         } catch (err) {
@@ -1145,16 +1146,39 @@ const ChatScreen = ({ route, navigation }) => {
       //   duration: item.duration || 0,
       // });
     } else if (isSelectedImage.length > 1) {
-      const mediaList = isSelectedImage.map((item) => ({
-        uri: item.uri,
-        type: item.type,
-        duration: item.duration || 0,
-      }));
-      sendMessageViaSocket({
-        type: "groupMedia",
-        mediaList,
-      });
+      let arrImageContent = [];
+      (async () => {
+        const arrImageCallApi = await Promise.all(
+          isSelectedImage.map((itemImage) => {
+            const type = itemImage.type === "photo" ? "image" : "file";
+            const formData = new FormData();
+            formData.append("file", {
+              uri: itemImage.image,
+              name: type == "image" ? "photo.jpg" : "video.mp4",
+              type: type == "image" ? "image/jpg" : "video/.mp4",
+            });
+
+            return axios.post(
+              `${BASE_URL}/storage-service/api/file/post-file`,
+              formData,
+              {
+                headers: {
+                  "Content-Type": "multipart/form-data",
+                },
+              }
+            );
+          })
+        );
+        arrImageCallApi.map((item) => arrImageContent.push(item.data.fileUrl));
+        if (arrImageContent.length > 0) {
+          sendMessageViaSocket({
+            type: "image",
+            text: arrImageContent.toString().replaceAll(",", ";"),
+          });
+        }
+      })();
     }
+
     setSelectedImage([]);
   };
 
@@ -1584,267 +1608,281 @@ const ChatScreen = ({ route, navigation }) => {
     }).start(() => setSelectedMessage(null));
   };
   // React emoji
-const [localReactions, setLocalReactions] = useState({});
-const [reactorsModalVisible, setReactorsModalVisible] = useState(false);
-const [messageReactors, setMessageReactors] = useState([]);
-const [selectedMessageForReaction, setSelectedMessageForReaction] = useState(null);
+  const [localReactions, setLocalReactions] = useState({});
+  const [reactorsModalVisible, setReactorsModalVisible] = useState(false);
+  const [messageReactors, setMessageReactors] = useState([]);
+  const [selectedMessageForReaction, setSelectedMessageForReaction] =
+    useState(null);
 
-const handleReactToMessage = (emoji) => {
-  socket.emit("react message", {
-    userID: user.userID,
-    chatID: selectedMessage.chatID,
-    phoneSender: user.phone,
-    messageID: selectedMessage.messageID,
-    token: userParsed?.accessToken,
-  });
+  const handleReactToMessage = (emoji) => {
+    socket.emit("react message", {
+      userID: user.userID,
+      chatID: selectedMessage.chatID,
+      phoneSender: user.phone,
+      messageID: selectedMessage.messageID,
+      token: userParsed?.accessToken,
+    });
 
-  const newReaction = {
-    userID: user.userID,
-    name: user.fullName || user.name || "Bạn",
-    avatar: user.avatar || null,
-  };
+    const newReaction = {
+      userID: user.userID,
+      name: user.fullName || user.name || "Bạn",
+      avatar: user.avatar || null,
+    };
 
-  const updatedMessages = messages.map((msg) => {
-    if (msg.messageID === selectedMessage?.messageID) {
-      const reactions = [
-        ...(msg.reactions?.filter((r) => r.userID !== user.userID) || []),
-        newReaction,
-      ];
+    const updatedMessages = messages.map((msg) => {
+      if (msg.messageID === selectedMessage?.messageID) {
+        const reactions = [
+          ...(msg.reactions?.filter((r) => r.userID !== user.userID) || []),
+          newReaction,
+        ];
 
-      // Cập nhật redux
-      dispatch(updateMessageReactions({
-        chatID: msg.chatID,
-        messageID: msg.messageID,
-        reactions,
-        currentUserID: user.userID,
-      }));
-
-      return {
-        ...msg,
-        reaction: emoji,
-        hasReacted: true,
-        reactions,
-      };
-    }
-    return msg;
-  });
-
-  setMessages(updatedMessages);
-  console.log("Đã gửi emoji");
-};
-
-// Lắng nghe sự kiện react emoji từ server
-useEffect(() => {
-  if (!socket) return;
-
-  const handleReact = ({ message }) => {
-    setMessages((prevMessages) =>
-      prevMessages.map((msg) => {
-        if (msg.messageID === message.messageID) {
-          const hasNewReaction = message.phoneMemberReact?.length > 0;
-          const updatedMsg = {
-            ...msg,
-            reaction: hasNewReaction
-              ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
-              : null,
-            reactions: message.phoneMemberReact ?? [],
-            hasReacted: hasNewReaction,
-          };
-
-          // Cập nhật redux
-          dispatch(updateMessageReactions({
+        // Cập nhật redux
+        dispatch(
+          updateMessageReactions({
             chatID: msg.chatID,
             messageID: msg.messageID,
-            reactions: updatedMsg.reactions,
+            reactions,
             currentUserID: user.userID,
-          }));
+          })
+        );
 
-          if (
-            reactorsModalVisible &&
-            selectedMessageForReaction?.messageID === message.messageID
-          ) {
-            setSelectedMessageForReaction(updatedMsg);
-            setMessageReactors(updatedMsg.reactions);
-          }
-
-          return updatedMsg;
-        }
-        return msg;
-      })
-    );
-  };
-
-  socket.on("Has message been reacted", handleReact);
-
-  return () => {
-    socket.off("Has message been reacted", handleReact);
-  };
-}, [socket, reactorsModalVisible, selectedMessageForReaction]);
-
-// Lưu trạng thái reactions vào AsyncStorage khi messages thay đổi
-useEffect(() => {
-  const saveReactionsToStorage = async () => {
-    try {
-      const messagesToSave = messages.map((msg) => ({
-        messageID: msg.messageID,
-        hasReacted: msg.hasReacted,
-        reactions: msg.reactions,
-      }));
-      const raw = await AsyncStorage.getItem("messageReactionsStatus");
-      const storedReactions = raw ? JSON.parse(raw) : [];
-
-      const merged = [...storedReactions];
-
-      // Gộp các message mới với message cũ (bỏ trùng messageID)
-      messagesToSave.forEach((newMsg) => {
-        const index = merged.findIndex((m) => m.messageID === newMsg.messageID);
-        if (index !== -1) {
-          merged[index] = newMsg;
-        } else {
-          merged.push(newMsg);
-        }
-      });
-
-      await AsyncStorage.setItem("messageReactionsStatus", JSON.stringify(merged));
-    } catch (error) {
-      console.error("Lỗi khi lưu trạng thái reaction:", error);
-    }
-  };
-
-  saveReactionsToStorage();
-}, [messages]);
-
-// Đọc trạng thái reactions từ AsyncStorage khi vào lại Chat
-useEffect(() => {
-  const loadReactionsStatus = async () => {
-    try {
-      const storedReactionsStatus = await AsyncStorage.getItem(
-        "messageReactionsStatus"
-      );
-      if (storedReactionsStatus) {
-        const parsedStatus = JSON.parse(storedReactionsStatus);
-        setMessages((prevMessages) => {
-          const updatedMessages = prevMessages.map((msg) => {
-            const storedItem = parsedStatus.find(
-              (item) => item.messageID === msg.messageID
-            );
-            return storedItem
-              ? {
-                  ...msg,
-                  hasReacted: storedItem.reactions?.some(r => r.userID === user.userID),
-                  reactions: storedItem.reactions || [],
-                }
-              : msg;
-          });
-          return updatedMessages;
-        });
+        return {
+          ...msg,
+          reaction: emoji,
+          hasReacted: true,
+          reactions,
+        };
       }
-    } catch (error) {
-      console.error("Lỗi khi tải trạng thái reaction:", error);
-    }
+      return msg;
+    });
+
+    setMessages(updatedMessages);
+    console.log("Đã gửi emoji");
   };
 
-  loadReactionsStatus();
-}, []);
+  // Lắng nghe sự kiện react emoji từ server
+  useEffect(() => {
+    if (!socket) return;
 
-// Thu hồi emoji
-const handleUnreactMessage = (message) => {
-  socket.emit("un react message", {
-    userID: user.userID,
-    chatID: message.chatID,
-    phoneSender: user.phone,
-    messageID: message.messageID,
-    token: userParsed?.accessToken,
-  });
-
-  const updatedMessages = messages.map((msg) => {
-    if (msg.messageID === message.messageID) {
-      const updatedReactions =
-        msg.reactions?.filter((r) => r.userID !== user.userID) || [];
-
-      // Cập nhật redux
-      dispatch(updateMessageReactions({
-        chatID: msg.chatID,
-        messageID: msg.messageID,
-        reactions: updatedReactions,
-        currentUserID: user.userID,
-      }));
-
-      return {
-        ...msg,
-        hasReacted: updatedReactions.length > 0,
-        reactions: updatedReactions,
-        reaction:
-          updatedReactions.length > 0
-            ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
-            : null,
-      };
-    }
-    return msg;
-  });
-
-  setMessages(updatedMessages);
-  console.log("Đã thu hồi emoji");
-};
-
-// Lắng nghe sự kiện unreact từ server
-useEffect(() => {
-  if (!socket) return;
-
-  const handleUnreact = ({ message }) => {
-    setMessages((prevMessages) =>
-      prevMessages.map((msg) => {
-        if (msg.messageID === message.messageID) {
-          const newReactions = message.phoneMemberReact ?? [];
-
-          const updatedMsg = {
-            ...msg,
-            reactions: newReactions,
-            hasReacted: newReactions.some((r) => r.userID === user.userID),
-            reaction:
-              newReactions.length > 0
+    const handleReact = ({ message }) => {
+      setMessages((prevMessages) =>
+        prevMessages.map((msg) => {
+          if (msg.messageID === message.messageID) {
+            const hasNewReaction = message.phoneMemberReact?.length > 0;
+            const updatedMsg = {
+              ...msg,
+              reaction: hasNewReaction
                 ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
                 : null,
-          };
+              reactions: message.phoneMemberReact ?? [],
+              hasReacted: hasNewReaction,
+            };
 
-          // Cập nhật redux
-          dispatch(updateMessageReactions({
+            // Cập nhật redux
+            dispatch(
+              updateMessageReactions({
+                chatID: msg.chatID,
+                messageID: msg.messageID,
+                reactions: updatedMsg.reactions,
+                currentUserID: user.userID,
+              })
+            );
+
+            if (
+              reactorsModalVisible &&
+              selectedMessageForReaction?.messageID === message.messageID
+            ) {
+              setSelectedMessageForReaction(updatedMsg);
+              setMessageReactors(updatedMsg.reactions);
+            }
+
+            return updatedMsg;
+          }
+          return msg;
+        })
+      );
+    };
+
+    socket.on("Has message been reacted", handleReact);
+
+    return () => {
+      socket.off("Has message been reacted", handleReact);
+    };
+  }, [socket, reactorsModalVisible, selectedMessageForReaction]);
+
+  // Lưu trạng thái reactions vào AsyncStorage khi messages thay đổi
+  useEffect(() => {
+    const saveReactionsToStorage = async () => {
+      try {
+        const messagesToSave = messages.map((msg) => ({
+          messageID: msg.messageID,
+          hasReacted: msg.hasReacted,
+          reactions: msg.reactions,
+        }));
+        const raw = await AsyncStorage.getItem("messageReactionsStatus");
+        const storedReactions = raw ? JSON.parse(raw) : [];
+
+        const merged = [...storedReactions];
+
+        // Gộp các message mới với message cũ (bỏ trùng messageID)
+        messagesToSave.forEach((newMsg) => {
+          const index = merged.findIndex(
+            (m) => m.messageID === newMsg.messageID
+          );
+          if (index !== -1) {
+            merged[index] = newMsg;
+          } else {
+            merged.push(newMsg);
+          }
+        });
+
+        await AsyncStorage.setItem(
+          "messageReactionsStatus",
+          JSON.stringify(merged)
+        );
+      } catch (error) {
+        console.error("Lỗi khi lưu trạng thái reaction:", error);
+      }
+    };
+
+    saveReactionsToStorage();
+  }, [messages]);
+
+  // Đọc trạng thái reactions từ AsyncStorage khi vào lại Chat
+  useEffect(() => {
+    const loadReactionsStatus = async () => {
+      try {
+        const storedReactionsStatus = await AsyncStorage.getItem(
+          "messageReactionsStatus"
+        );
+        if (storedReactionsStatus) {
+          const parsedStatus = JSON.parse(storedReactionsStatus);
+          setMessages((prevMessages) => {
+            const updatedMessages = prevMessages.map((msg) => {
+              const storedItem = parsedStatus.find(
+                (item) => item.messageID === msg.messageID
+              );
+              return storedItem
+                ? {
+                    ...msg,
+                    hasReacted: storedItem.reactions?.some(
+                      (r) => r.userID === user.userID
+                    ),
+                    reactions: storedItem.reactions || [],
+                  }
+                : msg;
+            });
+            return updatedMessages;
+          });
+        }
+      } catch (error) {
+        console.error("Lỗi khi tải trạng thái reaction:", error);
+      }
+    };
+
+    loadReactionsStatus();
+  }, []);
+
+  // Thu hồi emoji
+  const handleUnreactMessage = (message) => {
+    socket.emit("un react message", {
+      userID: user.userID,
+      chatID: message.chatID,
+      phoneSender: user.phone,
+      messageID: message.messageID,
+      token: userParsed?.accessToken,
+    });
+
+    const updatedMessages = messages.map((msg) => {
+      if (msg.messageID === message.messageID) {
+        const updatedReactions =
+          msg.reactions?.filter((r) => r.userID !== user.userID) || [];
+
+        // Cập nhật redux
+        dispatch(
+          updateMessageReactions({
             chatID: msg.chatID,
             messageID: msg.messageID,
-            reactions: updatedMsg.reactions,
+            reactions: updatedReactions,
             currentUserID: user.userID,
-          }));
+          })
+        );
 
-          if (
-            reactorsModalVisible &&
-            selectedMessageForReaction?.messageID === message.messageID
-          ) {
-            setSelectedMessageForReaction((prev) => ({
-              ...prev,
+        return {
+          ...msg,
+          hasReacted: updatedReactions.length > 0,
+          reactions: updatedReactions,
+          reaction:
+            updatedReactions.length > 0
+              ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
+              : null,
+        };
+      }
+      return msg;
+    });
+
+    setMessages(updatedMessages);
+    console.log("Đã thu hồi emoji");
+  };
+
+  // Lắng nghe sự kiện unreact từ server
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleUnreact = ({ message }) => {
+      setMessages((prevMessages) =>
+        prevMessages.map((msg) => {
+          if (msg.messageID === message.messageID) {
+            const newReactions = message.phoneMemberReact ?? [];
+
+            const updatedMsg = {
+              ...msg,
               reactions: newReactions,
-            }));
-            setMessageReactors(newReactions);
+              hasReacted: newReactions.some((r) => r.userID === user.userID),
+              reaction:
+                newReactions.length > 0
+                  ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
+                  : null,
+            };
 
-            if (newReactions.length === 0) {
-              setReactorsModalVisible(false);
+            // Cập nhật redux
+            dispatch(
+              updateMessageReactions({
+                chatID: msg.chatID,
+                messageID: msg.messageID,
+                reactions: updatedMsg.reactions,
+                currentUserID: user.userID,
+              })
+            );
+
+            if (
+              reactorsModalVisible &&
+              selectedMessageForReaction?.messageID === message.messageID
+            ) {
+              setSelectedMessageForReaction((prev) => ({
+                ...prev,
+                reactions: newReactions,
+              }));
+              setMessageReactors(newReactions);
+
+              if (newReactions.length === 0) {
+                setReactorsModalVisible(false);
+              }
             }
+
+            return updatedMsg;
           }
+          return msg;
+        })
+      );
+    };
 
-          return updatedMsg;
-        }
-        return msg;
-      })
-    );
-  };
+    socket.on("Has message been un reacted", handleUnreact);
 
-  socket.on("Has message been un reacted", handleUnreact);
-
-  return () => {
-    socket.off("Has message been un reacted", handleUnreact);
-  };
-}, [socket, reactorsModalVisible, selectedMessageForReaction]);
-
-
+    return () => {
+      socket.off("Has message been un reacted", handleUnreact);
+    };
+  }, [socket, reactorsModalVisible, selectedMessageForReaction]);
 
   // Revoke message
   const handleRevokeMessage = () => {
@@ -2056,7 +2094,7 @@ useEffect(() => {
                   </TouchableOpacity>
                 </View>
               )
-            ) : item.type === "image" ? (
+            ) : item.type === "image" && item.content.split(";").length == 1 ? (
               item.phoneSender.userID !== user.userID ? (
                 // Tin nhắn của người khác
                 <View
@@ -2290,7 +2328,7 @@ useEffect(() => {
                   )}
                 </TouchableOpacity>
               )
-            ) : item.type === "groupMedia" ? (
+            ) : item.type === "image" && item.content.split(";").length > 1 ? (
               item.phoneSender.userID !== user.userID ? (
                 // Tin nhắn của người khác
                 <View
@@ -2325,34 +2363,68 @@ useEffect(() => {
                         ? "flex-start"
                         : "flex-end",
                     marginVertical: 5,
+                    backgroundColor: "white",
+                    borderRadius: 10,
                   }}
                   onLongPress={() => openPopup(item)}
                 >
-                  <View
+                  <FlatList
+                    key={3}
                     style={{
-                      flexDirection: "row",
                       flexWrap: "wrap",
-                      justifyContent: "space-between",
-                      alignItems: "flex-start",
-                      maxWidth: 230,
+                      maxWidth: 250,
                       padding: 5,
-                      gap: 5,
                       backgroundColor: "cyan",
                     }}
-                  >
-                    {item.mediaList.map((media, index) => (
+                    data={item.content.split(";")}
+                    renderItem={({ item: media }) => (
                       <TouchableOpacity
-                        key={index}
+                        style={{ margin: 4 }}
                         onPress={() => {
-                          const allMedia = item.mediaList;
+                          const allMedia = item.content.split(";");
                           const currentIndex = allMedia.findIndex(
-                            (m) => m.uri === media.uri
+                            (m) => m === media
                           );
                           setGroupPreviewImages(
                             allMedia.map((photo) => ({
-                              ...photo,
-                              timestamp:
-                                photo.timestamp || new Date().toISOString(),
+                              type: "photo",
+                              uri: photo,
+                              timestamp: new Date().toISOString(),
+                            }))
+                          );
+                          setGroupPreviewIndex(
+                            currentIndex >= 0 ? currentIndex : 0
+                          );
+                          setGroupPreviewVisible(true);
+                        }}
+                      >
+                        <Image
+                          source={{ uri: media }}
+                          style={{
+                            width: 70,
+                            height: 70,
+                            borderRadius: 8,
+                          }}
+                        />
+                      </TouchableOpacity>
+                    )}
+                    keyExtractor={(item, index) => index}
+                    scrollEnabled={false}
+                    numColumns={3}
+                  />
+                  {/* {item.content.split(";").map((media, index) => (
+                      <TouchableOpacity
+                        key={index}
+                        onPress={() => {
+                          const allMedia = item.content.split(";");
+                          const currentIndex = allMedia.findIndex(
+                            (m) => m === media
+                          );
+                          setGroupPreviewImages(
+                            allMedia.map((photo) => ({
+                              type: 'photo', 
+                              uri: photo,
+                              timestamp: new Date().toISOString(),
                             }))
                           );
                           setGroupPreviewIndex(
@@ -2363,7 +2435,7 @@ useEffect(() => {
                       >
                         {media.type === "photo" ? (
                           <Image
-                            source={{ uri: media.uri }}
+                            source={{ uri: media }}
                             style={{
                               width: 70,
                               height: 70,
@@ -2398,9 +2470,17 @@ useEffect(() => {
                             </View>
                           </View>
                         )}
+                        <Image
+                          source={{ uri: media }}
+                          style={{
+                            width: 70,
+                            height: 70,
+                            borderRadius: 8,
+                          }}
+                        />
                       </TouchableOpacity>
-                    ))}
-                  </View>
+                    ))} */}
+
                   <Text
                     style={{
                       fontSize: 12,
@@ -2879,40 +2959,42 @@ useEffect(() => {
 
             {/* ❤️ Hiển thị emoji bên trong trái tim nếu có phản ứng */}
             {item.reaction && (
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    marginTop: -10,
-                    alignSelf:
-                      item.phoneSender.userID !== user.userID ? "flex-end" : "flex-start",
-                    marginLeft: item.phoneSender.userID !== user.userID ? 36 : 0,
-                    marginRight: item.phoneSender.userID === user.userID ? 6 : 0,
-                    backgroundColor: 'white',
-                    width: 45, 
-                    height: 24,
-                    justifyContent: 'center',
-                    borderRadius: 12
-                  }}
-                >
-                  <Image
-                    source={require("../../../assets/img/Icon/red-heart-svgrepo-com.png")}
-                    style={{ width: 20, height: 20 }}
-                  />
-                  {item.reactions && item.reactions.length > 0  && (
-                    <Text
-                      style={{
-                        fontSize: 14,
-                        marginLeft: 4,
-                        fontWeight: "bold",
-                        color: "#333",
-                      }}
-                    >
-                      {item.reactions.length}
-                    </Text>
-                  )}
-                </View>
-              )}
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  marginTop: -10,
+                  alignSelf:
+                    item.phoneSender.userID !== user.userID
+                      ? "flex-end"
+                      : "flex-start",
+                  marginLeft: item.phoneSender.userID !== user.userID ? 36 : 0,
+                  marginRight: item.phoneSender.userID === user.userID ? 6 : 0,
+                  backgroundColor: "white",
+                  width: 45,
+                  height: 24,
+                  justifyContent: "center",
+                  borderRadius: 12,
+                }}
+              >
+                <Image
+                  source={require("../../../assets/img/Icon/red-heart-svgrepo-com.png")}
+                  style={{ width: 20, height: 20 }}
+                />
+                {item.reactions && item.reactions.length > 0 && (
+                  <Text
+                    style={{
+                      fontSize: 14,
+                      marginLeft: 4,
+                      fontWeight: "bold",
+                      color: "#333",
+                    }}
+                  >
+                    {item.reactions.length}
+                  </Text>
+                )}
+              </View>
+            )}
 
             {/** item thông báo đã ghim hoặc thu hồi tin nhắn */}
             {item.type == "notify" && (
@@ -2987,7 +3069,7 @@ useEffect(() => {
                         : navigation.reset({
                             index: 0,
                             routes: [{ name: "Tab" }],
-                          })
+                          });
                     }
                   }}
                 />
@@ -3067,9 +3149,9 @@ useEffect(() => {
                         navigation.navigate("SingleSettingScreen", {
                           item: {
                             ...item,
-                            avatar: item?.avatar || item?.image?.uri || null, 
+                            avatar: item?.avatar || item?.image?.uri || null,
                           },
-                        })
+                        });
                   }
                 }}
               >
@@ -3319,6 +3401,9 @@ useEffect(() => {
             <ModalReplyMessage
               item={messageReply}
               onClose={() => setShowPopupReplyMessage(false)}
+              otherStyle={{
+                top: messageReply.type == "image" ? -75 : -61,
+              }}
             />
           )}
           {/* // Nếu có ảnh đã chọn, hiển thị UI mới */}
@@ -4027,7 +4112,14 @@ useEffect(() => {
                 {[
                   require("../../../assets/img/Icon/red-heart-svgrepo-com.png"),
                 ].map((emoji) => (
-                  <View key={emoji} style={{ flexDirection: "row", alignItems: "center", marginHorizontal: 10 }}>
+                  <View
+                    key={emoji}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      marginHorizontal: 10,
+                    }}
+                  >
                     <TouchableOpacity
                       onPress={() => {
                         handleReactToMessage(emoji);
@@ -4038,7 +4130,9 @@ useEffect(() => {
                     </TouchableOpacity>
 
                     {/* Nút thu hồi nếu user đã react */}
-                    {selectedMessage?.reactions?.some((r) => r.userID === user.userID) && (
+                    {selectedMessage?.reactions?.some(
+                      (r) => r.userID === user.userID
+                    ) && (
                       <TouchableOpacity
                         onPress={() => {
                           handleUnreactMessage(selectedMessage);
@@ -4051,7 +4145,11 @@ useEffect(() => {
                           paddingHorizontal: 6,
                         }}
                       >
-                        <MaterialCommunityIcons name="undo" size={18} color="#f44" />
+                        <MaterialCommunityIcons
+                          name="undo"
+                          size={18}
+                          color="#f44"
+                        />
                       </TouchableOpacity>
                     )}
                   </View>

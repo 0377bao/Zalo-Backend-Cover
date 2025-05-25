@@ -11,6 +11,7 @@ import {
   addNewMessageInListMessageChatItem,
   decreaseNotify,
   increaseNotify,
+  initArrChatBeHidden,
   initChatList,
   removeConversation,
   removeMemberInGroup,
@@ -87,6 +88,7 @@ export const getListChatUser = async (phone, dispatch) => {
             type: friend?.type,
             memberWaitApproval: friend?.memberWaitApproval || [],
             timeLastRead: friend?.timeLastRead,
+            isHidden: friend?.isHidden
           };
         })
         .sort((a, b) => {
@@ -96,13 +98,17 @@ export const getListChatUser = async (phone, dispatch) => {
         });
       // danh sách chat item isPin == true after sort
       const arrChatBePin = friendList
-        .filter((i) => i.pinned == true)
+        .filter((i) => i.pinned == true && i.isHidden == false)
         .sort((a, b) => {
           const timeA = new Date(a.timeLastRead || 0).getTime();
           const timeB = new Date(b.timeLastRead || 0).getTime();
           return timeA - timeB;
         });
-      const arrChatNotPin = friendList.filter((i) => i.pinned == false);
+      const arrChatNotPin = friendList.filter((i) => i.pinned == false && i.isHidden == false);
+      const arrChatBeHidden = friendList.filter(i => i.isHidden == true);
+      if(arrChatBeHidden.length > 0) {
+        dispatch(initArrChatBeHidden(arrChatBeHidden))
+      }
       dispatch(initChatList([...arrChatBePin, ...arrChatNotPin]));
     }
   } catch (err) {

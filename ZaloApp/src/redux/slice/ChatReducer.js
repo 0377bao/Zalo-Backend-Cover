@@ -8,6 +8,7 @@ export const ChatReducer = createSlice({
     listMessagePin: [],
     chatItem: {},
     mapPinChat: [],
+    arrChatBeHidden: [],
   },
   reducers: {
     initChatList: (state, action) => {
@@ -581,6 +582,40 @@ export const ChatReducer = createSlice({
         }
       }
     },
+    hiddenChat: (state, action) => {
+      const { chatId } = action.payload;
+      const indexChatHidden = state.chatList.findIndex(
+        (i) => i.chatID == chatId
+      );
+      let chatListCopy = [...state.chatList];
+      if (indexChatHidden != -1) {
+        let chatItemHidden = state.chatList[indexChatHidden];
+        chatItemHidden.isHidden = true;
+        state.arrChatBeHidden = [
+          ...(state.arrChatBeHidden || []),
+          chatItemHidden,
+        ];
+        state.chatList = chatListCopy.filter((i) => i.chatID != chatId);
+      }
+    },
+    unHiddenChat: (state, action) => {
+      const { chatId } = action.payload;
+      const chatItemHidden = state.arrChatBeHidden.find(
+        (i) => i.chatID == chatId
+      );
+      let chatListHiddenCopy = [...state.arrChatBeHidden];
+
+      chatItemHidden.isHidden = false;
+      state.arrChatBeHidden = chatListHiddenCopy.filter(
+        (i) => i.chatID != chatId
+      );
+      
+      state.chatList = [...state.chatList, chatItemHidden];
+      console.log(state.chatList)
+    },
+    initArrChatBeHidden: (state, action) => {
+      state.arrChatBeHidden = [...action.payload]
+    }
   },
 });
 
@@ -622,6 +657,9 @@ export const {
   updateMessageReactions,
   pinChat,
   unPinChat,
+  hiddenChat, 
+  unHiddenChat,
+  initArrChatBeHidden
 } = ChatReducer.actions;
 
 export default ChatReducer.reducer;

@@ -1,5 +1,12 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Modal } from "react-native";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Modal,
+  Image,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 const ModalReplyMessage = ({ item, onClose, otherStyle }) => {
@@ -10,7 +17,33 @@ const ModalReplyMessage = ({ item, onClose, otherStyle }) => {
 
         <View style={styles.textContainer}>
           <Text style={styles.name}>{item.phoneSender.name}</Text>
-          <Text style={styles.amount}>{item.content}</Text>
+          {item.type == "image" && item.content.split(";").length == 1 ? (
+            <Image
+              source={{
+                uri: item.content,
+              }}
+              style={{ width: 40, height: 40 }}
+            />
+          ) : item.type == "image" && item.content.split(";").length > 1 ? (
+            <View style={{ flexDirection: "row", columnGap: 4 }}>
+              {item.content.split(";").map((child, index) => {
+                // 4 is maximum image render
+                if (index <= 3) return <Image
+                key={index}
+                  source={{ uri: child }}
+                  style={{ width: 40, height: 40 }}
+                />;
+                else if(index == item.content.split(";").length - 1) {
+                  return <View key={index} style={{width: 40, height: 40, backgroundColor: '#ccc', alignItems: 'center', justifyContent: 'center'}}>
+                    <Text style={{fontSize: 14, fontWeight: 500}}>+{item.content.split(";").length - 4}</Text>
+                  </View>
+                }
+                
+              })}
+            </View>
+          ) : (
+            <Text style={styles.amount}>{item.content}</Text>
+          )}
         </View>
 
         {onClose && (
@@ -57,6 +90,7 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: "600",
+    marginBottom: 5,
   },
   amount: {
     fontSize: 14,

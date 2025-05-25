@@ -21,6 +21,7 @@ import PinMessageModal from "./PinMessageModal/PinMessageModal";
 import ModalReplyMessage from "./ModalReplyMessage/ModalReplyMessage";
 import MessageReplyItem from "./MessageReplyItem/MessageReplyItem";
 import ModalTransferMessage from "./ModalTransferMessage/ModalTransferMessage";
+import MessageHiddenItem from "./MessageHiddenItem/MessageHiddenItem";
 
 export {
   GlobalHeader,
@@ -46,4 +47,5 @@ export {
   ModalReplyMessage,
   MessageReplyItem,
   ModalTransferMessage,
+  MessageHiddenItem
 };

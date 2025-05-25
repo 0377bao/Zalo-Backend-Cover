@@ -29,7 +29,7 @@ const flatListData = [
   { isSpacer: true },
 
   { icon: "notifications-outline", title: "Thông báo", navigation: "" },
-  { icon: "chatbubble-outline", title: "Tin nhắn", navigation: "" },
+  { icon: "chatbubble-outline", title: "Tin nhắn", navigation: "SettingMessage" },
   { icon: "call-outline", title: "Cuộc gọi", navigation: "" },
   { icon: "document-text-outline", title: "Nhật ký", navigation: "" },
   { icon: "person-outline", title: "Danh bạ", navigation: "" },

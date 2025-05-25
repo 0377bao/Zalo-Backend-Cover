@@ -47,6 +47,8 @@ import {
   Approve,
   AddMember,
   SingleSettingScreen,
+  SettingMessage,
+  MessageHidden
 } from "../screens";
 
 // Tab
@@ -158,6 +160,8 @@ const Home = () => {
           //   animation: "slide_from_bottom",
           // }}
         />
+        <Stack.Screen name="SettingMessage" component={SettingMessage} />
+        <Stack.Screen name="MessageHidden" component={MessageHidden} />
       </Stack.Navigator>
     </NavigationContainer>
   );

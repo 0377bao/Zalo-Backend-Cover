@@ -45,6 +45,8 @@ import TransferAdminScreen from "./GroupSetting/TransferAdmin/TransferAdminScree
 import Approve from "./GroupSetting/Approve/Approve";
 import AddMember from "./GroupSetting/AddMember/AddMember";
 import SingleSettingScreen from "./SingleSetting/SingleSettingScreen";
+import SettingMessage from "./Setting/SettingMessage/SettingMessage";
+import MessageHidden from "./Setting/SettingMessage/MessageHidden/MessageHidden";
 export {
   Contact,
   RequestFriendContact,
@@ -88,4 +90,6 @@ export {
   Approve,
   AddMember,
   SingleSettingScreen,
+  SettingMessage,
+  MessageHidden
 };

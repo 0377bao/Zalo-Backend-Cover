@@ -31,6 +31,7 @@ import {
   pinOrUnPinChat,
   pinChat,
   unPinChat,
+  hiddenChat,
 } from "../../redux/slice/ChatReducer";
 
 const ChatListItem = ({ navigation, data }) => {
@@ -266,6 +267,24 @@ const ChatListItem = ({ navigation, data }) => {
 
       if (res.data.status == "OK") {
         dispatch(unPinChat({ chatId }));
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  const handleHiddenChat = async (chatId) => {
+    try {
+      const res = await axiosConfig(token.accessToken).post(
+        `/chat-service/api/userEffectChat/hidden-chat/${user.userID}`,
+        {
+          chatID: chatId,
+          phoneSender: user.phone,
+        }
+      );
+
+      if (res.data.status == "OK") {
+        dispatch(hiddenChat({ chatId }));
       }
     } catch (err) {
       console.log(err);
@@ -511,7 +530,13 @@ const ChatListItem = ({ navigation, data }) => {
                 <Feather name="folder" size={20} color="#000" />
                 <Text style={style.modalButtonText}>Chuyển sang mục Khác</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={style.modalButton}>
+              <TouchableOpacity
+                style={style.modalButton}
+                onPress={() => {
+                  handleHiddenChat(selectedItem.chatID);
+                  setModalVisible(false);
+                }}
+              >
                 <Feather name="eye-off" size={20} color="#000" />
                 <Text style={style.modalButtonText}>Ẩn</Text>
               </TouchableOpacity>
