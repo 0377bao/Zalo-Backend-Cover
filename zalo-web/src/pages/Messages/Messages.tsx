@@ -82,6 +82,8 @@ function Messages() {
         `/chat-service/api/chat/get-group-chat/${user?.phone}`
       );
 
+      console.log("Response from chat API:", response.data);
+
       const data: ChatItem[] = response.data.listChat;
       if (!data) return;
 

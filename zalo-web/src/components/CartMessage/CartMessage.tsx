@@ -5,12 +5,9 @@ import { AppDispatch, RootState } from "app/store";
 import {
   ChatItemCard,
   selectMessage,
-  setMessages,
 } from "features/cartMessage/cartMessageSlice";
 import axiosInstance from "config/api";
 import { ChatItem, UserProp } from "data/data";
-import { socketNotification } from "config/socketNotification";
-import { setNotificationAccept } from "features/notification/notificationSlice";
 
 function CartMessage() {
   const dispatch = useDispatch<AppDispatch>();

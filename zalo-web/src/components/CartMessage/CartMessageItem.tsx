@@ -135,7 +135,9 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
         <p className={cx("name")}>
           {chatCard.chatItem.typeChat === "group"
             ? chatCard.chatItem.nameChat
-            : infoUser?.name}
+            : chatCard.chatItem.typeChat === "single" && infoUser && infoUser.name
+            ? infoUser?.name
+            : "Không xác định"}
         </p>
         <span className={cx("content")}>
           {" "}

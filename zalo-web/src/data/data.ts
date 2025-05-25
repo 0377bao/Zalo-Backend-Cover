@@ -85,8 +85,6 @@ export type DataNotFriend = {
   nameChat: string;
   avata: string;
 };
-
-
 type Photo = {
   id: number;
   urlImg: string;

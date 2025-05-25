@@ -65,6 +65,7 @@ import {
   PiToggleLeftFill,
   PiToggleRightFill,
   PiUserList,
+  PiNote
 } from "react-icons/pi";
 import { HiMiniEllipsisHorizontal, HiOutlineUsers } from "react-icons/hi2";
 import {
@@ -98,6 +99,7 @@ import { TiDelete } from "react-icons/ti";
 import { GrGroup } from "react-icons/gr";
 
 export {
+  PiNote,
   FiLogOut,
   FaFileAlt,
   GrGroup,

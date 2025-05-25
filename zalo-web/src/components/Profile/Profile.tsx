@@ -142,7 +142,7 @@ function Profile({ isOpen, onClose }: ProfileProps) {
     }
     try {
       const res = await axios.post(
-        `http://localhost:3000/user-service/api/user/update/${Number(
+        `${process.env.REACT_APP_HTTP_GATEWAY}/user-service/api/user/update/${Number(
           user?.userID
         )}`,
         formData,
