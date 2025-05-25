@@ -2015,7 +2015,7 @@ const ChatScreen = ({ route, navigation }) => {
                     }}
                   >
                     <Image
-                      source={{ uri: item.phoneSender.avatar || "https://tse4.mm.bing.net/th/id/OIP.E6QRB2ze45CFytl9ohXZvgHaHa?cb=iwp2&rs=1&pid=ImgDetMain" }}
+                      source={{ uri: item.phoneSender.avatar || "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain" }}
                       style={{ width: 30, height: 30, borderRadius: 15 }}
                     />
                   </View>
@@ -2176,7 +2176,7 @@ const ChatScreen = ({ route, navigation }) => {
                     }}
                   >
                     <Image
-                      source={{ uri: item.phoneSender.avatar }}
+                      source={{ uri: item.phoneSender.avatar || "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain" }}
                       style={{ width: 30, height: 30, borderRadius: 15 }}
                     />
                   </View>
@@ -2277,7 +2277,7 @@ const ChatScreen = ({ route, navigation }) => {
                     }}
                   >
                     <Image
-                      source={{ uri: item.phoneSender.avatar }}
+                      source={{ uri: item.phoneSender.avatar || "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain" }}
                       style={{ width: 30, height: 30, borderRadius: 15 }}
                     />
                   </View>
@@ -2410,7 +2410,7 @@ const ChatScreen = ({ route, navigation }) => {
                     }}
                   >
                     <Image
-                      source={{ uri: item.phoneSender.avatar }}
+                      source={{ uri: item.phoneSender.avatar || "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain" }}
                       style={{ width: 30, height: 30, borderRadius: 15 }}
                     />
                   </View>
@@ -2575,7 +2575,7 @@ const ChatScreen = ({ route, navigation }) => {
                     }}
                   >
                     <Image
-                      source={{ uri: item.phoneSender.avatar }}
+                      source={{ uri: item.phoneSender.avatar || "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain" }}
                       style={{ width: 30, height: 30, borderRadius: 15 }}
                     />
                   </View>
@@ -2689,7 +2689,7 @@ const ChatScreen = ({ route, navigation }) => {
                     }}
                   >
                     <Image
-                      source={{ uri: item.phoneSender.avatar }}
+                      source={{ uri: item.phoneSender.avatar || "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain" }}
                       style={{ width: 30, height: 30, borderRadius: 15 }}
                     />
                   </View>
@@ -2864,7 +2864,7 @@ const ChatScreen = ({ route, navigation }) => {
                     }}
                   >
                     <Image
-                      source={{ uri: item.phoneSender.avatar }}
+                      source={{ uri: item.phoneSender.avatar || "https://th.bing.com/th/id/OIP.i9qU0qw_tSBeefYL8FBXgAHaHa?rs=1&pid=ImgDetMain" }}
                       style={{ width: 30, height: 30, borderRadius: 15 }}
                     />
                   </View>

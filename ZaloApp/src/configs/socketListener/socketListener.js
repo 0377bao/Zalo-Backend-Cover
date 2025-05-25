@@ -35,6 +35,8 @@ export const getListChatUser = async (phone, dispatch) => {
       `/chat-service/api/chat/get-group-chat/${phone}`
     );
 
+    console.log(res.data)
+
     if (res.data.status === "OK" && Array.isArray(res.data.listChat)) {
       const oldList = store.getState().chatSlice.chatList;
 
@@ -104,8 +106,11 @@ export const getListChatUser = async (phone, dispatch) => {
           const timeB = new Date(b.timeLastRead || 0).getTime();
           return timeA - timeB;
         });
+     
       const arrChatNotPin = friendList.filter((i) => i.pinned == false && i.isHidden == false);
+     
       const arrChatBeHidden = friendList.filter(i => i.isHidden == true);
+      
       if(arrChatBeHidden.length > 0) {
         dispatch(initArrChatBeHidden(arrChatBeHidden))
       }

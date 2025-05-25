@@ -23,9 +23,10 @@ const ChatList = ({ navigation }) => {
 
   // Tìm kiếm từ khóa
   const [searchKeyword, setSearchKeyword] = useState("");
-  const filteredChatList = chatList.filter((chat) =>
+  const filteredChatList = searchKeyword != "" ? chatList.filter((chat) =>
     chat.name?.toLowerCase().includes(searchKeyword.toLowerCase())
-  );
+  ) : chatList;
+  
 
   return (
     <>

@@ -63,7 +63,7 @@ const ChatListItem = ({ navigation, data }) => {
   //console.log("trang chat list item", chatList);
   // console.log("📦 Chat item image:", chatList[4]?.image);
 
-  //console.log("chat list", chatList)
+  //console.log("chat list", chatList.length)
 
   useEffect(() => {
     const mergeReactionsFromStorage = async () => {
