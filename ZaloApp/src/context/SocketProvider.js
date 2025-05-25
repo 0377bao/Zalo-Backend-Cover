@@ -1,12 +1,13 @@
 // src/contexts/SocketContext.js
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { io } from "socket.io-client";
+import { HTTP_SOCKET } from "@env";
 const SocketContext = createContext(null);
 
 export const SocketProvider = ({ children }) => {
   const [socket, setSocket] = useState();
   useEffect(() => {
-    const newSocket = io("http://192.168.40.27:3004", { autoConnect: false });
+    const newSocket = io(`${HTTP_SOCKET}`, { autoConnect: false });
     setSocket(newSocket.connect());
     console.log("Init socket success !!!");
     return () => {

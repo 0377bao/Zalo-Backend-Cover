@@ -1,5 +1,6 @@
 import axios from "axios";
 import { Alert } from "react-native";
+import { HTTP_GATEWAY } from "@env";
 
 const getInfoUser = async (userId, dispatch, getUser, phone) => {
   // lấy user từ db
@@ -30,7 +31,7 @@ const getListChatUserByPhone = async (phone) => {
   return -1;
 };
 
-export const BASE_URL = "http://192.168.40.27:3000";
+export const BASE_URL = `${HTTP_GATEWAY}`;
 // Tạo instance Axios với cấu hình mặc định
 const axiosConfig = (accessToken = "") => {
   return axios.create({

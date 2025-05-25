@@ -2015,7 +2015,7 @@ const ChatScreen = ({ route, navigation }) => {
                     }}
                   >
                     <Image
-                      source={{ uri: item.phoneSender.avatar }}
+                      source={{ uri: item.phoneSender.avatar || "https://tse4.mm.bing.net/th/id/OIP.E6QRB2ze45CFytl9ohXZvgHaHa?cb=iwp2&rs=1&pid=ImgDetMain" }}
                       style={{ width: 30, height: 30, borderRadius: 15 }}
                     />
                   </View>
@@ -3640,7 +3640,8 @@ const ChatScreen = ({ route, navigation }) => {
                       }
                     }}
                   >
-                    <AntDesign name="down" size={20} color="#666" />
+                    <AntDesign name="up" size={20} color="#666" />
+                    
                   </TouchableOpacity>
 
                   <TouchableOpacity
@@ -3650,7 +3651,7 @@ const ChatScreen = ({ route, navigation }) => {
                       }
                     }}
                   >
-                    <AntDesign name="up" size={20} color="#666" />
+                    <AntDesign name="down" size={20} color="#666" />
                   </TouchableOpacity>
                 </View>
             </View>
