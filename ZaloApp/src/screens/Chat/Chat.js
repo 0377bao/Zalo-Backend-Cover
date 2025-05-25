@@ -3108,6 +3108,13 @@ const ChatScreen = ({ route, navigation }) => {
   // Focus vào textInput header
   const searchInputRef = useRef(null);
 
+  // Lưu trữ kết quả tìm kiếm vào index
+  const [searchResults, setSearchResults] = useState([]);
+  const [currentIndex, setCurrentIndex] = useState(1);
+
+   // Hàm cuộn đến tin nhắn được tìm thấy và hightlight nó
+  const [highlightedMessageId, setHighlightedMessageId] = useState(null);
+
   const showSearchHeader = () => {
     setIsSearchMessageVisible(true);
     Animated.timing(searchAnim, {
@@ -3166,18 +3173,20 @@ const ChatScreen = ({ route, navigation }) => {
           skip += pageSize;
         }
       }
+      const visibleMessageIds = messages.map(m => m.messageID);
+      const filteredResult = allResults.filter(result =>
+        visibleMessageIds.includes(result.messageID));
+
 
       console.log("🔍 Tìm được tất cả:", allResults.length, "tin nhắn");
-      setSearchResults(allResults);
+      setSearchResults(filteredResult);
       setCurrentIndex(1);
     } catch (error) {
       console.error("❌ Lỗi khi tìm kiếm toàn bộ tin nhắn:", error);
     }
   };
 
-  // Lưu trữ kết quả tìm kiếm vào index
-  const [searchResults, setSearchResults] = useState([]);
-  const [currentIndex, setCurrentIndex] = useState(1);
+  
 
   // Tự động gọi API search message khi nhập vào ô tìm kiếm
   useEffect(() => {
@@ -3191,8 +3200,7 @@ const ChatScreen = ({ route, navigation }) => {
     return () => clearTimeout(delayDebounce); 
   }, [searchMessageInput]);
 
-  // Hàm cuộn đến tin nhắn được tìm thấy và hightlight nó
-  const [highlightedMessageId, setHighlightedMessageId] = useState(null);
+ 
   const scrollToMessageById = (targetMessageId) => {
     const index = messages.findIndex(msg => msg.messageID === targetMessageId);
     if (index !== -1 && flatListRef.current) {
@@ -3210,6 +3218,8 @@ const ChatScreen = ({ route, navigation }) => {
   useEffect(() => {
     if (searchResults.length > 0) {
       const selectedMessage = searchResults[currentIndex - 1];
+      if(!selectedMessage) return;
+
       scrollToMessageById(selectedMessage.messageID);
     }
   }, [currentIndex]);
@@ -3630,25 +3640,22 @@ const ChatScreen = ({ route, navigation }) => {
             <View
             style={[styles.searchResultContainer, {height: keyboardVisible ? 55 : 70}]}>
                 <View style={styles.searchResultText}>
-                  <Text>Kết quả thứ {searchResults.length > 0 ? currentIndex : 0}/{searchResults.length}</Text>
+                  <Text>Kết quả thứ {currentIndex}/{searchResults.length}</Text>
                 </View>
                 <View style={styles.searchResultButton}>
                   <TouchableOpacity
                     onPress={() => {
-                      if (currentIndex < searchResults.length) {
-                        setCurrentIndex(currentIndex + 1);
-                      }
+                      if(searchResults.length === 0) return;
+                      setCurrentIndex(prev => prev < searchResults.length ? prev + 1 : 1);
                     }}
                   >
                     <AntDesign name="up" size={20} color="#666" />
-                    
                   </TouchableOpacity>
 
                   <TouchableOpacity
                     onPress={() => {
-                      if (currentIndex > 1) {
-                        setCurrentIndex(currentIndex - 1);
-                      }
+                      if(searchResults.length === 0) return;
+                      setCurrentIndex(prev => prev > 1 ? prev - 1 : searchResults.length);
                     }}
                   >
                     <AntDesign name="down" size={20} color="#666" />
