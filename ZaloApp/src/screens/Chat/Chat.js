@@ -3180,7 +3180,10 @@ const ChatScreen = ({ route, navigation }) => {
 
       console.log("🔍 Tìm được tất cả:", allResults.length, "tin nhắn");
       setSearchResults(filteredResult);
-      setCurrentIndex(1);
+      if(filteredResult.length > 0){
+        setCurrentIndex(1);
+        scrollToMessageById(filteredResult[0].messageID);
+      }
     } catch (error) {
       console.error("❌ Lỗi khi tìm kiếm toàn bộ tin nhắn:", error);
     }
