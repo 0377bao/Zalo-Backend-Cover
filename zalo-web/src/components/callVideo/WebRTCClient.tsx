@@ -39,10 +39,15 @@ const WebRTCClient: React.FC<WebRTCClientProps> = ({
 
   const startLocalStream = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: true,
-      });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+stream.getVideoTracks().forEach(track => {
+  console.log("Caller video track", track.id, "muted:", track.muted, "readyState:", track.readyState);
+});
+stream.getAudioTracks().forEach(track => {
+  console.log("Caller audio track", track.id, "muted:", track.muted, "readyState:", track.readyState);
+});
+stream.getTracks().forEach(track => pc.current?.addTrack(track, stream));
+
       if (localVideoRef.current) {
         localVideoRef.current.srcObject = stream;
       }

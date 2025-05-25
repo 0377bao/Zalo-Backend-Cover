@@ -488,7 +488,10 @@ function Sidebar() {
           })}
         </ul>
       </div>
-      {isComingCall && <IncomingCallModal />}
+      {isComingCall &&
+      <div style={{position:'fixed',top:30,bottom:30,left:30,right:30,zIndex:100}}> <IncomingCallModal /></div>
+      
+       }
     </div>
   );
 }
