@@ -34,6 +34,7 @@ function Messages() {
   const isSearchFocused = useSelector(
     (state: RootState) => state.cartMessage.isSearchFocused
   );
+  const pinChat = useSelector((state: RootState) => state.cartMessage.isPin);
   const [isOpenLabel, setIsOpenLabel] = useState(false);
   const labelRef = useRef<HTMLDivElement>(null);
   const [isLabelChecked, setIsLabelChecked] = useState(false);
@@ -75,6 +76,7 @@ function Messages() {
 
   // lấy danh sách chat từ api
   useEffect(() => {
+    console.log("Fetching chat list...");
     const fetchListChat = async () => {
       const response = await axiosInstance.get(
         `/chat-service/api/chat/get-group-chat/${user?.phone}`
@@ -107,7 +109,7 @@ function Messages() {
 
     // dispatch(setCountisZero(seletectedMessageId!));
     fetchListChat();
-  }, [notification, notificationAccept]);
+  }, [notification, notificationAccept, pinChat]);
   // lay count tin nhan chua doc
   function calculateCount(chat: ChatItem) {
     let count = 0;

@@ -39,6 +39,7 @@ import {
   setMessages,
 } from "features/cartMessage/cartMessageSlice";
 import { endCall, setIncomingCall } from "features/callVideo/callVideoSlice";
+import IncomingCallModal from "components/callVideo/IncomingCallModal";
 
 const cx = classNames.bind(styles);
 
@@ -61,7 +62,9 @@ function Sidebar() {
   );
   const [checkUser, setCheckUser] = useState(true); // user đang login
   let messageCount = 0;
-
+  const isComingCall = useSelector(
+    (state: RootState) => state.callVideo.incomingCall
+  );
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
   const pc = useRef<RTCPeerConnection | null>(null);
@@ -485,6 +488,7 @@ function Sidebar() {
           })}
         </ul>
       </div>
+      {isComingCall && <IncomingCallModal />}
     </div>
   );
 }

@@ -13,6 +13,7 @@ type ListChatState = {
   activeTab: "all" | "unread";
   isSearchFocused: boolean;
   isInputFocused?: boolean;
+  isPin: string; // Trạng thái pin của cuộc trò chuyện
 };
 
 const initialState: ListChatState = {
@@ -22,6 +23,7 @@ const initialState: ListChatState = {
   activeTab: "all",
   isSearchFocused: false,
   isInputFocused: false,
+  isPin: "", 
 };
 
 const cartMessageSlice = createSlice({
@@ -411,7 +413,28 @@ const cartMessageSlice = createSlice({
         newListChat[chatItemIndex] = updatedChatItem;
         state.listChat = newListChat;
       }
-  },}
+  },
+    pinChat:(state, action: PayloadAction<{ chatID: string }>) => {
+      const { chatID } = action.payload;
+      const chatItemIndex = state.listChat.findIndex(
+        (chat) => chat.chatItem.chatID === chatID
+      );
+      if (chatItemIndex !== -1) {
+        // Tạo bản sao của listChat để đảm bảo tính bất biến
+        const newListChat = [...state.listChat];
+        const updatedChatItem = {
+          ...newListChat[chatItemIndex],
+          chatItem: {
+            ...newListChat[chatItemIndex].chatItem,
+            isPin: !newListChat[chatItemIndex].chatItem.isPin, // Chuyển đổi trạng thái pin
+          },
+        };
+        newListChat[chatItemIndex] = updatedChatItem;
+        state.listChat = newListChat;
+        state.isPin = newListChat[chatItemIndex].chatItem.isPin ? chatID : ""; // Cập nhật trạng thái pin
+      }
+    }
+}
 });
 
 export const {
@@ -432,6 +455,7 @@ export const {
   addChat,
   changeType,
   changeLeader,
-  addMenberToApprovalMenber
+  addMenberToApprovalMenber,
+  pinChat
 } = cartMessageSlice.actions;
 export default cartMessageSlice.reducer;

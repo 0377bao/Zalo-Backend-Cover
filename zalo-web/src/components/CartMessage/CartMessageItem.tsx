@@ -2,7 +2,7 @@ import classNames from "classnames/bind";
 import styles from "./CartMessageItem.module.scss";
 import UserAvatar from "components/UserAvatar/UserAvatar";
 import { useDispatch, useSelector } from "react-redux";
-import { selectMessage } from "features/cartMessage/cartMessageSlice";
+import { pinChat, selectMessage } from "features/cartMessage/cartMessageSlice";
 import { RootState } from "app/store";
 import { CartMessageItemProps } from "data/data";
 import { calculateTimeDifference } from "utils";
@@ -12,6 +12,7 @@ import {
   FiExternalLink,
   HiMiniEllipsisHorizontal,
 } from "../../components/icons/icons";
+import axiosInstance from "config/api";
 
 const cx = classNames.bind(styles);
 
@@ -76,6 +77,46 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
     (item) => item.phone !== user?.phone
   );
 
+  // hàm xử lý khi click vào ghim chat
+  const handlePinChat = () => {
+    dispatch(pinChat({ chatID: selectedMessageId + "" }));
+    setIsMenuOpen("");
+    // Gửi yêu cầu ghim chat đến API
+    if (!chatCard.chatItem.isPin) {
+      const reponse = axiosInstance.post(
+        `/chat-service/api/userEffectChat/pin-chat/${user?.userID}`,
+        {
+          chatID: selectedMessageId + "",
+          phoneSender: user?.phone + "",
+        }
+      );
+      reponse
+        .then((res) => {
+          console.log("Pin chat successful:", res.data);
+        })
+        .catch((error) => {
+          console.error("Error pinning chat:", error);
+        });
+    }
+    // Nếu chat đã được ghim, gửi yêu cầu bỏ ghim
+    else {
+      const reponse = axiosInstance.post(
+        `/chat-service/api/userEffectChat/unPin-chat/${user?.userID}`,
+        {
+          chatID: selectedMessageId + "",
+          phoneSender: user?.phone + "",
+        }
+      );
+      reponse
+        .then((res) => {
+          console.log("Unpin chat successful:", res.data);
+        })
+        .catch((error) => {
+          console.error("Error unpinning chat:", error);
+        });
+    }
+  };
+
   return (
     <div
       className={cx("cart-message-item-container", { selected: isSelected })}
@@ -109,6 +150,7 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
             : "Tin nhắn đã bị thu hồi"}
         </span>
       </div>
+
       <div className={cx("time-container", { highlighted: count > 0 })}>
         {isHovered ? (
           <div className={cx("menu-dots")}>
@@ -134,7 +176,7 @@ function CartMessageItem({ chatCard, onClick }: CartMessageItemProps) {
         ) : null}
         {isMenuOpen === selectedMessageId && (
           <div className={cx("dropdown-menu")} ref={dropdownRef}>
-            <div className={cx("dropdown-item")}>
+            <div className={cx("dropdown-item")} onClick={handlePinChat}>
               <span>Ghim hội thoại</span>
             </div>
             <div className={cx("dropdown-divider")} />

@@ -28,9 +28,12 @@ function CartMessage() {
   };
 
   useEffect(() => {
-    setDisplayedMessages(
-      activeTab === "unread" ? tempUnreadMessages : listChat
-    );
+    const rawMessages = activeTab === "unread" ? tempUnreadMessages : listChat;
+    const sortChat = [...rawMessages].sort((a, b) => {
+      return (b.chatItem.isPin ? 1 : 0) - (a.chatItem.isPin ? 1 : 0);
+    });
+    console.log("sorted listChat", listChat);
+    setDisplayedMessages(sortChat);
   }, [listChat, tempUnreadMessages]);
 
   return (
