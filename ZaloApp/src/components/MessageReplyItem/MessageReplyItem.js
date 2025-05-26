@@ -1,7 +1,8 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, FlatList, Image } from "react-native";
 import { formatUTC7 } from "../../utilities";
 import { useSelector } from "react-redux";
+import { Video } from "expo-av";
 
 export default function MessageReplyItem({ item }) {
   const user = useSelector((state) => state.userSlice.value);
@@ -25,7 +26,63 @@ export default function MessageReplyItem({ item }) {
         <View style={styles.sideLine} />
         <View style={styles.content}>
           <Text style={styles.name}>{renderNameReply(item)}</Text>
-          <Text style={styles.subText}>{item.replyMessageID.content}</Text>
+          {item.replyMessageID.type == "image" &&
+          item.replyMessageID.content.split(";").length == 1 ? (
+            <Image
+              source={{ uri: item.replyMessageID.content }}
+              style={{ width: 40, height: 40 }}
+            />
+          ) : item.replyMessageID.type == "image" &&
+            item.replyMessageID.content.split(";").length > 1 ? (
+            <View style={{ flexDirection: "row", columnGap: 4 }}>
+              {item.replyMessageID.content.split(";").map((child, index) => {
+                // 4 is maximum image render
+                if (index <= 3)
+                  return (
+                    <Image
+                      key={index}
+                      source={{ uri: child }}
+                      style={{ width: 40, height: 40 }}
+                    />
+                  );
+                else if (index == item.content.split(";").length - 1) {
+                  return (
+                    <View
+                      key={index}
+                      style={{
+                        width: 40,
+                        height: 40,
+                        backgroundColor: "#ccc",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text style={{ fontSize: 14, fontWeight: 500 }}>
+                        +{item.content.split(";").length - 4}
+                      </Text>
+                    </View>
+                  );
+                }
+              })}
+            </View>
+          ) : item.replyMessageID.type == "file" &&
+            item.replyMessageID.content.substring(
+              item.replyMessageID.content.lastIndexOf(".") + 1
+            ) === "mp4" ? (
+            <Video
+              source={{
+                uri: item.replyMessageID.content,
+              }}
+              style={{width: 40, height: 40}}
+            />
+          ) : item.replyMessageID.type == "file" &&
+            item.replyMessageID.content.substring(
+              item.replyMessageID.content.lastIndexOf(".") + 1
+            ) !== "mp4" ? (
+            <Text style={styles.subText}>{item.replyMessageID.content}</Text>
+          ) : (
+            <Text style={styles.subText}>{item.replyMessageID.content}</Text>
+          )}
         </View>
       </View>
       <View>
