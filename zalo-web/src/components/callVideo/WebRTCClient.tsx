@@ -30,6 +30,7 @@ const WebRTCClient: React.FC<WebRTCClientProps> = ({
     }
     // Nhận ICE candidate từ callee
     socketNotification.on("ice-candidate", ({ candidate, fromUser }) => {
+      console.log("[Remote] nhận ICE-candidate từ", fromUser, candidate);
       if (candidate && pc.current) {
         pc.current
           .addIceCandidate(new RTCIceCandidate(candidate))
@@ -97,7 +98,18 @@ const WebRTCClient: React.FC<WebRTCClientProps> = ({
     if (pc.current) return;
 
     pc.current = new RTCPeerConnection({
-      iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" }, // STUN public
+        {
+          urls: "turn:numb.viagenie.ca:3478",
+          username: "openrelay",
+          credential: "openrelay",
+        },
+      ],
+      iceTransportPolicy: "all",
+      bundlePolicy: "balanced",
+      rtcpMuxPolicy: "require",
+      iceCandidatePoolSize: 0,
     });
     pc.current.oniceconnectionstatechange = () =>
       console.log("[Callee] ICE state:", pc.current?.iceConnectionState);
@@ -119,6 +131,7 @@ const WebRTCClient: React.FC<WebRTCClientProps> = ({
 
     pc.current.onicecandidate = (event) => {
       if (event.candidate) {
+        console.log("[Local] emit ICE-candidate:", event.candidate.toJSON());
         socketNotification.emit("ice-candidate", {
           candidate: event.candidate,
           toUser: remoteUserId,

@@ -63,6 +63,7 @@ const IncomingCallModal: React.FC = () => {
 
     pc.current.onicecandidate = (event) => {
       if (event.candidate) {
+        console.log("[Local] emit ICE-candidate:", event.candidate.toJSON());
         socketNotification.emit("ice-candidate", {
           candidate: event.candidate,
           toUser: incomingCall.fromUser?.id,
