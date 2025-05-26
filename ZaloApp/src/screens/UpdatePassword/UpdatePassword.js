@@ -78,25 +78,9 @@ const UpdatePassword = ({ navigation, route }) => {
       );
       
       if (res.data.status == "OK") {
-        const user = deEncodeUser(res.data.accessToken);
         // lưu trữ dữ liệu khi lấy lại mật khẩu
         Alert.alert("Thông báo", "Khôi phục mật khẩu thành công");
-        navigation.navigate("Tab");
-        await getInfoUser(
-          user.payload.userID,
-          dispatch,
-          getUser,
-          user.payload.phone
-        );
-        await AsyncStorage.setItem(
-          "userCurrent",
-          JSON.stringify({
-            userID: user.payload.userID,
-            phone: user.payload.phone,
-            accessToken: res.data.accessToken,
-            refreshToken: res.data.refreshToken,
-          })
-        );
+        navigation.navigate("Login");
       }
     } catch (err) {
       setLoading(false);

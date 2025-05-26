@@ -190,11 +190,13 @@ const ChatScreen = ({ route, navigation }) => {
     const messageOne = "đã thêm";
     const messageTwo = "đã xóa";
     const messageThree = "đã phê duyệt";
+    const messageFour = "đã rời khỏi nhóm";
 
     if (
       notify.includes(messageOne) ||
       notify.includes(messageTwo) ||
-      notify.includes(messageThree)
+      notify.includes(messageThree) ||
+      notify.includes(messageFour)
     ) {
       (async () => {
         try {
@@ -438,6 +440,11 @@ const ChatScreen = ({ route, navigation }) => {
       };
     }, [])
   );
+
+  // khi nhắn tin hoặc có tin nhắn mới thì cuộn xuống dưới
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages])
 
   // Khi màn hình Chat được focus, reset unread của chatID hiện tại
   useEffect(() => {

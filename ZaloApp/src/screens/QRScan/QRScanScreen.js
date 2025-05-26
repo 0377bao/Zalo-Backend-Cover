@@ -100,7 +100,9 @@ const QRScanScreen = ({ navigation }) => {
           if (data && !qrLock.current) {
             qrLock.current = true;
             console.log("Retrieved data: ", data);
-            await handleScanQRCode(data);
+            if(data) {
+              await handleScanQRCode(data);
+            }
             setTimeout(async () => {
               await Linking.openURL(data);
             }, 300);

@@ -543,7 +543,6 @@ export const ChatReducer = createSlice({
       if (indexChatItemChoose != -1) {
         let chatItem = state.chatList[indexChatItemChoose];
         chatItem.pinned = true;
-        state.chatItem[indexChatItemChoose] = { ...chatItem };
         let updateChatList = state.chatList.filter((i) => i.chatID != chatId);
 
         state.mapPinChat.push({
@@ -562,7 +561,6 @@ export const ChatReducer = createSlice({
       if (indexChatItemChoose != -1) {
         let chatItem = state.chatList[indexChatItemChoose];
         chatItem.pinned = false;
-        state.chatItem[indexChatItemChoose] = { ...chatItem };
         let updateChatList = state.chatList.filter((i) => i.chatID != chatId);
         if (state.mapPinChat.findIndex((i) => i.id == chatId) != -1) {
           let indexBeforePin = state.mapPinChat.find(
@@ -577,8 +575,7 @@ export const ChatReducer = createSlice({
           let mapPinChatCopy = [...state.mapPinChat];
           state.mapPinChat = mapPinChatCopy.filter((i) => i.id != chatId);
         } else {
-          updateChatList = [chatItem, ...updateChatList];
-          state.chatList = [...updateChatList];
+          state.chatList[indexChatItemChoose] = {...chatItem}
         }
       }
     },
@@ -611,7 +608,6 @@ export const ChatReducer = createSlice({
       );
       
       state.chatList = [...state.chatList, chatItemHidden];
-      console.log(state.chatList)
     },
     initArrChatBeHidden: (state, action) => {
       state.arrChatBeHidden = [...action.payload]

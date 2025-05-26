@@ -461,13 +461,13 @@ const Tab = ({ navigation }) => {
         .filter((i) => i.pinned == true && i.isHidden == false)
         .sort((a, b) => {
           const timeA = new Date(a.timeLastRead || 0).getTime();
-          const timeB = new Date(b.timeLastRead || 0).getTime();
-          return timeA - timeB;
+          const timeB = new Date(b.timeLastRead || 0).getTime();         
+          return timeB - timeA;
         });
       const arrChatNotPin = chatListSort.filter(
         (i) => i.pinned == false && i.isHidden == false
       );
-
+      
       dispatch(
         sortChatList([...(arrChatBePin || []), ...(arrChatNotPin || [])])
       );

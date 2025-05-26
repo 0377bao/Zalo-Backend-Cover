@@ -37,7 +37,7 @@ const Approve = ({ navigation, route }) => {
     const typeChat = item.type == "public" ? "private" : "public";
     try {
       const res = await axiosConfig(user.accessToken).post(
-        `/chat-service/api/chat/update-type-chat/12`,
+        `/chat-service/api/chat/update-type-chat/${user.userID}`,
         {
           chatID: item.chatID,
           type: typeChat,
