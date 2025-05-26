@@ -99,7 +99,10 @@ const WebRTCClient: React.FC<WebRTCClientProps> = ({
     pc.current = new RTCPeerConnection({
       iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
     });
-
+    pc.current.oniceconnectionstatechange = () =>
+      console.log("[Callee] ICE state:", pc.current?.iceConnectionState);
+    pc.current.onconnectionstatechange = () =>
+      console.log("[Callee] Connection state:", pc.current?.connectionState);
     const localStream = localVideoRef.current?.srcObject as MediaStream;
     if (localStream) {
       localStream.getTracks().forEach((track) => {

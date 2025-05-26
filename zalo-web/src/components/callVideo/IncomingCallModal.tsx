@@ -46,7 +46,10 @@ const IncomingCallModal: React.FC = () => {
     pc.current = new RTCPeerConnection({
       iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
     });
-
+    pc.current.oniceconnectionstatechange = () =>
+      console.log("[Callee] ICE state:", pc.current?.iceConnectionState);
+    pc.current.onconnectionstatechange = () =>
+      console.log("[Callee] Connection state:", pc.current?.connectionState);
     stream.getTracks().forEach((track) => {
       pc.current?.addTrack(track, stream);
     });
