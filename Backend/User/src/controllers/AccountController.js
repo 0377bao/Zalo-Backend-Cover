@@ -358,7 +358,7 @@ class AccountController {
                 const command = new PublishCommand(params);
                 const message = await sns.send(command);
                 
-                return res.status(200).json({ status: "OK", message: "Send otp successfully", message});
+                return res.status(200).json({ status: "OK", message: "Send otp successfully", messageData: message});
             }
         } catch(e) {
             console.log(e);

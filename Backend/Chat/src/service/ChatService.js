@@ -494,7 +494,7 @@ class ChatService {
                         listChat = await Promise.all(listChat.map(async (message) => {
                             if(message.replyMessageID) {
                                 message.replyMessageID = await MessageService.findMessageById(message.replyMessageID);
-                                const phoneDetail = await getUserDetailByPhone(itemMemberWaitApproval);
+                                const phoneDetail = await getUserDetailByPhone(message.replyMessageID.phoneSender);
                                 message.replyMessageID.phoneSender = phoneDetail;
                             }
                             message.phoneSender = await getUserDetailByPhone(message.phoneSender);

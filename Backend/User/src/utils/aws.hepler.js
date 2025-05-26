@@ -1,10 +1,10 @@
 const {SNSClient} = require("@aws-sdk/client-sns")
 
 const sns = new SNSClient({
-    region:"ap-southeast-2",
+    region:"us-east-1",
     credentials: {
-        accessKeyId: "AKIAS2VS4BZATAGL2XBI",
-        secretAccessKey: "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"
+        accessKeyId: "AKIATNVEVXGVXFHVJJMS",
+        secretAccessKey: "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"
     }
 })
 
