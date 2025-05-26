@@ -47,13 +47,47 @@ const PinMessageModal = ({
                   style={{ marginRight: 10 }}
                 />
                 <View style={{ width: "80%" }}>
-                  {item.type == "image" ? (
+                  {item.type == "image" &&
+                  item.content.split(";").length == 1 ? (
                     <Image
                       source={{
                         uri: item.content,
                       }}
                       style={{ width: 40, height: 40, marginBottom: 4 }}
                     />
+                  ) : item.type == "image" &&
+                    item.content.split(";").length > 1 ? (
+                    <View style={{ flexDirection: "row", columnGap: 4 }}>
+                      {item.content.split(";").map((child, index) => {
+                        // 4 is maximum image render
+                        if (index <= 3)
+                          return (
+                            <Image
+                              key={index}
+                              source={{ uri: child }}
+                              style={{ width: 40, height: 40 }}
+                            />
+                          );
+                        else if (index == item.content.split(";").length - 1) {
+                          return (
+                            <View
+                              key={index}
+                              style={{
+                                width: 40,
+                                height: 40,
+                                backgroundColor: "#ccc",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              <Text style={{ fontSize: 14, fontWeight: 500 }}>
+                                +{item.content.split(";").length - 4}
+                              </Text>
+                            </View>
+                          );
+                        }
+                      })}
+                    </View>
                   ) : (
                     <Text style={styles.messageAuthor}>{item.content}</Text>
                   )}

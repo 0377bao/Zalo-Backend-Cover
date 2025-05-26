@@ -6,10 +6,13 @@ import {
   StyleSheet,
   Modal,
   Image,
+  
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { Video } from "expo-av";
 
 const ModalReplyMessage = ({ item, onClose, otherStyle }) => {
+  console.log(item);
   return (
     <View style={[styles.overlay, otherStyle]}>
       <View style={styles.modalContent}>
@@ -28,19 +31,43 @@ const ModalReplyMessage = ({ item, onClose, otherStyle }) => {
             <View style={{ flexDirection: "row", columnGap: 4 }}>
               {item.content.split(";").map((child, index) => {
                 // 4 is maximum image render
-                if (index <= 3) return <Image
-                key={index}
-                  source={{ uri: child }}
-                  style={{ width: 40, height: 40 }}
-                />;
-                else if(index == item.content.split(";").length - 1) {
-                  return <View key={index} style={{width: 40, height: 40, backgroundColor: '#ccc', alignItems: 'center', justifyContent: 'center'}}>
-                    <Text style={{fontSize: 14, fontWeight: 500}}>+{item.content.split(";").length - 4}</Text>
-                  </View>
+                if (index <= 3)
+                  return (
+                    <Image
+                      key={index}
+                      source={{ uri: child }}
+                      style={{ width: 40, height: 40 }}
+                    />
+                  );
+                else if (index == item.content.split(";").length - 1) {
+                  return (
+                    <View
+                      key={index}
+                      style={{
+                        width: 40,
+                        height: 40,
+                        backgroundColor: "#ccc",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text style={{ fontSize: 14, fontWeight: 500 }}>
+                        +{item.content.split(";").length - 4}
+                      </Text>
+                    </View>
+                  );
                 }
-                
               })}
             </View>
+          ) : item.type == "file" &&
+            item.content.substring(item.content.lastIndexOf(".") + 1) ===
+              "mp4" ? (
+            <Video
+              source={{
+                uri: item.content,
+              }}
+              style={{ width: 40, height: 40 }}
+            />
           ) : (
             <Text style={styles.amount}>{item.content}</Text>
           )}
