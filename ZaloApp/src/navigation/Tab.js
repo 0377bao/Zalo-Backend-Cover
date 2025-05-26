@@ -31,6 +31,7 @@ import {
   updateMemberWhenReceiveNotify,
   updateNameGroup,
   updateUnreadMessage,
+  switchLeaderGroup
 } from "../redux/slice/ChatReducer";
 import {
   addFriendAccepted,
@@ -68,11 +69,19 @@ const Tab = ({ navigation }) => {
     const messageOne = "đã thêm";
     const messageTwo = "đã xóa";
     const messageThree = "đã phê duyệt";
+    const messageFour = "đã rời khỏi nhóm";
+    const messageFive = "đã chuyển quyền nhóm trưởng cho";
+
+     if (notify.content.includes(messageFive)){
+          dispatch(switchLeaderGroup({ phoneLeader: notify.phoneLeader.phone, chatId: notify.chatID }));
+          console.log("Chuyển quyền trưởng nhóm:", notify.phoneLeader.phone);
+        }
 
     if (
       notify.content.includes(messageOne) ||
       notify.content.includes(messageTwo) ||
-      notify.content.includes(messageThree)
+      notify.content.includes(messageThree) ||
+       notify.content.includes(messageFour)
     ) {
       (async () => {
         try {

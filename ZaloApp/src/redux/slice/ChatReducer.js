@@ -457,14 +457,14 @@ export const ChatReducer = createSlice({
       state.chatItem = chatListCopy[indexChatItem];
     },
     switchLeaderGroup: (state, action) => {
-      const { phoneLeader } = action.payload;
+      const { phoneLeader, chatId } = action.payload;
       state.chatItem = {
         ...state.chatItem,
         phoneLeader: phoneLeader,
       };
 
       const indexChatItem = state.chatList.findIndex(
-        (i) => i.chatID == state.chatItem.chatID
+        (i) => i.chatID == chatId
       );
       let chatListCopy = [...state.chatList];
       if (indexChatItem != -1) {

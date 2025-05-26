@@ -87,7 +87,7 @@ const TransferAdminScreen = ({ route, navigation }) => {
                 isPinned: false,
               })
             );
-            dispatch(switchLeaderGroup({ phoneLeader: newAdminPhone }));
+            dispatch(switchLeaderGroup({ phoneLeader: newAdminPhone, chatId: item.chatID }));
             socket.off("There's an incoming message", messageHandler);
             await getListChatUser(userParsed.phone, dispatch);
             navigation.replace("GroupSettingsScreen", {

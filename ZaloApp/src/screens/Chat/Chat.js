@@ -76,6 +76,7 @@ import {
   updateNameGroup,
   updateMemberWhenReceiveNotify,
   updateMessageReactions,
+  switchLeaderGroup,
 } from "../../redux/slice/ChatReducer";
 import { PinMessageModal, ModalReplyMessage } from "../../components";
 import { Ionicons } from "@expo/vector-icons";
@@ -191,13 +192,20 @@ const ChatScreen = ({ route, navigation }) => {
     const messageTwo = "đã xóa";
     const messageThree = "đã phê duyệt";
     const messageFour = "đã rời khỏi nhóm";
+    const messageFive = "đã chuyển quyền nhóm trưởng cho";
+
+    if (notify.content.includes(messageFive)){
+      dispatch(switchLeaderGroup({ phoneLeader: notify.phoneLeader.phone, chatId: item.chatID }));
+      console.log("Chuyển quyền trưởng nhóm:", notify.phoneLeader.phone);
+    }
 
     if (
-      notify.includes(messageOne) ||
-      notify.includes(messageTwo) ||
-      notify.includes(messageThree) ||
-      notify.includes(messageFour)
+      notify.content.includes(messageOne) ||
+      notify.content.includes(messageTwo) ||
+      notify.content.includes(messageThree) ||
+      notify.content.includes(messageFour)
     ) {
+      console.log("Vào cập nhật thành viên khi có notify");
       (async () => {
         try {
           const res = await axiosConfig().get(
@@ -251,7 +259,7 @@ const ChatScreen = ({ route, navigation }) => {
       );
 
       if (message.type == "notify") {
-        handleUpdateMemberWhenNotify(message.content);
+        handleUpdateMemberWhenNotify(message);
       }
     } else {
       console.log("----Vào up messgae-----");
