@@ -28,10 +28,23 @@ const WebRTCClient: React.FC<WebRTCClientProps> = ({
       console.log("Starting local stream");
       startLocalStream();
     }
+    // Nhận ICE candidate từ callee
+    socketNotification.on("ice-candidate", ({ candidate, fromUser }) => {
+      if (candidate && pc.current) {
+        pc.current
+          .addIceCandidate(new RTCIceCandidate(candidate))
+          .then(() => console.log("✅ Caller thêm ICE candidate thành công"))
+          .catch((e) => console.error("❌ Caller thêm ICE lỗi", e));
+      }
+    });
+
+    // Nhận answer từ callee
     socketNotification.on("answer", ({ answer }) => {
       if (pc.current && answer) {
-        pc.current.setRemoteDescription(new RTCSessionDescription(answer));
-        console.log("✅ Caller đã set remote description với answer");
+        pc.current
+          .setRemoteDescription(new RTCSessionDescription(answer))
+          .then(() => console.log("✅ Caller đã setRemoteDescription(answer)"))
+          .catch((e) => console.error("❌ Caller setRemoteDescription lỗi", e));
       }
     });
     return () => {
