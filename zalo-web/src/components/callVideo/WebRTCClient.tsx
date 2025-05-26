@@ -28,7 +28,12 @@ const WebRTCClient: React.FC<WebRTCClientProps> = ({
       console.log("Starting local stream");
       startLocalStream();
     }
-
+    socketNotification.on("answer", ({ answer }) => {
+      if (pc.current && answer) {
+        pc.current.setRemoteDescription(new RTCSessionDescription(answer));
+        console.log("✅ Caller đã set remote description với answer");
+      }
+    });
     return () => {
       socketNotification.off("offer");
       socketNotification.off("answer");
@@ -39,14 +44,33 @@ const WebRTCClient: React.FC<WebRTCClientProps> = ({
 
   const startLocalStream = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-stream.getVideoTracks().forEach(track => {
-  console.log("Caller video track", track.id, "muted:", track.muted, "readyState:", track.readyState);
-});
-stream.getAudioTracks().forEach(track => {
-  console.log("Caller audio track", track.id, "muted:", track.muted, "readyState:", track.readyState);
-});
-stream.getTracks().forEach(track => pc.current?.addTrack(track, stream));
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: true,
+      });
+      stream.getVideoTracks().forEach((track) => {
+        console.log(
+          "Caller video track",
+          track.id,
+          "muted:",
+          track.muted,
+          "readyState:",
+          track.readyState
+        );
+      });
+      stream.getAudioTracks().forEach((track) => {
+        console.log(
+          "Caller audio track",
+          track.id,
+          "muted:",
+          track.muted,
+          "readyState:",
+          track.readyState
+        );
+      });
+      stream
+        .getTracks()
+        .forEach((track) => pc.current?.addTrack(track, stream));
 
       if (localVideoRef.current) {
         localVideoRef.current.srcObject = stream;
