@@ -96,7 +96,7 @@ const WebRTCClient: React.FC<WebRTCClientProps> = ({
 
   const createPeerConnection = async (remoteUserId: string) => {
     if (pc.current) return;
-
+    cleanupPeer();
     pc.current = new RTCPeerConnection({
       iceServers: [
         { urls: "stun:stun.l.google.com:19302" }, // STUN public
@@ -133,7 +133,7 @@ const WebRTCClient: React.FC<WebRTCClientProps> = ({
       if (event.candidate) {
         console.log("[Local] emit ICE-candidate:", event.candidate.toJSON());
         socketNotification.emit("ice-candidate", {
-          candidate: event.candidate,
+          candidate: event.candidate.toJSON(),
           toUser: remoteUserId,
           fromUser: userId,
         });
@@ -154,7 +154,20 @@ const WebRTCClient: React.FC<WebRTCClientProps> = ({
       });
     }
   };
-
+  const cleanupPeer = () => {
+    if (pc.current) {
+      // stop all senders/receivers
+      pc.current.getSenders().forEach((s) => s.track?.stop());
+      pc.current.getReceivers().forEach((r) => r.track?.stop());
+      // remove listeners (nếu bạn gán ở trên instance cũ)
+      pc.current.onicecandidate = null;
+      pc.current.ontrack = null;
+      pc.current.oniceconnectionstatechange = null;
+      pc.current.onconnectionstatechange = null;
+      pc.current.close();
+      pc.current = null;
+    }
+  };
   const hangUp = async () => {
     console.log("👉 Hang up call");
 

@@ -17,10 +17,12 @@ const IncomingCallModal: React.FC = () => {
   const [isAccepted, setIsAccepted] = useState(false);
   const remoteStreamRef = useRef<MediaStream>(new MediaStream());
   useEffect(() => {
-    socketNotification.on("ice-candidate", ({ candidate }) => {
-      if (candidate) {
-        pc.current?.addIceCandidate(new RTCIceCandidate(candidate));
-      }
+    socketNotification.on("ice-candidate", ({ candidate, fromUser }) => {
+      console.log("[Remote] nhận ICE-candidate từ", fromUser, candidate);
+      pc.current
+        ?.addIceCandidate(new RTCIceCandidate(candidate))
+        .then(() => console.log("[Remote] addIceCandidate thành công"))
+        .catch((err) => console.error("[Remote] addIceCandidate lỗi", err));
     });
 
     return () => {
@@ -44,12 +46,23 @@ const IncomingCallModal: React.FC = () => {
     }
 
     pc.current = new RTCPeerConnection({
-      iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        {
+          urls: "turn:numb.viagenie.ca:3478",
+          username: "openrelay",
+          credential: "openrelay",
+        },
+      ],
+      iceTransportPolicy: "all",
+      bundlePolicy: "balanced",
+      rtcpMuxPolicy: "require",
+      iceCandidatePoolSize: 0,
     });
     pc.current.oniceconnectionstatechange = () =>
-      console.log("[Callee] ICE state:", pc.current?.iceConnectionState);
+      console.log("[Caller] ICE state:", pc.current?.iceConnectionState);
     pc.current.onconnectionstatechange = () =>
-      console.log("[Callee] Connection state:", pc.current?.connectionState);
+      console.log("[Caller] Connection state:", pc.current?.connectionState);
     stream.getTracks().forEach((track) => {
       pc.current?.addTrack(track, stream);
     });
