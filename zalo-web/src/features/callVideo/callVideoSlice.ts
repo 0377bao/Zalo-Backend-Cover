@@ -4,7 +4,7 @@ interface CallVideoState {
     incomingCall: {
         offer: any;
         fromSocketId: string;
-        fromUser: any;
+        fromUser: string;
     } | null;
 }
 
@@ -21,7 +21,7 @@ const callVideoSlice = createSlice({
             action: PayloadAction<{
                 offer: any;
                 fromSocketId: string;
-                fromUser: any;
+                fromUser: string;
             }>
         ) {
             state.incomingCall = action.payload;

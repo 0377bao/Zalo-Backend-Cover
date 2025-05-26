@@ -29,31 +29,15 @@ const VideoModal: React.FC<VideoModalProps> = ({
           width: "80%",
           maxWidth: "800px",
           height: "80%",
-          backgroundColor: "#000",
-          padding: "20px",
+          border: "none",
         },
       }}
     >
-      <h2 style={{ color: "white" }}>Video Call</h2>
       <WebRTCClient
         userId={userId}
         targetUserId={targetUserId}
         onRequestClose={onRequestClose}
       />
-      {/* <button
-        onClick={onRequestClose}
-        style={{
-          marginTop: "20px",
-          padding: "10px 20px",
-          fontSize: "16px",
-          backgroundColor: "red",
-          color: "white",
-          border: "none",
-          cursor: "pointer",
-        }}
-      >
-        Hang Up
-      </button> */}
     </Modal>
   );
 };

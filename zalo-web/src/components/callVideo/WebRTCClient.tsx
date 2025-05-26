@@ -15,7 +15,8 @@ const WebRTCClient: React.FC<WebRTCClientProps> = ({
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
   const pc = useRef<RTCPeerConnection | null>(null);
-
+  const pendingCandidates = useRef<RTCIceCandidateInit[]>([]);
+  const firstTime = useRef<Number>(0);
   useEffect(() => {
     if (pc.current) {
       return;
@@ -30,29 +31,57 @@ const WebRTCClient: React.FC<WebRTCClientProps> = ({
     }
     // Nhận ICE candidate từ callee
     socketNotification.on("ice-candidate", ({ candidate, fromUser }) => {
-      console.log("[Remote] nhận ICE-candidate từ", fromUser, candidate);
-      if (candidate && pc.current) {
+      console.log("[Caller] RECEIVED ICE-candidate:", candidate);
+      if (!pc.current) return;
+
+      const rtcCandidate = new RTCIceCandidate(candidate);
+
+      // Nếu chưa có remoteDescription thì đệm
+      if (!pc.current.remoteDescription) {
+        console.log("[Caller] remoteDescription chưa set, đệm candidate");
+        pendingCandidates.current.push(candidate);
+      } else {
         pc.current
-          .addIceCandidate(new RTCIceCandidate(candidate))
-          .then(() => console.log("✅ Caller thêm ICE candidate thành công"))
-          .catch((e) => console.error("❌ Caller thêm ICE lỗi", e));
+          .addIceCandidate(rtcCandidate)
+          .then(() => console.log("[Caller] addIceCandidate OK"))
+          .catch((e) => console.error("[Caller] addIceCandidate ERROR", e));
       }
     });
 
-    // Nhận answer từ callee
-    socketNotification.on("answer", ({ answer }) => {
-      if (pc.current && answer) {
-        pc.current
-          .setRemoteDescription(new RTCSessionDescription(answer))
-          .then(() => console.log("✅ Caller đã setRemoteDescription(answer)"))
-          .catch((e) => console.error("❌ Caller setRemoteDescription lỗi", e));
+    socketNotification.on("answer", async ({ answer }) => {
+      if (
+        pc.current?.signalingState === "have-local-offer" &&
+        answer &&
+        firstTime.current === 0
+      ) {
+        firstTime.current = 1;
+        socketNotification.off("answer");
+        await pc.current.setRemoteDescription(
+          new RTCSessionDescription(answer)
+        );
+        console.log("[Caller] setRemoteDescription(answer) OK");
+
+        // Flush mọi candidate đã đệm
+        pendingCandidates.current.forEach((cand) => {
+          pc.current
+            ?.addIceCandidate(new RTCIceCandidate(cand))
+            .then(() => console.log("[Caller] flush addIceCandidate OK"));
+        });
+        pendingCandidates.current = []; // xóa queue
       }
+    });
+    socketNotification.on("user-left", ({ userLeft, userCall }) => {
+      console.log(
+        `[Caller] User ${userLeft} đã rời cuộc gọi với ${userCall}, kết thúc cuộc gọi`
+      );
+      hangUp();
     });
     return () => {
       socketNotification.off("offer");
       socketNotification.off("answer");
       socketNotification.off("ice-candidate");
       socketNotification.off("user-left");
+      firstTime.current = 0;
     };
   }, []);
 
@@ -145,6 +174,7 @@ const WebRTCClient: React.FC<WebRTCClientProps> = ({
     await createPeerConnection(targetUserId + "");
     const offer = await pc.current?.createOffer();
     console.log("Creating offer", offer);
+    console.log("usss");
     if (offer) {
       await pc.current?.setLocalDescription(offer);
       socketNotification.emit("offer", {
@@ -214,45 +244,107 @@ const WebRTCClient: React.FC<WebRTCClientProps> = ({
   };
 
   return (
-    <div>
-      <h2>WebRTC Video Call</h2>
-      <div style={{ display: "flex", gap: "20px" }}>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        padding: 20,
+        border: "1px solid #e0e0e0",
+        borderRadius: 8,
+        backgroundColor: "#f9f9f9",
+        boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+        width: "100%",
+        height: "100%",
+
+        fontFamily: "Arial, sans-serif",
+      }}
+    >
+      <h2 style={{ color: "#333", marginBottom: 15 }}>
+        Đang trong cuộc gọi thoại...
+      </h2>
+      <div
+        style={{
+          position: "relative",
+          width: "100%",
+          height: "80%",
+          marginBottom: 15,
+        }}
+      >
+        <video
+          ref={remoteVideoRef}
+          autoPlay
+          playsInline
+          style={{
+            width: "100%",
+            height: "100%",
+            borderRadius: 6,
+            backgroundColor: "black",
+            objectFit: "cover",
+          }}
+        />
         <video
           ref={localVideoRef}
           autoPlay
           muted
           playsInline
           style={{
-            width: "300px",
+            position: "absolute",
+            top: "5px",
+            left: "5px",
+            width: "30%",
+            height: "auto",
+            borderRadius: 6,
             backgroundColor: "black",
-            transform: "scaleX(-1)",
+            objectFit: "cover",
+            zIndex: 10,
+            maxWidth: "150px",
           }}
         />
-        <video
-          ref={remoteVideoRef}
-          autoPlay
-          playsInline
-          style={{ width: "300px", backgroundColor: "black" }}
-        />
       </div>
-      <div
-        style={{
-          marginTop: "20px",
-          display: "flex",
-          gap: "10px",
-          backgroundColor: "red",
-        }}
-      >
-        <button onClick={callUser}>Call {targetUserId}</button>
+      <div style={{ display: "flex", gap: 10 }}>
+        <button
+          onClick={callUser}
+          style={{
+            backgroundColor: "#2196f3",
+            color: "#fff",
+            padding: "10px 15px",
+            borderRadius: 6,
+            border: "none",
+            cursor: "pointer",
+            fontSize: "0.9em",
+            transition: "background-color 0.3s ease",
+          }}
+          onMouseOver={(e) =>
+            (e.currentTarget.style.backgroundColor = "#1976d2")
+          }
+          onMouseOut={(e) =>
+            (e.currentTarget.style.backgroundColor = "#2196f3")
+          }
+        >
+          Gọi
+        </button>
         <button
           onClick={hangUp}
           style={{
-            marginLeft: "10px",
-            backgroundColor: "blue",
-            color: "white",
+            backgroundColor: "#f44336",
+            color: "#fff",
+            padding: "10px 15px",
+            borderRadius: 6,
+            border: "none",
+            cursor: "pointer",
+            fontSize: "0.9em",
+            transition: "background-color 0.3s ease",
+            marginLeft: 5,
           }}
+          onMouseOver={(e) =>
+            (e.currentTarget.style.backgroundColor = "#d32f2f")
+          }
+          onMouseOut={(e) =>
+            (e.currentTarget.style.backgroundColor = "#f44336")
+          }
         >
-          Hang Up
+          Kết thúc
         </button>
       </div>
     </div>
