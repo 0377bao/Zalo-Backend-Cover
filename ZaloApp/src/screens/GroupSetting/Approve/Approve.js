@@ -24,40 +24,10 @@ import { useSocket } from "../../../context/SocketProvider";
 
 const Approve = ({ navigation, route }) => {
   const item = useSelector((state) => state.chatSlice.chatItem);
-  const [isApprovalEnabled, setIsApprovalEnabled] = useState(() =>
-    item.type == "public" ? false : true
-  );
-
+ 
   const { user } = route?.params;
   const dispatch = useDispatch();
   const socket = useSocket();
-
-  const toggleSwitch = async () => {
-    setIsApprovalEnabled((previousState) => !previousState);
-    const typeChat = item.type == "public" ? "private" : "public";
-    try {
-      const res = await axiosConfig(user.accessToken).post(
-        `/chat-service/api/chat/update-type-chat/${user.userID}`,
-        {
-          chatID: item.chatID,
-          type: typeChat,
-          phoneSender: user.phone,
-        }
-      );
-      if (res.data.status == "OK") {
-        dispatch(
-          updateTypeConversation({
-            chatID: item.chatID,
-            updateAt: res.data.chatUpdate.updateAt,
-            createAt: res.data.chatUpdate.createAt,
-            type: res.data.chatUpdate.type,
-          })
-        );
-      }
-    } catch (err) {
-      console.log(err);
-    }
-  };
 
   useEffect(() => {
     socket.on("There's an incoming message", handleAddNewNotify);
@@ -118,23 +88,6 @@ const Approve = ({ navigation, route }) => {
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-        {/* Cài đặt */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Cài đặt</Text>
-          <View style={styles.settingRow}>
-            <Text style={styles.settingText}>Duyệt thành viên</Text>
-            <Switch
-              trackColor={{ false: "#767577", true: "#81b0ff" }}
-              thumbColor={isApprovalEnabled ? "#007bff" : "#f4f3f4"}
-              onValueChange={toggleSwitch}
-              value={isApprovalEnabled}
-            />
-          </View>
-          <Text style={styles.description}>
-            Khi bật, yêu cầu tham gia phải được duyệt bởi trưởng hoặc phó nhóm
-          </Text>
-        </View>
-
         {/* Yêu cầu tham gia */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Yêu cầu tham gia</Text>

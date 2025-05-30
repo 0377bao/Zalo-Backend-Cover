@@ -170,7 +170,7 @@ const Tab = ({ navigation }) => {
       lastMessage: chat.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
       time: chat.listMessage?.[0]?.time || "Vừa xong",
       unread: 0,
-      pinned: chat.isPin,
+      pinned: chat?.isPin || false,
       image: {
         uri:
           chat.avatar ||
@@ -190,6 +190,8 @@ const Tab = ({ navigation }) => {
       phoneLeader: chat?.phoneLeader,
       type: chat?.type,
       memberWaitApproval: chat?.memberWaitApproval || [],
+      isDelete: chat?.isDelete || false, 
+      isHidden: chat?.isHidden || false
     };
     dispatch(addNewConversation(formatConversation));
   };
@@ -234,7 +236,7 @@ const Tab = ({ navigation }) => {
           chat.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
         time: chat.listMessage?.[0]?.time || "Vừa xong",
         unread: 0,
-        pinned: chat.isPin,
+        pinned: chat?.isPin || false,
         image: {
           uri:
             chat.avatar ||
@@ -254,6 +256,8 @@ const Tab = ({ navigation }) => {
         phoneLeader: chat?.phoneLeader,
         type: chat?.type,
         memberWaitApproval: chat?.memberWaitApproval || [],
+        isDelete: chat?.isDelete || false,
+        isHidden: chat?.isHidden || false
       };
       dispatch(addNewConversation(formatConversation));
     } catch (err) {
@@ -301,7 +305,7 @@ const Tab = ({ navigation }) => {
           chat.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
         time: chat.listMessage?.[0]?.time || "Vừa xong",
         unread: 0,
-        pinned: chat.isPin,
+        pinned: chat?.isPin || false,
         image: {
           uri:
             chat.avatar ||
@@ -321,6 +325,8 @@ const Tab = ({ navigation }) => {
         phoneLeader: chat?.phoneLeader,
         type: chat?.type,
         memberWaitApproval: chat?.memberWaitApproval || [],
+        isDelete: chat?.isDelete || false, 
+        isHidden: chat?.isHidden || false,
       };
       dispatch(addNewConversation(formatConversation));
     } catch (err) {

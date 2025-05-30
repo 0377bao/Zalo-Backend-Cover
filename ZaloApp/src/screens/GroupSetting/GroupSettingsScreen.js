@@ -68,6 +68,37 @@ export default function GroupSettingsScreen() {
   const [nameChatChanged, setNameChatChanged] = useState(item.nameChat);
   const [background, setBackground] = useState("");
 
+  const [isApprovalEnabled, setIsApprovalEnabled] = useState(() =>
+    item.type == "public" ? false : true
+  );
+
+  const toggleSwitch = async () => {
+    setIsApprovalEnabled((previousState) => !previousState);
+    const typeChat = item.type == "public" ? "private" : "public";
+    try {
+      const res = await axiosConfig(user.accessToken).post(
+        `/chat-service/api/chat/update-type-chat/${user.userID}`,
+        {
+          chatID: item.chatID,
+          type: typeChat,
+          phoneSender: user.phone,
+        }
+      );
+      if (res.data.status == "OK") {
+        dispatch(
+          updateTypeConversation({
+            chatID: item.chatID,
+            updateAt: res.data.chatUpdate.updateAt,
+            createAt: res.data.chatUpdate.createAt,
+            type: res.data.chatUpdate.type,
+          })
+        );
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
   useEffect(() => {
     (async () => {
       try {
@@ -199,7 +230,6 @@ export default function GroupSettingsScreen() {
             phoneSender: user.phone,
           });
           setBackground(res.data.imageUrl);
-          await getListChatUser(user.phone, dispatch);
         }
       } catch (err) {
         console.log("update background", err);
@@ -340,6 +370,23 @@ export default function GroupSettingsScreen() {
         <View style={styles.divider} />
 
         <View style={styles.menu}>
+          {!hideTransferOptions && (
+            <>
+              <View style={styles.settingRow}>
+                <Text style={styles.settingText}>Duyệt thành viên</Text>
+                <Switch
+                  trackColor={{ false: "#767577", true: "#81b0ff" }}
+                  thumbColor={isApprovalEnabled ? "#007bff" : "#f4f3f4"}
+                  onValueChange={toggleSwitch}
+                  value={isApprovalEnabled}
+                />
+              </View>
+              <Text style={styles.description}>
+                Khi bật, yêu cầu tham gia phải được duyệt bởi trưởng hoặc phó
+                nhóm
+              </Text>
+            </>
+          )}
           {!hideTransferOptions && (
             <TouchableOpacity
               style={styles.menuItem}
@@ -563,5 +610,22 @@ const styles = StyleSheet.create({
     color: "red",
     fontWeight: "bold",
     fontSize: 16,
+  },
+  settingRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: "#f7f7f7",
+    padding: 12,
+    borderRadius: 8,
+  },
+  settingText: {
+    fontSize: 16,
+    color: "#000",
+  },
+  description: {
+    fontSize: 13,
+    color: "#888",
+    marginTop: 4,
   },
 });

@@ -23,11 +23,15 @@ import { useSocket } from "../../context/SocketProvider";
 import { getListChatUser } from "../../configs";
 
 const Login = ({ navigation }) => {
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
+  const [phone, setPhone] = useState("0355442321");
+  const [password, setPassword] = useState("Xuan123@");
   const [isActiveButtonLogin, setIsActiveButtonLogin] = useState(false);
   const socket = useSocket();
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if(phone && password) setIsActiveButtonLogin(true);
+  }, [])
 
   // khởi tạo dispatcher
   const dispatch = useDispatch();

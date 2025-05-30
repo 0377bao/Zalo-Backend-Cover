@@ -377,11 +377,13 @@ const CreateGroup = ({ navigation, route }) => {
   };
 
   useEffect(() => {
-    socket.on("create group fail", (data) => {
+    const handleCreateGroupFailed = (data) => {
       Alert.alert("Thất bại", data.message);
-    });
+    }
 
-    socket.on(`you have joined the group`, async ({ chat }) => {
+    socket.on("create group fail", handleCreateGroupFailed);
+
+    const handleListenCreateGroup = async ({ chat }) => {
       setLoading(true);
       socket.emit("register", user.userID);
       console.log("🎉 Nhóm đã tạo:", chat);
@@ -389,7 +391,13 @@ const CreateGroup = ({ navigation, route }) => {
       await getListChatUser(user.phone, dispatch);
       setLoading(false);
       navigation.navigate("Chat");
-    });
+    }
+
+    socket.on(`you have joined the group`, handleListenCreateGroup);
+    return () => {
+      socket.off("you have joined the group", handleListenCreateGroup)
+      socket.off("create group fail", handleCreateGroupFailed);
+    }
   }, []);
 
   // handle choose avatar group

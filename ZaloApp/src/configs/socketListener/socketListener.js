@@ -66,7 +66,7 @@ export const getListChatUser = async (phone, dispatch) => {
               friend.listMessage?.[0]?.content || "Hãy bắt đầu trò chuyện!",
             time: friend.listMessage?.[0]?.time || "Vừa xong",
             unread: existingChat?.unread || unreadCount,
-            pinned: friend.isPin,
+            pinned: friend?.isPin || false,
             image: {
               uri:
                 friend.typeChat === "group"
@@ -90,7 +90,8 @@ export const getListChatUser = async (phone, dispatch) => {
             type: friend?.type,
             memberWaitApproval: friend?.memberWaitApproval || [],
             timeLastRead: friend?.timeLastRead,
-            isHidden: friend?.isHidden
+            isHidden: friend?.isHidden || false,
+            isDelete: friend?.isDelete || false
           };
         })
         .sort((a, b) => {
@@ -114,6 +115,7 @@ export const getListChatUser = async (phone, dispatch) => {
       if(arrChatBeHidden.length > 0) {
         dispatch(initArrChatBeHidden(arrChatBeHidden))
       }
+      console.log("arr not pin", arrChatNotPin)
       dispatch(initChatList([...arrChatBePin, ...arrChatNotPin]));
     }
   } catch (err) {

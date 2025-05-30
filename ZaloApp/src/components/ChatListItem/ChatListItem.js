@@ -65,68 +65,68 @@ const ChatListItem = ({ navigation, data }) => {
 
   //console.log("chat list", chatList.length)
 
-  useEffect(() => {
-    const mergeReactionsFromStorage = async () => {
-      try {
-        const raw = await AsyncStorage.getItem("messageReactionsStatus");
-        const storedReactions = raw ? JSON.parse(raw) : [];
+  // useEffect(() => {
+  //   const mergeReactionsFromStorage = async () => {
+  //     try {
+  //       const raw = await AsyncStorage.getItem("messageReactionsStatus");
+  //       const storedReactions = raw ? JSON.parse(raw) : [];
 
-        const userJson = await AsyncStorage.getItem("userCurrent");
-        if (!userJson) {
-          console.warn("❗ Không tìm thấy user trong AsyncStorage");
-          return;
-        }
+  //       const userJson = await AsyncStorage.getItem("userCurrent");
+  //       if (!userJson) {
+  //         console.warn("❗ Không tìm thấy user trong AsyncStorage");
+  //         return;
+  //       }
 
-        const user = JSON.parse(userJson);
+  //       const user = JSON.parse(userJson);
 
-        const mergedList = Array.isArray(chatList)
-          ? chatList.map((chat) => {
-              const updatedMessages = chat.listMessage.map((msg) => {
-                const stored = storedReactions.find(
-                  (r) => r.messageID === msg.messageID
-                );
-                return stored
-                  ? {
-                      ...msg,
-                      reactions: stored.reactions || [],
-                      hasReacted: stored.reactions?.some(
-                        (r) => r.userID === user.userID
-                      ),
-                      reaction:
-                        stored.reactions?.length > 0
-                          ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
-                          : null,
-                    }
-                  : msg;
-              });
+  //       const mergedList = Array.isArray(chatList)
+  //         ? chatList.map((chat) => {
+  //             const updatedMessages = chat.listMessage.map((msg) => {
+  //               const stored = storedReactions.find(
+  //                 (r) => r.messageID === msg.messageID
+  //               );
+  //               return stored
+  //                 ? {
+  //                     ...msg,
+  //                     reactions: stored.reactions || [],
+  //                     hasReacted: stored.reactions?.some(
+  //                       (r) => r.userID === user.userID
+  //                     ),
+  //                     reaction:
+  //                       stored.reactions?.length > 0
+  //                         ? require("../../../assets/img/Icon/red-heart-svgrepo-com.png")
+  //                         : null,
+  //                   }
+  //                 : msg;
+  //             });
 
-              return {
-                ...chat,
-                listMessage: updatedMessages,
-              };
-            })
-          : [];
-        const arrChatBePin = mergedList
-          .filter((i) => i.pinned == true && i.isHidden == false)
-          .sort((a, b) => {
-            const timeA = new Date(a.timeLastRead || 0).getTime();
-            const timeB = new Date(b.timeLastRead || 0).getTime();
-            return timeB - timeA;
-          });
+  //             return {
+  //               ...chat,
+  //               listMessage: updatedMessages,
+  //             };
+  //           })
+  //         : [];
+  //       const arrChatBePin = mergedList
+  //         .filter((i) => i.pinned == true && i.isHidden == false)
+  //         .sort((a, b) => {
+  //           const timeA = new Date(a.timeLastRead || 0).getTime();
+  //           const timeB = new Date(b.timeLastRead || 0).getTime();
+  //           return timeB - timeA;
+  //         });
 
-        const arrChatNotPin = mergedList.filter(
-          (i) => i.pinned == false && i.isHidden == false
-        );
-        dispatch(
-          initChatList([...(arrChatBePin || []), ...(arrChatNotPin || [])])
-        );
-      } catch (err) {
-        console.error("❌ Lỗi khi khôi phục reactions từ AsyncStorage:", err);
-      }
-    };
+  //       const arrChatNotPin = mergedList.filter(
+  //         (i) => i.pinned == false && i.isHidden == false
+  //       );
+  //       dispatch(
+  //         initChatList([...(arrChatBePin || []), ...(arrChatNotPin || [])])
+  //       );
+  //     } catch (err) {
+  //       console.error("❌ Lỗi khi khôi phục reactions từ AsyncStorage:", err);
+  //     }
+  //   };
 
-    mergeReactionsFromStorage();
-  }, []);
+  //   mergeReactionsFromStorage();
+  // }, []);
 
   useEffect(() => {
     (async () => {

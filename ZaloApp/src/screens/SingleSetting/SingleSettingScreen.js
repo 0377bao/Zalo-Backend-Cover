@@ -198,7 +198,7 @@ export default function SingleSettingsScreen() {
             phoneSender: user.phone,
           });
           setBackground(res.data.imageUrl);
-          await getListChatUser(user.phone, dispatch);
+          
         }
       } catch (err) {
         console.log("update background", err);
@@ -310,9 +310,9 @@ export default function SingleSettingsScreen() {
         <View style={styles.menu}>
           <TouchableOpacity
             style={styles.menuItem}
-            // onPress={() => handleLeaveTheChat()}
+            //onPress={() => handleDeleteGroup()}
           >
-            <Text style={[styles.menuText, { color: "red" }]}>Rời nhóm</Text>
+            <Text style={[styles.menuText, { color: "red" }]}>Xoá cuộc trò chuyện</Text>
           </TouchableOpacity>
         </View>
 
